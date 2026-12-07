@@ -943,11 +943,11 @@ let SUCC=0;
 try{const sv=OLMSave.read(SVK);if(Object.keys(sv).length){SUCC=sv.succ|0;if(sv.jar!=null)JAR=Math.max(0,Math.min(NEED,sv.jar|0));}}catch(e){}
 function saveP(){wrSave({succ:SUCC,jar:JAR});}
 /* 任務清單、權重、週界、存檔都在共用的 wk-core.js（與 weekly-practice.html、song-practice.html 一致） */
-function wkState(){const P=OLM_WK.reload();return {tasks:P.tasks,given:P.given,week:P.week,elem:P.elem,bag:P.bag};}
+function wkState(){const P=OLM_WK.reload();return {tasks:P.tasks,part:P.part||{},given:P.given,week:P.week,elem:P.elem,bag:P.bag};}
 function renderWeekly(){
   const W=wkState(),TK=OLM_WK.TASKS,q=OLM_WK.weights();
   const e=$('wk-n');
-  if(e){let x=0,w=0;TK.forEach((t,i)=>{x+=Math.min((W.tasks[t.id]|0)/t.T,1)*q[i];w+=q[i];});e.textContent=w?'完成度 '+Math.round(x/w*100)+'%':'';}
+  if(e){let x=0,w=0;TK.forEach((t,i)=>{x+=OLM_WK.taskProg(OLM_WK.P,t)*q[i];w+=q[i];});e.textContent=w?'完成度 '+Math.round(x/w*100)+'%':'';}
   const k=$('wk-k');if(k)k.textContent=TK.length?'本週任務（'+TK.length+' 個）':'本週任務';
   const ul=$('wk-tasks');
   if(ul){
@@ -960,8 +960,8 @@ function renderWeekly(){
       b.innerHTML='<span class="r1"><span class="nm"></span><span class="pg"></span></span><span class="sub"></span><span class="track"><i></i></span>';
       b.querySelector('.nm').textContent=(n>=t.T?'☑ ':'☐ ')+OLM_WK.taskLabel(t);
       b.querySelector('.pg').textContent=d+'／'+t.T+(n>t.T?'（'+n+'）':'');
-      b.querySelector('.sub').textContent=sub;
-      b.querySelector('.track i').style.width=(d/t.T*100)+'%';
+      b.querySelector('.sub').textContent=sub+'　基本 '+Math.min(W.part[t.id]|0,OLM_WK.partT(t))+'／'+OLM_WK.partT(t)+'・全對 '+d+'／'+t.T;
+      b.querySelector('.track i').style.width=(OLM_WK.taskProg(OLM_WK.P,t)*100)+'%';
       b.addEventListener('click',()=>{stopBlow();location.href=OLM_WK.taskUrl(t);});
       li.appendChild(b);ul.appendChild(li);
     });

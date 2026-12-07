@@ -29,6 +29,10 @@ function applyTasks(){
 applyTasks();
 const BUDGET=20,NEED_STAR=40,WK='olm_wk_v2';
 const ELEM_ON=true;   /* 11/12 20:5x 使用者決定：每週任務恢復掉水晶碎片（先前 11/12 早上曾停用，關掉改 false） */
+/* 12/07 使用者決定（學生反應太難）：星星糖改兩層——「吹完一遍」＝基本進度（BASE_SHARE 比例，每任務每天最多 PART_DAY 次、達 PART_T 次拿滿），
+   「全對」＝加碼（其餘比例，達 T 次拿滿）。水晶碎片仍只看全對超額。每日上限 PART_DAY 與 PART_T 是我依建議暫定，未經使用者確認。 */
+const BASE_SHARE=0.6,PART_T=6,PART_DAY=3;
+function partT(t){return t&&t.PT>0?t.PT:PART_T;}
 const ELEM_EVERY=2,ELEM_CAP=10;   /* 超過目標的全對，每 ELEM_EVERY 次掉 1 個，每週所有任務合計上限 ELEM_CAP */
 
 /* 權重：三個任務以內一律相同；超過三個時任務一最高、依序遞減 1、0.8、0.6、0.4、0.2（使用者 11/11 定案） */
@@ -44,7 +48,8 @@ function taskLabel(t){return t.type==='song'?t.name+'（第 '+t.from+'–'+t.to+
 /* 週界：從這位學生開始的那天起算，每 7 天一週（台北時間 UTC+8），兩週一座島 */
 function todayKey(){return new Date(Date.now()+8*3600e3).toISOString().slice(0,10);}
 function weekIdx(start){return Math.max(0,Math.floor((Date.parse(todayKey()+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/864e5/7));}
-function earned(o){const q=qList();let x=0;TASKS.forEach((t,i)=>{x+=Math.min((o.tasks[t.id]||0)/t.T,1)*q[i];});return Math.floor(x+1e-9);}
+function taskProg(o,t){const part=Math.min(((o.part&&o.part[t.id])||0)/partT(t),1),perf=Math.min((o.tasks[t.id]||0)/t.T,1);return part*BASE_SHARE+perf*(1-BASE_SHARE);}   /* 0～1：基本進度＋全對加碼 */
+function earned(o){const q=qList();let x=0;TASKS.forEach((t,i)=>{x+=taskProg(o,t)*q[i];});return Math.floor(x+1e-9);}
 function overflow(o){let x=0;TASKS.forEach(t=>{x+=Math.max(0,(o.tasks[t.id]||0)-t.T);});return x;}
 function elemEarned(o){if(!ELEM_ON)return 0;return Math.min(ELEM_CAP,Math.floor(overflow(o)/ELEM_EVERY));}
 function load(){
@@ -62,9 +67,11 @@ function load(){
     prev=o.week|0;
   }
   const idx=weekIdx(o.start);
-  if(prev!==idx){o.tasks={};o.given=0;o.elem=0;}
+  if(prev!==idx){o.tasks={};o.part={};o.given=0;o.elem=0;}
   o.week=idx;
   if(!o.tasks||typeof o.tasks!=='object')o.tasks={};
+  if(!o.part||typeof o.part!=='object')o.part={};
+  if(!o.pday||typeof o.pday!=='object')o.pday={};
   TASKS.forEach(t=>{if(typeof o.tasks[t.id]!=='number')o.tasks[t.id]=0;});
   if(typeof o.given!=='number')o.given=0;
   if(typeof o.bag!=='number')o.bag=0;
@@ -88,6 +95,24 @@ function addTypedElem(n){
 }
 /* 「有效吹奏」一次（有吹完、不論全對與否）：計入總共吹了幾次 */
 function recordPlayed(){P.played=(P.played|0)+1;save();}
+/* 吹完一遍（不論對錯）＝基本進度：每任務每天最多 PART_DAY 次。把新增的星星糖加進遊戲頁存檔。回傳 {n,capped,delta,msg} */
+function recordPart(taskId){try{
+  const t=taskById(taskId);if(!t)return {n:0,capped:false,delta:0,msg:''};
+  const day=todayKey(),pd=P.pday[taskId];
+  if(!pd||pd.d!==day)P.pday[taskId]={d:day,n:0};
+  if(P.pday[taskId].n>=PART_DAY){save();return {n:P.part[taskId]|0,capped:true,delta:0,msg:'（今天這個任務的基本進度已記滿 '+PART_DAY+' 次，明天再來，或挑戰全對加碼！）'};}
+  P.pday[taskId].n++;P.part[taskId]=(P.part[taskId]|0)+1;
+  const delta=earned(P)-P.given;
+  if(delta>0){
+    const o=OLMSave.read(OLMSave.K.TEST);if(o.jar==null)o.jar=9;
+    P.given+=delta;o.jar=Math.min(NEED_STAR*2-1,(o.jar|0)+delta);
+    OLMSave.patch(OLMSave.K.TEST,function(d){d.jar=o.jar;});
+  }
+  save();
+  const n=P.part[taskId],T=partT(t);
+  const msg=delta>0?'（吹完一遍，進度 '+Math.min(n,T)+'／'+T+'，+'+delta+' 星星糖，本週已拿 '+P.given+'／'+BUDGET+'）':'（吹完一遍，基本進度 '+Math.min(n,T)+'／'+T+'）';
+  return {n,capped:false,delta,msg};
+}catch(e){return {n:0,capped:false,delta:0,msg:''};}}
 /* 全對一次：記該任務次數、算本週該拿幾顆、把新增的加進遊戲頁存檔（olm_test_v1 的 jar，上限 NEED_STAR）。回傳畫面提示 */
 function recordPerfect(taskId){try{
   const TASK=taskById(taskId);if(!TASK)return '';
@@ -106,11 +131,11 @@ function recordPerfect(taskId){try{
   if(ed>0)return '（獲得「'+ename+'」×'+ed+'！'+em+(delta>0?'，另 +'+delta+' 星星糖':'')+'）';
   if(delta>0)return '（+'+delta+' 星星糖，本週已拿 '+P.given+'／'+BUDGET+(full?'，星星罐滿了':'')+'）';
   if(overflow(P)>0){
-    if(!ELEM_ON)return '（星星糖本週拿滿了，次數照算）';
+    if(!ELEM_ON)return '（全對目標已達成，次數照算）';
     if(P.elem>=ELEM_CAP)return '（本週水晶碎片拿滿了（'+ELEM_CAP+' 個），次數照算）';
-    return '（星星糖本週拿滿了；再 '+(ELEM_EVERY-overflow(P)%ELEM_EVERY)+' 次全對掉 1 顆水晶碎片，'+em.trim()+'）';
+    return '（全對目標已達成；再 '+(ELEM_EVERY-overflow(P)%ELEM_EVERY)+' 次全對掉 1 顆水晶碎片，'+em.trim()+'）';
   }
-  if(P.tasks[taskId]>=TASK.T)return '（這個任務的星星糖本週拿滿了，次數照算）';
+  if(P.tasks[taskId]>=TASK.T)return '（這個任務的全對加碼拿滿了，次數照算）';
   return '（本週星星糖 '+P.given+'／'+BUDGET+'）';
 }catch(e){return '';}}
 
@@ -137,7 +162,7 @@ function recordLog(taskId,perfect,errs){
   }catch(e){return false;}
 }
 
-g.OLM_WK={TASKS,BUDGET,NEED_STAR,WK,ELEM_EVERY,ELEM_CAP,weightOf,weights,qList,qOf,taskById,taskUrl,taskLabel,
+g.OLM_WK={TASKS,BUDGET,BASE_SHARE,PART_T,PART_DAY,partT,taskProg,recordPart,NEED_STAR,WK,ELEM_EVERY,ELEM_CAP,weightOf,weights,qList,qOf,taskById,taskUrl,taskLabel,
   todayKey,weekIdx,earned,overflow,elemEarned,load,save,reload,recordPlayed,recordPerfect,addTypedElem,recordLog,errsFrom,applyTasks,waiting,
   get P(){return P;}};
 })(window);

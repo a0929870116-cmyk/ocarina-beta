@@ -113,7 +113,7 @@ ul.errs li b{font-weight:800}
     <div class="row"><label for="bpm">速度</label>
       <select id="bpm"><option value="40">♩=40（很慢）</option><option value="50">♩=50（慢）</option><option value="60" selected>♩=60（標準）</option><option value="72">♩=72（稍快）</option><option value="90">♩=90（快）</option></select></div>
     <div class="row"><label for="tol">音準容許</label>
-      <select id="tol"><option value="10">±10 音分</option><option value="15">±15 音分</option><option value="25" selected>±25 音分（鬆）</option><option value="40">±40 音分（很鬆）</option></select></div>
+      <select id="tol"><option value="10">±10 音分</option><option value="15">±15 音分</option><option value="25">±25 音分（鬆）</option><option value="40" selected>±40 音分（很鬆）</option></select></div>
     <p class="hint">「聽示範」會用目前選的小節與速度，先 4 拍預備拍再播一遍（合成音，不是真陶笛），樂譜游標會跟著走；示範時麥克風是關的。<br>按「開始吹奏」後先聽 4 拍預備拍，接著照譜吹；休止符就停下來。音準、節拍都對，才算一次「正確」。相同的音連著吹時，請用舌頭輕輕「tu」斷開。建議戴耳機，節拍聲才不會被麥克風收進去。一次最多練 16 小節。</p>
     <div class="err" id="errMsg" hidden></div>
   </section>
@@ -535,8 +535,9 @@ function renderP(){
   if(TASK){
     const W=Core.P,n=W.tasks[TASK.id]|0,d=Math.min(n,GOAL);
     $('taskName').textContent='本週任務：'+TASK.name+'　第 '+cfg.from+'–'+cfg.to+' 小節';
-    $('barFill').style.width=(d/GOAL*100)+'%';
-    $('doneTxt').textContent='正確 '+d+'／'+GOAL+' 次'+(n>GOAL?'（共 '+n+'）':'');
+    const pt=Core.partT(TASK),pn=Math.min(W.part[TASK.id]|0,pt);
+    $('barFill').style.width=(Core.taskProg(W,TASK)*100)+'%';
+    $('doneTxt').textContent='基本進度 '+pn+'／'+pt+'　全對加碼 '+d+'／'+GOAL+' 次'+(n>GOAL?'（共 '+n+'）':'');
     $('perfTxt').textContent='總共吹了 '+W.played+' 次　第 '+(W.week+1)+' 週星星糖 '+W.given+'／'+Core.BUDGET;
     $('doneMsg').hidden=n<GOAL;$('doneMsg').textContent='🎉 本週任務完成！（本週正確 '+n+' 次）';
   }else{
@@ -749,10 +750,11 @@ function showResult(res){
     if(TASK){
       Core.recordPlayed();
       Core.recordLog(TASK.id,s.perfect,Core.errsFrom(res,r=>r.e.bar));
+      const part=Core.recordPart(TASK.id);
       if(s.perfect){
         const msg=Core.recordPerfect(TASK.id),n=Core.P.tasks[TASK.id];
-        v.textContent=(n===GOAL?'🎉 恭喜完成本週任務！正確 '+GOAL+' 次達成':'全部都對！本週這個任務正確 '+n+' 次 🌟')+msg;v.style.color='var(--green)';
-      }else{v.textContent='這次還沒全對，不計入正確次數。看看下面哪裡要改';v.style.color='var(--ink)';}
+        v.textContent=(n===GOAL?'🎉 恭喜完成本週任務！正確 '+GOAL+' 次達成':'全部都對！本週這個任務正確 '+n+' 次 🌟')+(part.delta>0&&!/星星糖/.test(msg)?part.msg:'')+msg;v.style.color='var(--green)';
+      }else{v.textContent='這次還沒全對，不計入正確次數。看看下面哪裡要改'+part.msg;v.style.color='var(--ink)';}
       renderP();
     }else{
     P.played[k]=(P.played[k]|0)+1;

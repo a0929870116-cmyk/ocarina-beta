@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生物研究室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 生物研究室（12/10 試作，ocarina-beta）
+   A 生態房間為主畫面＋B 配方簿。背景＝Gemini 水彩房間圖（assets/biolab/room.jpg），網頁只疊生物與按鈕。
+   開島送當島種籽＋寵物蛋；成長值＝練習全對次數（olm_test_v1.succ）累計；5 階段；植物盛開採收後回到②；收成提煉成飼料；飼料決定動物的系。
+   互動：點牠、餵食、吹陶笛（麥克風，判音規格同 pitch-test.html）。門檻、系的效果皆暫定。存檔 olm_lab_v1（只經 OLMSave）。 */
+:root{--ink:#4a3826;--mint:#5cc4a4;--sky:#5db8de;--coral:#ff7f73;--sun:#ffc23d;--leaf:#4caf50;--card:#fffdf7;--line:#e6c873;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:#f3ead8;color:var(--ink);font:16px/1.5 'Iansui','Noto Sans TC',sans-serif;display:flex;justify-content:center;-webkit-text-size-adjust:100%}
+.phone{position:relative;width:min(100vw,460px,calc(100vh*768/1376));aspect-ratio:768/1376;background:#fff8ec url(assets/biolab/room.jpg) center/cover;overflow:hidden;user-select:none;-webkit-user-select:none}
+.abs{position:absolute}
+.hud{left:2.5%;right:2.5%;top:1.4%;display:flex;gap:6px;justify-content:space-between;align-items:center;z-index:5}
+.pill{background:rgba(255,253,247,.94);border:2px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px;box-shadow:0 2px 0 rgba(120,90,40,.18);white-space:nowrap;color:var(--ink);text-decoration:none}
+.pill b{color:#d8892b}
+a.pill{min-height:34px;display:inline-flex;align-items:center}
+.dish{width:14%;height:10%;top:20.6%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+.dish>svg{width:100%;height:100%;overflow:visible}
+.dish .tag{position:absolute;bottom:-26%;font-size:11px;background:rgba(255,253,247,.92);border-radius:8px;padding:0 5px;white-space:nowrap}
+.dish.ready{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{filter:drop-shadow(0 0 6px #ffe27a)}}
+.pg{top:23%;width:9%;height:6%;border:0;border-radius:50%;background:rgba(255,253,247,.9);font:inherit;font-size:16px;color:var(--ink);cursor:pointer;z-index:4}
+.tank{left:25%;right:25%;top:41.5%;height:16%}
+.pet{position:absolute;left:50%;bottom:2%;width:42%;transform:translateX(-50%);cursor:pointer}
+.pet>svg{width:100%;height:auto;overflow:visible;display:block}
+.aura{position:absolute;left:50%;bottom:6%;width:50%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;pointer-events:none;opacity:.55;filter:blur(6px)}
+.petname{left:25%;right:25%;top:58.4%;text-align:center;font-size:13px;z-index:3}
+.petname span{background:rgba(255,253,247,.92);border-radius:10px;padding:1px 8px}
+.sw{top:47%;width:9%;aspect-ratio:1;border:0;border-radius:50%;background:rgba(255,253,247,.92);font:inherit;font-size:16px;color:var(--ink);cursor:pointer;z-index:4;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.jump{animation:jump .55s ease}
+@keyframes jump{30%{transform:translate(-50%,-38%) scale(1.05,.95)}60%{transform:translate(-50%,0) scale(1.1,.88)}}
+.dance{animation:dance .7s ease-in-out infinite}
+@keyframes dance{25%{transform:translateX(-62%) rotate(-10deg)}75%{transform:translateX(-38%) rotate(10deg)}}
+.spin{animation:spin .9s ease}
+@keyframes spin{to{transform:translateX(-50%) rotate(360deg)}}
+.bubble{position:absolute;background:#fff;border:2px solid var(--line);border-radius:14px;padding:2px 10px;font-size:14px;white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none;animation:pop 1.8s ease forwards;z-index:7}
+@keyframes pop{0%{opacity:0;margin-top:6px}15%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-14px}}
+.fx{position:absolute;pointer-events:none;font-size:20px;animation:float 1.8s ease-out forwards;z-index:6}
+@keyframes float{to{transform:translate(var(--dx),-70px) rotate(20deg);opacity:0}}
+.food{position:absolute;width:12px;height:12px;border-radius:50%;left:50%;top:-6%;animation:drop .7s ease-in forwards;z-index:4}
+@keyframes drop{to{top:72%}}
+.bag{left:4%;top:63%;width:19%;height:13%;cursor:pointer}
+.hint{left:5%;right:5%;bottom:14.6%;text-align:center;font-size:13px;color:#7a6548;z-index:5;min-height:20px}
+.dock{left:3%;right:3%;bottom:2.2%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;z-index:5}
+.btn{border:0;border-radius:18px;padding:8px 2px 6px;font:inherit;font-size:15px;color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.16);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px}
+.btn svg{width:26px;height:26px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.16)}
+button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outline-offset:2px}
+.b1{background:var(--leaf)}.b2{background:var(--sky)}.b3{background:var(--coral)}.b4{background:#b58ae0}
+.b4.on{background:#8d5fc4;box-shadow:0 0 0 4px #ffe27a}
+.empty{left:8%;right:8%;top:44%;background:rgba(255,253,247,.95);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center;z-index:6}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:22px 22px 0 0;border-top:3px solid var(--line);padding:14px 16px 18px;transform:translateY(105%);transition:transform .3s ease;z-index:8;max-height:80%;overflow-y:auto;box-shadow:0 -8px 20px rgba(80,60,20,.18)}
+.sheet.open{transform:none}
+.sheet h3{margin:0 0 6px;font-size:20px;font-weight:400;display:flex;justify-content:space-between;align-items:center}
+.x{border:0;background:#f1e3c4;border-radius:50%;width:40px;height:40px;font:inherit;font-size:18px;cursor:pointer;color:var(--ink);flex:none}
+.sub{font-size:14px;color:#8a7458;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:2px solid #e8d9b5;background:#fff;border-radius:12px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);min-height:40px}
+.chip.sel{border-color:var(--leaf);background:#e8f7ea}
+.chip[disabled]{opacity:.45;cursor:default}
+.slots{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0 12px}
+.slot{width:64px;height:64px;border-radius:16px;border:2px dashed #d9c393;display:grid;place-items:center;font-size:13px;text-align:center;background:#fffaf0}
+.go{width:100%;border:0;border-radius:16px;background:var(--sun);color:var(--ink);font:inherit;font-size:17px;padding:10px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #d49b1f}
+.go[disabled]{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cell{border-radius:12px;padding:6px 2px;text-align:center;font-size:13px;background:#f4eee0;color:#b4a68a}
+.cell.got{color:#3a2a1e}
+.row{display:flex;gap:8px;align-items:center;margin:4px 0;flex-wrap:wrap}
+.dots{display:flex;gap:4px}.dots i{width:14px;height:14px;border-radius:50%;background:#eadfc6}.dots i.on{background:var(--leaf)}
+.note{font-size:12px;color:#9a8566;margin-top:10px}
+.dev{left:2.5%;top:7%;z-index:6;display:flex;gap:4px}
+.dev button{font:inherit;font-size:12px;border:1px solid #c9a;border-radius:8px;background:#fff;padding:2px 6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="phone" id="ph">
+  <div class="abs hud">
+    <a class="pill" href="game-test.html#ship">← 返回</a>
+    <span class="pill" id="growP">成長值 <b id="gv">0</b></span>
+    <span class="pill">收成 <b id="hv">0</b>・飼料 <b id="fv">0</b></span>
+  </div>
+  <div id="dishes"></div>
+  <button class="abs pg" id="pgL" style="left:19%" aria-label="前一頁培養皿" hidden>◀</button>
+  <button class="abs pg" id="pgR" style="left:72%" aria-label="下一頁培養皿" hidden>▶</button>
+  <div class="abs tank" id="tank"><div class="aura" id="aura"></div><div class="pet" id="pet" role="button" tabindex="0" aria-label="生態箱裡的生物"></div></div>
+  <button class="abs sw" id="swL" style="left:14%" aria-label="上一隻">◀</button>
+  <button class="abs sw" id="swR" style="left:77%" aria-label="下一隻">▶</button>
+  <div class="abs petname" id="petname"></div>
+  <div class="abs bag" id="bag" role="button" tabindex="0" aria-label="飼料袋"></div>
+  <div class="abs hint" id="hint"></div>
+  <div class="abs dock">
+    <button class="btn b1" id="bHarvest"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 21V10M12 10c-4 0-6-3-6-6 4 0 6 2 6 6zM12 13c3 0 5-2 5-5-3 0-5 2-5 5"/></svg>採收</button>
+    <button class="btn b2" id="bRefine"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/></svg>提煉</button>
+    <button class="btn b3" id="bFeed"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 12h16a8 8 0 0 1-16 0zM8 8l1-3M12 8V4M16 8l-1-3"/></svg>餵食</button>
+    <button class="btn b4" id="bPlay"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="13" rx="9" ry="6"/><path d="M12 7V3M8 12h.01M12 12h.01M16 12h.01"/></svg>吹陶笛</button>
+  </div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+<script src="save-core.js"></script>
+<script src="sfx.js"></script>
+<script src="isle-art.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ph=$('ph'),sheet=$('sheet');
+const DEV=/[?&]dev=1(&|$)/.test(location.search);
+/* ===== 資料 ===== */
+const SYSN=['星光','月光','彩虹','雲','螢光','燈籠','星塵','海','音符','極光','雪','影'];   /* 12 系依島（暫定） */
+const ISL=ISLE_ART.data;   /* {n,isle,plant,animal,c} */
+const colOf=n=>n===4?'#a9c8ee':ISL[n-1].c;   /* 雲系原色太淡，畫面上加深一點 */
+const STEP=[0,2,5,9,14];   /* 成長值門檻：①0 ②2 ③5 ④9 ⑤14（暫定） */
+const STN=['種籽','發芽','長葉','花苞','盛開'], ATN=['寵物蛋','蛋殼裂縫','探出小頭','大半身孵出','孵化完成'];
+const LK=(OLMSave.K&&OLMSave.K.LAB)||'olm_lab_v1';
+/* ===== 存檔 ===== */
+function succ(){const t=OLMSave.read(OLMSave.K.TEST);return (t.succ|0)+(L.dev|0);}
+function openCount(){const t=OLMSave.read(OLMSave.K.TEST);let o=Math.max(0,Math.min(12,t.open|0));if(DEV)o=Math.max(o,3);return o;}
+let L=OLMSave.read(LK);
+function norm(){
+  if(L.v!==1)L={v:1};
+  ['base','h','sys'].forEach(k=>{if(!L[k]||typeof L[k]!=='object'||Array.isArray(L[k]))L[k]={};});
+  if(!Array.isArray(L.feed))L.feed=[];
+  if(!Array.isArray(L.found))L.found=[];
+  if(typeof L.cur!=='number')L.cur=1;
+  if(typeof L.dev!=='number')L.dev=0;
+}
+norm();
+function save(){OLMSave.patch(LK,function(d){for(const k in L)d[k]=L[k];});}
+/* 開島送禮：每座已開的島第一次進來時，種籽與寵物蛋從「現在的成長值」開始算 */
+const OPEN=openCount();
+(function gift(){let ch=false;const s=succ();for(let n=1;n<=OPEN;n++){['p','a'].forEach(k=>{if(L.base[k+n]==null){L.base[k+n]=s;ch=true;}});}if(ch)save();})();
+const grow=key=>Math.max(0,succ()-(L.base[key]|0));
+const stageOf=g=>{let s=1;for(let i=0;i<5;i++)if(g>=STEP[i])s=i+1;return s;};
+const isles=()=>Array.from({length:OPEN},(_,i)=>i+1);
+if(L.cur<1||L.cur>OPEN)L.cur=1;
+/* ===== 繪圖 ===== */
+function plantSVG(n,st){
+  if(st===5)return ISLE_ART.plantBare(n,100).replace('<svg ','<svg style="width:100%;height:100%" ');
+  const c=colOf(n);let g='<ellipse cx="32" cy="58" rx="22" ry="4" fill="#7a5a3a" opacity=".5"/>';
+  if(st===1)g+=`<ellipse cx="32" cy="53" rx="6" ry="4.5" fill="#b9853f" stroke="#4a2f1a" stroke-width="1.6"/><path d="M29 51q3-3 6 0" stroke="${c}" stroke-width="2" fill="none"/>`;
+  else{
+    g+=`<path d="M32 57V${st===4?20:st===3?32:42}" stroke="#4f9a45" stroke-width="3" stroke-linecap="round"/>`;
+    g+=`<path d="M32 46q-11-1-14-10q10-1 14 7M32 46q11-1 14-10q-10-1-14 7" fill="#7fd06a" stroke="#4a2f1a" stroke-width="1.4"/>`;
+    if(st>=3)g+=`<path d="M32 36q-10 0-13-9q9-1 13 6M32 34q10 0 13-9q-9-1-13 6" fill="#62bd4c" stroke="#4a2f1a" stroke-width="1.4"/>`;
+    if(st===4)g+=`<ellipse cx="32" cy="17" rx="5.5" ry="7.5" fill="${c}" stroke="#4a2f1a" stroke-width="1.6"/><path d="M27 20q5 5 10 0" fill="#7fd06a"/>`;
+  }
+  return `<svg viewBox="0 0 64 64" style="width:100%;height:100%">${g}</svg>`;
+}
+function eggPath(){return 'M32 8C20 8 13 28 13 40c0 12 8 20 19 20s19-8 19-20C51 28 44 8 32 8z';}
+function petSVG(n,st){
+  const c=colOf(n),A=ISLE_ART.animalBare(n,100).replace(/^<svg[^>]*>|<\/svg>$/g,'');
+  if(st===5)return `<svg viewBox="0 0 64 64">${A}</svg>`;
+  const spots=`<circle cx="24" cy="30" r="3.5" fill="${c}"/><circle cx="38" cy="22" r="2.6" fill="${c}"/><circle cx="40" cy="44" r="3.5" fill="${c}"/><circle cx="26" cy="48" r="2.4" fill="${c}"/>`;
+  const shadow='<ellipse cx="32" cy="61" rx="16" ry="2.6" fill="#000" opacity=".15"/>';
+  if(st<=2){const cr=st===2?'<path d="M18 36l7 4l-4 5l8 4l5-6l6 5l7-5" stroke="#6a4a2a" stroke-width="2" fill="none" stroke-linejoin="round"/>':'';
+    return `<svg viewBox="0 0 64 64">${shadow}<path d="${eggPath()}" fill="#fff6ea" stroke="#4a2f1a" stroke-width="2"/>${spots}${cr}</svg>`;}
+  /* ③ 探出小頭：動物畫在蛋殼後面，只露上半；④ 蛋殼剩半圈 */
+  const cut=st===3?44:50, top=st===3?16:6;
+  return `<svg viewBox="0 0 64 64"><defs><clipPath id="cp${n}"><rect x="0" y="0" width="64" height="${cut}"/></clipPath></defs>${shadow}
+    <g clip-path="url(#cp${n})" transform="translate(0 ${top})">${A}</g>
+    <path d="M13 ${cut-4}l6 5l6-5l7 5l7-5l6 5l6-5C51 ${cut+12} 44 60 32 60S13 ${cut+12} 13 ${cut-4}z" fill="#fff6ea" stroke="#4a2f1a" stroke-width="2"/>
+    <circle cx="24" cy="${cut+6}" r="3" fill="${c}"/><circle cx="40" cy="${cut+5}" r="3" fill="${c}"/></svg>`;
+}
+/* ===== 畫面 ===== */
+let page=0;
+function drawDishes(){
+  const xs=[37.4,50,62.8],list=isles().slice(page*3,page*3+3);
+  $('dishes').innerHTML=list.map((n,i)=>{const st=stageOf(grow('p'+n));
+    return `<div class="abs dish ${st===5?'ready':''}" data-n="${n}" style="left:${xs[i]}%" role="button" tabindex="0" aria-label="${ISL[n-1].plant}，${STN[st-1]}">${plantSVG(n,st)}<span class="tag">${ISL[n-1].plant}</span></div>`}).join('');
+  $('pgL').hidden=page<=0;$('pgR').hidden=(page+1)*3>=OPEN;
+}
+const pet=$('pet');
+function drawPet(){
+  if(!OPEN){pet.innerHTML='';$('petname').innerHTML='';return;}
+  const n=L.cur,g=grow('a'+n),st=stageOf(g),sys=L.sys[n]||[];
+  pet.innerHTML=petSVG(n,st);
+  $('aura').style.background=sys.length?`radial-gradient(circle,${colOf(sys[0])},${colOf(sys[1]||sys[0])} 60%,transparent 72%)`:'transparent';
+  $('petname').innerHTML=`<span>${st===5?ISL[n-1].animal:ISL[n-1].animal+'的蛋'}${sys.length?'・'+sys.map(s=>SYSN[s-1]).join('＋')+'系':''}</span>`;
+  $('swL').hidden=$('swR').hidden=OPEN<2;
+  $('gv').textContent=st===5?'牠孵化了':g+' / '+STEP[4];
+}
+function drawTop(){
+  $('hv').textContent=Object.values(L.h).reduce((a,b)=>a+(b|0),0);$('fv').textContent=L.feed.length;
+}
+function draw(){drawDishes();drawPet();drawTop();}
+/* ===== 小動畫 ===== */
+function at(el){const r=el.getBoundingClientRect(),p=ph.getBoundingClientRect();return{x:r.left-p.left+r.width/2,y:r.top-p.top};}
+function say(el,t){const q=at(el),b=document.createElement('div');b.className='bubble';b.textContent=t;b.style.left=Math.max(70,Math.min(ph.clientWidth-70,q.x))+'px';b.style.top=q.y-4+'px';ph.appendChild(b);setTimeout(()=>b.remove(),1900);}
+function burst(el,chars,k){const q=at(el);for(let i=0;i<k;i++){const f=document.createElement('span');f.className='fx';f.textContent=chars[i%chars.length];f.style.left=q.x-10+(Math.random()*40-20)+'px';f.style.top=q.y+20+'px';f.style.setProperty('--dx',(Math.random()*60-30)+'px');f.style.animationDelay=i*.12+'s';f.style.color=['#ff7f73','#5db8de','#b58ae0','#f2b81f'][i%4];ph.appendChild(f);setTimeout(()=>f.remove(),2400);}}
+function anim(el,c){el.classList.remove('jump','spin');void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),950);}
+function sfx(k){try{if(window.SFX&&SFX[k])SFX[k]();}catch(e){}}
+function hint(t){$('hint').textContent=t;}
+/* ===== 互動：點牠 ===== */
+const POKE=['啾！','好癢～','再一下！','你今天練習了嗎？','咕嚕咕嚕'],EGG=['（蛋輕輕晃了一下）','（裡面好像在動）','叩叩！'];let pk=0;
+function poke(){if(!OPEN||playing)return;const st=stageOf(grow('a'+L.cur));anim(pet,'jump');
+  if(st===5){say(pet,POKE[pk++%POKE.length]);burst(pet,['♥'],2);}
+  else say(pet,EGG[pk++%EGG.length]+`　再練習 ${STEP[st]-grow('a'+L.cur)} 次全對就會長大`);}
+pet.onclick=poke;
+$('swL').onclick=()=>{L.cur=L.cur<=1?OPEN:L.cur-1;save();drawPet();};
+$('swR').onclick=()=>{L.cur=L.cur>=OPEN?1:L.cur+1;save();drawPet();};
+$('pgL').onclick=()=>{page=Math.max(0,page-1);drawDishes();};
+$('pgR').onclick=()=>{page++;drawDishes();};
+/* ===== 面板 ===== */
+let lastFocus=null;
+function close(){sheet.classList.remove('open');if(lastFocus)try{lastFocus.focus();}catch(e){}}
+function open(h){lastFocus=document.activeElement;sheet.innerHTML=h;sheet.classList.add('open');sheet.querySelector('.x').onclick=close;sheet.querySelector('.x').focus();}
+/* ===== 植物：詳情、採收 ===== */
+$('dishes').onclick=e=>{const d=e.target.closest('.dish');if(!d)return;const n=+d.dataset.n,g=grow('p'+n),st=stageOf(g);
+  open(`<h3>${ISL[n-1].plant}<button class="x" aria-label="關閉">✕</button></h3><p class="sub">${SYSN[n-1]}系・來自第 ${n} 島「${ISL[n-1].isle}」</p>
+  <div class="row">階段 <div class="dots">${[1,2,3,4,5].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('')}</div> ${STN[st-1]}</div>
+  <p class="sub">${st===5?'盛開了！採收後會回到「發芽」再長一次。':`成長值 ${g}，再練習 ${STEP[st]-g} 次全對，就會長到「${STN[st]}」。`}</p>
+  ${st===5?'<button class="go" id="hvBtn">採收</button>':''}`);
+  const b=$('hvBtn');if(b)b.onclick=()=>{close();harvest(n);};};
+function harvest(n){L.base['p'+n]=succ()-STEP[1];L.h[n]=(L.h[n]|0)+1;save();draw();sfx('ok');
+  const el=document.querySelector(`.dish[data-n="${n}"]`)||$('bag');burst(el,['✦','✿'],5);say(el,`收成 +1 ${ISL[n-1].plant}`);}
+$('bHarvest').onclick=()=>{const n=isles().find(n=>stageOf(grow('p'+n))===5);
+  if(!n){hint('還沒有盛開的植物，多練習就會長大');return;}
+  page=Math.floor((n-1)/3);drawDishes();harvest(n);};
+/* ===== 提煉：配方簿 ===== */
+let pick=[];
+function refine(){
+  const own=isles().filter(n=>(L.h[n]|0)>0);
+  open(`<h3>配方簿<button class="x" aria-label="關閉">✕</button></h3><p class="sub">放 1～2 種收成，提煉成飼料。飼料的系會決定動物的樣子。</p>
+  <div class="chips">${isles().map(n=>`<button class="chip ${pick.includes(n)?'sel':''}" data-n="${n}" ${(L.h[n]|0)>0?'':'disabled'}>${ISL[n-1].plant} ×${L.h[n]|0}</button>`).join('')}</div>
+  ${own.length?'':'<p class="sub">還沒有收成。植物盛開後按「採收」。</p>'}
+  <div class="slots"><div class="slot" style="${pick[0]?`background:${colOf(pick[0])};border-style:solid`:''}">${pick[0]?SYSN[pick[0]-1]:'收成'}</div>＋<div class="slot" style="${pick[1]?`background:${colOf(pick[1])};border-style:solid`:''}">${pick[1]?SYSN[pick[1]-1]:'可空'}</div>→<div class="slot">飼料</div></div>
+  <button class="go" id="mk" ${pick.length?'':'disabled'}>提煉</button>
+  <h3 style="margin-top:16px;font-size:17px">已發現的系 ${L.found.filter(x=>!x.includes('+')).length}／12</h3>
+  <div class="grid">${SYSN.map((s,i)=>{const got=L.found.includes(String(i+1));return `<div class="cell ${got?'got':''}" style="${got?`background:${colOf(i+1)}`:''}">${got?s:'？'}</div>`}).join('')}</div>
+  <p class="sub" style="margin-top:8px">雙系配方 ${L.found.filter(x=>x.includes('+')).length}／66</p>
+  <p class="note">系的效果目前只改變外觀（光暈顏色）；單系或雙系、相剋加成都還在討論。</p>`);
+  sheet.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const n=+c.dataset.n;pick=pick.includes(n)?pick.filter(x=>x!==n):pick.length<2?[...pick,n]:pick;refine();});
+  $('mk').onclick=()=>{if(pick.some(n=>(L.h[n]|0)<1))return;pick.forEach(n=>L.h[n]--);const s=pick.slice().sort((a,b)=>a-b);L.feed.push(s);pick=[];save();drawTop();close();sfx('ok');
+    say($('bag'),`做好了：${s.map(n=>SYSN[n-1]).join('＋')}飼料`);burst($('bag'),['✦'],3);};
+}
+$('bRefine').onclick=refine;
+/* ===== 餵食 ===== */
+function feedMenu(){
+  const st=stageOf(grow('a'+L.cur));
+  open(`<h3>餵${ISL[L.cur-1].animal}<button class="x" aria-label="關閉">✕</button></h3>
+  ${st<5?`<p class="sub">牠還在蛋裡，孵化後才能吃飼料。</p>`:`<p class="sub">吃了以後，牠會染上飼料的系。</p>
+  <div class="chips">${L.feed.map((f,i)=>`<button class="chip" data-i="${i}" style="border-color:${colOf(f[0])}">${f.map(n=>SYSN[n-1]).join('＋')}飼料</button>`).join('')||'<span class="sub">沒有飼料，先去「提煉」</span>'}</div>`}`);
+  sheet.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const f=L.feed.splice(+c.dataset.i,1)[0];close();feed(f);});
+}
+function feed(f){const d=document.createElement('div');d.className='food';d.style.background=colOf(f[0]);$('tank').appendChild(d);
+  setTimeout(()=>{d.remove();anim(pet,'jump');say(pet,'好好吃！');sfx('ok');
+    L.sys[L.cur]=f.slice();f.forEach(n=>{if(!L.found.includes(String(n)))L.found.push(String(n));});if(f.length===2){const k=f.join('+');if(!L.found.includes(k))L.found.push(k);}
+    save();drawPet();drawTop();burst(pet,['✦','♥'],4);setTimeout(()=>say(pet,`變成${f.map(n=>SYSN[n-1]).join('＋')}系了！`),1500);},700);}
+$('bFeed').onclick=feedMenu;$('bag').onclick=feedMenu;
+/* ===== 吹陶笛：麥克風（判音同 pitch-test.html：正規化自相關、RMS<0.012 無聲、clarity<0.85 丟棄、5 筆中位數、180～3500 Hz） ===== */
+function detect(buf,sr){const n=buf.length,minLag=Math.max(2,Math.floor(sr/3500)),maxLag=Math.min(n-2,Math.floor(sr/180)),f=new Float32Array(maxLag+2);
+  for(let lag=minLag-1;lag<=maxLag+1;lag++){let a=0,m=0;for(let i=0;i<n-lag;i++){const x=buf[i],y=buf[i+lag];a+=x*y;m+=x*x+y*y;}f[lag]=m>0?2*a/m:0;}
+  const pk=[];let neg=false,cm=-1,ci=-1;for(let l=minLag;l<=maxLag;l++){const v=f[l];if(v<=0){if(ci>=0){pk.push(ci);ci=-1;cm=-1;}neg=true;continue;}if(!neg)continue;if(v>cm){cm=v;ci=l;}}
+  if(ci>=0)pk.push(ci);if(!pk.length)return null;let hi=-1;pk.forEach(p=>{if(f[p]>hi)hi=f[p];});let ch=-1;for(const p of pk){if(f[p]>=.9*hi){ch=p;break;}}
+  if(ch<=minLag||ch>=maxLag)return null;const a=f[ch-1],b=f[ch],c=f[ch+1],den=a-2*b+c,lag=ch+(den!==0?(a-c)/(2*den):0);return{freq:sr/lag,clarity:f[ch]};}
+let playing=false,ctx=null,stream=null,an=null,buf=null,raf=0,hist=[],voiced=0,quiet=0,last=0,dancing=false;
+const bp=$('bPlay');
+function idleHint(){hint(OPEN?'點牠、餵飼料，或按「吹陶笛」吹給牠聽':'');}
+async function startMic(){
+  if(!window.isSecureContext||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){hint('這個瀏覽器不能收音，請用 Safari 或 Chrome 開（不要在 LINE 裡開）');return;}
+  try{ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')await ctx.resume();
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(ctx.state==='suspended')await ctx.resume();
+    const src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(an.fftSize);
+    playing=true;bp.classList.add('on');hist=[];voiced=0;quiet=0;last=performance.now();hint('在聽了…吹一段給牠聽吧');loop();
+  }catch(e){hint('沒有拿到麥克風權限，請在瀏覽器設定允許麥克風');stopMic();}
+}
+function stopMic(){playing=false;bp.classList.remove('on');cancelAnimationFrame(raf);try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}try{ctx&&ctx.close();}catch(e){}stream=ctx=null;setDance(false);idleHint();}
+function setDance(on){if(on===dancing)return;dancing=on;pet.classList.toggle('dance',on);}
+let noteT=0;
+function loop(){if(!playing)return;raf=requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
+  an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length);let ok=false;
+  if(rms>=.012){const r=detect(buf,ctx.sampleRate);if(r&&r.clarity>=.85&&r.freq>=180&&r.freq<=3500){hist.push(r.freq);if(hist.length>5)hist.shift();ok=hist.length>=3;}}
+  else hist=[];
+  if(ok){voiced+=dt;quiet=0;setDance(true);noteT+=dt;if(noteT>.6){noteT=0;burst(pet,['♪','♫'],1);}}
+  else{quiet+=dt;if(quiet>.6)setDance(false);}
+  if(voiced>=3){voiced=0;setDance(false);anim(pet,'spin');sfx('ok');const st=stageOf(grow('a'+L.cur));say(pet,st===5?'好好聽！再吹一首～':'（蛋跟著音樂搖了搖）');burst(pet,['♥','✦'],4);}
+}
+bp.onclick=()=>{if(!OPEN)return;if(playing)stopMic();else startMic();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stopMic();});
+/* 進來就是「不在練習」：通知外層（若被嵌入）不用暫停音樂；本頁吹陶笛時才算 */
+/* ===== 鍵盤 ===== */
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('role')==='button'){e.preventDefault();e.target.click();}});
+/* ===== 開發用 ?dev=1 ===== */
+if(DEV){const d=document.createElement('div');d.className='abs dev';d.innerHTML='<button id="dvP">+1 全對</button><button id="dvR">重設研究室</button>';ph.appendChild(d);
+  $('dvP').onclick=()=>{L.dev=(L.dev|0)+1;save();draw();};
+  $('dvR').onclick=()=>{OLMSave.write(LK,{});location.reload();};}
+/* ===== 沒有開過島 ===== */
+if(!OPEN){const e=document.createElement('div');e.className='abs empty';e.innerHTML='<b>研究室還空空的</b><p class="sub" style="margin:6px 0 0">集滿星星罐開第一座島，島民會送你一顆種籽和一顆寵物蛋。</p>';ph.appendChild(e);
+  ['swL','swR'].forEach(k=>$(k).hidden=true);}
+idleHint();draw();
+}
+</script>
+</body>
+</html>

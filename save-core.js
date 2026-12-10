@@ -8,7 +8,7 @@
   if(g.OLMSave)return;
   var VER=19, VERKEY='olm_save_ver', BACKUP='olm_backup_v018';
   var K={TEST:'olm_test_v1',SHIP:'olm_ship_v1',WK:'olm_wk_v2',ARC:'olm_arcade_v1',
-         SFX:'olm_sfx_off',SONG:'olm_song_proto_v1',PG:'ocarina_playground_v1',OLDWK:'olm_weekly_v1'};
+         SFX:'olm_sfx_off',SONG:'olm_song_proto_v1',PG:'ocarina_playground_v1',OLDWK:'olm_weekly_v1',LAB:'olm_lab_v1'};
 
   /* 訪客模式：sessionStorage.olm_guest==='1' 時，遊戲資料改存「這個分頁的暫時空間」（鍵加 g: 前綴），
      不碰手機上學生的存檔、不記 olm_sync_ts（不會上雲）；關掉分頁或重新按「訪客」就是全新空白。

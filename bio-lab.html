@@ -11,72 +11,72 @@
    A 生態房間為主畫面＋B 配方簿。背景＝Gemini 水彩房間圖（assets/biolab/room.jpg），網頁只疊生物與按鈕。
    開島送當島種籽＋寵物蛋；成長值＝練習全對次數（olm_test_v1.succ）累計；5 階段；植物盛開採收後回到②；收成提煉成飼料；飼料決定動物的系。
    互動：點牠、餵食、吹陶笛（麥克風，判音規格同 pitch-test.html）。門檻、系的效果皆暫定。存檔 olm_lab_v1（只經 OLMSave）。 */
-:root{--ink:#4a3826;--mint:#5cc4a4;--sky:#5db8de;--coral:#ff7f73;--sun:#ffc23d;--leaf:#4caf50;--card:#fffdf7;--line:#e6c873;color-scheme:light}
+:root{--ink:#EFE2C4;--ink2:#BFA987;--dark:#1E1A16;--card:#292219;--green:#2E5B46;--green2:#3f7a5c;--gold:#D9A843;--gold-hi:#F0C867;--line:#55483A;--parch:#F9F0D6;--pink:#3A2A1A;--leaf:#7FBF9B;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:#f3ead8;color:var(--ink);font:16px/1.5 'Iansui','Noto Sans TC',sans-serif;display:flex;justify-content:center;-webkit-text-size-adjust:100%}
-.phone{position:relative;width:min(100vw,460px,calc(100vh*768/1376));aspect-ratio:768/1376;background:#fff8ec url(assets/biolab/room.jpg) center/cover;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{background:var(--dark);color:var(--ink);font:16px/1.5 'Iansui','Noto Sans TC',sans-serif;display:flex;justify-content:center;-webkit-text-size-adjust:100%}
+.phone{position:relative;outline:3px double var(--gold);outline-offset:-3px;width:min(100vw,460px,calc(100vh*768/1376));aspect-ratio:768/1376;background:#1E1A16 url(assets/biolab/room.jpg) center/cover;overflow:hidden;user-select:none;-webkit-user-select:none}
 .abs{position:absolute}
 .hud{left:2.5%;right:2.5%;top:1.4%;display:flex;gap:6px;justify-content:space-between;align-items:center;z-index:5}
-.pill{background:rgba(255,253,247,.94);border:2px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px;box-shadow:0 2px 0 rgba(120,90,40,.18);white-space:nowrap;color:var(--ink);text-decoration:none}
-.pill b{color:#d8892b}
+.pill{background:rgba(30,26,22,.9);border:3px double var(--gold);border-radius:999px;padding:1px 10px;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;color:var(--ink);text-decoration:none}
+.pill b{color:var(--gold-hi)}
 a.pill{min-height:34px;display:inline-flex;align-items:center}
 .dish{width:14%;height:10%;top:20.6%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
 .dish>svg{width:100%;height:100%;overflow:visible}
-.dish .tag{position:absolute;bottom:-26%;font-size:11px;background:rgba(255,253,247,.92);border-radius:8px;padding:0 5px;white-space:nowrap}
+.dish .tag{position:absolute;bottom:-26%;font-size:11px;background:rgba(30,26,22,.85);color:var(--ink);border:1px solid var(--gold);border-radius:8px;padding:0 5px;white-space:nowrap}
 .dish.ready{animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{50%{filter:drop-shadow(0 0 6px #ffe27a)}}
-.pg{top:23%;width:9%;height:6%;border:0;border-radius:50%;background:rgba(255,253,247,.9);font:inherit;font-size:16px;color:var(--ink);cursor:pointer;z-index:4}
+.pg{top:23%;width:9%;height:6%;border:2px solid var(--gold);border-radius:50%;background:rgba(30,26,22,.88);font:inherit;font-size:16px;color:var(--gold-hi);cursor:pointer;z-index:4}
 .tank{left:25%;right:25%;top:41.5%;height:16%}
 .pet{position:absolute;left:50%;bottom:2%;width:42%;transform:translateX(-50%);cursor:pointer}
 .pet>svg{width:100%;height:auto;overflow:visible;display:block}
 .aura{position:absolute;left:50%;bottom:6%;width:50%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;pointer-events:none;opacity:.55;filter:blur(6px)}
 .petname{left:25%;right:25%;top:58.4%;text-align:center;font-size:13px;z-index:3}
-.petname span{background:rgba(255,253,247,.92);border-radius:10px;padding:1px 8px}
-.sw{top:47%;width:9%;aspect-ratio:1;border:0;border-radius:50%;background:rgba(255,253,247,.92);font:inherit;font-size:16px;color:var(--ink);cursor:pointer;z-index:4;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.petname span{background:rgba(30,26,22,.88);color:var(--ink);border:1px solid var(--gold);border-radius:10px;padding:1px 8px}
+.sw{top:47%;width:9%;aspect-ratio:1;border:2px solid var(--gold);border-radius:50%;background:rgba(30,26,22,.88);font:inherit;font-size:16px;color:var(--gold-hi);cursor:pointer;z-index:4;box-shadow:0 2px 0 rgba(0,0,0,.12)}
 .jump{animation:jump .55s ease}
 @keyframes jump{30%{transform:translate(-50%,-38%) scale(1.05,.95)}60%{transform:translate(-50%,0) scale(1.1,.88)}}
 .dance{animation:dance .7s ease-in-out infinite}
 @keyframes dance{25%{transform:translateX(-62%) rotate(-10deg)}75%{transform:translateX(-38%) rotate(10deg)}}
 .spin{animation:spin .9s ease}
 @keyframes spin{to{transform:translateX(-50%) rotate(360deg)}}
-.bubble{position:absolute;background:#fff;border:2px solid var(--line);border-radius:14px;padding:2px 10px;font-size:14px;white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none;animation:pop 1.8s ease forwards;z-index:7}
+.bubble{position:absolute;background:var(--parch);color:#3A2A1A;border:2px solid var(--gold);border-radius:14px;padding:2px 10px;font-size:14px;white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none;animation:pop 1.8s ease forwards;z-index:7}
 @keyframes pop{0%{opacity:0;margin-top:6px}15%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-14px}}
 .fx{position:absolute;pointer-events:none;font-size:20px;animation:float 1.8s ease-out forwards;z-index:6}
 @keyframes float{to{transform:translate(var(--dx),-70px) rotate(20deg);opacity:0}}
 .food{position:absolute;width:12px;height:12px;border-radius:50%;left:50%;top:-6%;animation:drop .7s ease-in forwards;z-index:4}
 @keyframes drop{to{top:72%}}
 .bag{left:4%;top:63%;width:19%;height:13%;cursor:pointer}
-.hint{left:5%;right:5%;bottom:14.6%;text-align:center;font-size:13px;color:#7a6548;z-index:5;min-height:20px}
+.hint{left:5%;right:5%;bottom:14.6%;text-align:center;font-size:13px;color:#5a4128;z-index:5;min-height:20px}
 .dock{left:3%;right:3%;bottom:2.2%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;z-index:5}
-.btn{border:0;border-radius:18px;padding:8px 2px 6px;font:inherit;font-size:15px;color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.16);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px}
+.btn{border:2px solid var(--gold);border-radius:14px;padding:8px 2px 6px;font:inherit;font-size:15px;color:#F6E7B4;background:var(--green);cursor:pointer;box-shadow:0 0 0 2px var(--dark),0 4px 0 2px #120F0C;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px}
 .btn svg{width:26px;height:26px}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.16)}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 2px var(--dark),0 1px 0 2px #120F0C}
 button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outline-offset:2px}
-.b1{background:var(--leaf)}.b2{background:var(--sky)}.b3{background:var(--coral)}.b4{background:#b58ae0}
-.b4.on{background:#8d5fc4;box-shadow:0 0 0 4px #ffe27a}
-.empty{left:8%;right:8%;top:44%;background:rgba(255,253,247,.95);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center;z-index:6}
-.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:22px 22px 0 0;border-top:3px solid var(--line);padding:14px 16px 18px;transform:translateY(105%);transition:transform .3s ease;z-index:8;max-height:80%;overflow-y:auto;box-shadow:0 -8px 20px rgba(80,60,20,.18)}
+.btn svg{stroke:var(--gold-hi)}
+.b4.on{background:var(--gold);color:#2b1d12}.b4.on svg{stroke:#2b1d12}
+.empty{left:8%;right:8%;top:44%;background:rgba(30,26,22,.94);border:3px double var(--gold);border-radius:16px;padding:14px;text-align:center;z-index:6}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:22px 22px 0 0;border-top:4px double var(--gold);padding:14px 16px 18px;transform:translateY(105%);transition:transform .3s ease;z-index:8;max-height:80%;overflow-y:auto;box-shadow:0 -8px 20px rgba(80,60,20,.18)}
 .sheet.open{transform:none}
 .sheet h3{margin:0 0 6px;font-size:20px;font-weight:400;display:flex;justify-content:space-between;align-items:center}
-.x{border:0;background:#f1e3c4;border-radius:50%;width:40px;height:40px;font:inherit;font-size:18px;cursor:pointer;color:var(--ink);flex:none}
-.sub{font-size:14px;color:#8a7458;margin:0 0 10px}
+.x{border:2px solid var(--gold);background:var(--dark);border-radius:50%;width:40px;height:40px;font:inherit;font-size:18px;cursor:pointer;color:var(--ink);flex:none}
+.sub{font-size:14px;color:var(--ink2);margin:0 0 10px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.chip{border:2px solid #e8d9b5;background:#fff;border-radius:12px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);min-height:40px}
-.chip.sel{border-color:var(--leaf);background:#e8f7ea}
+.chip{border:2px solid var(--line);background:#342a1e;border-radius:12px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);min-height:40px}
+.chip.sel{border-color:var(--gold);background:var(--green)}
 .chip[disabled]{opacity:.45;cursor:default}
 .slots{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0 12px}
-.slot{width:64px;height:64px;border-radius:16px;border:2px dashed #d9c393;display:grid;place-items:center;font-size:13px;text-align:center;background:#fffaf0}
-.go{width:100%;border:0;border-radius:16px;background:var(--sun);color:var(--ink);font:inherit;font-size:17px;padding:10px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #d49b1f}
-.go[disabled]{opacity:.5;cursor:default}
+.slot{width:64px;height:64px;border-radius:50%;border:3px dashed var(--gold);display:grid;place-items:center;font-size:13px;text-align:center;background:#342a1e;color:var(--ink)}
+.go{width:100%;border:2px solid var(--gold);border-radius:12px;background:var(--green);color:#F6E7B4;font:inherit;font-size:17px;padding:10px;min-height:48px;cursor:pointer}
+.go[disabled]{background:#3a3126;border-color:var(--line);color:#8d7a52;cursor:default}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.cell{border-radius:12px;padding:6px 2px;text-align:center;font-size:13px;background:#f4eee0;color:#b4a68a}
+.cell{border-radius:10px;padding:6px 2px;text-align:center;font-size:13px;background:#342a1e;color:#7d6a4c;border:1px solid var(--line)}
 .cell.got{color:#3a2a1e}
 .row{display:flex;gap:8px;align-items:center;margin:4px 0;flex-wrap:wrap}
-.dots{display:flex;gap:4px}.dots i{width:14px;height:14px;border-radius:50%;background:#eadfc6}.dots i.on{background:var(--leaf)}
-.note{font-size:12px;color:#9a8566;margin-top:10px}
+.dots{display:flex;gap:4px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--gold)}.dots i.on{background:var(--gold)}
+.note{font-size:12px;color:var(--ink2);margin-top:10px}
 .dev{left:2.5%;top:7%;z-index:6;display:flex;gap:4px}
-.dev button{font:inherit;font-size:12px;border:1px solid #c9a;border-radius:8px;background:#fff;padding:2px 6px}
+.dev button{font:inherit;font-size:12px;border:1px solid var(--gold);border-radius:8px;background:var(--dark);color:var(--ink);padding:2px 6px;min-height:30px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -97,10 +97,10 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
   <div class="abs bag" id="bag" role="button" tabindex="0" aria-label="飼料袋"></div>
   <div class="abs hint" id="hint"></div>
   <div class="abs dock">
-    <button class="btn b1" id="bHarvest"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 21V10M12 10c-4 0-6-3-6-6 4 0 6 2 6 6zM12 13c3 0 5-2 5-5-3 0-5 2-5 5"/></svg>採收</button>
-    <button class="btn b2" id="bRefine"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/></svg>提煉</button>
-    <button class="btn b3" id="bFeed"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 12h16a8 8 0 0 1-16 0zM8 8l1-3M12 8V4M16 8l-1-3"/></svg>餵食</button>
-    <button class="btn b4" id="bPlay"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="13" rx="9" ry="6"/><path d="M12 7V3M8 12h.01M12 12h.01M16 12h.01"/></svg>吹陶笛</button>
+    <button class="btn b1" id="bHarvest"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 21V10M12 10c-4 0-6-3-6-6 4 0 6 2 6 6zM12 13c3 0 5-2 5-5-3 0-5 2-5 5"/></svg>採收</button>
+    <button class="btn b2" id="bRefine"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/></svg>提煉</button>
+    <button class="btn b3" id="bFeed"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 12h16a8 8 0 0 1-16 0zM8 8l1-3M12 8V4M16 8l-1-3"/></svg>餵食</button>
+    <button class="btn b4" id="bPlay"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="13" rx="9" ry="6"/><path d="M12 7V3M8 12h.01M12 12h.01M16 12h.01"/></svg>吹陶笛</button>
   </div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 </div>
@@ -230,7 +230,7 @@ function refine(){
   open(`<h3>配方簿<button class="x" aria-label="關閉">✕</button></h3><p class="sub">放 1～2 種收成，提煉成飼料。飼料的系會決定動物的樣子。</p>
   <div class="chips">${isles().map(n=>`<button class="chip ${pick.includes(n)?'sel':''}" data-n="${n}" ${(L.h[n]|0)>0?'':'disabled'}>${ISL[n-1].plant} ×${L.h[n]|0}</button>`).join('')}</div>
   ${own.length?'':'<p class="sub">還沒有收成。植物盛開後按「採收」。</p>'}
-  <div class="slots"><div class="slot" style="${pick[0]?`background:${colOf(pick[0])};border-style:solid`:''}">${pick[0]?SYSN[pick[0]-1]:'收成'}</div>＋<div class="slot" style="${pick[1]?`background:${colOf(pick[1])};border-style:solid`:''}">${pick[1]?SYSN[pick[1]-1]:'可空'}</div>→<div class="slot">飼料</div></div>
+  <div class="slots"><div class="slot" style="${pick[0]?`background:${colOf(pick[0])};color:#2b1d12;border-style:solid`:''}">${pick[0]?SYSN[pick[0]-1]:'收成'}</div>＋<div class="slot" style="${pick[1]?`background:${colOf(pick[1])};color:#2b1d12;border-style:solid`:''}">${pick[1]?SYSN[pick[1]-1]:'可空'}</div>→<div class="slot">飼料</div></div>
   <button class="go" id="mk" ${pick.length?'':'disabled'}>提煉</button>
   <h3 style="margin-top:16px;font-size:17px">已發現的系 ${L.found.filter(x=>!x.includes('+')).length}／12</h3>
   <div class="grid">${SYSN.map((s,i)=>{const got=L.found.includes(String(i+1));return `<div class="cell ${got?'got':''}" style="${got?`background:${colOf(i+1)}`:''}">${got?s:'？'}</div>`}).join('')}</div>

@@ -145,6 +145,24 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
 .tbadge{position:absolute;right:-4%;top:-14%;min-width:34px;height:34px;padding:2px 6px;border-radius:17px;background:var(--parch);border:2px solid var(--gold);color:#3A2A1A;font-size:11px;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:bob 2s ease-in-out infinite;z-index:3}
 .tbadge img{width:26px;height:26px;object-fit:contain}.tbadge[hidden]{display:none}
 .made{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 12px}.made img{width:88px;height:88px;object-fit:contain}
+/* 培養瓶架（取代架上植物＋生態箱） */
+#dishes{position:absolute;left:5%;right:5%;top:17.5%;height:47%;background:url(assets/biolab/rack.svg) center/100% 100% no-repeat;z-index:2;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.jar{position:absolute;width:25%;transform:translateX(-50%);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;border:2px solid rgba(216,239,230,.6);background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 18%,rgba(255,255,255,.02) 78%,rgba(255,255,255,.18)),radial-gradient(circle at 50% 70%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%)}
+.jar::before{content:"";position:absolute;left:18%;right:18%;top:-7px;height:9px;border-radius:3px;background:linear-gradient(#f0c867,#7a5a1c);border:1px solid #5a4012}
+.jar::after{content:"";position:absolute;left:10%;top:12%;width:7%;height:55%;border-radius:4px;background:rgba(255,255,255,.3);pointer-events:none}
+.jar.pj{top:9%;height:37%;border-radius:46% 46% 10px 10px/32% 32% 10px 10px}
+.jar.aj{top:57.5%;height:36%;border-radius:22px 22px 14px 14px;background-color:rgba(111,208,176,.08)}
+.jar>img,.jar>svg{position:relative;max-width:86%;max-height:84%;object-fit:contain;margin-bottom:6%;z-index:1}
+.jar.aj>img,.jar.aj>svg{animation:float2 3.4s ease-in-out infinite}
+@keyframes float2{50%{transform:translateY(-4%)}}
+.jar .tag{position:absolute;bottom:-17%;font-size:11px;background:rgba(30,26,22,.92);color:var(--ink);border:1px solid var(--gold);border-radius:8px;padding:0 6px;white-space:nowrap;z-index:2}
+.jar.aj .tag{bottom:-15%}
+.jar.ready{animation:glow 1.6s ease-in-out infinite}
+.jar:focus-visible,.jar:hover{box-shadow:0 0 0 3px rgba(240,200,103,.7)}
+.jar .tbadge{right:-14%;top:-12%}
+.jar.empty{cursor:default;opacity:.45}
+#tankBtn,#roomname{display:none}
+.pg{top:38%!important;z-index:3}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -156,8 +174,8 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
     <span class="pill">收成 <b id="hv">0</b>・飼料 <b id="fv">0</b></span>
   </div>
   <div id="dishes"></div>
-  <button class="abs pg" id="pgL" style="left:9%" aria-label="前一頁培養皿" hidden>◀</button>
-  <button class="abs pg" id="pgR" style="left:57.5%" aria-label="下一頁培養皿" hidden>▶</button>
+  <button class="abs pg" id="pgL" style="left:0.5%" aria-label="前一頁培養皿" hidden>◀</button>
+  <button class="abs pg" id="pgR" style="left:90.5%" aria-label="下一頁培養皿" hidden>▶</button>
   <div class="abs tank tankbtn" id="tankBtn" role="button" tabindex="0" aria-label="打開生態箱"><div class="mini" id="mini"></div><div class="tbadge" id="tbadge" hidden></div></div>
   <div class="abs petname" id="roomname"></div>
   <div class="abs bag" id="bag" role="button" tabindex="0" aria-label="飼料袋"></div>
@@ -165,7 +183,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
   <div class="abs dock dock3">
     <button class="btn" id="bHarvest"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 21V10M12 10c-4 0-6-3-6-6 4 0 6 2 6 6zM12 13c3 0 5-2 5-5-3 0-5 2-5 5"/></svg>植物</button>
     <button class="btn" id="bRefine"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/></svg>配方簿</button>
-    <button class="btn" id="bTank"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="12" rx="1.5"/><path d="M3 15h18M7 7V5h10v2"/></svg>生態箱</button>
+    <button class="btn" id="bTank"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="12" rx="1.5"/><path d="M3 15h18M7 7V5h10v2"/></svg>動物</button>
   </div>
   <div class="cu pcu" id="pcu" hidden>
     <div class="abs hud">
@@ -297,9 +315,13 @@ function petSVG(n,st){
 /* ===== 畫面 ===== */
 let page=0;
 function drawDishes(){
-  const xs=[22.8,35.7,48.7],list=isles().slice(page*3,page*3+3);
-  $('dishes').innerHTML=list.map((n,i)=>{const st=stageOf(grow('p'+n));
-    return `<div class="abs dish ${st===5?'ready':''}" data-n="${n}" style="left:${xs[i]}%" role="button" tabindex="0" aria-label="${ISL[n-1].plant}，${STN[st-1]}">${plantSVG(n,st)}<span class="tag">${ISL[n-1].plant}</span></div>`}).join('');
+  const xs=[18,50,82],list=isles().slice(page*3,page*3+3);
+  const hw=k=>wantOf(k);
+  $('dishes').innerHTML=xs.map((x,i)=>{const n=list[i];
+    if(!n)return `<div class="jar pj empty" style="left:${x}%;--c:#888"></div><div class="jar aj empty" style="left:${x}%;--c:#888"></div>`;
+    const ps=stageOf(grow('p'+n)),as=stageOf(grow('a'+n)),w=hw(n);
+    return `<div class="jar pj ${ps===5?'ready':''}" data-n="${n}" data-k="p" style="left:${x}%;--c:${colOf(n)}" role="button" tabindex="0" aria-label="${ISL[n-1].plant}，${STN[ps-1]}">${plantSVG(n,ps)}<span class="tag">${ISL[n-1].plant}</span></div>`+
+      `<div class="jar aj" data-n="${n}" data-k="a" style="left:${x}%;--c:${colOf(n)}" role="button" tabindex="0" aria-label="${ISL[n-1].animal}">${petSVG(n,as)}<span class="tag">${as===5?ISL[n-1].animal:ISL[n-1].animal+'的蛋'}</span>${w?`<div class="tbadge">${w==='food'?foodImg(n):w==='pet'?'摸摸':'♪'}</div>`:''}</div>`;}).join('');
   $('pgL').hidden=page<=0;$('pgR').hidden=(page+1)*3>=OPEN;
 }
 const pet=$('pet');
@@ -374,8 +396,9 @@ function drawPlant(){const n=pcur,g=grow('p'+n),st=stageOf(g);
   $('phint').textContent=`來自第 ${n} 島「${ISL[n-1].isle}」`;}
 function openPlant(n){if(!OPEN)return;pcur=n||pcur;$('pcu').hidden=false;drawPlant();sfx('tap');setTimeout(()=>$('pBack').focus(),50);}
 function closePlant(){close();$('pcu').hidden=true;draw();}
-$('dishes').onclick=e=>{const d=e.target.closest('.dish');if(d)openPlant(+d.dataset.n);};
-$('dishes').onkeydown=e=>{const d=e.target.closest('.dish');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPlant(+d.dataset.n);}};
+function jarOpen(d){const n=+d.dataset.n;if(d.dataset.k==='p')openPlant(n);else{L.cur=n;save();openCU();}}
+$('dishes').onclick=e=>{const d=e.target.closest('.jar[data-n]');if(d)jarOpen(d);};
+$('dishes').onkeydown=e=>{const d=e.target.closest('.jar[data-n]');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();jarOpen(d);}};
 $('pBack').onclick=closePlant;
 $('pswL').onclick=()=>{pcur=pcur<=1?OPEN:pcur-1;drawPlant();};
 $('pswR').onclick=()=>{pcur=pcur>=OPEN?1:pcur+1;drawPlant();};
@@ -384,7 +407,7 @@ plant.onclick=touchPlant;$('pTouch').onclick=touchPlant;
 $('pHarvest').onclick=()=>{if(stageOf(grow('p'+pcur))===5)harvest(pcur);};
 $('pRefine').onclick=()=>refine();
 function harvest(n){L.base['p'+n]=succ()-STEP[1];L.h[n]=(L.h[n]|0)+1;save();draw();sfx('ok');
-  const el=!$('pcu').hidden?(drawPlant(),plant):document.querySelector(`.dish[data-n="${n}"]`)||$('bag');burst(el,['✦','✿'],5);say(el,`收成 +1 ${ISL[n-1].plant}`);
+  const el=!$('pcu').hidden?(drawPlant(),plant):document.querySelector(`.jar.pj[data-n="${n}"]`)||$('bag');burst(el,['✦','✿'],5);say(el,`收成 +1 ${ISL[n-1].plant}`);
   if(!$('pcu').hidden){$('phint').textContent=`收成好了！按「配方簿」做成「${FOOD[n-1]}」`;$('pRefine').classList.add('nudge');}}
 $('bHarvest').onclick=()=>{const n=isles().find(n=>stageOf(grow('p'+n))===5)||1;openPlant(n);};
 /* ===== 提煉：配方簿 ===== */
@@ -427,7 +450,7 @@ function feed(f){const d=document.createElement('div');d.className='food';d.inne
 $('bFeed').onclick=feedMenu;
 /* ===== 生態箱近景 ===== */
 function openCU(){if(!OPEN)return;$('cu').hidden=false;drawPet();idleHint();sfx('tap');if(stageOf(grow('a'+L.cur))===5&&bondLv(L.cur)>=5)setTimeout(()=>{anim(pet,'love');say(pet,'你來了！我等你好久了～');},400);setTimeout(()=>$('cuBack').focus(),50);}
-function closeCU(){if(playing)stopMic();$('guess').hidden=true;close();$('cu').hidden=true;$('tankBtn').focus();}
+function closeCU(){if(playing)stopMic();$('guess').hidden=true;close();$('cu').hidden=true;draw();const j=document.querySelector(`.jar.aj[data-n="${L.cur}"]`);if(j)j.focus();}
 $('tankBtn').onclick=()=>{const hw=isles().find(k=>wantOf(k));if(hw&&!wantOf(L.cur)){L.cur=hw;save();}openCU();};$('bTank').onclick=openCU;$('cuBack').onclick=closeCU;
 $('bag').onclick=()=>{openCU();if(OPEN)feedMenu();};
 $('bPoke').onclick=poke;
@@ -550,7 +573,7 @@ if(DEV){const d=document.createElement('div');d.className='abs dev';d.innerHTML=
   $('dvP').onclick=()=>{L.dev=(L.dev|0)+1;save();draw();};
   $('dvR').onclick=()=>{OLMSave.write(LK,{});location.reload();};}
 /* ===== 沒有開過島 ===== */
-$('rhint').textContent=OPEN?'點架上的植物照顧植物，點生態箱和動物玩':'';
+$('rhint').textContent=OPEN?'上排種植物、下排孵動物，點瓶子打開':'';
 if(!OPEN){const e=document.createElement('div');e.className='abs empty';e.innerHTML='<b>研究室還空空的</b><p class="sub" style="margin:6px 0 0">集滿星星罐開第一座島，島民會送你一顆種籽和一顆寵物蛋。</p>';ph.appendChild(e);
   ['swL','swR'].forEach(k=>$(k).hidden=true);}
 idleHint();draw();

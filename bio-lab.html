@@ -102,6 +102,37 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
 .cuinfo{left:8%;right:8%;top:67.5%;text-align:center;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .cuinfo #petname span{background:rgba(30,26,22,.9);color:var(--ink);border:2px solid var(--gold);border-radius:12px;padding:2px 12px;font-size:16px}
 .cusub{font-size:13px;color:#F6E7B4;text-shadow:0 1px 3px #000}
+
+.want{position:absolute;right:4%;top:-4%;min-width:52px;height:52px;padding:4px 8px;border-radius:26px;background:var(--parch);border:2px solid var(--gold);color:#3A2A1A;display:flex;align-items:center;justify-content:center;font-size:13px;z-index:3;animation:bob 2s ease-in-out infinite;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.want::after{content:"";position:absolute;left:12px;bottom:-9px;width:10px;height:10px;border-radius:50%;background:var(--parch);border:2px solid var(--gold)}
+.want img{width:40px;height:40px;object-fit:contain}
+.want[hidden]{display:none}
+.hearts{color:#ff8f8f;letter-spacing:1px}.hearts i{font-style:normal;color:rgba(255,255,255,.3)}
+.echo{left:4%;right:4%;bottom:13.5%;background:rgba(30,26,22,.95);border:3px double var(--gold);border-radius:16px;padding:10px 12px;z-index:6;color:var(--ink)}
+.echo[hidden]{display:none}
+.erow{display:flex;justify-content:space-between;align-items:center;font-size:15px}.erow span{font-size:12px;color:var(--ink2)}
+.enotes{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.en{position:relative;width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font:22px 'Iansui',serif;color:var(--gold-hi);background:#342a1e}
+.en .hi{position:absolute;top:2px;font-style:normal;font-size:18px;line-height:1}
+.en.now{background:var(--gold);color:#2b1d12;transform:scale(1.12)}
+.en.ok{background:var(--green2);color:#F6E7B4;border-color:var(--leaf)}
+.emsg{text-align:center;font-size:15px;min-height:22px}.eheard{text-align:center;font-size:12px;color:var(--ink2);min-height:18px}
+.ebtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.ebtns button{min-height:40px;border:2px solid var(--gold);border-radius:10px;background:var(--green);color:#F6E7B4;font:inherit;font-size:13px;cursor:pointer}
+
+.gkeys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:6px 0}
+.gkeys button{position:relative;min-height:44px;border:2px solid var(--gold);border-radius:10px;background:#342a1e;color:var(--gold-hi);font:20px 'Iansui',serif;cursor:pointer;padding:0}
+.gkeys button .hi{position:absolute;left:0;right:0;top:0;font-style:normal;font-size:16px;line-height:1}
+.gkeys small{display:block;font:10px 'Noto Sans TC',sans-serif;color:var(--ink2)}
+.gkeys button.bad{background:#6b2f26}.gkeys button.good{background:var(--green2)}
+/* 植物近景 */
+.pcu{background-position:30% 21%}
+.pcu .plant{position:absolute;left:50%;bottom:2%;width:64%;height:100%;display:flex;align-items:flex-end;justify-content:center;transform:translateX(-50%);cursor:pointer}
+.pcu .plant>img,.pcu .plant>svg{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.plant.sway{animation:sway 1s ease-in-out}
+@keyframes sway{25%{transform:translateX(-50%) rotate(-6deg)}75%{transform:translateX(-50%) rotate(6deg)}}
+.plant.ready{animation:glow 1.6s ease-in-out infinite}
+.btn:disabled{opacity:.45;cursor:default}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -120,9 +151,26 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
   <div class="abs bag" id="bag" role="button" tabindex="0" aria-label="飼料袋"></div>
   <div class="abs hint" id="rhint"></div>
   <div class="abs dock dock3">
-    <button class="btn" id="bHarvest"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 21V10M12 10c-4 0-6-3-6-6 4 0 6 2 6 6zM12 13c3 0 5-2 5-5-3 0-5 2-5 5"/></svg>採收</button>
-    <button class="btn" id="bRefine"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/></svg>提煉</button>
+    <button class="btn" id="bHarvest"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 21V10M12 10c-4 0-6-3-6-6 4 0 6 2 6 6zM12 13c3 0 5-2 5-5-3 0-5 2-5 5"/></svg>植物</button>
+    <button class="btn" id="bRefine"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/></svg>配方簿</button>
     <button class="btn" id="bTank"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="12" rx="1.5"/><path d="M3 15h18M7 7V5h10v2"/></svg>生態箱</button>
+  </div>
+  <div class="cu pcu" id="pcu" hidden>
+    <div class="abs hud">
+      <button class="pill" id="pBack" style="font:inherit;font-size:14px;cursor:pointer">← 研究室</button>
+      <span class="pill">成長值 <b id="pgv">0</b></span>
+      <span class="pill">收成 <b id="phv">0</b></span>
+    </div>
+    <div class="abs stage"><div class="plant" id="plant" role="button" tabindex="0" aria-label="植物"></div></div>
+    <button class="abs sw" id="pswL" style="left:3%" aria-label="上一株">◀</button>
+    <button class="abs sw" id="pswR" style="left:85%" aria-label="下一株">▶</button>
+    <div class="abs cuinfo"><div id="plname"></div><div class="dots" id="pDots"></div><div class="cusub" id="pSub"></div></div>
+    <div class="abs hint" id="phint"></div>
+    <div class="abs dock dock3">
+      <button class="btn" id="pTouch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V3.5a1.5 1.5 0 0 1 3 0V11M14 11V5a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6 7s-5-2-6.5-4.5L3 12.5a1.5 1.5 0 0 1 2.5-1.6L8 14"/></svg>摸摸葉子</button>
+      <button class="btn" id="pHarvest"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 21V10M12 10c-4 0-6-3-6-6 4 0 6 2 6 6zM12 13c3 0 5-2 5-5-3 0-5 2-5 5"/></svg>採收</button>
+      <button class="btn" id="pRefine"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/></svg>配方簿</button>
+    </div>
   </div>
   <div class="cu" id="cu" hidden>
     <div class="abs hud">
@@ -130,14 +178,28 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
       <span class="pill" id="growP">成長值 <b id="gv">0</b></span>
       <span class="pill">飼料 <b id="fv2">0</b></span>
     </div>
-    <div class="abs stage" id="tank"><div class="aura" id="aura"></div><div class="pet" id="pet" role="button" tabindex="0" aria-label="生態箱裡的生物"></div></div>
+    <div class="abs stage" id="tank"><div class="aura" id="aura"></div><div class="want" id="want" hidden></div><div class="pet" id="pet" role="button" tabindex="0" aria-label="生態箱裡的生物"></div></div>
     <button class="abs sw" id="swL" style="left:3%" aria-label="上一隻">◀</button>
     <button class="abs sw" id="swR" style="left:85%" aria-label="下一隻">▶</button>
     <div class="abs cuinfo"><div id="petname"></div><div class="dots" id="cuDots"></div><div class="cusub" id="cuSub"></div></div>
     <div class="abs hint" id="hint"></div>
-    <div class="abs dock dock3">
+    <div class="abs echo" id="guess" hidden>
+      <div class="erow"><b>猜猜牠唱什麼</b><span>不用吹，用耳朵聽</span></div>
+      <div class="enotes" id="gNotes"></div>
+      <div class="emsg" id="gMsg"></div>
+      <div class="gkeys" id="gKeys"></div>
+      <div class="ebtns"><button id="gAgain">再聽一次</button><button id="gNext">換一題</button><button id="gEnd">結束</button></div>
+    </div>
+    <div class="abs echo" id="echo" hidden>
+      <div class="erow"><b>回聲遊戲</b><span id="eLv"></span></div>
+      <div class="enotes" id="eNotes"></div>
+      <div class="emsg" id="eMsg"></div><div class="eheard" id="eHeard"></div>
+      <div class="ebtns"><button id="eAgain">再聽一次</button><button id="eNext">換一題</button><button id="eEnd">結束</button></div>
+    </div>
+    <div class="abs dock">
       <button class="btn" id="bPoke"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V3.5a1.5 1.5 0 0 1 3 0V11M14 11V5a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6 7s-5-2-6.5-4.5L3 12.5a1.5 1.5 0 0 1 2.5-1.6L8 14"/></svg>摸摸</button>
       <button class="btn" id="bFeed"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 12h16a8 8 0 0 1-16 0zM8 8l1-3M12 8V4M16 8l-1-3"/></svg>餵食</button>
+      <button class="btn" id="bGame"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9.5a3 3 0 1 1 4 2.8c-.8.3-1 .8-1 1.7M12 17h.01"/></svg>玩遊戲</button>
       <button class="btn b4" id="bPlay"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="13" rx="9" ry="6"/><path d="M12 7V3M8 12h.01M12 12h.01M16 12h.01"/></svg>吹陶笛</button>
     </div>
   </div>
@@ -174,6 +236,8 @@ function norm(){
   if(!Array.isArray(L.found))L.found=[];
   if(typeof L.cur!=='number')L.cur=1;
   if(typeof L.dev!=='number')L.dev=0;
+  ['bond','wd'].forEach(k=>{if(!L[k]||typeof L[k]!=='object'||Array.isArray(L[k]))L[k]={};});
+  if(!L.pd||typeof L.pd!=='object')L.pd={d:'',c:{}};
 }
 norm();
 function save(){OLMSave.patch(LK,function(d){for(const k in L)d[k]=L[k];});}
@@ -238,7 +302,9 @@ function drawPet(){
   $('mini').innerHTML=petSVG(n,st);
   $('roomname').innerHTML=`<span>${st===5?ISL[n-1].animal:ISL[n-1].animal+'的蛋'}・點生態箱</span>`;
   $('cuDots').innerHTML=[1,2,3,4,5].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('');
-  $('cuSub').textContent=st===5?`最愛吃「${FOOD[n-1]}」`:`${ATN[st-1]}・再練習 ${STEP[st]-g} 次全對就會長大`;
+  const bl=bondLv(n);
+  $('cuSub').innerHTML=st===5?`親密度 <b class="hearts">${'♥'.repeat(bl)}<i>${'♥'.repeat(5-bl)}</i></b> ${BONDN[bl-1]}・最愛吃「${FOOD[n-1]}」`:`${ATN[st-1]}・再練習 ${STEP[st]-g} 次全對就會長大`;
+  drawWant();
 }
 function drawTop(){
   $('hv').textContent=Object.values(L.h).reduce((a,b)=>a+(b|0),0);$('fv').textContent=L.feed.length;$('fv2').textContent=L.feed.length;
@@ -246,19 +312,34 @@ function drawTop(){
 function draw(){drawDishes();drawPet();drawTop();}
 /* ===== 小動畫 ===== */
 function at(el){const r=el.getBoundingClientRect(),p=ph.getBoundingClientRect();return{x:r.left-p.left+r.width/2,y:r.top-p.top};}
-function say(el,t){const q=at(el),b=document.createElement('div');b.className='bubble';b.textContent=t;b.style.left=Math.max(70,Math.min(ph.clientWidth-70,q.x))+'px';b.style.top=q.y-4+'px';ph.appendChild(b);setTimeout(()=>b.remove(),1900);}
+let sayT=0;
+function say(el,t){const now=performance.now(),w=Math.max(0,sayT-now);sayT=Math.max(now,sayT)+1700;if(w>0){setTimeout(()=>say0(el,t),w);return;}say0(el,t);}
+function say0(el,t){const q=at(el),b=document.createElement('div');b.className='bubble';b.textContent=t;b.style.left=Math.max(70,Math.min(ph.clientWidth-70,q.x))+'px';b.style.top=q.y-4+'px';ph.appendChild(b);setTimeout(()=>b.remove(),1900);}
 function burst(el,chars,k){const q=at(el);for(let i=0;i<k;i++){const f=document.createElement('span');f.className='fx';f.textContent=chars[i%chars.length];f.style.left=q.x-10+(Math.random()*40-20)+'px';f.style.top=q.y+20+'px';f.style.setProperty('--dx',(Math.random()*60-30)+'px');f.style.animationDelay=i*.12+'s';f.style.color=['#ff7f73','#5db8de','#b58ae0','#f2b81f'][i%4];ph.appendChild(f);setTimeout(()=>f.remove(),2400);}}
 function anim(el,c){el.classList.remove('jump','spin','love');void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),c==='love'?1450:950);}
 function sfx(k){try{if(window.SFX&&SFX[k])SFX[k]();}catch(e){}}
 function hint(t){$('hint').textContent=t;}
 /* ===== 互動：點牠 ===== */
 const POKE=['啾！','好癢～','再一下！','你今天練習了嗎？','咕嚕咕嚕'],EGG=['（蛋輕輕晃了一下）','（裡面好像在動）','叩叩！'];let pk=0;
-function poke(){if(!OPEN||playing)return;const st=stageOf(grow('a'+L.cur));anim(pet,'jump');
+function poke(){if(!OPEN||playing)return;const st=stageOf(grow('a'+L.cur));anim(pet,st===5&&bondLv(L.cur)>=2&&pk%3===2?'spin':'jump');
   if(st===5){say(pet,POKE[pk++%POKE.length]);burst(pet,['♥'],2);}
   else say(pet,EGG[pk++%EGG.length]+`　再練習 ${STEP[st]-grow('a'+L.cur)} 次全對就會長大`);}
-pet.onclick=poke;
-$('swL').onclick=()=>{L.cur=L.cur<=1?OPEN:L.cur-1;save();drawPet();};
-$('swR').onclick=()=>{L.cur=L.cur>=OPEN?1:L.cur+1;save();drawPet();};
+/* 撫摸：在牠身上來回滑動；短按＝點一下 */
+let sx=0,sy=0,dist=0,down=false,strokeT=0;
+pet.addEventListener('pointerdown',e=>{down=true;sx=e.clientX;sy=e.clientY;dist=0;try{pet.setPointerCapture(e.pointerId);}catch(_){}});
+pet.addEventListener('pointermove',e=>{if(!down)return;dist+=Math.hypot(e.clientX-sx,e.clientY-sy);sx=e.clientX;sy=e.clientY;
+  if(dist>40&&performance.now()-strokeT>500){strokeT=performance.now();burst(pet,['♥'],1);}
+  if(dist>260){down=false;stroked();}});
+pet.addEventListener('pointerup',()=>{if(down&&dist<12)poke();down=false;});
+pet.addEventListener('pointercancel',()=>{down=false;});
+pet.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();poke();}});
+function stroked(){const n=L.cur;if(stageOf(grow('a'+n))<5){say(pet,'（蛋暖暖的，好像很舒服）');return;}
+  anim(pet,'jump');burst(pet,['♥','♥','✦'],5);
+  const d=today();if(L.pd.d!==d)L.pd={d:d,c:{}};const c=L.pd.c[n]|0;
+  if(c<3){L.pd.c[n]=c+1;addBond(n,1,'好舒服～');}else say(pet,'好舒服～（今天已經摸夠囉，明天再來）');
+  fulfil(n,'pet');save();}
+$('swL').onclick=()=>{if(playing)stopMic();$('guess').hidden=true;L.cur=L.cur<=1?OPEN:L.cur-1;save();drawPet();};
+$('swR').onclick=()=>{if(playing)stopMic();$('guess').hidden=true;L.cur=L.cur>=OPEN?1:L.cur+1;save();drawPet();};
 $('pgL').onclick=()=>{page=Math.max(0,page-1);drawDishes();};
 $('pgR').onclick=()=>{page++;drawDishes();};
 /* ===== 面板 ===== */
@@ -266,17 +347,31 @@ let lastFocus=null;
 function close(){sheet.classList.remove('open');if(lastFocus)try{lastFocus.focus();}catch(e){}}
 function open(h){lastFocus=document.activeElement;sheet.innerHTML=h;sheet.classList.add('open');sheet.querySelector('.x').onclick=close;sheet.querySelector('.x').focus();}
 /* ===== 植物：詳情、採收 ===== */
-$('dishes').onclick=e=>{const d=e.target.closest('.dish');if(!d)return;const n=+d.dataset.n,g=grow('p'+n),st=stageOf(g);
-  open(`<h3>${ISL[n-1].plant}<button class="x" aria-label="關閉">✕</button></h3><p class="sub">${SYSN[n-1]}系・來自第 ${n} 島「${ISL[n-1].isle}」</p>
-  <div class="row">階段 <div class="dots">${[1,2,3,4,5].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('')}</div> ${STN[st-1]}</div>
-  <p class="sub">${st===5?'盛開了！採收後會回到「發芽」再長一次。':`成長值 ${g}，再練習 ${STEP[st]-g} 次全對，就會長到「${STN[st]}」。`}</p>
-  ${st===5?'<button class="go" id="hvBtn">採收</button>':''}`);
-  const b=$('hvBtn');if(b)b.onclick=()=>{close();harvest(n);};};
+/* ===== 植物近景（和生態箱分開：點架上的植物進來） ===== */
+let pcur=1;const plant=$('plant');
+const PLINE=['（葉子輕輕晃了晃）','（飄出淡淡的香味）','（好像長高了一點點）','（葉子朝你這邊轉過來）'];let pl=0;
+function drawPlant(){const n=pcur,g=grow('p'+n),st=stageOf(g);
+  plant.innerHTML=plantSVG(n,st);plant.classList.toggle('ready',st===5);
+  $('plname').innerHTML=`<span>${ISL[n-1].plant}・${SYSN[n-1]}系</span>`;
+  $('pDots').innerHTML=[1,2,3,4,5].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('');
+  $('pSub').textContent=st===5?`盛開了！採收後可提煉成「${FOOD[n-1]}」`:`${STN[st-1]}・再練習 ${STEP[st]-g} 次全對就會長大`;
+  $('pgv').textContent=st===5?'盛開':g+' / '+STEP[4];$('phv').textContent=L.h[n]|0;
+  $('pHarvest').disabled=st<5;$('pswL').hidden=$('pswR').hidden=OPEN<2;
+  $('phint').textContent=`來自第 ${n} 島「${ISL[n-1].isle}」`;}
+function openPlant(n){if(!OPEN)return;pcur=n||pcur;$('pcu').hidden=false;drawPlant();sfx('tap');setTimeout(()=>$('pBack').focus(),50);}
+function closePlant(){close();$('pcu').hidden=true;draw();}
+$('dishes').onclick=e=>{const d=e.target.closest('.dish');if(d)openPlant(+d.dataset.n);};
+$('dishes').onkeydown=e=>{const d=e.target.closest('.dish');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPlant(+d.dataset.n);}};
+$('pBack').onclick=closePlant;
+$('pswL').onclick=()=>{pcur=pcur<=1?OPEN:pcur-1;drawPlant();};
+$('pswR').onclick=()=>{pcur=pcur>=OPEN?1:pcur+1;drawPlant();};
+function touchPlant(){plant.classList.remove('sway');void plant.offsetWidth;plant.classList.add('sway');say(plant,PLINE[pl++%PLINE.length]);burst(plant,['✿','✦'],2);}
+plant.onclick=touchPlant;$('pTouch').onclick=touchPlant;
+$('pHarvest').onclick=()=>{if(stageOf(grow('p'+pcur))===5)harvest(pcur);};
+$('pRefine').onclick=()=>refine();
 function harvest(n){L.base['p'+n]=succ()-STEP[1];L.h[n]=(L.h[n]|0)+1;save();draw();sfx('ok');
-  const el=document.querySelector(`.dish[data-n="${n}"]`)||$('bag');burst(el,['✦','✿'],5);say(el,`收成 +1 ${ISL[n-1].plant}`);}
-$('bHarvest').onclick=()=>{const n=isles().find(n=>stageOf(grow('p'+n))===5);
-  if(!n){$('rhint').textContent='還沒有盛開的植物，多練習就會長大';return;}
-  page=Math.floor((n-1)/3);drawDishes();harvest(n);};
+  const el=!$('pcu').hidden?(drawPlant(),plant):document.querySelector(`.dish[data-n="${n}"]`)||$('bag');burst(el,['✦','✿'],5);say(el,`收成 +1 ${ISL[n-1].plant}`);}
+$('bHarvest').onclick=()=>{const n=isles().find(n=>stageOf(grow('p'+n))===5)||1;openPlant(n);};
 /* ===== 提煉：配方簿 ===== */
 let pick=[];
 function refine(){
@@ -292,7 +387,7 @@ function refine(){
   <p class="note">系的效果目前只改變外觀（光暈顏色）；單系或雙系、相剋加成都還在討論。</p>`);
   sheet.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const n=+c.dataset.n;pick=pick.includes(n)?pick.filter(x=>x!==n):pick.length<2?[...pick,n]:pick;refine();});
   $('mk').onclick=()=>{if(pick.some(n=>(L.h[n]|0)<1))return;pick.forEach(n=>L.h[n]--);const s=pick.slice().sort((a,b)=>a-b);L.feed.push(s);pick=[];save();drawTop();close();sfx('ok');
-    say($('bag'),`做好了：${fname(s)}`);burst($('bag'),['✦'],3);};
+    const el=$('pcu').hidden?$('bag'):(drawPlant(),plant);say(el,`做好了：${fname(s)}`);burst(el,['✦'],3);};
 }
 $('bRefine').onclick=refine;
 /* ===== 餵食 ===== */
@@ -304,13 +399,13 @@ function feedMenu(){
   sheet.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const f=L.feed.splice(+c.dataset.i,1)[0];close();feed(f);});
 }
 function feed(f){const d=document.createElement('div');d.className='food';d.innerHTML=foodImg(f[0]);$('tank').appendChild(d);const fav=f.includes(L.cur),me=L.cur;
-  setTimeout(()=>{d.remove();anim(pet,fav?'love':'jump');say(pet,fav?LOVE[me-1]:'好好吃！');sfx('ok');
+  setTimeout(()=>{d.remove();anim(pet,fav?'love':'jump');say(pet,fav?LOVE[me-1]:'好好吃！');if(fav){addBond(me,1);fulfil(me,'food');}sfx('ok');
     L.sys[L.cur]=f.slice();f.forEach(n=>{if(!L.found.includes(String(n)))L.found.push(String(n));});if(f.length===2){const k=f.join('+');if(!L.found.includes(k))L.found.push(k);}
     save();drawPet();drawTop();burst(pet,['✦','♥'],4);if(!fav||f.length>1)setTimeout(()=>say(pet,`變成${f.map(n=>SYSN[n-1]).join('＋')}系了！`),1900);},700);}
 $('bFeed').onclick=feedMenu;
 /* ===== 生態箱近景 ===== */
-function openCU(){if(!OPEN)return;$('cu').hidden=false;drawPet();idleHint();sfx('tap');setTimeout(()=>$('cuBack').focus(),50);}
-function closeCU(){if(playing)stopMic();close();$('cu').hidden=true;$('tankBtn').focus();}
+function openCU(){if(!OPEN)return;$('cu').hidden=false;drawPet();idleHint();sfx('tap');if(stageOf(grow('a'+L.cur))===5&&bondLv(L.cur)>=5)setTimeout(()=>{anim(pet,'love');say(pet,'你來了！我等你好久了～');},400);setTimeout(()=>$('cuBack').focus(),50);}
+function closeCU(){if(playing)stopMic();$('guess').hidden=true;close();$('cu').hidden=true;$('tankBtn').focus();}
 $('tankBtn').onclick=openCU;$('bTank').onclick=openCU;$('cuBack').onclick=closeCU;
 $('bag').onclick=()=>{openCU();if(OPEN)feedMenu();};
 $('bPoke').onclick=poke;
@@ -320,30 +415,110 @@ function detect(buf,sr){const n=buf.length,minLag=Math.max(2,Math.floor(sr/3500)
   const pk=[];let neg=false,cm=-1,ci=-1;for(let l=minLag;l<=maxLag;l++){const v=f[l];if(v<=0){if(ci>=0){pk.push(ci);ci=-1;cm=-1;}neg=true;continue;}if(!neg)continue;if(v>cm){cm=v;ci=l;}}
   if(ci>=0)pk.push(ci);if(!pk.length)return null;let hi=-1;pk.forEach(p=>{if(f[p]>hi)hi=f[p];});let ch=-1;for(const p of pk){if(f[p]>=.9*hi){ch=p;break;}}
   if(ch<=minLag||ch>=maxLag)return null;const a=f[ch-1],b=f[ch],c=f[ch+1],den=a-2*b+c,lag=ch+(den!==0?(a-c)/(2*den):0);return{freq:sr/lag,clarity:f[ch]};}
-let playing=false,ctx=null,stream=null,an=null,buf=null,raf=0,hist=[],voiced=0,quiet=0,last=0,dancing=false;
+let playing=false,mode='free',ctx=null,stream=null,an=null,buf=null,raf=0,hist=[],voiced=0,quiet=0,last=0,dancing=false;
 const bp=$('bPlay');
-function idleHint(){hint(OPEN?'摸摸牠、餵牠最愛的食物，或吹陶笛給牠聽':'');}
-async function startMic(){
-  if(!window.isSecureContext||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){hint('這個瀏覽器不能收音，請用 Safari 或 Chrome 開（不要在 LINE 裡開）');return;}
+function idleHint(){hint(OPEN?'在牠身上滑一滑可以摸摸牠；吹陶笛吹什麼都可以':'');}
+async function startMic(m){
+  mode=m||'free';
+  if(!window.isSecureContext||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){hint('這個瀏覽器不能收音，請用 Safari 或 Chrome 開（不要在 LINE 裡開）');return false;}
   try{ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')await ctx.resume();
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     if(ctx.state==='suspended')await ctx.resume();
     const src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(an.fftSize);
-    playing=true;bp.classList.add('on');hist=[];voiced=0;quiet=0;last=performance.now();hint('在聽了…吹一段給牠聽吧');loop();
-  }catch(e){hint('沒有拿到麥克風權限，請在瀏覽器設定允許麥克風');stopMic();}
+    playing=true;bp.classList.add('on');hist=[];voiced=0;quiet=0;last=performance.now();if(mode==='free')hint('在聽了…吹一段給牠聽吧');loop();return true;
+  }catch(e){hint('沒有拿到麥克風權限，請在瀏覽器設定允許麥克風');stopMic();return false;}
 }
-function stopMic(){playing=false;bp.classList.remove('on');cancelAnimationFrame(raf);try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}try{ctx&&ctx.close();}catch(e){}stream=ctx=null;setDance(false);idleHint();}
+function stopMic(){playing=false;bp.classList.remove('on');cancelAnimationFrame(raf);try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}try{ctx&&ctx.close();}catch(e){}stream=ctx=null;setDance(false);idleHint();$('echo').hidden=true;}
 function setDance(on){if(on===dancing)return;dancing=on;pet.classList.toggle('dance',on);}
 let noteT=0;
-function loop(){if(!playing)return;raf=requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
-  an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length);let ok=false;
-  if(rms>=.012){const r=detect(buf,ctx.sampleRate);if(r&&r.clarity>=.85&&r.freq>=180&&r.freq<=3500){hist.push(r.freq);if(hist.length>5)hist.shift();ok=hist.length>=3;}}
-  else hist=[];
-  if(ok){voiced+=dt;quiet=0;setDance(true);noteT+=dt;if(noteT>.6){noteT=0;burst(pet,['♪','♫'],1);}}
-  else{quiet+=dt;if(quiet>.6)setDance(false);}
-  if(voiced>=3){voiced=0;setDance(false);anim(pet,'spin');sfx('ok');const st=stageOf(grow('a'+L.cur));say(pet,st===5?'好好聽！再吹一首～':'（蛋跟著音樂搖了搖）');burst(pet,['♥','✦'],4);}
+/* ===== 親密度（每隻動物各自累計；只解鎖動作與回聲遊戲難度，不給星星糖、金幣） ===== */
+const BOND=[0,5,12,22,35],BONDN=['剛認識','熟悉','好朋友','夥伴','知己'];
+const TRICK=['','解鎖新動作：轉圈圈','解鎖新動作：跳舞','解鎖：你自由吹奏時牠會跟著哼','解鎖：牠會主動跟你打招呼'];
+const bondLv=n=>{const b=L.bond[n]|0;let v=1;for(let i=0;i<5;i++)if(b>=BOND[i])v=i+1;return v;};
+function addBond(n,k,msg){const lv=bondLv(n);L.bond[n]=(L.bond[n]|0)+k;const lv2=bondLv(n);save();
+  if(lv2>lv)setTimeout(()=>{say(pet,`親密度升到「${BONDN[lv2-1]}」！${TRICK[lv2-1]}`);burst(pet,['✦','♥','✦'],6);sfx('ok');},msg?1200:300);
+  else if(msg)say(pet,msg);drawPet();}
+function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+/* ===== 牠想要什麼：每 3 小時換一次（想吃最愛的食物／想被摸摸／想聽歌），做到了親密度 +2 ===== */
+const WANTS=['food','pet','song'];
+const slot=()=>Math.floor(Date.now()/(3*3600e3));
+function wantOf(n){if(stageOf(grow('a'+n))<5)return null;const s=slot();if(L.wd[n]===s)return null;return WANTS[(s*7+n*3)%3];}
+function fulfil(n,k){if(wantOf(n)!==k)return;L.wd[n]=slot();save();setTimeout(()=>{say(pet,'這就是我想要的！');addBond(n,2);},1300);}
+function drawWant(){const w=OPEN?wantOf(L.cur):null,el=$('want');if(!w){el.hidden=true;return;}el.hidden=false;
+  el.innerHTML=w==='food'?foodImg(L.cur):w==='pet'?'<span>摸摸我</span>':'<span>♪ 想聽歌</span>';el.title={food:'想吃最愛的食物',pet:'想被摸摸',song:'想聽你吹歌'}[w];}
+/* ===== 回聲遊戲：牠唱一小段簡譜，你用陶笛吹回去（1＝C5，判音同 pitch-test） ===== */
+const DEG={1:72,2:74,3:76,4:77,5:79,6:81,7:83,8:84};
+const SOL=['','do','re','mi','fa','sol','la','si','高音do'];
+const POOL=[[1,2,3,5],[1,2,3,4,5],[1,2,3,4,5,6],[1,2,3,4,5,6,8],[1,2,3,4,5,6,7,8]],LEN=[2,3,3,4,4];
+let seq=[],pos=0,hold=0,singing=false,echoT=0,streak=0;
+const digit=d=>d===8?'1<i class="hi">·</i>':String(d);
+function newSeq(){const lv=bondLv(L.cur),pool=POOL[lv-1];seq=[];for(let i=0;i<LEN[lv-1];i++){let d;do{d=pool[Math.floor(Math.random()*pool.length)];}while(i&&d===seq[i-1]&&Math.random()<.7);seq.push(d);}pos=0;hold=0;}
+function drawEcho(cur){$('eNotes').innerHTML=seq.map((d,i)=>`<span class="en ${i<pos?'ok':''} ${i===cur?'now':''}">${digit(d)}</span>`).join('');}
+function tone(midi,t0,dur){const f=440*Math.pow(2,(midi-69)/12),o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.22,t0+.05);g.gain.setValueAtTime(.2,t0+dur-.08);g.gain.linearRampToValueAtTime(0,t0+dur);o.connect(g);o2.connect(g);g.connect(ctx.destination);o.start(t0);o2.start(t0);o.stop(t0+dur+.02);o2.stop(t0+dur+.02);}
+function sing(){if(!ctx)return;singing=true;$('eMsg').textContent=`${ISL[L.cur-1].animal}在唱…仔細聽`;const t0=ctx.currentTime+.15,D=.5,G=.18;
+  seq.forEach((d,i)=>{tone(DEG[d],t0+i*(D+G),D);setTimeout(()=>{drawEcho(i);anim(pet,'jump');},(.15+i*(D+G))*1000);});
+  setTimeout(()=>{singing=false;hist=[];hold=0;echoT=0;drawEcho(pos);$('eMsg').textContent='換你吹！照順序吹出來';},(.15+seq.length*(D+G)+.35)*1000);}
+async function openEcho(){
+  const st=stageOf(grow('a'+L.cur));
+  if(st<5){if(!(await startMic('free')))return;return;}
+  $('echo').hidden=false;$('eLv').textContent=`親密度「${BONDN[bondLv(L.cur)-1]}」`;newSeq();drawEcho(-1);$('eMsg').textContent='準備中…';$('eHeard').textContent='';
+  if(!(await startMic('echo'))){$('echo').hidden=true;return;}
+  sing();}
+$('eAgain').onclick=()=>{if(!singing){pos=0;sing();}};
+$('eNext').onclick=()=>{if(singing)return;newSeq();drawEcho(-1);sing();};
+$('eEnd').onclick=()=>stopMic();
+function echoStep(freq,dt){
+  if(singing)return;echoT+=dt;
+  if(freq){const m=69+12*Math.log2(freq/440),r=Math.round(m),deg=Object.keys(DEG).find(k=>DEG[k]===r);
+    $('eHeard').textContent=deg?`你吹的：${SOL[deg]}`:'你吹的：（不在 do～高音do 之間）';
+    if(Math.abs(m-DEG[seq[pos]])<.6){hold+=dt;if(hold>.22){pos++;hold=0;echoT=0;drawEcho(pos);sfx('tap');
+      if(pos>=seq.length){streak++;$('eMsg').textContent=streak>1?`答對了！連續 ${streak} 次`:'答對了！';
+        const lv=bondLv(L.cur);anim(pet,lv>=3?'spin':'jump');if(lv>=3){setDance(true);setTimeout(()=>setDance(false),1600);}burst(pet,['♪','♥','✦'],6);sfx('ok');
+        addBond(L.cur,2,'好好聽！再來一首～');fulfil(L.cur,'song');singing=true;setTimeout(()=>{singing=false;newSeq();drawEcho(-1);sing();},2400);}}}
+    else hold=Math.max(0,hold-dt);}
+  if(echoT>14){echoT=0;streak=0;$('eMsg').textContent='要不要按「再聽一次」？';}
 }
-bp.onclick=()=>{if(!OPEN)return;if(playing)stopMic();else startMic();};
+/* ===== 玩遊戲選單 ===== */
+function gameMenu(){const st=stageOf(grow('a'+L.cur));if(st<5){say(pet,'等牠孵化了才能一起玩喔');return;}if(playing)stopMic();
+  open(`<h3>和${ISL[L.cur-1].animal}玩<button class="x" aria-label="關閉">✕</button></h3><p class="sub">親密度越高，題目會越長、音越多。</p>
+  <button class="go" id="gm1" style="margin-bottom:10px">猜猜牠唱什麼（不用吹，點簡譜作答）</button>
+  <button class="go" id="gm2">回聲挑戰（用陶笛吹回去）</button>`);
+  $('gm1').onclick=()=>{close();openGuess();};$('gm2').onclick=()=>{close();openEcho();};}
+$('bGame').onclick=gameMenu;
+/* ===== 猜猜牠唱什麼：牠唱，孩子點簡譜（不用麥克風） ===== */
+let gctx=null,gpos=0,gsinging=false,gstreak=0;
+function gAudio(){if(!gctx){try{gctx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(gctx&&gctx.state==='suspended')gctx.resume();return gctx;}
+function gTone(midi,t0,dur){const c=gctx,f=440*Math.pow(2,(midi-69)/12),o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.22,t0+.05);g.gain.setValueAtTime(.2,t0+dur-.08);g.gain.linearRampToValueAtTime(0,t0+dur);o.connect(g);o2.connect(g);g.connect(c.destination);o.start(t0);o2.start(t0);o.stop(t0+dur+.02);o2.stop(t0+dur+.02);}
+function gDraw(cur){$('gNotes').innerHTML=seq.map((d,i)=>`<span class="en ${i<gpos?'ok':''} ${i===cur?'now':''}">${i<gpos?digit(d):'?'}</span>`).join('');}
+function gSing(){const c=gAudio();if(!c)return;gsinging=true;$('gMsg').textContent=`${ISL[L.cur-1].animal}在唱…`;const t0=c.currentTime+.1,D=.5,G=.2;
+  seq.forEach((d,i)=>{gTone(DEG[d],t0+i*(D+G),D);setTimeout(()=>{gDraw(i);anim(pet,'jump');},(.1+i*(D+G))*1000);});
+  setTimeout(()=>{gsinging=false;gDraw(-1);$('gMsg').textContent=`第 ${gpos+1} 個音是哪一個？`;},(.1+seq.length*(D+G)+.2)*1000);}
+function openGuess(){$('guess').hidden=false;newSeq();gpos=0;
+  $('gKeys').innerHTML=[1,2,3,4,5,6,7,8].map(d=>`<button data-d="${d}">${digit(d)}<small>${d===8?'高do':SOL[d]}</small></button>`).join('');gDraw(-1);gSing();}
+$('gKeys').onclick=e=>{const b=e.target.closest('button');if(!b||gsinging||gpos>=seq.length)return;const d=+b.dataset.d,c=gAudio();if(c)gTone(DEG[d],c.currentTime,.35);
+  if(d===seq[gpos]){b.classList.add('good');setTimeout(()=>b.classList.remove('good'),300);gpos++;gDraw(-1);
+    if(gpos>=seq.length){gstreak++;$('gMsg').textContent=gstreak>1?`全對！連續 ${gstreak} 題`:'全對！';anim(pet,bondLv(L.cur)>=3?'spin':'jump');burst(pet,['♪','♥','✦'],6);sfx('ok');addBond(L.cur,1,'你的耳朵好厲害！');
+      gsinging=true;setTimeout(()=>{gsinging=false;newSeq();gpos=0;gDraw(-1);gSing();},2200);}
+    else $('gMsg').textContent=`第 ${gpos+1} 個音是哪一個？`;}
+  else{b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),300);gstreak=0;$('gMsg').textContent='不是這個喔，可以按「再聽一次」';}};
+$('gAgain').onclick=()=>{if(!gsinging)gSing();};
+$('gNext').onclick=()=>{if(gsinging)return;newSeq();gpos=0;gDraw(-1);gSing();};
+$('gEnd').onclick=()=>{$('guess').hidden=true;idleHint();};
+function loop(){if(!playing)return;raf=requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
+  an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length);let ok=false,fq=0;
+  if(rms>=.012){const r=detect(buf,ctx.sampleRate);if(r&&r.clarity>=.85&&r.freq>=180&&r.freq<=3500){hist.push(r.freq);if(hist.length>5)hist.shift();ok=hist.length>=3;if(ok)fq=hist.slice().sort((a,b)=>a-b)[Math.floor(hist.length/2)];}}
+  else hist=[];
+  if(mode==='echo'){echoStep(ok?fq:0,dt);return;}
+  ok=rms>=.012;   /* 自由吹奏：吹什麼都可以，有聲音就算 */
+  const hum=bondLv(L.cur)>=4;
+  if(ok){voiced+=dt;quiet=0;setDance(true);noteT+=dt;if(noteT>(hum?.3:.6)){noteT=0;burst(pet,hum?['♪','♫','♪']:['♪','♫'],1);}}
+  else{quiet+=dt;if(quiet>.6)setDance(false);}
+  if(voiced>=3){voiced=0;setDance(false);anim(pet,'spin');sfx('ok');const n=L.cur,st=stageOf(grow('a'+n));say(pet,st===5?(hum?'（跟著你一起哼）再吹一首～':'好好聽！再吹一首～'):'（蛋跟著音樂搖了搖）');burst(pet,['♥','✦'],4);
+    if(st===5){fulfil(n,'song');const d=today();if(L.pd.d!==d)L.pd={d:d,c:{}};const k='s'+n,c=L.pd.c[k]|0;if(c<3){L.pd.c[k]=c+1;addBond(n,1);}}}
+}
+bp.onclick=()=>{if(!OPEN)return;if(playing)stopMic();else startMic('free');};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stopMic();});
 /* 進來就是「不在練習」：通知外層（若被嵌入）不用暫停音樂；本頁吹陶笛時才算 */
 /* ===== 鍵盤 ===== */
@@ -353,7 +528,7 @@ if(DEV){const d=document.createElement('div');d.className='abs dev';d.innerHTML=
   $('dvP').onclick=()=>{L.dev=(L.dev|0)+1;save();draw();};
   $('dvR').onclick=()=>{OLMSave.write(LK,{});location.reload();};}
 /* ===== 沒有開過島 ===== */
-$('rhint').textContent=OPEN?'點生態箱，看看牠在做什麼':'';
+$('rhint').textContent=OPEN?'點架上的植物照顧植物，點生態箱和動物玩':'';
 if(!OPEN){const e=document.createElement('div');e.className='abs empty';e.innerHTML='<b>研究室還空空的</b><p class="sub" style="margin:6px 0 0">集滿星星罐開第一座島，島民會送你一顆種籽和一顆寵物蛋。</p>';ph.appendChild(e);
   ['swL','swR'].forEach(k=>$(k).hidden=true);}
 idleHint();draw();

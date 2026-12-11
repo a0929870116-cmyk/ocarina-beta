@@ -135,6 +135,16 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
 @keyframes sway{25%{transform:translateX(-50%) rotate(-6deg)}75%{transform:translateX(-50%) rotate(6deg)}}
 .plant.ready{animation:glow 1.6s ease-in-out infinite}
 .btn:disabled{opacity:.45;cursor:default}
+/* 優化：待機呼吸、下一步提示 */
+.cu .pet>img,.cu .pet>svg{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.03,.97)}}
+.pcu .plant>img,.pcu .plant>svg{transform-origin:50% 100%;animation:breeze 5s ease-in-out infinite}
+@keyframes breeze{30%{transform:rotate(-1.5deg)}70%{transform:rotate(1.5deg)}}
+.btn.nudge{animation:nudge 1.2s ease-in-out infinite;border-color:var(--gold-hi)}
+@keyframes nudge{50%{box-shadow:0 0 0 4px rgba(240,200,103,.55);transform:translateY(-2px)}}
+.tbadge{position:absolute;right:-4%;top:-14%;min-width:34px;height:34px;padding:2px 6px;border-radius:17px;background:var(--parch);border:2px solid var(--gold);color:#3A2A1A;font-size:11px;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:bob 2s ease-in-out infinite;z-index:3}
+.tbadge img{width:26px;height:26px;object-fit:contain}.tbadge[hidden]{display:none}
+.made{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 12px}.made img{width:88px;height:88px;object-fit:contain}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -148,7 +158,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
   <div id="dishes"></div>
   <button class="abs pg" id="pgL" style="left:9%" aria-label="前一頁培養皿" hidden>◀</button>
   <button class="abs pg" id="pgR" style="left:57.5%" aria-label="下一頁培養皿" hidden>▶</button>
-  <div class="abs tank tankbtn" id="tankBtn" role="button" tabindex="0" aria-label="打開生態箱"><div class="mini" id="mini"></div></div>
+  <div class="abs tank tankbtn" id="tankBtn" role="button" tabindex="0" aria-label="打開生態箱"><div class="mini" id="mini"></div><div class="tbadge" id="tbadge" hidden></div></div>
   <div class="abs petname" id="roomname"></div>
   <div class="abs bag" id="bag" role="button" tabindex="0" aria-label="飼料袋"></div>
   <div class="abs hint" id="rhint"></div>
@@ -307,6 +317,8 @@ function drawPet(){
   const bl=bondLv(n);
   $('cuSub').innerHTML=st===5?`親密度 <b class="hearts">${'♥'.repeat(bl)}<i>${'♥'.repeat(5-bl)}</i></b> ${BONDN[bl-1]}・最愛吃「${FOOD[n-1]}」`:`${ATN[st-1]}・再練習 ${STEP[st]-g} 次全對就會長大`;
   drawWant();
+  const tb=$('tbadge'),hw=isles().find(k=>wantOf(k));
+  if(hw){tb.hidden=false;const w=wantOf(hw);tb.innerHTML=w==='food'?foodImg(hw):w==='pet'?'摸摸':'♪';tb.title=ISL[hw-1].animal+'有事想找你';}else tb.hidden=true;
 }
 function drawTop(){
   $('hv').textContent=Object.values(L.h).reduce((a,b)=>a+(b|0),0);$('fv').textContent=L.feed.length;$('fv2').textContent=L.feed.length;
@@ -372,7 +384,8 @@ plant.onclick=touchPlant;$('pTouch').onclick=touchPlant;
 $('pHarvest').onclick=()=>{if(stageOf(grow('p'+pcur))===5)harvest(pcur);};
 $('pRefine').onclick=()=>refine();
 function harvest(n){L.base['p'+n]=succ()-STEP[1];L.h[n]=(L.h[n]|0)+1;save();draw();sfx('ok');
-  const el=!$('pcu').hidden?(drawPlant(),plant):document.querySelector(`.dish[data-n="${n}"]`)||$('bag');burst(el,['✦','✿'],5);say(el,`收成 +1 ${ISL[n-1].plant}`);}
+  const el=!$('pcu').hidden?(drawPlant(),plant):document.querySelector(`.dish[data-n="${n}"]`)||$('bag');burst(el,['✦','✿'],5);say(el,`收成 +1 ${ISL[n-1].plant}`);
+  if(!$('pcu').hidden){$('phint').textContent=`收成好了！按「配方簿」做成「${FOOD[n-1]}」`;$('pRefine').classList.add('nudge');}}
 $('bHarvest').onclick=()=>{const n=isles().find(n=>stageOf(grow('p'+n))===5)||1;openPlant(n);};
 /* ===== 提煉：配方簿 ===== */
 let pick=[];
@@ -389,9 +402,16 @@ function refine(){
   <p class="note">系的效果目前只改變外觀（光暈顏色）；單系或雙系、相剋加成都還在討論。</p>`);
   sheet.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const n=+c.dataset.n;pick=pick.includes(n)?pick.filter(x=>x!==n):pick.length<2?[...pick,n]:pick;refine();});
   $('mk').onclick=()=>{if(pick.some(n=>(L.h[n]|0)<1))return;pick.forEach(n=>L.h[n]--);const s=pick.slice().sort((a,b)=>a-b);L.feed.push(s);pick=[];save();drawTop();close();sfx('ok');
-    const el=$('pcu').hidden?$('bag'):(drawPlant(),plant);say(el,`做好了：${fname(s)}`);burst(el,['✦'],3);};
+    $('pRefine').classList.remove('nudge');if(!$('pcu').hidden)drawPlant();made(s);};
 }
 $('bRefine').onclick=refine;
+/* 做好飼料後，直接帶去餵最愛吃它的動物 */
+function made(s){const who=s.find(n=>stageOf(grow('a'+n))===5),eggs=s.map(n=>ISL[n-1].animal);
+  open(`<h3>做好了！<button class="x" aria-label="關閉">✕</button></h3><div class="made">${foodImg(s[0])}<b>${fname(s)}</b>
+  <span class="sub">${who?`${ISL[who-1].animal}最愛吃這個`:`這是${eggs.join('、')}最愛吃的，牠還在蛋裡，先放進飼料袋`}</span></div>
+  ${who?`<button class="go" id="goFeed">拿去餵${ISL[who-1].animal}</button>`:''}`);
+  burst($('bag'),['✦'],3);
+  const g=$('goFeed');if(g)g.onclick=()=>{close();$('pcu').hidden=true;draw();L.cur=who;save();openCU();setTimeout(feedMenu,350);};}
 /* ===== 餵食 ===== */
 function feedMenu(){
   const st=stageOf(grow('a'+L.cur));
@@ -408,7 +428,7 @@ $('bFeed').onclick=feedMenu;
 /* ===== 生態箱近景 ===== */
 function openCU(){if(!OPEN)return;$('cu').hidden=false;drawPet();idleHint();sfx('tap');if(stageOf(grow('a'+L.cur))===5&&bondLv(L.cur)>=5)setTimeout(()=>{anim(pet,'love');say(pet,'你來了！我等你好久了～');},400);setTimeout(()=>$('cuBack').focus(),50);}
 function closeCU(){if(playing)stopMic();$('guess').hidden=true;close();$('cu').hidden=true;$('tankBtn').focus();}
-$('tankBtn').onclick=openCU;$('bTank').onclick=openCU;$('cuBack').onclick=closeCU;
+$('tankBtn').onclick=()=>{const hw=isles().find(k=>wantOf(k));if(hw&&!wantOf(L.cur)){L.cur=hw;save();}openCU();};$('bTank').onclick=openCU;$('cuBack').onclick=closeCU;
 $('bag').onclick=()=>{openCU();if(OPEN)feedMenu();};
 $('bPoke').onclick=poke;
 /* ===== 吹陶笛：麥克風（判音同 pitch-test.html：正規化自相關、RMS<0.012 無聲、clarity<0.85 丟棄、5 筆中位數、180～3500 Hz） ===== */

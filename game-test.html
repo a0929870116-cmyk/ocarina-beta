@@ -621,12 +621,16 @@ const STORY={1:['星光草原的小星星，一顆也不亮了。男孩吹起喚
  6:['燈籠熄了，小餐館裡一個客人也沒有。男孩吹起喚醒音，森林慢慢想起歌，低低暖暖的，像湯在咕嘟咕嘟。','餐館老闆說：有一顆星星在門外聽了一整晚，說：「好暖，可是我的歌是冷的。」'],
  7:['燈塔的光變弱了。男孩吹起喚醒音，燈塔慢慢想起歌，長長的，像在問路。','燈塔守護者說：星星問：「哪裡聽得到有感情的歌？」然後往更遠的地方去了。'],
  8:['貝殼收音機沒有聲音了。男孩吹起喚醒音，海灘慢慢想起歌，明亮溫暖，像浪一起一伏。','貝殼裡錄到一小段陌生的歌，不太準，可是很用力。'],
- 9:['音符花都不開了。男孩吹起喚醒音，花園慢慢想起歌，清清亮亮的，像花一朵一朵開。','花園裡，開著唯一一朵紫色的音符花。']};
+ 9:['音符花都不開了。男孩吹起喚醒音，花園慢慢想起歌，清清亮亮的，像花一朵一朵開。','花園裡，開著唯一一朵紫色的音符花。'],
+ /* 第 10～12 島：12/12 使用者確認（見專案文件《第10-12島日記文字_草稿_1211》） */
+ 10:['極光冰原好安靜，大家都不敢唱，一開口，聲音就結成冰。走音怪第一個大聲唱，吐出一塊歪歪的冰雕，笑得好開心。男孩和精靈一起吹，冰原慢慢想起歌，極光一道一道亮起來。','冰原精怪說：有一顆身上帶著紫色痕跡的星星來過，唱出一塊不太完美的冰雕，大家笑了，他就躲起來，往山頂走了。'],
+ 11:['山頂星峰上，住著一顆很老的星星，身體硬得像石頭。他說走音怪「不合模板」，要收走他的水晶。男孩吹起第 9 島那首笨笨的、暖暖的歌，三個人一起唱，老星星的石頭身體，一片一片裂開了。','老星星流著眼淚說：「紫色的星星，以前是這裡唱得最準的。他讀了一本書，身上長出紫色痕跡，就逃走了。去城堡找他吧，他一直在等聽得懂他的歌的人。」'],
+ 12:['神祕城堡的流光圖書館，書頁一頁一頁暗了下來。男孩吹起喚醒音，圖書館慢慢想起歌，書頁一頁一頁亮起來，像有人在輕輕翻書。','書堆角落，一顆紫色的星星縮成一團，不敢抬頭。他小聲說：「我一直在等，等一個聽得懂我的歌的人。」']};
 /* ===== 存檔（olm_test_v1：{succ,jar,open,coins,own,worn}）：一律「讀舊值再合併」寫回，避免蓋掉別頁（wk-core、星空試煉、飛船工具）寫的欄位 ===== */
 const SVK='olm_test_v1';
 function rdSave(){return OLMSave.read(SVK);}
 function wrSave(p){OLMSave.patch(SVK,p);}
-const COIN0=0, OPEN_COIN=30, MAXOPEN=9, NEED=40;   /* 金幣初始 0（新存檔從頭開始）；開島謝禮每島 30；目前只有第 1～9 島可開；星星罐 40 顆 */
+const COIN0=0, OPEN_COIN=30, MAXOPEN=12, NEED=40;   /* 金幣初始 0（新存檔從頭開始）；開島謝禮每島 30；可開第 1～12 島（12/11 起，測試站）；星星罐 40 顆 */
 const OPEN_Q=(()=>{const v=Math.floor(Number(new URLSearchParams(location.search).get('open')));return v>=1&&v<=12?v:0;})();   /* ?open=N：只改畫面（測圖鑑），不結算、不存檔 */
 let JAR=0; const PEND=[];   /* PEND：這次載入時剛開的島（載入完成後依序播開島畫面） */
 const OPEN=(()=>{
@@ -644,7 +648,7 @@ const OPEN=(()=>{
   JAR=j;
   return OPEN_Q||o;
 })();
-const NEXT=OPEN<MAXOPEN?OPEN+1:0;   /* 0＝第 1～9 島都開了，第 10 島以後還沒上架 */
+const NEXT=OPEN<MAXOPEN?OPEN+1:0;   /* 0＝能開的島都開了 */
 const COINS_NOW=()=>{const s=rdSave();return s.coins==null?COIN0:(s.coins|0);};
 function renderCoins(){const e=$('coins');if(e)e.textContent=COINS_NOW();}
 function addCoins(d){wrSave({coins:COINS_NOW()+d});renderCoins();}
@@ -736,7 +740,7 @@ function openSheet(I){
   const k='第 '+I.n+' 島';
   if(I.n<=OPEN)sheet(IMG['s04'],k,I.name,'星星找回了旋律，島嶼重獲生機！循著微光足跡與鑰匙碎片，一同探索這座島嶼的奇幻生態。','翻閱日記',()=>openIsle(I.n));
   else if(I.n===NEXT)questSheet(IMG['s07'],k,I.name,'再 '+(NEED-JAR)+' 顆星星糖就能開啟這座島。');
-  else if(I.n<=9)questSheet(IMG['s12'],k,I.name,'要先開啟前面的島。');
+  else if(I.n<=MAXOPEN)questSheet(IMG['s12'],k,I.name,'要先開啟前面的島。');
   else sheet(IMG['boss_sit'],k,I.name,'還沒上架，小影子在偷看。');
 }
 function closeSheet(){$('layer').hidden=true;}
@@ -838,7 +842,7 @@ document.querySelectorAll('#shop-tabs button').forEach(b=>b.addEventListener('cl
 drawShop('head');renderCoins();
 
 /* 星星足跡與鑰匙碎片資料（顯示在島嶼頁） */
-const RN=['I','II','III','IV','V','VI','VII','VIII','IX'];
+const RN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 const FRAG={1:['最美好的歌',['很久很久以前，世界上有一首歌，是大家聽過最美好的歌。星星出生的時候，就是照著它的樣子做的。所以他們唱得好準，一個音也不會錯。可是，沒有星星聽過完整的那一首。']],
  2:['大家都在唱歌的日子',['從前，早上有歌，晚上也有歌。煮飯有歌，走路有歌，連下雨天，大家也會一起哼。湖面還記得那些聲音，輕輕晃著，像在說：「再唱一次吧。」']],
  3:['安靜下來的世界',['後來，不知道從哪一天開始，大家越來越忙。唱歌的人少了，聽歌的人也少了。有人說：「唱歌，又不能當飯吃。」世界一點一點，安靜下來。','那時候，在一座不在地圖上的小島，有一隻小精怪，每天站在安靜裡，用力地唱。']],
@@ -847,14 +851,18 @@ const FRAG={1:['最美好的歌',['很久很久以前，世界上有一首歌，
  6:['要留下來的歌',['管理者說：「那首最美好的歌，不能消失。」他用它當模板，做出一顆一顆會唱歌的星星。他有點擔心：「星星如果有自己的想法，歌會不會走掉呢？」所以每一顆星星，都只照著模板唱。']],
  7:['一封奇怪的通知',['有一天夜裡，燈塔收到一封通知：「製作中，有兩份資料不小心跑進來了。一份是人類的資料。一份是……精怪的『走音』。」貓頭鷹歪著頭，把信念了三遍，沒有人看得懂。','管理者調了那隻精怪很多次，他還是走。他說：「沒關係，我還是想唱。」','燈塔上方，有一顆星星，悄悄抬起頭，聽著遠方不準的歌。']],
  8:['小小的、不一樣的聲音',['貝殼說，它聽到一個很小的聲音。不像星星那麼準，卻很用力。那是一個小小的人，和一隻小精怪，被放在一座不在地圖上的小島。他們不知道自己為什麼在那裡，只知道，他們很想讓世界聽見。']],
- 9:['管理者看見了',['管理者很快就發現了這兩份不小心。他看著那兩個小小的身影，看了很久。島上的精怪都走開了，只有那隻走音的小精怪，沒有笑那個小小的人。花園裡的花苞，輕輕動了一下。']]};
+/* 第 10、11 島：紫色印記（鑰匙仍只有 9 片）；第 12 島：禁書 */
+ 9:['管理者看見了',['管理者很快就發現了這兩份不小心。他看著那兩個小小的身影，看了很久。島上的精怪都走開了，只有那隻走音的小精怪，沒有笑那個小小的人。花園裡的花苞，輕輕動了一下。']],
+ 10:['凍住的半首歌',['冰融化以後，地上露出一道紫色的印記。印記旁邊，封著一小段紫色的歌，只唱了一半，就停住了。','走音怪貼著冰聽了好久，小聲說：「他唱得好準。可是，他好害怕。」'],'mark'],
+ 11:['老星星想起來了',['很久很久以前，老星星也是一顆小星星。他跟著人們一起唱歌，唱錯了，大家就一起笑。','後來，他只照著模板唱，唱得越來越準，身體也越來越硬。','他化成一道星星階梯，最後說：「原來，笑著唱歌，是這種感覺。」'],'mark'],
+ 12:['禁書',['鑰匙碎片 9 片都集齊了，禁書的鎖孔亮了起來。','（翻開禁書的畫面還在製作中）'],'book']};
 /* 島嶼頁：星星足跡＋鑰匙碎片＋該島動植物（已開的島才進得來） */
 function drawIsle(n){
   const I=ISLES.find(i=>i.n===n), F=FRAG[n], C=CRIT[n];
   $('isle-h').textContent='日記・第 '+n+' 島 '+I.name;
   $('isle-body').innerHTML='<div style="display:flex;flex-direction:column;gap:14px">'
     +'<div class="entry" style="padding-top:0;border:0"><div class="no">'+RN[n-1]+'</div><div style="min-width:0"><small>星星足跡</small><p>'+STORY[n][1]+'</p></div></div>'
-    +'<details class="key" style="margin:0"><summary>✦ 鑰匙碎片 '+n+' / 9・'+F[0]+'</summary>'+F[1].map(t=>'<p>'+t+'</p>').join('')+'</details>'
+    +'<details class="key" style="margin:0"><summary>✦ '+(F[2]==='mark'?'紫色印記・'+F[0]:F[2]==='book'?F[0]:'鑰匙碎片 '+n+' / 9・'+F[0])+'</summary>'+F[1].map(t=>'<p>'+t+'</p>').join('')+'</details>'
     +'<div class="sec-head" style="margin:0"><h2 style="font-size:18px">生態圖鑑</h2><span class="rule"></span></div>'
     +'<p class="hint" style="margin:-4px 0 0">'+ISLE_ART.info(n).blurb+'</p>'
     +'<div class="crit"><div class="c tap" role="button" tabindex="0" data-crit="'+n+',0"><div class="ph art">'+ISLE_ART.plant(n,60)+'</div><small>植物</small><b>'+C[0]+'</b></div><div class="c tap" role="button" tabindex="0" data-crit="'+n+',1"><div class="ph art">'+ISLE_ART.animal(n,60)+'</div><small>動物</small><b>'+C[1]+'</b></div></div>'
@@ -919,7 +927,7 @@ function drawDex(){
   $('dex-body').innerHTML=h;$('dex-cnt').textContent=(OPEN*2)+' / 24';
 }
 drawIsle(1);drawDex();
-/* 鑰匙碎片：點開跳出「正在拼湊的鑰匙」（第 N 片＝第 N 島；日記已補到第 9 島） */
+/* 鑰匙碎片：點開跳出「正在拼湊的鑰匙」（第 N 片＝第 N 島，只有第 1～9 島有） */
 $('q-lock').querySelector('small').textContent=Math.min(OPEN,9)+' / 9';
 $('q-dex').querySelector('small').textContent=(OPEN*2)+' / 24';
 $('q-lock').addEventListener('click',()=>{
@@ -976,7 +984,7 @@ function renderProgress(){
   $('pr-jar-t').textContent=JAR+' / '+NEED;
   $('pr-jar-bar').style.width=(JAR/NEED*100)+'%';
   $('jar-n').textContent=JAR;
-  $('jar-hint').textContent=!NEXT?'第 1～9 島都開啟了！第 10 島以後還沒上架，星星糖先存在罐子裡。':'再 '+(NEED-JAR)+' 顆星星糖，就能開啟第 '+NEXT+' 座島，島民會送上謝禮金幣。';
+  $('jar-hint').textContent=!NEXT?'十二座島都開啟了！星星糖先存在罐子裡。':'再 '+(NEED-JAR)+' 顆星星糖，就能開啟第 '+NEXT+' 座島，島民會送上謝禮金幣。';
   drawJar(JAR);
 }
 renderProgress();
@@ -1273,7 +1281,7 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
       ov.innerHTML='<div class="ow">'+SCENE3+top
         +'<div class="z" style="text-align:center"><h2 style="color:#e6c8ff">星星留下的足跡</h2><small>紫色星塵，是星星走過的路</small></div><div style="height:130px"></div>'
         +'<div class="oc2 pu z"><small>星星說出了一個痕跡：</small><div class="cap" style="font-size:20px;font-weight:500;line-height:1.9;min-height:5em" id="o1"></div></div>'
-        +'<div class="oc2 z" id="o2" style="display:flex;gap:14px;align-items:center;opacity:0;transition:opacity .6s"><svg width="46" height="58" viewBox="0 0 52 64" role="img" aria-label="鑰匙碎片"><circle cx="26" cy="14" r="11" fill="none" stroke="#e8c36a" stroke-width="4"/><circle cx="26" cy="14" r="3" fill="#ffe08a"/><rect x="23" y="25" width="6" height="34" fill="#e8c36a"/><rect x="29" y="44" width="9" height="5" fill="#e8c36a"/><rect x="29" y="53" width="7" height="5" fill="#e8c36a"/></svg><div style="flex:1;min-width:0"><small>鑰匙碎片入手！</small><div style="font-family:var(--font-head);font-size:19px;font-weight:700;color:#ffe08a">第 '+n+' 片　'+n+'／9</div><small>「'+F[0]+'」，全文收在日記裡</small></div></div>'
+        +(n<=9?'<div class="oc2 z" id="o2" style="display:flex;gap:14px;align-items:center;opacity:0;transition:opacity .6s"><svg width="46" height="58" viewBox="0 0 52 64" role="img" aria-label="鑰匙碎片"><circle cx="26" cy="14" r="11" fill="none" stroke="#e8c36a" stroke-width="4"/><circle cx="26" cy="14" r="3" fill="#ffe08a"/><rect x="23" y="25" width="6" height="34" fill="#e8c36a"/><rect x="29" y="44" width="9" height="5" fill="#e8c36a"/><rect x="29" y="53" width="7" height="5" fill="#e8c36a"/></svg><div style="flex:1;min-width:0"><small>鑰匙碎片入手！</small><div style="font-family:var(--font-head);font-size:19px;font-weight:700;color:#ffe08a">第 '+n+' 片　'+n+'／9</div><small>「'+F[0]+'」，全文收在日記裡</small></div></div>':'<div class="oc2 z" id="o2" style="display:flex;gap:14px;align-items:center;opacity:0;transition:opacity .6s"><svg width="46" height="46" viewBox="0 0 52 52" role="img" aria-label="'+(n===12?'禁書':'紫色印記')+'"><path d="M26 4 L32 19 L48 20 L35 30 L40 46 L26 37 L12 46 L17 30 L4 20 L20 19Z" fill="#c9a0e8" stroke="#e8c36a" stroke-width="2.5" stroke-linejoin="round"/></svg><div style="flex:1;min-width:0"><small>'+(n===12?'找到禁書了！':'紫色印記入手！')+'</small><div style="font-family:var(--font-head);font-size:19px;font-weight:700;color:#e6c8ff">'+F[0]+'</div><small>'+(n===12?'鑰匙碎片 9／9，鎖孔亮了':'全文收在日記裡')+'</small></div></div>')
         +'<div class="sp"></div>'+dots(3)
         +'<div class="orow z"><button class="ob" id="o-map">回地圖</button><button class="ob go" id="o-diary" hidden>翻閱日記</button></div></div>';
       bind();$('o-map').onclick=done;$('o-diary').onclick=()=>{done();openIsle(n);};

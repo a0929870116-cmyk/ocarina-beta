@@ -649,7 +649,7 @@ function giveDrop(o){
   const candy=o.candy+o.candyBonus, cry=o.cry+o.cryBonus;
   const candyOk = Math.min(candy, Math.max(0,CAP.candy-C.used));
   const cryOk = Math.min(cry, Math.max(0,CAP.cry-arcN()));
-  const open = Math.max(1,Math.min(9,(OLMSave.read(TEST).open|0)||3));
+  const open = Math.max(1,Math.min(12,(OLMSave.read(TEST).open|0)||3));
   const shipIsle = (OLMSave.read(SHIP).isle|0);
   const base = o.cryIsle || ((shipIsle>=1&&shipIsle<=12)?shipIsle:4);
   const bonusN = o.cryBonus ? 1+Math.floor(Math.random()*open) : 0;

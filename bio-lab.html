@@ -91,15 +91,16 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
 .mini img{max-width:100%;max-height:100%;object-fit:contain}
 @keyframes bob{50%{transform:translate(-50%,-4%)}}
 #roomname span{background:rgba(30,26,22,.88);color:var(--ink);border:1px solid var(--gold);border-radius:10px;padding:1px 8px}
-.cu{position:absolute;inset:0;z-index:7;background:#1E1A16 url(assets/biolab/room.jpg) 46% 52%/290% auto no-repeat;animation:zoomin .35s ease}
+.cu{position:absolute;left:3%;right:3%;top:3.5%;bottom:1.5%;z-index:7;background:#1E1A16 url(assets/biolab/tube.svg) center/100% 100% no-repeat;border:4px double var(--gold);border-radius:20px;box-shadow:0 0 0 100vmax rgba(14,10,6,.68),0 10px 30px rgba(0,0,0,.6);animation:zoomin .3s ease;overflow:hidden}
 .cu[hidden]{display:none}
-.cu::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 45%,rgba(20,14,8,.75) 100%);pointer-events:none}
+.cu::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(14,10,6,.55) 100%);pointer-events:none}
 @keyframes zoomin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 .stage{left:8%;right:8%;top:22%;height:44%}
-.cu .pet{width:72%;height:100%;bottom:2%}
+.cu .stage{left:19%;right:19%;top:13.5%;height:46%}
+.cu .pet{width:96%;height:100%;bottom:2%}
 .cu .aura{width:80%;bottom:4%}
-.cu .sw{top:40%}
-.cuinfo{left:8%;right:8%;top:67.5%;text-align:center;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cu .sw{top:33%;width:10%}
+.cuinfo{left:6%;right:6%;top:69.5%;text-align:center;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .cuinfo #petname span{background:rgba(30,26,22,.9);color:var(--ink);border:2px solid var(--gold);border-radius:12px;padding:2px 12px;font-size:16px}
 .cusub{font-size:13px;color:#F6E7B4;text-shadow:0 1px 3px #000}
 
@@ -126,8 +127,8 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
 .gkeys small{display:block;font:10px 'Noto Sans TC',sans-serif;color:var(--ink2)}
 .gkeys button.bad{background:#6b2f26}.gkeys button.good{background:var(--green2)}
 /* 植物近景 */
-.pcu{background-position:30% 21%}
-.pcu .plant{position:absolute;left:50%;bottom:2%;width:64%;height:100%;display:flex;align-items:flex-end;justify-content:center;transform:translateX(-50%);cursor:pointer}
+.pcu{background-image:url(assets/biolab/dish.svg)}
+.pcu .plant{position:absolute;left:50%;bottom:0;width:86%;height:100%;display:flex;align-items:flex-end;justify-content:center;transform:translateX(-50%);cursor:pointer}
 .pcu .plant>img,.pcu .plant>svg{display:block;max-width:100%;max-height:100%;object-fit:contain}
 .plant.sway{animation:sway 1s ease-in-out}
 @keyframes sway{25%{transform:translateX(-50%) rotate(-6deg)}75%{transform:translateX(-50%) rotate(6deg)}}

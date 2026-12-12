@@ -1296,7 +1296,7 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
      流程：星星階梯 → 拖鑰匙進禁書 → 吹旋律密語（每次隨機 4 音；沒陶笛可按住 2 秒）→ 6 頁，每頁一個點／拖互動，完成才出現一句話。
      文字經 Gemini 潤飾（12/12），「紫色痕跡」「最美好的歌」保留原關鍵詞。熱點座標以 900×1600（9:16 圖）為準。 */
   const BKL=FRAG[12][1], EA='assets/ending/';
-  const TX=['<small style="display:block;font-size:16px;letter-spacing:6px;margin-bottom:6px">最後的秘密</small>古老禁書','九片鑰匙，合為一體吧！','輕輕點一下，繼續前進','用手指，簽下你的名字','新的故事，由你來寫！'];   /* 儀式用短句（Gemini 潤飾 12/12）：標題、碎片集合、輕觸繼續、簽名提示、空白頁 */
+  const TX=['<small style="display:block;font-size:16px;letter-spacing:6px;margin-bottom:6px;font-size:16px">最後的秘密</small>古老禁書','九片鑰匙，合為一體吧！','輕輕點一下，繼續前進','用手指，簽下你的名字','新的故事，由你來寫！','輕點三下，喚醒沉睡的老星星','老星星化作階梯，通往神祕城堡','神聖鑰匙，終於拼好了！'];   /* 儀式用短句（Gemini 潤飾 12/12）：標題、碎片集合、輕觸繼續、簽名提示、空白頁 */
   const bkCss=document.createElement('style');
   bkCss.textContent='.open-ov .bk-full{position:fixed;inset:0;overflow:hidden;background:#070b2e}'
    +'.open-ov .bk-bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(18px) brightness(.45);transition:filter 1.2s}'
@@ -1315,6 +1315,8 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
    +'.open-ov .bk-intro{background:radial-gradient(circle at 50% 42%,#1d1650,#070b2e 70%)}.open-ov .bk-ttl{position:fixed;left:0;right:0;top:66%;z-index:3;text-align:center;font-family:var(--font-head);font-size:42px;font-weight:700;letter-spacing:12px;color:#ffe08a;text-shadow:0 0 18px #ffb84a,0 2px 6px #000;opacity:0;transform:scale(1.25);transition:opacity 1.6s,transform 2.4s}.open-ov .bk-ttl.on{opacity:1;transform:none}'
    +'.open-ov .sh{transition:transform 1.3s cubic-bezier(.2,.8,.2,1),opacity .6s}.open-ov #sig{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1}.open-ov #sig.done{filter:drop-shadow(0 0 6px #ffd66b) drop-shadow(0 0 14px #ffb84a)}'
    +'.open-ov .seal{transform-origin:236px 138px;transform:scale(3);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s}.open-ov .seal.on{transform:scale(1);opacity:1}'
+   +'#kp.bk{z-index:1001}#kp.bk .kp-cap,#kp.bk .kp-close{display:none}#kp.bk .hit{pointer-events:none}#kp.bk .sel{display:none}#kp.bk .kp-stage{padding-bottom:190px}#kp .kp-bkt{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);text-align:center;font-size:42px;letter-spacing:12px;color:#ffe08a;text-shadow:0 0 18px #ffb84a,0 2px 6px #000;opacity:0;transform:scale(1.25);transition:opacity 1.6s,transform 2.4s}#kp .kp-bkt.on{opacity:1;transform:none}'
+   +'#kp .kp-bkc{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);margin:auto;background:none;border:0;color:#ffe08a;font:inherit;font-size:16px;letter-spacing:2px;min-height:44px;animation:bkg 1.6s ease-in-out infinite}'
    +'.open-ov .hold{position:relative;overflow:hidden}.open-ov .hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(232,195,106,.35)}';
   document.head.appendChild(bkCss);
   const GL='<defs><radialGradient id="bkh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".5" stop-color="#ffd66b" stop-opacity=".55"/><stop offset="1" stop-color="#ffd66b" stop-opacity="0"/></radialGradient>'
@@ -1421,25 +1423,48 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
     ov.setAttribute('aria-label','翻開禁書');ov.hidden=false;ov.scrollTop=0;
     ov.innerHTML='<div id="bk-stage"></div><canvas id="bk-dust"></canvas><div class="bk-vig"></div><div class="bk-fl" id="bk-fl"></div>';
     padOn();dustOn();
-    const done=()=>{micStop();padOff();DUST.on=false;cancelAnimationFrame(DUST.raf);ov.hidden=true;ov.innerHTML='';if(after)after();};
+    const kpOff=()=>{const k=$('kp');if(k){k.classList.remove('bk');k.onclick=null;k.querySelectorAll('.kp-bkt,.kp-bkc').forEach(e=>e.remove());}if(window.KeyPuzzle)KeyPuzzle.close();};
+    const done=()=>{micStop();kpOff();padOff();DUST.on=false;cancelAnimationFrame(DUST.raf);ov.hidden=true;ov.innerHTML='';if(after)after();};
     const top='<div class="top"><span>終章・翻開禁書</span><button class="sk" data-o="skip" aria-label="關閉禁書">略過</button></div>';
     const shell=(fig,below,c0)=>{$('bk-stage').innerHTML=fig+top+'<div class="bk-bot">'+below+'</div>';const k=ov.querySelector('[data-o="skip"]');if(k)k.onclick=done;const c=c0||[.5,.5,1];cam(c[0],c[1],c[2],0);};
     const turn=async fn=>{await flash(380);fn();};
-    /* 開場儀式：9 片鑰匙碎片從四面八方飛回來拼成鑰匙 → 閃光 → 大標題 */
-    const KP=[[110,150],[150,110],[190,150],[150,190],[150,232],[150,274],[150,316],[176,292],[176,322]];
+    /* 開場儀式：沿用遊戲的鑰匙碎片拼圖畫面（KeyPuzzle），9 片飛回拼好 → 發光 → 大標題 */
     const intro=async()=>{
-      shell('<div class="bk-full bk-intro"><div class="bk-cam" id="bk-cam" style="--ar:300/500;--r:.6"><svg id="bk-s" viewBox="0 0 300 500" style="overflow:visible">'+GL
-        +'<circle id="kg" cx="150" cy="220" r="150" fill="url(#bkh)" opacity="0" style="transition:opacity 1.5s"/>'
-        +'<g id="kk" opacity="0" style="transition:opacity 1.2s" fill="none" stroke="#ffd66b" stroke-width="12" stroke-linecap="round"><circle cx="150" cy="150" r="40"/><path d="M150 190 V330 M150 292 H178 M150 322 H178"/></g>'
-        +KP.map((p,i)=>{const a=i*.7+Math.random(),d=330+Math.random()*80;return '<g class="sh" data-x="'+p[0]+'" data-y="'+p[1]+'" style="transform:translate('+(150+Math.cos(a)*d).toFixed(0)+'px,'+(220+Math.sin(a)*d).toFixed(0)+'px) rotate('+(i*67)+'deg)"><path d="M0 -13 L9 0 L0 13 L-9 0Z" fill="#ffe08a" stroke="#fff6d6" stroke-width="2"/></g>';}).join('')
-        +'</svg></div><div class="bk-hint" id="bk-h">'+TX[1]+'</div><div class="bk-ttl" id="bk-ttl">'+TX[0]+'</div></div>',
-        '<button class="ob bk-tc" id="bk-in" hidden>'+TX[2]+'</button>',[.5,.5,1]);
-      await wait(700);const sh=[...document.querySelectorAll('#bk-s .sh')];
-      for(let i=0;i<sh.length;i++){const g=sh[i];g.style.transform='translate('+g.dataset.x+'px,'+g.dataset.y+'px) rotate(0deg)';setTimeout(()=>ping(i),900);buzz(15);await wait(260);}
-      await wait(1300);if(!$('kk'))return;sh.forEach(g=>g.style.opacity='0');$('kk').setAttribute('opacity','1');$('kg').setAttribute('opacity','.8');
-      chord([523,659,784,1047],120);buzz([40,30,80]);flash(260);burst(70);const h=$('bk-h');if(h)h.style.opacity='0';
-      await wait(900);const t=$('bk-ttl');if(t)t.classList.add('on');await wait(1800);
-      const b=$('bk-in');if(!b)return;b.hidden=false;const go=()=>{b.onclick=null;$('bk-stage').onclick=null;turn(stairs);};b.onclick=e=>{e.stopPropagation();go();};setTimeout(()=>{if($('bk-in'))$('bk-stage').onclick=go;},50);
+      shell('<div class="bk-full bk-intro"></div>','',[.5,.5,1]);
+      const fin=()=>{chord([523,659,784,1047],120);buzz([40,30,80]);burst(70);};
+      if(!window.KeyPuzzle){fin();turn(oldStar);return;}
+      KeyPuzzle.open({open:9,isles:typeof ISLES!=='undefined'?ISLES:[],journalMax:0});
+      const kp=$('kp');kp.classList.add('bk');
+      await wait(300+9*340+900);if(ov.hidden||!kp.classList.contains('bk'))return;
+      fin();flash(260);const c=$('kp-count');if(c)c.textContent=TX[7];
+      await wait(1200);
+      const t=document.createElement('div');t.className='kp-bkt';t.innerHTML=TX[0];kp.appendChild(t);
+      const b=document.createElement('button');b.className='kp-bkc';b.textContent=TX[2];b.hidden=true;kp.appendChild(b);
+      requestAnimationFrame(()=>t.classList.add('on'));await wait(1800);if(!b.isConnected)return;b.hidden=false;
+      const go=()=>{kp.onclick=null;turn(()=>{kpOff();oldStar();});};b.onclick=e=>{e.stopPropagation();go();};setTimeout(()=>{if(b.isConnected)kp.onclick=go;},50);
+    };
+    /* 老星星（第 11 島）：石頭老星星被敲三下醒來，裂開化成通往城堡的星星階梯 */
+    const oldStar=()=>{
+      const steps=[0,1,2,3,4,5,6].map(k=>'<rect class="stp" x="'+(40+k*30)+'" y="'+(440-k*52)+'" width="62" height="12" rx="6" fill="#ffe08a" opacity="0" style="transition:opacity .5s;filter:drop-shadow(0 0 6px #ffd66b)"/>').join('');
+      const art='<defs><linearGradient id="stn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a4a3b4"/><stop offset="1" stop-color="#55566c"/></linearGradient></defs>'
+        +'<g id="os" style="transform-origin:150px 220px;transition:transform .6s,opacity .9s"><g fill="url(#stn)" stroke="#33344a" stroke-width=".5">'+STARP(150,220,6.4)+'</g>'
+        +'<g id="cr" fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 5px #ffd66b)">'
+        +'<path class="c1" opacity="0" d="M150 150 L142 178 L156 196"/><path class="c2" opacity="0" d="M98 214 L124 226 L118 252 M196 206 L178 232"/><path class="c3" opacity="0" d="M150 262 L160 286 L148 304 M118 260 L100 300"/></g>'
+        +'<g id="ez" fill="none" stroke="#2a2a3c" stroke-width="3" stroke-linecap="round"><path d="M126 214 q8 6 16 0"/><path d="M158 214 q8 6 16 0"/><path d="M140 240 q10 -4 20 0"/></g>'
+        +'<g id="eo" opacity="0"><circle cx="134" cy="214" r="6" fill="#2a2a3c"/><circle cx="166" cy="214" r="6" fill="#2a2a3c"/><circle cx="136" cy="212" r="2" fill="#fff"/><circle cx="168" cy="212" r="2" fill="#fff"/><path d="M138 238 q12 12 24 0" fill="none" stroke="#2a2a3c" stroke-width="3" stroke-linecap="round"/></g></g>'
+        +steps+'<g class="tap" id="osh"><circle cx="150" cy="220" r="130" fill="transparent"/></g>';
+      shell(FIG(null,'300/500','0 0 300 500',art,0,TX[5]),'<div class="bk-txt" id="bk-t"></div><div class="orow one"><button class="ob bk-tc" id="bk-next" hidden>'+TX[2]+'</button></div>',[.5,.5,1]);
+      const svg=$('bk-s');let n=0;
+      svg.getElementById('osh').addEventListener('click',async()=>{if(n>=3)return;n++;ping(n);buzz(25);
+        const os=svg.getElementById('os');os.style.transform='rotate('+(n%2?4:-4)+'deg)';setTimeout(()=>{os.style.transform='';},160);
+        svg.querySelector('.c'+n).setAttribute('opacity','1');if(n<3)return;
+        await wait(500);svg.getElementById('ez').setAttribute('opacity','0');svg.getElementById('eo').setAttribute('opacity','1');chord([392,523,659],150);
+        await wait(1300);flash(400);const r=$('bk-cam').getBoundingClientRect();burst(110,r.left+r.width/2,r.top+r.height*.44);
+        os.style.transform='scale(1.4)';os.style.opacity='0';await wait(700);
+        const st=[...svg.querySelectorAll('.stp')];for(let k=0;k<st.length;k++){st[k].setAttribute('opacity','1');ping(k);await wait(230);}
+        const h=$('bk-h');if(h){h.textContent=TX[6];}
+        typeIn($('bk-t'),'「原來，笑著唱歌，是這種感覺。」',()=>{const go=()=>{$('bk-stage').onclick=null;turn(stairs);};const b=$('bk-next');if(!b)return;b.hidden=false;b.onclick=e=>{e.stopPropagation();go();};setTimeout(()=>{if($('bk-next'))$('bk-stage').onclick=go;},50);});
+      });
     };
     const stairs=async()=>{
       shell(FIG('e0_stairs',0,0,'',0,'星星階梯連著城堡，禁書就藏在裡面。'),'<button class="ob go" id="bk-go" hidden>走進城堡　›</button>',[.3,.75,1.9]);

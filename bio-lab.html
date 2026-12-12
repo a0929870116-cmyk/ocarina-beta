@@ -279,7 +279,7 @@ const stageOf=g=>{let s=1;for(let i=0;i<5;i++)if(g>=STEP[i])s=i+1;return s;};
 const isles=()=>Array.from({length:OPEN},(_,i)=>i+1);
 if(L.cur<1||L.cur>OPEN)L.cur=1;
 /* ===== 繪圖 ===== */
-const ART=[1,2,3,4,5];   /* 有 Gemini 圖的島（assets/biolab/i{n}/p1～p5、a1～a5）；其餘先用程式畫 */
+const ART=[1,2,3,4,5,6,7,8,9,10,11,12];   /* 有 Gemini 圖的島（assets/biolab/i{n}/p1～p5、a1～a5）；其餘先用程式畫 */
 const hasArt=n=>ART.includes(n);
 const img=(src,alt)=>`<img src="${src}" alt="${alt||''}" draggable="false">`;
 const foodImg=n=>img(`assets/biolab/food/f${n}.webp`,FOOD[n-1]);

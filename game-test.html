@@ -1443,27 +1443,26 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
       requestAnimationFrame(()=>t.classList.add('on'));await wait(1800);if(!b.isConnected)return;b.hidden=false;
       const go=()=>{kp.onclick=null;turn(()=>{kpOff();oldStar();});};b.onclick=e=>{e.stopPropagation();go();};setTimeout(()=>{if(b.isConnected)kp.onclick=go;},50);
     };
-    /* 老星星（第 11 島）：石頭老星星被敲三下醒來，裂開化成通往城堡的星星階梯 */
-    const oldStar=()=>{
-      const steps=[0,1,2,3,4,5,6].map(k=>'<rect class="stp" x="'+(40+k*30)+'" y="'+(440-k*52)+'" width="62" height="12" rx="6" fill="#ffe08a" opacity="0" style="transition:opacity .5s;filter:drop-shadow(0 0 6px #ffd66b)"/>').join('');
-      const art='<defs><linearGradient id="stn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a4a3b4"/><stop offset="1" stop-color="#55566c"/></linearGradient></defs>'
-        +'<g id="os" style="transform-origin:150px 220px;transition:transform .6s,opacity .9s"><g fill="url(#stn)" stroke="#33344a" stroke-width=".5">'+STARP(150,220,6.4)+'</g>'
-        +'<g id="cr" fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 5px #ffd66b)">'
-        +'<path class="c1" opacity="0" d="M150 150 L142 178 L156 196"/><path class="c2" opacity="0" d="M98 214 L124 226 L118 252 M196 206 L178 232"/><path class="c3" opacity="0" d="M150 262 L160 286 L148 304 M118 260 L100 300"/></g>'
-        +'<g id="ez" fill="none" stroke="#2a2a3c" stroke-width="3" stroke-linecap="round"><path d="M126 214 q8 6 16 0"/><path d="M158 214 q8 6 16 0"/><path d="M140 240 q10 -4 20 0"/></g>'
-        +'<g id="eo" opacity="0"><circle cx="134" cy="214" r="6" fill="#2a2a3c"/><circle cx="166" cy="214" r="6" fill="#2a2a3c"/><circle cx="136" cy="212" r="2" fill="#fff"/><circle cx="168" cy="212" r="2" fill="#fff"/><path d="M138 238 q12 12 24 0" fill="none" stroke="#2a2a3c" stroke-width="3" stroke-linecap="round"/></g></g>'
-        +steps+'<g class="tap" id="osh"><circle cx="150" cy="220" r="130" fill="transparent"/></g>';
-      shell(FIG(null,'300/500','0 0 300 500',art,0,TX[5]),'<div class="bk-txt" id="bk-t"></div><div class="orow one"><button class="ob bk-tc" id="bk-next" hidden>'+TX[2]+'</button></div>',[.5,.5,1]);
-      const svg=$('bk-s');let n=0;
+    /* 老星星（第 11 島，使用者手繪 s1、s2）：石頭老星星指責走音怪 → 敲三下 → 歌聲融化老星星，化成通往城堡的星星階梯 */
+    const oldStar=async()=>{
+      const art='<g id="cr" fill="none" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 8px #ffd66b)">'
+        +'<path class="c1" opacity="0" d="M560 330 L590 400 L560 450 L600 500"/><path class="c2" opacity="0" d="M700 420 L670 480 L720 540 M470 480 L520 520"/><path class="c3" opacity="0" d="M640 600 L610 660 L650 720 M760 560 L800 640"/></g>'
+        +SPOT(640,500,120,'','id="osh"');
+      shell(FIG('s1_oldstar',0,0,art,0,TX[5]),'<div class="bk-txt" id="bk-t"></div><div class="orow one"><button class="ob bk-tc" id="bk-next" hidden>'+TX[2]+'</button></div>',[.66,.33,1.7]);
+      const svg=$('bk-s');svg.getElementById('osh').style.display='none';
+      await wait(500);cam(.5,.55,1,3200);await wait(3300);if(!svg.isConnected)return;svg.getElementById('osh').style.display='';
+      let n=0;
       svg.getElementById('osh').addEventListener('click',async()=>{if(n>=3)return;n++;ping(n);buzz(25);
-        const os=svg.getElementById('os');os.style.transform='rotate('+(n%2?4:-4)+'deg)';setTimeout(()=>{os.style.transform='';},160);
+        cam(.5+(n%2?.01:-.01),.55,1.02,90);setTimeout(()=>cam(.5,.55,1,160),110);
         svg.querySelector('.c'+n).setAttribute('opacity','1');if(n<3)return;
-        await wait(500);svg.getElementById('ez').setAttribute('opacity','0');svg.getElementById('eo').setAttribute('opacity','1');chord([392,523,659],150);
-        await wait(1300);flash(400);const r=$('bk-cam').getBoundingClientRect();burst(110,r.left+r.width/2,r.top+r.height*.44);
-        os.style.transform='scale(1.4)';os.style.opacity='0';await wait(700);
-        const st=[...svg.querySelectorAll('.stp')];for(let k=0;k<st.length;k++){st[k].setAttribute('opacity','1');ping(k);await wait(230);}
-        const h=$('bk-h');if(h){h.textContent=TX[6];}
-        typeIn($('bk-t'),'「原來，笑著唱歌，是這種感覺。」',()=>{const go=()=>{$('bk-stage').onclick=null;turn(stairs);};const b=$('bk-next');if(!b)return;b.hidden=false;b.onclick=e=>{e.stopPropagation();go();};setTimeout(()=>{if($('bk-next'))$('bk-stage').onclick=go;},50);});
+        svg.getElementById('osh').style.display='none';chord([392,523,659],150);await wait(900);
+        await turn(()=>{
+          shell(FIG('s2_melt',0,0,'',0,TX[6]),'<div class="bk-txt" id="bk-t"></div><div class="orow one"><button class="ob bk-tc" id="bk-next" hidden>'+TX[2]+'</button></div>',[.4,.34,1.8]);
+        });
+        const r=$('bk-cam').getBoundingClientRect();burst(110,r.left+r.width*.42,r.top+r.height*.4);chord([523,659,784,1047],120);buzz([60,40,120]);
+        await wait(1600);cam(.8,.3,1.6,3200);await wait(3400);cam(.5,.5,1,2000);await wait(2000);
+        const t=$('bk-t');if(!t)return;
+        typeIn(t,'「原來，笑著唱歌，是這種感覺。」',()=>{const go=()=>{$('bk-stage').onclick=null;turn(stairs);};const b=$('bk-next');if(!b)return;b.hidden=false;b.onclick=e=>{e.stopPropagation();go();};setTimeout(()=>{if($('bk-next'))$('bk-stage').onclick=go;},50);});
       });
     };
     const stairs=async()=>{

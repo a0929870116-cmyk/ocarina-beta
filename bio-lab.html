@@ -199,7 +199,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
     <div class="abs hud">
       <button class="pill" id="pBack" style="font:inherit;font-size:14px;cursor:pointer">← 研究室</button>
       <span class="pill">水晶碎片 <b id="pgv">0</b></span>
-      <span class="pill">收成 <b id="phv">0</b></span>
+      <span class="pill">食物 <b id="phv">0</b></span>
     </div>
     <div class="abs stage"><div class="plant" id="plant" role="button" tabindex="0" aria-label="植物"></div></div>
     <button class="abs sw" id="pswL" style="left:3%" aria-label="上一株">◀</button>
@@ -207,7 +207,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
     <div class="abs cuinfo"><div id="plname"></div><div class="dots" id="pDots"></div><div class="cusub" id="pSub"></div></div>
     <div class="abs hint" id="phint"></div>
     <div class="abs dock dock3">
-      <button class="btn" id="pTouch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V3.5a1.5 1.5 0 0 1 3 0V11M14 11V5a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6 7s-5-2-6.5-4.5L3 12.5a1.5 1.5 0 0 1 2.5-1.6L8 14"/></svg>摸摸葉子</button>
+      <button class="btn" id="pTouch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V3.5a1.5 1.5 0 0 1 3 0V11M14 11V5a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6 7s-5-2-6.5-4.5L3 12.5a1.5 1.5 0 0 1 2.5-1.6L8 14"/></svg>互動</button>
       <button class="btn" id="pHarvest"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 21V10M12 10c-4 0-6-3-6-6 4 0 6 2 6 6zM12 13c3 0 5-2 5-5-3 0-5 2-5 5"/></svg>採收</button>
       <button class="btn" id="pRefine"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/></svg>調藥水</button>
     </div>
@@ -243,11 +243,11 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
       <div class="emsg" id="eMsg"></div><div class="eheard" id="eHeard"></div>
       <div class="ebtns"><button id="eAgain">再聽一次</button><button id="eNext">換一題</button><button id="eEnd">結束</button></div>
     </div>
-    <div class="abs dock">
-      <button class="btn" id="bPoke"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V3.5a1.5 1.5 0 0 1 3 0V11M14 11V5a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6 7s-5-2-6.5-4.5L3 12.5a1.5 1.5 0 0 1 2.5-1.6L8 14"/></svg>摸摸</button>
+    <div class="abs dock dock3">
+      <button class="btn" id="bPoke"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V3.5a1.5 1.5 0 0 1 3 0V11M14 11V5a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6 7s-5-2-6.5-4.5L3 12.5a1.5 1.5 0 0 1 2.5-1.6L8 14"/></svg>互動</button>
       <button class="btn" id="bFeed"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 12h16a8 8 0 0 1-16 0zM8 8l1-3M12 8V4M16 8l-1-3"/></svg>餵食</button>
       <button class="btn" id="bGame"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/></svg>調藥水</button>
-      <button class="btn b4" id="bPlay"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="13" rx="9" ry="6"/><path d="M12 7V3M8 12h.01M12 12h.01M16 12h.01"/></svg>吹陶笛</button>
+      
     </div>
   </div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -415,7 +415,7 @@ function drawPlant(){const n=pcur,g=grow('p'+n),st=stageOf(g);
   $('plname').innerHTML=`<span>${ISL[n-1].plant}</span>`;
   $('pDots').innerHTML=[1,2,3,4,5].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('');
   $('pSub').textContent=st===5?`盛開囉！採收會得到「${FOOD[n-1]}」`:`${STN[st-1]}・用水晶碎片調成藥水，它就會長大`;
-  $('pgv').textContent=shardTotal();$('phv').textContent=L.h[n]|0;
+  $('pgv').textContent=shardTotal();$('phv').textContent=L.feed.length;
   $('pHarvest').disabled=st<5;$('pswL').hidden=$('pswR').hidden=OPEN<2;
   $('phint').textContent=`來自第 ${n} 島「${ISL[n-1].isle}」`;}
 function openPlant(n){if(!OPEN)return;pcur=n||pcur;$('pcu').hidden=false;drawPlant();sfx('tap');setTimeout(()=>$('pBack').focus(),50);}
@@ -505,8 +505,8 @@ function detect(buf,sr){const n=buf.length,minLag=Math.max(2,Math.floor(sr/3500)
   if(ci>=0)pk.push(ci);if(!pk.length)return null;let hi=-1;pk.forEach(p=>{if(f[p]>hi)hi=f[p];});let ch=-1;for(const p of pk){if(f[p]>=.9*hi){ch=p;break;}}
   if(ch<=minLag||ch>=maxLag)return null;const a=f[ch-1],b=f[ch],c=f[ch+1],den=a-2*b+c,lag=ch+(den!==0?(a-c)/(2*den):0);return{freq:sr/lag,clarity:f[ch]};}
 let playing=false,mode='free',ctx=null,stream=null,an=null,buf=null,raf=0,hist=[],voiced=0,quiet=0,last=0,dancing=false;
-const bp=$('bPlay');
-function idleHint(){hint(OPEN?'滑一滑就能摸摸牠；吹陶笛吹什麼都可以':'');}
+const bp=document.createElement('button');   /* 12/12 吹陶笛已拿掉，保留物件避免舊程式出錯 */
+function idleHint(){hint(OPEN?'滑一滑就能摸摸牠':'');}
 async function startMic(m){
   mode=m||'free';if(mode==='free'){$('listen').hidden=false;$('lMsg').textContent='正在打開麥克風…';$('lvBar').style.width='0';$('lProg').style.width='0';}
   if(!window.isSecureContext||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){hint('這個瀏覽器不能收音，請用 Safari 或 Chrome 開（不要在 LINE 裡開）');$('lMsg').textContent='這個畫面不能用麥克風。請用手機的 Safari 或 Chrome 打開遊戲（不要在 LINE 裡開）';return false;}
@@ -529,9 +529,9 @@ function addBond(n,k,msg){const lv=bondLv(n);L.bond[n]=(L.bond[n]|0)+k;const lv2
   else if(msg)say(pet,msg);drawPet();}
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 /* ===== 牠想要什麼：每 3 小時換一次（想吃最愛的食物／想被摸摸／想聽歌），做到了親密度 +2 ===== */
-const WANTS=['food','pet','song'];
+const WANTS=['food','pet'];
 const slot=()=>Math.floor(Date.now()/(3*3600e3));
-function wantOf(n){if(stageOf(grow('a'+n))<5)return null;const s=slot();if(L.wd[n]===s)return null;return WANTS[(s*7+n*3)%3];}
+function wantOf(n){if(stageOf(grow('a'+n))<5)return null;const s=slot();if(L.wd[n]===s)return null;return WANTS[(s*7+n*3)%2];}
 function fulfil(n,k){if(wantOf(n)!==k)return;L.wd[n]=slot();save();setTimeout(()=>{say(pet,'這就是我想要的！');addBond(n,2);},1300);}
 function drawWant(){const w=OPEN?wantOf(L.cur):null,el=$('want');if(!w){el.hidden=true;return;}el.hidden=false;
   el.innerHTML=w==='food'?foodImg(L.cur):w==='pet'?'<span>摸摸我</span>':'<span>♪ 想聽歌</span>';el.title={food:'想吃最愛的食物',pet:'想被摸摸',song:'想聽你吹歌'}[w];}

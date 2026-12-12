@@ -1292,22 +1292,22 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
     p1();
   }
   window.__playOpen=playOpen;
-  /* ===== 終章：翻開禁書（互動版＋使用者手繪圖 assets/ending/）。開完第 12 島自動播放；日記第 12 島可重看。不存檔、不給額外獎勵 =====
+  /* ===== 終章：翻開禁書（全螢幕＋鏡頭移動，使用者手繪圖 assets/ending/）。開完第 12 島自動播放；日記第 12 島可重看。不存檔、不給額外獎勵 =====
      流程：星星階梯 → 拖鑰匙進禁書 → 吹旋律密語（每次隨機 4 音；沒陶笛可按住 2 秒）→ 6 頁，每頁一個點／拖互動，完成才出現一句話。
      文字經 Gemini 潤飾（12/12），「紫色痕跡」「最美好的歌」保留原關鍵詞。熱點座標以 900×1600（9:16 圖）為準。 */
   const BKL=FRAG[12][1], EA='assets/ending/';
   const bkCss=document.createElement('style');
-  bkCss.textContent='.open-ov .bk-ow{position:relative;width:100%;max-width:520px;height:100%;min-height:100%;box-sizing:border-box;padding:58px 12px 16px;display:flex;flex-direction:column;gap:10px}'
-   +'.open-ov .bk-box{flex:1;display:flex;justify-content:center;align-items:flex-start}'
-   +'.open-ov .bk-fig{position:relative;width:min(100%,calc((100vh - 250px)*var(--r,.5952)),calc((100dvh - 250px)*var(--r,.5952)));aspect-ratio:var(--ar,9/16);border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #e8c36a,0 0 26px rgba(232,195,106,.35);touch-action:none;user-select:none;-webkit-user-select:none}'
-   +'.open-ov .bk-fig>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter 1.2s,opacity 1s}'
-   +'.open-ov .bk-fig>svg{position:absolute;inset:0;width:100%;height:100%}'
-   +'.open-ov .bk-hint{position:absolute;left:0;right:0;top:0;padding:10px 12px 26px;text-align:center;font-size:17px;font-weight:700;color:#ffe08a;background:linear-gradient(180deg,rgba(7,11,46,.85),rgba(7,11,46,0));text-shadow:0 1px 4px #000;pointer-events:none;transition:opacity .5s}'
-   +'.open-ov .bk-txt{font-family:var(--font-head);font-size:19px;line-height:1.65;font-weight:700;color:#fff3cf;text-align:center;min-height:3.3em;display:flex;align-items:center;justify-content:center;opacity:.0;transition:opacity .6s}.open-ov .bk-txt.on{opacity:1}'
-   +'.open-ov .bk-glow{animation:bkg 1.6s ease-in-out infinite}@keyframes bkg{50%{opacity:.45}}'
-   +'.open-ov .tap{cursor:pointer}'
-   +'.open-ov .mel{display:flex;justify-content:center;gap:10px}.open-ov .mel b{width:52px;height:60px;border-radius:12px;border:2.5px solid #e8c36a;display:flex;align-items:center;justify-content:center;font-size:30px;font-family:var(--font-head);color:#f6ecd0;background:rgba(7,11,46,.7);transition:all .3s}'
-   +'.open-ov .mel b.cur{box-shadow:0 0 0 4px rgba(232,195,106,.4)}.open-ov .mel b.ok{background:#ffe08a;color:#2a1f52;box-shadow:0 0 18px #ffe08a}'
+  bkCss.textContent='.open-ov .bk-full{position:fixed;inset:0;overflow:hidden;background:#070b2e}'
+   +'.open-ov .bk-bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(18px) brightness(.45);transition:filter 1.2s}'
+   +'.open-ov .bk-cam{position:absolute;left:50%;top:46%;width:min(100vw,calc(100vh*var(--r)),calc(100dvh*var(--r)));aspect-ratio:var(--ar);transform:translate(-50%,-50%);will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none}'
+   +'.open-ov .bk-cam>img{position:absolute;inset:0;width:100%;height:100%;transition:filter 1.2s}.open-ov .bk-cam>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}'
+   +'.open-ov .bk-hint{position:fixed;left:0;right:0;top:52px;z-index:3;padding:8px 16px 30px;text-align:center;font-size:19px;font-weight:700;color:#ffe08a;background:linear-gradient(180deg,rgba(7,11,46,.8),rgba(7,11,46,0));text-shadow:0 1px 5px #000;pointer-events:none;transition:opacity .5s}'
+   +'.open-ov .bk-bot{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:40px 14px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,rgba(7,11,46,0),rgba(7,11,46,.88) 38%);pointer-events:none}'
+   +'.open-ov .bk-bot>*{pointer-events:auto;width:100%;max-width:480px;margin:0 auto;box-sizing:border-box}'
+   +'.open-ov .bk-txt{font-family:var(--font-head);font-size:21px;line-height:1.6;font-weight:700;color:#fff3cf;text-align:center;text-shadow:0 2px 8px #000;min-height:3.2em;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(8px);transition:opacity .8s,transform .8s}.open-ov .bk-txt.on{opacity:1;transform:none}'
+   +'.open-ov .top{z-index:4}.open-ov .bk-glow{animation:bkg 1.6s ease-in-out infinite}@keyframes bkg{50%{opacity:.45}}.open-ov .tap{cursor:pointer}'
+   +'.open-ov .mel{display:flex;justify-content:center;gap:10px}.open-ov .mel b{width:54px;height:62px;border-radius:12px;border:2.5px solid #e8c36a;display:flex;align-items:center;justify-content:center;font-size:30px;font-family:var(--font-head);color:#f6ecd0;background:rgba(7,11,46,.75);transition:all .3s}'
+   +'.open-ov .mel b.cur{box-shadow:0 0 0 4px rgba(232,195,106,.45)}.open-ov .mel b.ok{background:#ffe08a;color:#2a1f52;box-shadow:0 0 18px #ffe08a}'
    +'.open-ov .hold{position:relative;overflow:hidden}.open-ov .hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(232,195,106,.35)}';
   document.head.appendChild(bkCss);
   const GL='<defs><radialGradient id="bkh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".5" stop-color="#ffd66b" stop-opacity=".55"/><stop offset="1" stop-color="#ffd66b" stop-opacity="0"/></radialGradient>'
@@ -1343,57 +1343,64 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
       MIC.hist=[];onMidi(null,performance.now());};
     loop();
   }
-  /* 6 頁：img＝圖、ar＝長寬比、vb＝熱點座標系、art＝疊在圖上的 SVG、play(svg,img,done) */
+  /* 鏡頭：把圖上 (px,py)（0～1）移到畫面中央、放大 s 倍；ms 毫秒滑過去 */
+  function cam(px,py,s,ms){const c=$('bk-cam');if(!c)return;const m=s>1?.5/s:.5;px=Math.min(1-m,Math.max(m,px));py=Math.min(1-m,Math.max(m,py));c.style.transition=ms?'transform '+ms+'ms cubic-bezier(.45,0,.25,1)':'none';
+    c.style.transform='translate(-50%,-50%) translate('+((.5-px)*s*100).toFixed(2)+'%,'+((.5-py)*s*100).toFixed(2)+'%) scale('+s+')';}
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  /* 6 頁：img＝圖、art＝疊在圖上的 SVG（900×1512 座標）、c0＝開始鏡頭、play(svg,img,done)，done 之後的鏡頭寫在 play 裡 */
   const PAGES=[
-    {img:'t1',hint:'點點看，樂器去哪了？',art:'<rect id="fog" x="0" y="760" width="900" height="840" fill="#0c0f34" opacity=".88" style="transition:opacity 1.2s"/>'+SPOT(94,556,46,'','data-i="0"')+SPOT(275,520,46,'','data-i="1"')+SPOT(612,544,46,'','data-i="2"'),
-     play:(svg,img,done)=>{let n=0;svg.querySelectorAll('.tap').forEach((g,i)=>g.addEventListener('click',()=>{if(g.dataset.d)return;g.dataset.d=1;ping(i);
-        g.style.transition='transform 1s ease-in, opacity 1s';g.style.transformOrigin='center';g.style.transform='translateY(420px)';g.style.opacity='0';
-        if(++n===3){svg.getElementById('fog').setAttribute('opacity','0');setTimeout(done,1200);}}));}},
-    {img:'t2',hint:'找找看，哪一顆星星怪怪的？',art:()=>{const xs=[306,395,486,578,667],odd=Math.floor(Math.random()*5);
-        return xs.map((x,k)=>'<g class="tap" '+(k===odd?'data-odd="1"':'')+'><g fill="'+(k===odd?'#c9a0e8':'transparent')+'" stroke="'+(k===odd?'#7d4bb5':'none')+'" stroke-width="1.4" opacity="'+(k===odd?.9:1)+'">'+STARP(x,919,2.3)+'</g><circle cx="'+x+'" cy="919" r="44" fill="transparent"/></g>').join('');},
-     play:(svg,img,done)=>{svg.querySelectorAll('.tap').forEach(g=>g.addEventListener('click',()=>{if(g.dataset.odd){ping(4);const c=g.querySelector('circle');c.setAttribute('fill','url(#bkp)');c.setAttribute('r','90');setTimeout(done,700);}else{ping(0);g.style.transition='opacity .25s';g.style.opacity='.3';setTimeout(()=>g.style.opacity='1',350);}}));}},
-    {img:'t3',hint:'把光往上拖到兩人之間。',art:'<circle id="hit" cx="450" cy="740" r="0" fill="url(#bkh)"/><circle class="bk-glow" cx="450" cy="740" r="40" fill="none" stroke="#ffe08a" stroke-width="4" stroke-dasharray="8 10"/><g id="orb"><circle cx="450" cy="1270" r="70" fill="url(#bkh)"/><circle cx="450" cy="1270" r="22" fill="#fff6d6"/></g>',
-     play:(svg,img,done)=>dragTo(svg,svg.getElementById('orb'),450,1270,450,740,70,el=>{ping(5);el.setAttribute('transform','translate(0 -530)');const h=svg.getElementById('hit');h.style.transition='r .8s';h.setAttribute('r','220');setTimeout(done,900);})},
-    {img:'t4',hint:'按住紫星星，別放開。',pre:'grayscale(.85) brightness(.55)',art:'<circle id="au" cx="462" cy="770" r="60" fill="url(#bkp)" opacity=".7"/><g class="tap" id="ps"><circle class="bk-glow" cx="462" cy="770" r="80" fill="none" stroke="#e6c8ff" stroke-width="5"/><circle cx="462" cy="770" r="170" fill="transparent"/></g>',
-     play:(svg,img,done)=>{const au=svg.getElementById('au');holdOn(svg.getElementById('ps'),2000,k=>{au.setAttribute('r',60+k*420);img.style.transition='none';img.style.filter='grayscale('+(.85*(1-k)).toFixed(2)+') brightness('+(.55+.45*k).toFixed(2)+')';},()=>{img.style.transition='';img.style.filter='none';au.setAttribute('opacity','0');setTimeout(done,500);});}},
-    {img:'t5',ar:'1440/1203',vb:'0 0 900 752',hint:'點一下，大家一起唱。',pre:'sepia(.9) brightness(.7)',art:[[112,437],[244,375],[350,375],[544,387],[775,387]].map((p,i)=>SPOT(p[0],p[1],40,'',' data-i="'+i+'"')+'<text class="nt" data-n="'+i+'" x="'+(p[0]-12)+'" y="'+(p[1]-60)+'" font-size="44" fill="#ffe08a" opacity="0" style="transition:opacity .4s">'+(i%2?'♫':'♪')+'</text>').join(''),
-     play:(svg,img,done)=>{let n=0;svg.querySelectorAll('.tap').forEach(g=>g.addEventListener('click',()=>{if(g.dataset.d)return;g.dataset.d=1;const i=+g.dataset.i;ping(i);
+    {img:'t1',hint:'點點看，樂器去哪了？',c0:[.5,.3,1.6],art:SPOT(275,520,46,'','data-i="0"')+SPOT(350,556,46,'','data-i="1"')+SPOT(612,544,46,'','data-i="2"'),
+     play:(svg,img,done)=>{let n=0;svg.querySelectorAll('.tap').forEach((g,i)=>g.addEventListener('click',async()=>{if(g.dataset.d)return;g.dataset.d=1;ping(i);
+        g.style.transition='opacity .8s';g.style.opacity='0';
+        if(++n===3){await wait(700);cam(.5,.72,1.6,2600);await wait(3200);cam(.5,.5,1,1600);await wait(1200);done();}}));}},
+    {img:'t2',hint:'找找看，哪一顆星星怪怪的？',c0:[.53,.6,1.7],art:()=>{const xs=[306,395,486,578,667],odd=Math.floor(Math.random()*5);
+        return xs.map((x,k)=>'<g class="tap" '+(k===odd?'data-odd="1"':'')+'><g fill="'+(k===odd?'#c9a0e8':'transparent')+'" stroke="'+(k===odd?'#7d4bb5':'none')+'" stroke-width="1.4" opacity=".9">'+STARP(x,919,2.3)+'</g><circle cx="'+x+'" cy="919" r="44" fill="transparent"/></g>').join('');},
+     play:(svg,img,done)=>{svg.querySelectorAll('.tap').forEach(g=>g.addEventListener('click',async()=>{if(g.dataset.odd){if(g.dataset.d)return;g.dataset.d=1;ping(4);const c=g.querySelector('circle');c.setAttribute('fill','url(#bkp)');c.setAttribute('r','90');await wait(600);cam(.5,.5,1,2200);await wait(1800);done();}else{ping(0);g.style.transition='opacity .25s';g.style.opacity='.3';setTimeout(()=>g.style.opacity='1',350);}}));}},
+    {img:'t3',hint:'把光往上拖到兩人之間。',c0:[.5,.5,1],art:'<circle id="hit" cx="450" cy="740" r="0" fill="url(#bkh)"/><circle class="bk-glow" cx="450" cy="740" r="40" fill="none" stroke="#ffe08a" stroke-width="4" stroke-dasharray="8 10"/><g id="orb"><circle cx="450" cy="1270" r="70" fill="url(#bkh)"/><circle cx="450" cy="1270" r="22" fill="#fff6d6"/></g>',
+     play:(svg,img,done)=>dragTo(svg,svg.getElementById('orb'),450,1270,450,740,70,async el=>{ping(5);el.setAttribute('transform','translate(0 -530)');const h=svg.getElementById('hit');h.style.transition='r .8s';h.setAttribute('r','220');await wait(500);cam(.5,.48,1.9,2400);await wait(2600);done();})},
+    {img:'t4',hint:'按住紫星星，別放開。',c0:[.51,.52,1.6],pre:'grayscale(.85) brightness(.55)',art:'<circle id="au" cx="462" cy="770" r="60" fill="url(#bkp)" opacity=".7"/><g class="tap" id="ps"><circle class="bk-glow" cx="462" cy="770" r="80" fill="none" stroke="#e6c8ff" stroke-width="5"/><circle cx="462" cy="770" r="170" fill="transparent"/></g>',
+     play:(svg,img,done)=>{const au=svg.getElementById('au');holdOn(svg.getElementById('ps'),2000,k=>{au.setAttribute('r',60+k*420);img.style.transition='none';img.style.filter='grayscale('+(.85*(1-k)).toFixed(2)+') brightness('+(.55+.45*k).toFixed(2)+')';},async()=>{img.style.transition='';img.style.filter='none';au.setAttribute('opacity','0');svg.getElementById('ps').style.display='none';cam(.5,.5,1,2200);await wait(1800);done();});}},
+    {img:'t1',hint:'點一下，大家一起唱。',c0:[.5,.27,1.25],pre:'sepia(.9) brightness(.7)',art:[[112,437],[244,375],[350,375],[544,387],[775,387]].map((p,i)=>SPOT(p[0],p[1],40,'',' data-i="'+i+'"')+'<text class="nt" data-n="'+i+'" x="'+(p[0]-12)+'" y="'+(p[1]-60)+'" font-size="44" fill="#ffe08a" opacity="0" style="transition:opacity .4s">'+(i%2?'♫':'♪')+'</text>').join(''),
+     play:(svg,img,done)=>{let n=0;svg.querySelectorAll('.tap').forEach(g=>g.addEventListener('click',async()=>{if(g.dataset.d)return;g.dataset.d=1;const i=+g.dataset.i;ping(i);
         svg.querySelector('.nt[data-n="'+i+'"]').setAttribute('opacity','1');g.querySelector('circle').classList.remove('bk-glow');g.style.opacity='.35';n++;
-        img.style.filter='sepia('+(.9*(1-n/5)).toFixed(2)+') brightness('+(.7+.3*n/5).toFixed(2)+')';if(n===5)setTimeout(done,700);}));}},
-    {img:null,ar:'320/220',vb:'0 0 320 220',hint:'點一下空白頁。',art:'<path d="M20 40 Q90 24 158 44 L158 196 Q90 176 20 192Z" fill="#f6ecd0" stroke="#c8963a" stroke-width="3"/><path d="M300 40 Q230 24 162 44 L162 196 Q230 176 300 192Z" fill="#f6ecd0" stroke="#c8963a" stroke-width="3"/><path d="M160 44 L160 198" stroke="#a9781a" stroke-width="3"/>'
+        img.style.filter='sepia('+(.9*(1-n/5)).toFixed(2)+') brightness('+(.7+.3*n/5).toFixed(2)+')';if(n===5){await wait(500);cam(.5,.3,1.05,1800);await wait(1400);done();}}));}},
+    {img:null,ar:'320/220',vb:'0 0 320 220',c0:[.5,.5,1],hint:'點一下空白頁。',art:'<path d="M20 40 Q90 24 158 44 L158 196 Q90 176 20 192Z" fill="#f6ecd0" stroke="#c8963a" stroke-width="3"/><path d="M300 40 Q230 24 162 44 L162 196 Q230 176 300 192Z" fill="#f6ecd0" stroke="#c8963a" stroke-width="3"/><path d="M160 44 L160 198" stroke="#a9781a" stroke-width="3"/>'
        +'<g id="lines" opacity="0" style="transition:opacity .8s"><g stroke="#d9c494" stroke-width="2" stroke-dasharray="6 6"><path d="M40 80 H140"/><path d="M40 110 H140"/><path d="M40 140 H140"/><path d="M180 80 H280"/><path d="M180 110 H280"/><path d="M180 140 H280"/></g><text x="230" y="178" text-anchor="middle" font-size="15" font-weight="700" fill="#a9781a">下學期・新的篇章</text></g><rect class="tap" id="blank" x="20" y="30" width="280" height="170" fill="transparent"/>',
-     play:(svg,img,done)=>{svg.getElementById('blank').addEventListener('click',()=>{ping(5);svg.getElementById('lines').setAttribute('opacity','1');setTimeout(done,600);},{once:true});}}
+     play:(svg,img,done)=>{svg.getElementById('blank').addEventListener('click',async()=>{ping(5);svg.getElementById('lines').setAttribute('opacity','1');await wait(600);done();},{once:true});}}
   ];
-  const FIG=(img,ar,vb,art,pre,hint)=>'<div class="bk-box z"><div class="bk-fig" style="--ar:'+(ar||'900/1512')+';--r:'+(ar?(ar.split('/')[0]/ar.split('/')[1]).toFixed(4):.5952)+(img?'':';background:radial-gradient(circle,#2a2470,#0c0f34)')+'">'
+  const FIG=(img,ar,vb,art,pre,hint)=>{ar=ar||'900/1512';const r=(ar.split('/')[0]/ar.split('/')[1]).toFixed(4);
+    return '<div class="bk-full">'+(img?'<img class="bk-bg" src="'+EA+img+'.webp" alt="" aria-hidden="true">':'')
+    +'<div class="bk-cam" id="bk-cam" style="--ar:'+ar+';--r:'+r+'">'
     +(img?'<img id="bk-img" src="'+EA+img+'.webp" alt="" draggable="false"'+(pre?' style="filter:'+pre+'"':'')+'>':'')
-    +'<svg id="bk-s" viewBox="'+(vb||'0 0 900 1512')+'" preserveAspectRatio="xMidYMid meet">'+GL+art+'</svg>'
-    +(hint?'<div class="bk-hint" id="bk-h">'+hint+'</div>':'')+'</div></div>';
+    +'<svg id="bk-s" viewBox="'+(vb||'0 0 900 1512')+'" preserveAspectRatio="xMidYMid meet">'+GL+art+'</svg></div>'
+    +(hint?'<div class="bk-hint" id="bk-h">'+hint+'</div>':'')+'</div>';};
   function playBook(after){
     let ov=$('open-ov');if(!ov){ov=document.createElement('div');ov.id='open-ov';ov.className='open-ov';ov.setAttribute('role','dialog');document.body.appendChild(ov);}
     ov.setAttribute('aria-label','翻開禁書');ov.hidden=false;ov.scrollTop=0;
     const done=()=>{micStop();ov.hidden=true;ov.innerHTML='';if(after)after();};
     const top='<div class="top"><span>終章・翻開禁書</span><button class="sk" data-o="skip" aria-label="關閉禁書">略過</button></div>';
-    const bind=()=>{const k=ov.querySelector('[data-o="skip"]');if(k)k.onclick=done;};
-    const shell=(fig,below)=>{ov.innerHTML='<div class="bk-ow">'+SCENE2+top+fig+below+'</div>';bind();};
-    const stairs=()=>{
-      shell(FIG('e0_stairs',0,0,'',0,'星星階梯連著城堡，禁書就藏在裡面。'),'<div class="orow one z"><button class="ob go" id="bk-go">走進城堡　›</button></div>');
-      $('bk-go').onclick=keyStep;
+    const shell=(fig,below,c0)=>{ov.innerHTML=fig+top+'<div class="bk-bot">'+below+'</div>';const k=ov.querySelector('[data-o="skip"]');if(k)k.onclick=done;const c=c0||[.5,.5,1];cam(c[0],c[1],c[2],0);};
+    const stairs=async()=>{
+      shell(FIG('e0_stairs',0,0,'',0,'星星階梯連著城堡，禁書就藏在裡面。'),'<button class="ob go" id="bk-go" hidden>走進城堡　›</button>',[.3,.75,1.9]);
+      await wait(400);cam(.62,.3,1.5,3600);await wait(3800);cam(.5,.5,1,1800);await wait(1600);
+      const g=$('bk-go');if(!g)return;g.hidden=false;g.onclick=keyStep;
     };
     const keyStep=()=>{
       shell(FIG('e1_book',0,0,'<circle cx="437" cy="1258" r="70" fill="rgba(7,11,46,.45)"/><circle id="lk" class="bk-glow" cx="437" cy="1258" r="62" fill="none" stroke="#fff3c4" stroke-width="8"/>'
-        +'<g id="bk-key"><circle class="bk-glow" cx="760" cy="1000" r="120" fill="url(#bkh)"/><g transform="translate(760 1000) scale(1.8) translate(-770 -1080)" stroke="#5a3a10" stroke-width="3"><circle cx="770" cy="1050" r="26" fill="none" stroke="#ffd66b" stroke-width="11"/><rect x="764" y="1074" width="12" height="56" fill="#ffd66b"/><rect x="776" y="1104" width="18" height="10" fill="#ffd66b"/><rect x="776" y="1120" width="12" height="10" fill="#ffd66b"/></g></g>',0,BKL[0]),'<div class="bk-txt z on" style="font-size:15px;color:#cfc6ee">鑰匙碎片 9／9</div>');
+        +'<g id="bk-key"><circle class="bk-glow" cx="760" cy="1000" r="120" fill="url(#bkh)"/><g transform="translate(760 1000) scale(1.8) translate(-770 -1080)" stroke="#5a3a10" stroke-width="3"><circle cx="770" cy="1050" r="26" fill="none" stroke="#ffd66b" stroke-width="11"/><rect x="764" y="1074" width="12" height="56" fill="#ffd66b"/><rect x="776" y="1104" width="18" height="10" fill="#ffd66b"/><rect x="776" y="1120" width="12" height="10" fill="#ffd66b"/></g></g>',0,BKL[0]),
+        '<div class="bk-txt on" style="font-size:15px;color:#cfc6ee;min-height:0">鑰匙碎片 9／9</div>',[.6,.7,1.35]);
       const svg=$('bk-s');
-      dragTo(svg,svg.getElementById('bk-key'),760,1000,437,1258,80,el=>{ping(5);el.setAttribute('transform','translate(-323 258)');svg.getElementById('lk').setAttribute('fill','url(#bkh)');setTimeout(melody,900);});
+      dragTo(svg,svg.getElementById('bk-key'),760,1000,437,1258,80,async el=>{ping(5);el.setAttribute('transform','translate(-323 258)');svg.getElementById('lk').setAttribute('fill','url(#bkh)');cam(.48,.8,2,1400);await wait(1500);melody();});
     };
     const melody=()=>{
       const pool=[72,74,76,79,81],nm={72:'1',74:'2',76:'3',79:'5',81:'6'},tune=[];   /* 旋律密語：每次隨機 4 個音（中音 1 2 3 5 6），相鄰不重複 */
       while(tune.length<4){const m=pool[Math.floor(Math.random()*pool.length)];if(m!==tune[tune.length-1])tune.push(m);}
       shell(FIG('e1_book',0,0,'<circle cx="437" cy="1258" r="90" fill="url(#bkh)" class="bk-glow"/>',0,BKL[1]),
-        '<div class="mel z" id="mel">'+tune.map((m,k)=>'<b'+(k?'':' class="cur"')+'>'+nm[m]+'</b>').join('')+'</div>'
-        +'<div class="z" id="mel-h" style="text-align:center;font-size:15px;color:#cfc6ee">照音吹，一個個點亮。</div>'
-        +'<div class="orow z"><button class="ob hold" id="mel-hold"><i></i><span style="position:relative">沒陶笛？按住這裡。</span></button><button class="ob go" id="mel-go">開始吹</button></div>');
+        '<div class="mel" id="mel">'+tune.map((m,k)=>'<b'+(k?'':' class="cur"')+'>'+nm[m]+'</b>').join('')+'</div>'
+        +'<div id="mel-h" style="text-align:center;font-size:15px;color:#cfc6ee">照音吹，一個個點亮。</div>'
+        +'<div class="orow"><button class="ob hold" id="mel-hold"><i></i><span style="position:relative">沒陶笛？按住這裡。</span></button><button class="ob go" id="mel-go">開始吹</button></div>',[.48,.8,2]);
       let idx=0,hs=0,hm=null,fin=false;const bs=[...$('mel').children];
-      const ok=()=>{if(fin)return;fin=true;micStop();bs.forEach(b=>{b.className='ok';});$('mel-h').textContent='';ping(5);setTimeout(()=>page(0),1100);};
+      const ok=async()=>{if(fin)return;fin=true;micStop();bs.forEach(b=>{b.className='ok';});$('mel-h').textContent='';ping(5);cam(.5,.5,1,1800);await wait(1900);page(0);};
       const hb=$('mel-hold');holdOn(hb,2000,k=>{hb.querySelector('i').style.width=(k*100)+'%';},ok);
       $('mel-go').onclick=async()=>{
         const g=$('mel-go');g.disabled=true;
@@ -1410,11 +1417,11 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
     const page=i=>{
       const P=PAGES[i],last=i===PAGES.length-1,art=typeof P.art==='function'?P.art():P.art;
       shell(FIG(P.img,P.ar,P.vb,art,P.pre,P.hint),
-        '<div class="oc2 z" style="padding:10px 14px"><div class="bk-txt" id="bk-t">'+BKL[i+2]+'</div></div>'
-        +'<div class="dots z">'+PAGES.map((_,k)=>'<i'+(k===i?' class="on"':'')+'></i>').join('')+'</div>'
-        +(last?'<div class="orow z"><button class="ob" id="bk-again" hidden>從頭再看</button><button class="ob go" id="bk-end" hidden>回地圖</button></div>'
-              :'<div class="orow one z"><button class="ob go" id="bk-next" hidden>下一頁　›</button></div>'));
-      P.play($('bk-s'),$('bk-img'),()=>{$('bk-t').classList.add('on');const h=$('bk-h');if(h)h.style.opacity='0';
+        '<div class="bk-txt" id="bk-t">'+BKL[i+2]+'</div>'
+        +'<div class="dots">'+PAGES.map((_,k)=>'<i'+(k===i?' class="on"':'')+'></i>').join('')+'</div>'
+        +(last?'<div class="orow"><button class="ob" id="bk-again" hidden>從頭再看</button><button class="ob go" id="bk-end" hidden>回地圖</button></div>'
+              :'<div class="orow one"><button class="ob go" id="bk-next" hidden>下一頁　›</button></div>'),P.c0);
+      P.play($('bk-s'),$('bk-img'),()=>{const t=$('bk-t');if(!t)return;t.classList.add('on');const h=$('bk-h');if(h)h.style.opacity='0';
         if(last){$('bk-again').hidden=false;$('bk-end').hidden=false;$('bk-again').onclick=stairs;$('bk-end').onclick=done;}
         else{$('bk-next').hidden=false;$('bk-next').onclick=()=>page(i+1);}});
     };

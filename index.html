@@ -523,7 +523,7 @@ function guestOn(){
 function guestOff(){try{sessionStorage.removeItem('olm_guest')}catch(e){}GUEST=false}
 let GUEST=false;
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-v]'); if(g){if(g.dataset.guest){USER='訪客';guestOn()}if(g.dataset.v==='story')storyFromGame=false;show(g.dataset.v);const pv=g.closest('.pv');if(pv)pv.open=false;return}
+  const g=e.target.closest('[data-v]'); if(g){if(g.dataset.guest){USER='訪客';guestOn()}if(g.dataset.v==='story'){const pv=g.closest('.pv');if(pv)pv.open=false;playIntro();return}show(g.dataset.v);const pv=g.closest('.pv');if(pv)pv.open=false;return}
   const ey=e.target.closest('[data-eye]');
   if(ey){const i=document.getElementById(ey.dataset.eye);const h=i.type==='password';i.type=h?'text':'password';ey.textContent=h?'隱藏':'顯示'}
 });
@@ -595,8 +595,7 @@ function enterGame(){
   setGameVisible(true);
 }
 /* ===== 開場影片（assets/intro/opening.mp4，約 112 秒，含旁白與字幕）=====
-   這支手機第一次打開網站時，在登入畫面之前自動播（可跳過）；看過記在手機 olm_intro_seen（不上雲）。遊戲地圖頁可重看。 */
-function introSeen(){try{return OLMSave.flag('olm_intro_seen')}catch(e){return true}}
+   12/15 起「故事序章」按鈕（首頁與遊戲地圖頁）改為播這支影片，原本的繪本序章不再使用；不自動播放。 */
 function playIntro(){
   const ov=$('#introv'),v=ov.querySelector('video'),pl=ov.querySelector('.iv-play');
   introHold=true;bgm();ov.hidden=false;
@@ -610,7 +609,6 @@ function endIntro(){
   const ov=$('#introv'),v=ov.querySelector('video');
   try{v.pause()}catch(e){}
   ov.hidden=true;introHold=false;
-  try{OLMSave.setFlag('olm_intro_seen',true)}catch(e){}
   bgm();
 }
 function storyEnd(finished){
@@ -626,12 +624,10 @@ addEventListener('message',e=>{
        即使它回報「on:false」（停止收音、結束一輪）也不恢復；離開該頁後由下一頁（遊戲頁）自己回報 */
     let inSub=false;try{inSub=/(weekly-practice|song-practice)\.html/.test(f.contentWindow.location.pathname);}catch(_){}
     practiceHold=!!d.on||inSub;bgm();}
-  else if(d.type==='replay-story'){storyFromGame=true;setGameVisible(false);show('story');}
-  else if(d.type==='replay-intro'){playIntro();}
+  else if(d.type==='replay-story'||d.type==='replay-intro'){playIntro();}   /* 遊戲內「故事序章」：播開場影片 */
 });
-function fromHash(){const h=(location.hash||'').slice(1);show(h==='home'?'login':(T[h]?h:'splash'))}   /* 重新整理時不能直接跳到「登入成功」畫面（會繞過登入），改回登入頁；已登入的會看到「繼續冒險」 */
+function fromHash(){const h=(location.hash||'').slice(1);show(h==='home'?'login':(h!=='story'&&T[h]?h:'splash'))}   /* 重新整理時不能直接跳到「登入成功」畫面（會繞過登入），改回登入頁；已登入的會看到「繼續冒險」 */
 addEventListener('hashchange',fromHash);fromHash();
-if(!introSeen()&&curV==='splash')playIntro();   /* 這支手機第一次打開：先播開場影片，再到登入畫面 */
 </script>
 
 </body></html>

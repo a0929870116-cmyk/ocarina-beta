@@ -238,6 +238,12 @@ form{display:flex;flex-direction:column;gap:10px}
 [hidden]{display:none!important}
 .pv,.pvtodo{display:none!important}
 #gamefr{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:20;background:var(--vellum)}
+/* 開場影片：第一次進遊戲自動播（可跳過），遊戲內「開場影片」可重看 */
+#introv{position:fixed;inset:0;z-index:40;background:#000;display:flex;align-items:center;justify-content:center}
+#introv video{width:100%;height:100%;object-fit:contain;background:#000}
+#introv .iv-skip{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;min-height:44px;padding:0 18px;border:2px solid rgba(255,255,255,.75);border-radius:22px;background:rgba(0,0,0,.45);color:#fff;font-size:16px;font-weight:700;letter-spacing:.1em;cursor:pointer}
+#introv .iv-play{position:absolute;inset:0;margin:auto;width:150px;height:150px;border-radius:50%;border:3px solid #f2cf7a;background:rgba(10,12,40,.65);color:#ffe08a;font-size:18px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+#introv .iv-play b{font-size:46px;line-height:1}
 /* 電腦版序章：書頁加寬、圖片高度可縮、文字不被壓縮（手機寬度不受影響） */
 @media (min-width:700px){
   .app.story-mode{max-width:780px}
@@ -305,6 +311,7 @@ form{display:flex;flex-direction:column;gap:10px}
 </details>
 
 <iframe id="gamefr" title="陶笛失落地圖" allow="microphone; autoplay" hidden></iframe>
+<div id="introv" hidden role="dialog" aria-label="開場影片"><video playsinline webkit-playsinline preload="none" poster="assets/intro/opening_poster.jpg"></video><button type="button" class="iv-play" hidden><b>▶</b>點一下觀看</button><button type="button" class="iv-skip">跳過 ›</button></div>
 
 <div class="app" id="app">
   <div class="stage" role="img" aria-label="十二座漂浮星空島嶼，以星星足跡相連"></div>
@@ -453,7 +460,7 @@ function scene(i){
 
 /* 序章背景音樂：進入故事時淡入，離開時淡出；手機需點擊才能播放，所以右上角有開關 */
 const BGM=new Audio(M('bgm'));BGM.loop=true;BGM.preload='auto';BGM.volume=0;
-let bgmOn=true,bgmFade=null,practiceHold=false,inGame=false;
+let bgmOn=true,bgmFade=null,practiceHold=false,inGame=false,introHold=false;
 const BGM_LOGIN=.55, BGM_GAME_RATIO=.7;   /* 登入／序章階段音量 .55；進入遊戲後再小聲 30％（×0.7）。想調整只改這兩個數字 */
 /* iPhone 的 Audio.volume 唯讀：改走 WebAudio 增益節點控制音量（設定音量沒生效時才啟用） */
 let bgmCtx=null,bgmGain=null;
@@ -466,9 +473,9 @@ const bgmTarget=()=>BGM_LOGIN*(inGame?BGM_GAME_RATIO:1);
 const bgmBtn=document.createElement('button');bgmBtn.type='button';bgmBtn.id='bgmbtn';bgmBtn.setAttribute('aria-label','音樂開關');bgmBtn.textContent='♪';document.body.appendChild(bgmBtn);
 function fadeTo(v,done){clearInterval(bgmFade);let n=0;bgmFade=setInterval(()=>{n++;const d=v-getV();if(Math.abs(d)<.03||n>20){setV(v);clearInterval(bgmFade);done&&done()}else setV(Math.max(0,Math.min(1,getV()+Math.sign(d)*.03)))},60)}
 function bgm(){bgmBtn.style.display='flex';bgmBtn.classList.toggle('off',!bgmOn);
-  if(bgmOn&&!practiceHold){if(bgmCtx&&bgmCtx.state==='suspended'){try{bgmCtx.resume();}catch(e){}}const p=BGM.play();if(p&&p.catch)p.catch(()=>{});fadeTo(bgmTarget())}else{clearInterval(bgmFade);BGM.pause()}}
+  if(bgmOn&&!practiceHold&&!introHold){if(bgmCtx&&bgmCtx.state==='suspended'){try{bgmCtx.resume();}catch(e){}}const p=BGM.play();if(p&&p.catch)p.catch(()=>{});fadeTo(bgmTarget())}else{clearInterval(bgmFade);BGM.pause()}}
 /* 手機瀏覽器不允許自動出聲：先嘗試播放，失敗就在第一次觸碰畫面時開始 */
-const bgmKick=()=>{if(bgmOn&&!practiceHold&&BGM.paused)bgm();else if(!BGM.paused)removeEventListener('pointerdown',bgmKick,true)};
+const bgmKick=()=>{if(bgmOn&&!practiceHold&&!introHold&&BGM.paused)bgm();else if(!BGM.paused)removeEventListener('pointerdown',bgmKick,true)};
 addEventListener('pointerdown',bgmKick,true);
 addEventListener('keydown',bgmKick,true);
 bgmBtn.addEventListener('click',e=>{e.stopPropagation();bgmOn=!bgmOn;bgm()});bgm();
@@ -586,6 +593,26 @@ function enterGame(){
   const want='game-test.html?n='+encodeURIComponent(USER)+((SESSION&&!GUEST&&SESSION.note==='班級')?'&class=1':((SESSION&&!GUEST)?'':'&class=1&g=1'))+(/[?&]dev=1(&|$)/.test(location.search)?'&dev=1':'');   /* ?dev=1 測試捷徑一路帶進遊戲頁 */   /* 班級帳號：多一個「課堂」分頁並預設開在課堂；訪客（沒登入）也有課堂分頁體驗，但預設開在地圖（g=1）；學生帳號沒有 */
   if(f.getAttribute('src')!==want)f.setAttribute('src',want);
   setGameVisible(true);
+  if(!introSeen())playIntro();   /* 第一次進遊戲：自動播開場影片（可跳過） */
+}
+/* ===== 開場影片（assets/intro/opening.mp4，約 112 秒，含旁白與字幕）=====
+   看過（播完或按跳過）記在遊戲存檔 olm_test_v1.introSeen，會隨雲端存檔同步；訪客只記在這個分頁。 */
+function introSeen(){try{return !!OLMSave.read(OLMSave.K.TEST).introSeen}catch(e){return true}}
+function playIntro(){
+  const ov=$('#introv'),v=ov.querySelector('video'),pl=ov.querySelector('.iv-play');
+  introHold=true;bgm();ov.hidden=false;
+  if(!v.getAttribute('src')){v.src='assets/intro/opening.mp4';}
+  v.currentTime=0;
+  const go=()=>{pl.hidden=true;const p=v.play();if(p&&p.catch)p.catch(()=>{pl.hidden=false});};
+  pl.onclick=go;ov.querySelector('.iv-skip').onclick=()=>endIntro();v.onended=()=>endIntro();
+  go();   /* 手機若擋自動播放（有聲音），會顯示「點一下觀看」 */
+}
+function endIntro(){
+  const ov=$('#introv'),v=ov.querySelector('video');
+  try{v.pause()}catch(e){}
+  ov.hidden=true;introHold=false;
+  try{OLMSave.patch(OLMSave.K.TEST,{introSeen:1})}catch(e){}
+  bgm();
 }
 function storyEnd(finished){
   if(storyFromGame){storyFromGame=false;show('splash');setGameVisible(true);}
@@ -601,6 +628,7 @@ addEventListener('message',e=>{
     let inSub=false;try{inSub=/(weekly-practice|song-practice)\.html/.test(f.contentWindow.location.pathname);}catch(_){}
     practiceHold=!!d.on||inSub;bgm();}
   else if(d.type==='replay-story'){storyFromGame=true;setGameVisible(false);show('story');}
+  else if(d.type==='replay-intro'){playIntro();}
 });
 function fromHash(){const h=(location.hash||'').slice(1);show(h==='home'?'login':(T[h]?h:'splash'))}   /* 重新整理時不能直接跳到「登入成功」畫面（會繞過登入），改回登入頁；已登入的會看到「繼續冒險」 */
 addEventListener('hashchange',fromHash);fromHash();

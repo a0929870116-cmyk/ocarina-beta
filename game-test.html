@@ -203,8 +203,8 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:700;
 .frag div.off{color:var(--ink-2);border-style:dashed}
 
 /* 地圖頁入口列、島嶼頁、圖鑑頁 */
-.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.quick button{min-height:76px;border:2.5px solid var(--ink);border-radius:8px;background:var(--vellum-2);box-shadow:0 3px 0 var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 2px;font-weight:700;font-size:14.5px;color:var(--ink);cursor:pointer;touch-action:manipulation;line-height:1.3;white-space:nowrap}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.quick button{min-height:76px;border:2.5px solid var(--ink);border-radius:8px;background:var(--vellum-2);box-shadow:0 3px 0 var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 2px;font-weight:700;font-size:13.5px;color:var(--ink);cursor:pointer;touch-action:manipulation;line-height:1.3;white-space:nowrap}
 .quick button svg{width:26px;height:26px;color:var(--green)}
 .quick button small{font-size:12.5px;color:var(--ink-2);font-weight:500}
 .quick button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shadow)}
@@ -428,6 +428,7 @@ Sfx.probe=function(){
       <button type="button" id="q-lock"><svg aria-hidden="true"><use href="#i-key"/></svg>鑰匙碎片<small class="num">3 / 9</small></button>
       <button type="button" id="q-dex"><svg aria-hidden="true"><use href="#i-leaf"/></svg>全部圖鑑<small class="num">6 / 18</small></button>
       <button type="button" id="q-story"><svg aria-hidden="true"><use href="#n-book"/></svg>故事序章<small>重看</small></button>
+      <button type="button" id="q-intro"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>開場影片<small>重看</small></button>
     </div>
 
     <section class="page card" aria-labelledby="jar-h">
@@ -938,6 +939,7 @@ $('q-lock').addEventListener('click',()=>{
 });
 $('q-dex').addEventListener('click',()=>go('dex'));
 $('q-story').addEventListener('click',()=>{if(!toParent({type:'replay-story'}))toast('示範：要在整合測試頁才會播放故事序章');});
+$('q-intro').addEventListener('click',()=>{if(!toParent({type:'replay-intro'}))toast('示範：要在整合測試頁才會播放開場影片');});
 
 /* 動態樂譜：只是連結。頻道網址貼進 YT_URL 即可 */
 const YT_URL='https://www.youtube.com/channel/UCKpdv84PBG9coC-JqvG0e1g';

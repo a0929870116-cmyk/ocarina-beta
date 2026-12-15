@@ -16,7 +16,7 @@ var S=g.OLM_SONGS;if(!S)return;
 var D='''+json.dumps(songs,ensure_ascii=False,separators=(',',':'))+''';
 D.forEach(function(d){
   if(S.SONGS[d.id])return;
-  S.SONGS[d.id]={id:d.id,title:d.title,book:d.book,no:d.no,ts:[d.tsNum,d.tsDen],tempo:d.tempo,bars:d.bars,note:d.note||'',sk:true,
+  S.SONGS[d.id]={id:d.id,title:d.title,book:d.book,no:d.no,ts:[d.tsNum,d.tsDen],barBeats:d.tsNum*4/d.tsDen,tempo:d.tempo,bars:d.bars,note:d.note||'',sk:true,
     presets:(d.levels||[]).map(function(l){return [l.name,l.from,l.to];})};
 });
 })(typeof window!=='undefined'?window:globalThis);

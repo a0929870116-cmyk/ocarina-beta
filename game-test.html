@@ -1347,6 +1347,25 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
   function padOff(){if(!PAD.c)return;const c=PAD.c;padVol(0,1.2);PAD.c=null;setTimeout(()=>{try{c.close();}catch(e){}},1500);}
   function chord(fs,gap){fs.forEach((f,i)=>setTimeout(()=>{try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),v=c.createGain();o.type='triangle';o.frequency.value=f;v.gain.value=.11;v.gain.exponentialRampToValueAtTime(.001,c.currentTime+1.8);o.connect(v);v.connect(c.destination);o.start();o.stop(c.currentTime+1.8);setTimeout(()=>c.close(),2200);}catch(e){}},i*(gap||110)));}
   const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
+  /* 背景音樂（專案內兩首：開場～鎖孔用 bgm1，翻開禁書後用 bgm2）＋微軟語音旁白（assets/ending/vo/，Edge 神經語音 zh-TW-HsiaoChen 預先產生）。
+     旁白播放時音樂自動變小聲；吹旋律密語時音樂與旁白都停，避免干擾收音。iOS 需在點擊當下先「解鎖」audio 元素，之後才能自動播放。 */
+  const SND={bgm:null,vo:null,ctx:null,g:null,cur:''};const BGV=.45,BGD=.14;
+  function bgGain(to,ms){const g=SND.g;if(g){const t=SND.ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to,t+(ms||600)/1000);}
+    else if(SND.bgm){try{SND.bgm.volume=Math.max(0,Math.min(1,to));}catch(e){}}}   /* 用 GainNode 調音量（iPhone 不能直接改 audio.volume） */
+  function sndInit(){try{   /* 必須在點擊當下呼叫：建立並解鎖音樂、旁白兩個 audio 元素 */
+      if(!SND.bgm){SND.bgm=new Audio();SND.bgm.loop=true;SND.bgm.preload='auto';
+        try{const C=window.AudioContext||window.webkitAudioContext;SND.ctx=new C();SND.g=SND.ctx.createGain();SND.g.gain.value=0;SND.ctx.createMediaElementSource(SND.bgm).connect(SND.g);SND.g.connect(SND.ctx.destination);}catch(e){SND.ctx=SND.g=null;}}
+      if(SND.ctx&&SND.ctx.state==='suspended')SND.ctx.resume();
+      if(!SND.vo){SND.vo=new Audio();SND.vo.preload='auto';const up=()=>{if(SND.cur)bgGain(BGV,900);};SND.vo.addEventListener('ended',up);SND.vo.addEventListener('error',up);}
+      const v=SND.vo;v.muted=true;v.src=EA+'vo/n01_key.mp3';const pr=v.play();if(pr)pr.then(()=>{v.pause();v.currentTime=0;v.muted=false;}).catch(()=>{v.muted=false;});
+    }catch(e){}}
+  function bgPlay(name){const a=SND.bgm;if(!a)return;if(SND.cur===name&&!a.paused)return;
+    const start=()=>{if(SND.cur!==name)return;a.src=EA+name+'.mp3';a.currentTime=0;bgGain(0,0);const pr=a.play();if(pr)pr.catch(()=>{});bgGain(SND.vo&&!SND.vo.paused?BGD:BGV,1500);};
+    const was=SND.cur&&!a.paused;SND.cur=name;if(was){bgGain(0,800);setTimeout(start,850);}else start();}
+  function bgPause(){const a=SND.bgm;if(!a)return;bgGain(0,400);setTimeout(()=>{if(SND.g&&SND.g.gain.value<.02||!SND.g)a.pause();},450);}
+  function say(id){const v=SND.vo;if(!v)return;try{v.pause();v.muted=false;v.src=EA+'vo/'+id+'.mp3';if(SND.bgm&&!SND.bgm.paused)bgGain(BGD,400);const pr=v.play();if(pr)pr.catch(()=>bgGain(BGV,900));}catch(e){}}
+  function voStop(){try{if(SND.vo)SND.vo.pause();}catch(e){}}
+  function sndOff(){voStop();SND.cur='';bgGain(0,900);const a=SND.bgm,c=SND.ctx;setTimeout(()=>{try{a&&a.pause();}catch(e){}},950);}
   async function flash(ms){const f=$('bk-fl');if(!f)return;f.style.transition='opacity '+(ms||350)+'ms';f.style.opacity='.95';await wait(ms||350);f.style.transition='opacity 1s';f.style.opacity='0';}
   const DUST={ps:[]};
   function dustOn(){const cv=$('bk-dust');if(!cv)return;const x=cv.getContext('2d');DUST.on=true;DUST.ps=[];
@@ -1423,15 +1442,15 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
     let ov=$('open-ov');if(!ov){ov=document.createElement('div');ov.id='open-ov';ov.className='open-ov';ov.setAttribute('role','dialog');document.body.appendChild(ov);}
     ov.setAttribute('aria-label','翻開禁書');ov.hidden=false;ov.scrollTop=0;
     ov.innerHTML='<div id="bk-stage"></div><canvas id="bk-dust"></canvas><div class="bk-vig"></div><div class="bk-fl" id="bk-fl"></div>';
-    padOn();dustOn();
+    sndInit();bgPlay('bgm1');dustOn();toParent({type:'practice',on:true});   /* 禁書期間關掉外層背景音樂，改播禁書專用音樂 */
     const kpOff=()=>{const k=$('kp');if(k){k.classList.remove('bk');k.onclick=null;k.querySelectorAll('.kp-bkt,.kp-bkc').forEach(e=>e.remove());}if(window.KeyPuzzle)KeyPuzzle.close();};
-    const done=()=>{micStop();kpOff();padOff();DUST.on=false;cancelAnimationFrame(DUST.raf);ov.hidden=true;ov.innerHTML='';if(after)after();};
+    const done=()=>{micStop();kpOff();padOff();sndOff();toParent({type:'practice',on:false});DUST.on=false;cancelAnimationFrame(DUST.raf);ov.hidden=true;ov.innerHTML='';if(after)after();};
     const top='<div class="top"><span>終章・翻開禁書</span><button class="sk" data-o="skip" aria-label="關閉禁書">略過</button></div>';
     const shell=(fig,below,c0)=>{$('bk-stage').innerHTML=fig+top+'<div class="bk-bot">'+below+'</div>';const k=ov.querySelector('[data-o="skip"]');if(k)k.onclick=done;const c=c0||[.5,.5,1];cam(c[0],c[1],c[2],0);};
     const turn=async fn=>{await flash(380);fn();};
     /* 開場儀式：沿用遊戲的鑰匙碎片拼圖畫面（KeyPuzzle），9 片飛回拼好 → 發光 → 大標題 */
     const intro=async()=>{
-      shell('<div class="bk-full bk-intro"></div>','',[.5,.5,1]);
+      shell('<div class="bk-full bk-intro"></div>','',[.5,.5,1]);bgPlay('bgm1');
       const fin=()=>{chord([523,659,784,1047],120);buzz([40,30,80]);burst(70);};
       if(!window.KeyPuzzle){fin();turn(oldStar);return;}
       KeyPuzzle.open({open:9,isles:typeof ISLES!=='undefined'?ISLES:[],journalMax:0});
@@ -1441,7 +1460,7 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
       await wait(1200);
       const t=document.createElement('div');t.className='kp-bkt';t.innerHTML=TX[0];kp.appendChild(t);
       const b=document.createElement('button');b.className='kp-bkc';b.textContent=TX[2];b.hidden=true;kp.appendChild(b);
-      requestAnimationFrame(()=>t.classList.add('on'));await wait(1800);if(!b.isConnected)return;b.hidden=false;
+      requestAnimationFrame(()=>t.classList.add('on'));say('n01_key');await wait(1800);if(!b.isConnected)return;b.hidden=false;
       const go=()=>{kp.onclick=null;turn(()=>{kpOff();oldStar();});};b.onclick=e=>{e.stopPropagation();go();};setTimeout(()=>{if(b.isConnected)kp.onclick=go;},50);
     };
     /* 老星星（第 11 島，使用者手繪 s1、s2）：石頭老星星指責走音怪 → 敲三下 → 歌聲融化老星星，化成通往城堡的星星階梯 */
@@ -1451,7 +1470,7 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
         +SPOT(640,500,120,'','id="osh"');
       shell(FIG('s1_oldstar',0,0,art,0,TX[5]),'<div class="bk-txt" id="bk-t"></div><div class="orow one"><button class="ob bk-tc" id="bk-next" hidden>'+TX[2]+'</button></div>',[.66,.33,1.7]);
       const svg=$('bk-s');svg.getElementById('osh').style.display='none';
-      await wait(500);cam(.5,.55,1,3200);await wait(3300);if(!svg.isConnected)return;svg.getElementById('osh').style.display='';
+      await wait(500);cam(.5,.55,1,3200);await wait(3300);if(!svg.isConnected)return;svg.getElementById('osh').style.display='';say('n02_oldstar');
       let n=0;
       svg.getElementById('osh').addEventListener('click',async()=>{if(n>=3)return;n++;ping(n);buzz(25);
         cam(.5+(n%2?.01:-.01),.55,1.02,90);setTimeout(()=>cam(.5,.55,1,160),110);
@@ -1463,19 +1482,19 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
         const r=$('bk-cam').getBoundingClientRect();burst(110,r.left+r.width*.42,r.top+r.height*.4);chord([523,659,784,1047],120);buzz([60,40,120]);
         await wait(1600);cam(.8,.3,1.6,3200);await wait(3400);cam(.5,.5,1,2000);await wait(2000);
         const t=$('bk-t');if(!t)return;
-        typeIn(t,'「原來，笑著唱歌，是這種感覺。」',()=>{const go=()=>{$('bk-stage').onclick=null;turn(stairs);};const b=$('bk-next');if(!b)return;b.hidden=false;b.onclick=e=>{e.stopPropagation();go();};setTimeout(()=>{if($('bk-next'))$('bk-stage').onclick=go;},50);});
+        say('n03_melt');typeIn(t,'「原來，笑著唱歌，是這種感覺。」',()=>{const go=()=>{$('bk-stage').onclick=null;turn(stairs);};const b=$('bk-next');if(!b)return;b.hidden=false;b.onclick=e=>{e.stopPropagation();go();};setTimeout(()=>{if($('bk-next'))$('bk-stage').onclick=go;},50);});
       });
     };
     const stairs=async()=>{
       shell(FIG('e0_stairs',0,0,'',0,'星星階梯連著城堡，禁書就藏在裡面。'),'<button class="ob go" id="bk-go" hidden>走進城堡　›</button>',[.3,.75,1.9]);
-      await wait(400);cam(.62,.3,1.5,3600);await wait(3800);cam(.5,.5,1,1800);await wait(1600);
+      say('n04_stairs');await wait(400);cam(.62,.3,1.5,3600);await wait(3800);cam(.5,.5,1,1800);await wait(1600);
       const g=$('bk-go');if(!g)return;g.hidden=false;g.onclick=keyStep;
     };
     const keyStep=()=>{
       shell(FIG('e1_book',0,0,'<circle cx="437" cy="1258" r="70" fill="rgba(7,11,46,.45)"/><circle id="lk" class="bk-glow" cx="437" cy="1258" r="62" fill="none" stroke="#fff3c4" stroke-width="8"/>'
         +'<g id="bk-key"><circle class="bk-glow" cx="760" cy="1000" r="120" fill="url(#bkh)"/><g transform="translate(760 1000) scale(1.8) translate(-770 -1080)" stroke="#5a3a10" stroke-width="3"><circle cx="770" cy="1050" r="26" fill="none" stroke="#ffd66b" stroke-width="11"/><rect x="764" y="1074" width="12" height="56" fill="#ffd66b"/><rect x="776" y="1104" width="18" height="10" fill="#ffd66b"/><rect x="776" y="1120" width="12" height="10" fill="#ffd66b"/></g></g>',0,BKL[0]),
         '<div class="bk-txt on" style="font-size:15px;color:#cfc6ee;min-height:0">鑰匙碎片 9／9</div>',[.6,.7,1.35]);
-      const svg=$('bk-s');
+      const svg=$('bk-s');say('n05_keyhole');
       dragTo(svg,svg.getElementById('bk-key'),760,1000,437,1258,80,async el=>{ping(5);el.setAttribute('transform','translate(-323 258)');svg.getElementById('lk').setAttribute('fill','url(#bkh)');cam(.48,.8,2,1400);await wait(1500);melody();});
     };
     const melody=()=>{
@@ -1485,11 +1504,11 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
         '<div class="mel" id="mel">'+tune.map((m,k)=>'<b'+(k?'':' class="cur"')+'>'+nm[m]+'</b>').join('')+'</div>'
         +'<div id="mel-h" style="text-align:center;font-size:15px;color:#cfc6ee">照音吹，一個個點亮。</div>'
         +'<div class="orow"><button class="ob hold" id="mel-hold"><i></i><span style="position:relative">沒陶笛？按住這裡。</span></button><button class="ob go" id="mel-go">開始吹</button></div>',[.48,.8,2]);
-      let idx=0,hs=0,hm=null,fin=false;const bs=[...$('mel').children];
-      const ok=async()=>{if(fin)return;fin=true;micStop();padVol(1,2);bs.forEach(b=>{b.className='ok';});$('mel-h').textContent='';chord([523,659,784,1047,1319],140);buzz([60,40,140]);burst(90);await wait(600);flash(500);cam(.5,.5,1,1800);await wait(2000);turn(()=>page(0));};
+      let idx=0,hs=0,hm=null,fin=false;const bs=[...$('mel').children];say('n06_melody');
+      const ok=async()=>{if(fin)return;fin=true;micStop();bgPlay('bgm2');bs.forEach(b=>{b.className='ok';});$('mel-h').textContent='';chord([523,659,784,1047,1319],140);buzz([60,40,140]);burst(90);await wait(600);flash(500);cam(.5,.5,1,1800);await wait(2000);turn(()=>page(0));};
       const hb=$('mel-hold');holdOn(hb,2000,k=>{hb.querySelector('i').style.width=(k*100)+'%';},ok);
       $('mel-go').onclick=async()=>{
-        const g=$('mel-go');g.disabled=true;padVol(0,.4);
+        const g=$('mel-go');g.disabled=true;voStop();bgPause();
         if(!window.isSecureContext||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$('mel-h').textContent='沒陶笛？按住這裡。';return;}
         try{await micStart((mf,now)=>{
           if(fin)return;
@@ -1507,8 +1526,9 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
         +'<div class="dots">'+PAGES.map((_,k)=>'<i'+(k===i?' class="on"':'')+'></i>').join('')+'</div>'
         +(last?'<div class="orow"><button class="ob" id="bk-again" hidden>從頭再看</button><button class="ob go" id="bk-end" hidden>回地圖</button></div>'
               :'<div class="orow one"><button class="ob bk-tc" id="bk-next" hidden>'+TX[2]+'</button></div>'),P.c0);
+      if(last)say('n12_p6');
       P.play($('bk-s'),$('bk-img'),()=>{const t=$('bk-t');if(!t)return;const h=$('bk-h');if(h)h.style.opacity='0';chord([784,988],160);buzz(30);
-        typeIn(t,BKL[i+2],()=>{if(last){$('bk-again').hidden=false;$('bk-end').hidden=false;$('bk-again').onclick=()=>turn(intro);$('bk-end').onclick=done;return;}
+        if(!last)say('n'+String(7+i).padStart(2,'0')+'_p'+(i+1));typeIn(t,BKL[i+2],()=>{if(last){$('bk-again').hidden=false;$('bk-end').hidden=false;$('bk-again').onclick=()=>turn(intro);$('bk-end').onclick=done;return;}
           const go=()=>{$('bk-stage').onclick=null;turn(()=>page(i+1));};$('bk-next').hidden=false;$('bk-next').onclick=e=>{e.stopPropagation();go();};setTimeout(()=>{if($('bk-next'))$('bk-stage').onclick=go;},50);});});
     };
     intro();

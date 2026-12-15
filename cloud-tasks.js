@@ -6,12 +6,14 @@
    ② 練習紀錄：遊戲頁（wk-core.js 的 recordLog）把每次練習彙總排進手機佇列 olm_logq_v1，這裡每 10 秒、離開頁面時、
       換人登入前，把屬於目前學生的紀錄寫到 logs/<隨機 id>。寫入成功就從佇列移除；連不上就留著下次再試；
       被規則拒絕（denied）的視為永遠寫不進去，直接丟掉（也涵蓋「上次其實寫成功、只是回應沒收到」）。
+   ①b 上傳的歌：任務用到的歌，到 songs/<id> 讀「已發布」的樂譜，存進手機 olm_songs_v1（格式見 songdb.js）；練習頁載入 songdb.js 就認得。
+      內建歌曲（songs.js）在雲端沒有文件，讀到「不存在」就略過。任務的歌變了或超過 30 分鐘才重讀，省讀取額度。
    ③ detach：換人登入前先送完紀錄，再清掉任務快取與登入記號。
    紀錄格式與規則見 firestore.rules、admin-data.js：{sid, ts(ISO), task, perfect, errs:[{bar,k,c}]}（寫進雲端的文件不含佇列用的 id）。
    所有函式都不會讓登入流程失敗：attach／detach 一律 resolve。 */
 (function(g){
 'use strict';
-var CACHE='olm_tasks_v1',QUEUE='olm_logq_v1',LIVE='olm_live_sid';
+var CACHE='olm_tasks_v1',QUEUE='olm_logq_v1',LIVE='olm_live_sid',SONGC='olm_songs_v1',SONG_TTL=30*60000;
 var TICK=10000,REFRESH=60000,WAIT=4000,MAXQ=200;
 var ctx=null,timer=null,flushing=null,lastFetch=0;
 
@@ -52,9 +54,33 @@ function fetchTasks(force){
   return c.sdk.getDoc(c.sdk.doc(c.db,'tasks',c.sid)).then(function(snap){
     if(ctx!==c)return false;
     var d=snap.exists()?snap.data():null;
-    set(CACHE,JSON.stringify({sid:c.sid,tasks:cleanTasks(d&&d.tasks),updated:(d&&d.updated)||'',fetched:Date.now()}));
-    return true;
+    var tk=cleanTasks(d&&d.tasks);
+    set(CACHE,JSON.stringify({sid:c.sid,tasks:tk,updated:(d&&d.updated)||'',fetched:Date.now()}));
+    return fetchSongs(c,tk).then(function(){return true;});
   },function(){lastFetch=0;return false;});   /* 連不上：保留舊快取，下次再試 */
+}
+
+/* 任務用到的上傳歌曲 → olm_songs_v1 = {t, ids:[…], docs:[…]}（只留任務用到的；讀失敗保留舊的） */
+var songsAt=0,songsKey='';
+function slimSong(id,d){return {id:id,title:String(d.title||''),book:d.book||'',no:d.no||'',tsNum:d.tsNum,tsDen:d.tsDen,barBeats:d.barBeats,tempo:d.tempo,bars:Array.isArray(d.bars)?d.bars.map(String):[],levels:Array.isArray(d.levels)?d.levels:[],published:true};}
+function fetchSongs(c,tasks){
+  var ids=[];tasks.forEach(function(t){if(t.type==='song'&&ids.indexOf(t.song)<0)ids.push(t.song);});
+  var key=ids.join(',');
+  if(key===songsKey&&Date.now()-songsAt<SONG_TTL)return Promise.resolve();
+  var old={};try{(JSON.parse(get(SONGC)||'{}').docs||[]).forEach(function(d){old[d.id]=d;});}catch(e){}
+  var docs=[],okAll=true;
+  return Promise.all(ids.map(function(id){
+    return c.sdk.getDoc(c.sdk.doc(c.db,'songs',id)).then(function(s){
+      var d=s.exists()?s.data():null;
+      if(d&&d.published===true&&Array.isArray(d.bars)&&d.bars.length)docs.push(slimSong(id,d));
+    },function(e){
+      if(!isDenied(e)){okAll=false;if(old[id])docs.push(old[id]);}   /* denied＝內建歌曲（雲端沒有）或未發布：略過；連不上：用舊的 */
+    });
+  })).then(function(){
+    if(ctx!==c)return;
+    set(SONGC,JSON.stringify({t:Date.now(),ids:ids,docs:docs}));
+    if(okAll){songsKey=key;songsAt=Date.now();}
+  });
 }
 
 /* 把屬於目前學生的紀錄寫上去 */
@@ -98,12 +124,12 @@ function stop(){
 function timeout(ms){return new Promise(function(res){setTimeout(res,ms);});}
 
 g.OLMTasks={
-  KEYS:{CACHE:CACHE,QUEUE:QUEUE,LIVE:LIVE},
+  KEYS:{CACHE:CACHE,QUEUE:QUEUE,LIVE:LIVE,SONGS:SONGC},
   cleanTasks:cleanTasks,
   /* svc：OLMStudent.service() 的結果；me：{sid,name}。最多等 4 秒讀任務（讀不到就用舊快取或預設，背景繼續更新）。永遠 resolve */
   attach:function(svc,me){
     try{
-      ctx={sdk:svc.sdk,db:svc.db,sid:me.sid};lastFetch=0;
+      ctx={sdk:svc.sdk,db:svc.db,sid:me.sid};lastFetch=0;songsAt=0;songsKey='';
       try{g.sessionStorage.setItem(LIVE,me.sid);}catch(e){}
       start();
       return Promise.race([fetchTasks(true),timeout(WAIT)]).then(function(){flush();return true;},function(){return false;});

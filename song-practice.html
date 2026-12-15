@@ -130,7 +130,8 @@ ul.errs li b{font-weight:800}
     <ul class="errs" id="errList"></ul>
   </section>
 </div>
-<script src="songs.js"></script>
+<script src="songs.js?v=2"></script>
+<script src="songdb.js?v=1"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
 <script>
 (function(){
 'use strict';
@@ -579,7 +580,7 @@ async function startRun(){
   window.Sfx&&Sfx.mic(true);
   const bpm=parseInt($('bpm').value,10),beat=60/bpm,tol=parseFloat($('tol').value);
   const T0=ctx.currentTime+0.7;
-  const S=T0+COUNT_IN*beat,TB=R.totalBeats,bpb=R.song.ts[0];
+  const S=T0+COUNT_IN*beat,TB=R.totalBeats,bpb=R.song.barBeats||R.song.ts[0];
   const clicks=[],nodes=[];
   for(let k=0;k<COUNT_IN+Math.ceil(TB);k++){const t=T0+k*beat;clicks.push(t);nodes.push(click(t,k%bpb===0));}
   run={bpm,beat,tol,T0,S,TB,clicks,nodes,frames:[],amps:[],hist:[],lastBeat:-1,lastHl:-2,outLat:(ctx.outputLatency||0)+(ctx.baseLatency||0),done:false,R};
@@ -691,7 +692,7 @@ async function startDemo(){
     ctx=new (window.AudioContext||window.webkitAudioContext)();
     if(ctx.state==='suspended')await ctx.resume();
   }catch(e){showErr('無法播放聲音。請確認手機沒有開靜音，並用 Safari 或 Chrome 開啟。');closeMic();return;}
-  const bpm=parseInt($('bpm').value,10),beat=60/bpm,bpb=R.song.ts[0];
+  const bpm=parseInt($('bpm').value,10),beat=60/bpm,bpb=R.song.barBeats||R.song.ts[0];
   const T0=ctx.currentTime+0.4,S=T0+COUNT_IN*beat,TB=R.totalBeats;
   const nodes=[];
   for(let k=0;k<COUNT_IN;k++){const c=click(T0+k*beat,k%bpb===0);nodes.push(c.o,c.g);}

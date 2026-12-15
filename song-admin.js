@@ -7,7 +7,7 @@
 var X = null, root = null;
 var BUILTIN = Object.keys((g.OLM_SONGS || {}).SONGS || {});
 var MAXB = 16;
-var S = { docs: null, err: '', wiz: null, loading: false };
+var S = { docs: null, err: '', wiz: null, loading: false, imp: null };
 var audio = null, stopTimer = 0;
 
 function esc(s) { return X.esc(s); }
@@ -60,7 +60,7 @@ var CSS = '<style>.sgbars{display:grid;grid-template-columns:repeat(auto-fill,mi
 function html() {
   var w = S.wiz;
   if (!S.docs) return '<div class="card"><p class="muted">讀取中…</p></div>';
-  return CSS + (w ? wizHtml(w) : listHtml());
+  return CSS + (w ? wizHtml(w) : S.imp ? impHtml(S.imp) : listHtml());
 }
 function fileBtn(text, cls) { return '<label class="b ' + (cls || '') + ' sgfile" style="display:inline-block;flex-direction:row;border:1px solid var(--green);border-radius:8px;padding:7px 14px;' + (cls === 'ghost' ? 'background:#fff;color:var(--green)' : 'background:var(--green);color:#fff') + '">' + text + '<input id="sgFile" type="file" accept=".musicxml,.xml,.mxl" style="display:none"></label>'; }
 function listHtml() {
@@ -78,7 +78,8 @@ function listHtml() {
   }).join(' ');
   return '<div class="card"><h2>🎼 新增樂譜</h2><p class="muted" style="margin-top:0">用 Sibelius 等軟體匯出 MusicXML（.musicxml／.xml／.mxl）上傳，系統轉成簡譜並自動切常用段落；確認後按「發布」，到「指派每週任務」就能選這首歌。</p>'
     + (S.err ? '<div class="sgerr">' + esc(S.err) + '</div>' : '')
-    + fileBtn('＋ 上傳 MusicXML') + '</div>'
+    + '<div class="row">' + fileBtn('＋ 上傳 MusicXML') + '<label class="b ghost sgfile" style="display:inline-block;flex-direction:row;border:1px solid var(--green);border-radius:8px;padding:7px 14px;background:#fff;color:var(--green)">＋ 匯入簡譜資料檔（.json）<input id="sgImp" type="file" accept=".json,application/json" style="display:none"></label></div>'
+    + '<p class="muted">簡譜資料檔：由 PDF 簡譜轉好的檔案（一個檔可以有好幾首）。匯入後先存成草稿，請逐首按「編輯段落／預覽」核對，再發布。</p></div>'
     + '<h2 style="font-size:16px;color:var(--green)">已上傳的歌曲</h2><div class="sglist">' + (rows || '<div class="card muted">還沒有歌曲。按上面「上傳 MusicXML」開始。</div>') + '</div>'
     + '<div class="card"><h2>內建歌曲（寫在程式裡，不能在這裡改）</h2>' + builtin + '</div>';
 }
@@ -192,6 +193,41 @@ function toDoc(w, pub) {
   return d;
 }
 
+/* ---------- 匯入簡譜資料檔（.json）：{ format:'olm-songs', songs:[{ id?, title, book, no, tsNum, tsDen, barBeats?, tempo, bars:[…], levels:[{name,from,to}], note? }] } ---------- */
+function impParse(text, fileName) {
+  var o; try { o = JSON.parse(text); } catch (e) { throw new Error('這不是正確的簡譜資料檔（JSON 格式錯誤）'); }
+  var arr = Array.isArray(o) ? o : (o && Array.isArray(o.songs) ? o.songs : null);
+  if (!arr || !arr.length) throw new Error('檔案裡沒有歌曲');
+  var SONGS = OLM_SONGS.SONGS, have = {}; (S.docs || []).forEach(function (d) { have[d.id] = d; });
+  var rows = arr.map(function (x, i) {
+    var d = { id: String(x.id || '').toLowerCase(), title: String(x.title || '').trim(), book: String(x.book || 'f'), no: String(x.no || ''), tsNum: Number(x.tsNum) || 4, tsDen: Number(x.tsDen) || 4,
+      barBeats: Number(x.barBeats) || Number(x.tsNum) || 4, tempo: Math.round(Number(x.tempo)) || 90, bars: Array.isArray(x.bars) ? x.bars.map(String) : [], published: false, source: 'pdf', part: '', fileName: fileName, note: String(x.note || '') };
+    var n = d.bars.length;
+    d.levels = (Array.isArray(x.levels) && x.levels.length ? x.levels : null) || (n ? OLM_MXL.autoLevels(d.bars, [], 8) : []);
+    d.levels = d.levels.map(function (l) { return { name: String(l.name || ('m' + l.from + '–' + l.to)), from: l.from | 0, to: l.to | 0 }; });
+    var err = '', warn = '';
+    if (d.id && !/^[a-z0-9]{1,30}$/.test(d.id)) err = '代號只能用小寫英文和數字';
+    else if (!d.title) err = '沒有歌名';
+    else if (!n) err = '沒有小節';
+    else if (d.id && SONGS[d.id] && !SONGS[d.id].custom) err = '和內建歌曲同一個代號，不能匯入';
+    else { err = OLM_SONGDB.check(d); }
+    if (!err) d.levels.forEach(function (l, k) { if (!err && !(l.from >= 1 && l.to >= l.from && l.to <= n && l.to - l.from + 1 <= MAXB)) err = '第 ' + (k + 1) + ' 個段落範圍不對（最多 ' + MAXB + ' 小節）'; });
+    if (!err && d.id && have[d.id]) { if (usedBy(d.id).length) err = '已上傳而且有學生任務在用，不能覆蓋'; else warn = '已上傳過，會覆蓋（變成草稿）'; }
+    return { d: d, err: err, warn: warn, on: !err };
+  });
+  return { fileName: fileName, rows: rows, err: '' };
+}
+function impHtml(m) {
+  var ok = m.rows.filter(function (r) { return r.on; }).length;
+  return '<div class="card"><h2>匯入簡譜資料檔　<span class="muted">' + esc(m.fileName) + '</span></h2>' + (m.err ? '<div class="sgerr">' + esc(m.err) + '</div>' : '')
+    + '<p class="muted" style="margin-top:0">勾選的歌會存成<b>草稿</b>（學生看不到）。存好後在清單逐首按「編輯段落／預覽」對照 PDF，沒問題再發布。</p>'
+    + '<div class="tw"><table><thead><tr><th></th><th>冊別</th><th>編號</th><th>歌名</th><th>小節</th><th>拍號</th><th>段落</th><th>狀態</th></tr></thead><tbody>'
+    + m.rows.map(function (r, i) { var d = r.d;
+      return '<tr><td><input type="checkbox" data-imp="' + i + '"' + (r.on ? ' checked' : '') + (r.err ? ' disabled' : '') + '></td><td>' + esc(bookName(d.book)) + '</td><td>' + esc(d.no) + '</td><td><b>' + esc(d.title) + '</b>' + (d.note ? '<div class="muted">' + esc(d.note) + '</div>' : '') + '</td><td>' + d.bars.length + '</td><td>' + d.tsNum + '/' + d.tsDen + '</td><td>' + d.levels.length + '</td><td>'
+        + (r.err ? '<span class="chip r">❌ ' + esc(r.err) + '</span>' : r.warn ? '<span class="chip a">⚠️ ' + esc(r.warn) + '</span>' : '<span class="chip g">可以匯入</span>') + '</td></tr>'; }).join('')
+    + '</tbody></table></div><div class="row" style="margin-top:10px"><button class="b ghost" data-act="sgImpCancel">取消</button><button class="b" data-act="sgImpGo"' + (ok ? '' : ' disabled') + '>把勾選的 ' + ok + ' 首存成草稿</button></div></div>';
+}
+
 /* ---------- 試聽 ---------- */
 function stopAudio() {
   if (stopTimer) { clearTimeout(stopTimer); stopTimer = 0; }
@@ -221,6 +257,14 @@ function click(act, el) {
   switch (act) {
     case 'sgEdit': { var d = S.docs.filter(function (x) { return x.id === id; })[0]; if (!d) return; S.wiz = fromDoc(d); S.err = ''; return render(); }
     case 'sgCancel': stopAudio(); S.wiz = null; return render();
+    case 'sgImpCancel': S.imp = null; return render();
+    case 'sgImpGo': {
+      var m = S.imp, todo = m.rows.filter(function (r) { return r.on && !r.err; }), done = 0;
+      var chain = Promise.resolve();
+      todo.forEach(function (r) { chain = chain.then(function () { var d = Object.assign({}, r.d); if (!d.id) delete d.id; return X.AD().saveSong(d).then(function () { done++; }); }); });
+      return chain.then(function () { S.imp = null; return reload(); }).then(function () { X.toast('已存成草稿 ' + done + ' 首，請逐首預覽核對後再發布', 'ok'); render(); },
+        function (e) { m.err = '存到第 ' + (done + 1) + ' 首時失敗：' + (e.message || e) + '（前 ' + done + ' 首已存好）'; render(); });
+    }
     case 'sgRefresh': readFields(); return render();
     case 'sgAuto': readFields(); w.maxBars = Math.max(2, Math.min(MAXB, w.maxBars || 8)); w.levels = OLM_MXL.autoLevels(w.conv.bars, w.conv.marks, w.maxBars); return render();
     case 'sgLvAdd': { readFields(); var last = w.levels[w.levels.length - 1], from = last ? Math.min(last.to + 1, w.conv.bars.length) : 1, to = Math.min(from + 7, w.conv.bars.length); w.levels.push({ name: 'm' + from + '–' + to, from: from, to: to }); return render(); }
@@ -262,6 +306,8 @@ function change(ev) {
   var t = ev.target; if (!t || !t.id) return;
   var w = S.wiz;
   if (t.id === 'sgFile') { var f = t.files && t.files[0]; if (f) { readFields(); onFile(f); } return; }
+  if (t.id === 'sgImp') { var fi = t.files && t.files[0]; if (fi) fi.text().then(function (tx) { S.imp = impParse(tx, fi.name); S.err = ''; }).catch(function (e) { S.err = e.message; }).then(render); return; }
+  if (t.dataset && t.dataset.imp != null && S.imp) { S.imp.rows[+t.dataset.imp].on = t.checked; return render(); }
   if (!w) return;
   if (t.id === 'sgBook') { readFields(); w.book = t.value; w.mapId = ''; return render(); }
   if (t.id === 'sgMap') {

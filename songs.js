@@ -127,7 +127,7 @@ const SONGS={
 
 /* 取小節範圍 → {bars:[{no,beats,notes:[…]}], notes（顯示用）, events（判分用，延音線合併）, totalBeats} */
 function build(songId,from,to){
-  const sg=SONGS[songId];const beatsPerBar=sg.ts[0];
+  const sg=SONGS[songId];const beatsPerBar=sg.barBeats||sg.ts[0];   /* barBeats：每小節幾個四分音符（6/8＝3；上傳歌曲才有），沒寫就用拍號分子 */
   from=Math.max(1,Math.min(from|0,sg.bars.length));to=Math.max(from,Math.min(to|0,sg.bars.length));
   const bars=[],notes=[];let beat=0;
   for(let b=from;b<=to;b++){

@@ -18,7 +18,7 @@
    mock: true 代表目前資料含模擬資料（只有 local 模式有；可一鍵清除） */
 (function(g){
 'use strict';
-var KEY='olm_admin_v1';
+var KEY='olm_admin_v1',SKEY='olm_admin_songs_v1';
 var DEMO_PREFIX='demo-';
 var mode='local',cloud=null,cache=null,authApi=null;
 
@@ -80,6 +80,9 @@ function makeCloud(sdk,db){
         o.logs.sort(function(a,b){return String(a.ts||'').localeCompare(String(b.ts||''));});
         return o;
       });
+    },
+    listSongs:function(){
+      return loadCol('songs').then(function(r){var a=[];r.forEach(function(d){var x=d.data();x.id=d.id;a.push(x);});return a;});
     },
     commit:function(ops){
       /* 先把 wipe、delLogsOf 展開成逐筆刪除 */
@@ -247,6 +250,37 @@ var Store={
     Object.keys(o.tasks).forEach(function(k){ops.push({t:'set',c:'tasks',id:k,d:strip(o.tasks[k])});});
     o.logs.forEach(function(l){ops.push({t:'set',c:'logs',id:l.id||(l.id=uid('l-')),d:strip(l)});});
     save(o);return commit(ops).then(function(){return true;});
+  },
+
+  /* ---- 上傳歌曲（songs 集合；格式見 songdb.js）。和學生資料分開讀，讀不到（例如規則還沒發佈）不影響其他功能 ---- */
+  listSongs:function(){
+    if(mode==='cloud')return cloud.listSongs();
+    try{var o=JSON.parse(localStorage.getItem(SKEY)||'[]');return ok(Array.isArray(o)?o:[]);}catch(e){return ok([]);}
+  },
+  saveSong:function(d){
+    var title=String(d.title||'').replace(/\s+/g,' ').trim();
+    if(!title||title.length>40)return fail('請輸入歌名（40 字內）');
+    if(!Array.isArray(d.bars)||!d.bars.length||d.bars.length>400)return fail('小節數要在 1～400 之間');
+    var bad=g.OLM_SONGDB?g.OLM_SONGDB.check(d):'';
+    if(bad)return fail('樂譜有問題：'+bad);
+    var levels=(d.levels||[]).map(function(l){return {name:String(l.name||'').slice(0,30),from:Number(l.from)|0,to:Number(l.to)|0};});
+    for(var i=0;i<levels.length;i++){var l=levels[i];if(!(l.from>=1&&l.to>=l.from&&l.to<=d.bars.length&&l.to-l.from+1<=16))return fail('第 '+(i+1)+' 個段落的小節範圍不對（最多 16 小節）');}
+    var id=d.id||('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+    if(!/^[a-z0-9]{1,30}$/.test(id))return fail('歌曲代號只能用小寫英文和數字');
+    var doc={title:title,book:String(d.book||'f').slice(0,10),no:String(d.no||'').slice(0,6),tsNum:Number(d.tsNum)||4,tsDen:Number(d.tsDen)||4,barBeats:Number(d.barBeats)||Number(d.tsNum)||4,tempo:Math.round(Number(d.tempo))||100,
+      bars:d.bars.map(String),levels:levels,published:d.published!==false,source:String(d.source||''),part:String(d.part||'').slice(0,80),fileName:String(d.fileName||'').slice(0,120),created:d.created||new Date().toISOString(),updated:new Date().toISOString()};
+    if(mode==='cloud')return commit([{t:'set',c:'songs',id:id,d:doc}]).then(function(){return id;});
+    return Store.listSongs().then(function(a){a=a.filter(function(x){return x.id!==id;});doc.id=id;a.push(doc);localStorage.setItem(SKEY,JSON.stringify(a));return id;});
+  },
+  deleteSong:function(id){
+    if(mode==='cloud')return commit([{t:'del',c:'songs',id:id}]).then(function(){return true;});
+    return Store.listSongs().then(function(a){localStorage.setItem(SKEY,JSON.stringify(a.filter(function(x){return x.id!==id;})));return true;});
+  },
+  setSongPublished:function(id,on){
+    return Store.listSongs().then(function(a){
+      var d=a.filter(function(x){return x.id===id;})[0];if(!d)throw new Error('找不到這首歌');
+      d.published=!!on;return Store.saveSong(d);
+    });
   },
   clearAll:function(){save(fix({}));return commit([{t:'wipe'}]).then(function(){return true;});},
   /* 雲端測試學生：建 5 位（含同名案例）、不寫練習紀錄（省額度）。備註固定「測試帳號」，可一鍵刪除。

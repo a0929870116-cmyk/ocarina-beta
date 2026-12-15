@@ -90,6 +90,7 @@ header .hbtn button{font:inherit;font-size:13px;border:1px solid rgba(255,255,25
   <button data-t="students" class="on">學生名單</button>
   <button data-t="assign">指派每週任務</button>
   <button data-t="progress">練習進度與錯誤熱點</button>
+  <button data-t="songs">🎼 新增樂譜</button>
   <button data-t="data">資料與匯出</button>
 </nav>
 <main>
@@ -164,6 +165,8 @@ header .hbtn button{font:inherit;font-size:13px;border:1px solid rgba(255,255,25
 </section>
 
 <!-- ================= 資料 ================= -->
+<section id="t-songs"><div id="sg-root"></div></section>
+
 <section id="t-data">
   <div class="card">
     <h2>匯出 CSV</h2>
@@ -202,11 +205,15 @@ header .hbtn button{font:inherit;font-size:13px;border:1px solid rgba(255,255,25
 
 <div class="modal" id="modal"><div class="box" id="modal-box"></div></div>
 
-<script src="songs.js"></script>
-<script src="songs-index.js"></script>
+<script>window.OLM_SONGDB_NOAUTO=1;</script>
+<script src="songs.js?v=2"></script>
+<script src="songs-index.js?v=2"></script>
+<script src="musicxml.js?v=1"></script>
+<script src="songdb.js?v=1"></script>
+<script src="song-admin.js?v=1"></script>
 <script src="firebase-config.js"></script>
 <script src="student-auth.js"></script>
-<script src="admin-data.js"></script>
+<script src="admin-data.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -256,6 +263,9 @@ function reload(){
     renderAll();
   });
 }
+function tasksAll(){var a=[];Object.keys(D.tasks).forEach(function(k){((D.tasks[k]&&D.tasks[k].tasks)||[]).forEach(function(t){a.push(t);});});return a;}
+function toast(t,kind){var e=$('sg-toast');if(!e){e=document.createElement('div');e.id='sg-toast';e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3b2f24;color:#fff;padding:9px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90vw';document.body.appendChild(e);}
+  e.textContent=t;e.style.background=kind==='err'?'#a64b3c':'#2f5d50';e.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){e.style.display='none';},3200);}
 function renderAll(){renderStudents();renderAssignList();renderRows();renderProgress();renderHot();renderData();}
 
 /* ===== 分頁 ===== */
@@ -263,6 +273,7 @@ $('nav').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
   [].forEach.call($('nav').children,function(x){x.classList.toggle('on',x===b);});
   [].forEach.call(document.querySelectorAll('section'),function(x){x.classList.toggle('on',x.id==='t-'+b.dataset.t);});
+  if(b.dataset.t==='songs')window.OLMSongAdmin.show();
 });
 
 /* ===== Modal ===== */
@@ -324,6 +335,12 @@ function delStudent(s){
 var IDX=window.OLM_SONG_INDEX,SIDX={};
 IDX.SONGS.forEach(function(s){SIDX[s.id]=s;});
 Object.keys(SONGS).forEach(function(k){if(!SIDX[k]){var e={id:k,book:'f',no:'',title:SONGS[k].title};IDX.SONGS.push(e);SIDX[k]=e;}});
+/* 上傳的歌（songs 集合）：登錄進 SONGS 後，索引裡沒有的補一筆（放在它選的冊別），標題以上傳的為準 */
+function syncUploaded(docs){
+  IDX.SONGS=IDX.SONGS.filter(function(s){return !s.uploaded;});SIDX={};IDX.SONGS.forEach(function(s){SIDX[s.id]=s;});
+  (docs||[]).forEach(function(d){if(!SONGS[d.id]||SIDX[d.id])return;var e={id:d.id,book:d.book||'f',no:d.no||'',title:d.title,uploaded:true};IDX.SONGS.push(e);SIDX[d.id]=e;});
+  renderRows();
+}
 function bookOf(id){return SIDX[id]?SIDX[id].book:'f';}
 function songTitle(id){return SONGS[id]?SONGS[id].title:(SIDX[id]?SIDX[id].title:id);}
 function bookName(b){var x=IDX.BOOKS.filter(function(k){return k.id===b;})[0];return x?x.name:b;}
@@ -534,6 +551,10 @@ $('dm-tclear').onclick=function(){A.clearTestCloud().then(function(n){msg('dm-ms
 $('dm-clear').onclick=$('dm-clear').onclick=function(){A.clearDemo().then(function(){msg('dm-msg','已清除模擬資料','ok');selAssign={};return reload();});};
 $('dm-all').onclick=function(){confirmBox('清除全部後台資料','<p>會刪除<b>所有學生、任務、練習紀錄</b>，無法復原。</p><p class="muted">建議先下載備份。</p>','全部清除',function(){A.clearAll().then(function(){msg('dm-msg','已全部清除','ok');selAssign={};curDetail=null;return reload();});},true);};
 
+/* ===== 🎼 新增樂譜（song-admin.js）===== */
+window.OLMSongAdmin.init({AD:function(){return A;},esc:esc,tasksAll:tasksAll,toast:toast,confirm:function(t,b,ok,fn){confirmBox(t,b,ok,fn,true);},onSongs:syncUploaded},$('sg-root'));
+function loadSongs(){return window.OLMSongAdmin.reload().then(function(){window.OLMSongAdmin.render();});}
+
 /* ===== 啟動：雲端模式要先登入；網址加 ?local=1 走本機模式（看畫面、模擬資料） ===== */
 var CLOUD=!!window.OLM_FIREBASE&&!/[?&]local=1/.test(location.search);
 var ADMIN=CLOUD?String(window.OLM_FIREBASE.adminEmail||'').toLowerCase():'';
@@ -552,7 +573,7 @@ function loadErr(e){
 }
 if(!CLOUD){
   $('hsub').textContent='測試站・本機模式（資料只存在這台瀏覽器；不連線、不需登入）';
-  reload();
+  reload().then(loadSongs);
 }else{
   $('hsub').textContent='測試站・雲端模式（Firebase Firestore，需登入）';
   $('banner').textContent='連線中…';
@@ -564,7 +585,7 @@ if(!CLOUD){
       }
       $('who').textContent=u.email;showLogin(false,'');
       $('banner').textContent='讀取資料中…';
-      reload().catch(loadErr);
+      reload().then(loadSongs).catch(loadErr);
     });
   },function(e){
     $('banner').textContent='❌ 無法載入 Firebase：'+(e&&e.message||e)+'（請檢查網路，或網址加 ?local=1 用本機模式）';
@@ -579,7 +600,7 @@ if(!CLOUD){
   $('out-btn').onclick=function(){A.auth.signOut();};
   $('rf-btn').onclick=function(){
     $('banner').textContent='重新讀取中…';
-    A.refresh().then(reload).catch(loadErr);
+    A.refresh().then(reload).then(loadSongs).catch(loadErr);
   };
   /* 雲端模式不提供模擬資料 */
   $('dm-seed').style.display='none';$('dm-clear').style.display='none';$('dm-tseed').style.display='';$('dm-tclear').style.display='';

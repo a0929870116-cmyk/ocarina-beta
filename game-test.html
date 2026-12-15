@@ -1328,6 +1328,11 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
     +'<radialGradient id="bkp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f3e0ff" stop-opacity=".95"/><stop offset=".5" stop-color="#c9a0e8" stop-opacity=".6"/><stop offset="1" stop-color="#c9a0e8" stop-opacity="0"/></radialGradient></defs>';
   const SPOT=(x,y,r,cls,attr)=>'<g class="tap '+(cls||'')+'" '+(attr||'')+'><circle class="bk-glow" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#bkh)"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*1.3)+'" fill="transparent"/></g>';
   const STARP=(x,y,s)=>'<path transform="translate('+x+' '+y+') scale('+s+')" d="M0 -16 L4.6 -5 L16 -4.6 L7 3 L10 15 L0 8.4 L-10 15 L-7 3 L-16 -4.6 L-4.6 -5Z"/>';
+  /* 名字星座：st＝[[x,y,新筆畫?],…]（900×1594 圖座標）。CONST 畫連線＋星星；CONST_T 算出飛到城堡上方（約 x 560～880、y 1080～1210）的 transform */
+  const CONST=st=>'<path d="'+st.map((p,i)=>(i&&!p[2]?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+'" fill="none" stroke="#e6c8ff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>'
+    +st.map((p,i)=>'<g class="cs" opacity="0" style="transition:opacity .4s"><circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="16" fill="#ffd66b" opacity=".35" class="bk-glow"/><circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="7" fill="#fff6d6"/></g>').join('');
+  const CONST_T=st=>{const xs=st.map(p=>p[0]),ys=st.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const k=Math.min(320/Math.max(1,x1-x0),130/Math.max(1,y1-y0),1),cx=720,cy=1145;return 'translate('+(cx-(x0+x1)/2*k)+'px,'+(cy-(y0+y1)/2*k)+'px) scale('+k+')';};
   function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
   function dragTo(svg,el,ox,oy,tx,ty,r,ok){
     let st=null;el.style.cursor='grab';
@@ -1353,7 +1358,7 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
   const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
   /* 背景音樂（專案內兩首：開場～鎖孔用 bgm1，翻開禁書後用 bgm2）＋微軟語音旁白（assets/ending/vo/，Edge 神經語音 zh-TW-HsiaoChen 預先產生）。
      旁白播放時音樂自動變小聲；吹旋律密語時音樂與旁白都停，避免干擾收音。iOS 需在點擊當下先「解鎖」audio 元素，之後才能自動播放。 */
-  const SIG={url:''};   /* 學生在空白頁的簽名（結尾畫面再顯示一次） */
+  const SIG={url:'',stars:null};   /* 學生在空白頁的簽名（結尾畫面再顯示一次） */
   const SND={bgm:null,vo:null,ctx:null,g:null,cur:''};const BGV=.45,BGD=.14;
   function bgGain(to,ms){const g=SND.g;if(g){const t=SND.ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to,t+(ms||600)/1000);}
     else if(SND.bgm){try{SND.bgm.volume=Math.max(0,Math.min(1,to));}catch(e){}}}   /* 用 GainNode 調音量（iPhone 不能直接改 audio.volume） */
@@ -1420,23 +1425,35 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
      play:(svg,img,done)=>{let n=0;svg.querySelectorAll('.tap').forEach(g=>g.addEventListener('click',async()=>{if(g.dataset.d)return;g.dataset.d=1;const i=+g.dataset.i;ping(i);
         svg.querySelector('.nt[data-n="'+i+'"]').setAttribute('opacity','1');g.querySelector('circle').classList.remove('bk-glow');g.style.opacity='.35';n++;
         img.style.filter='sepia('+(.9*(1-n/5)).toFixed(2)+') brightness('+(.7+.3*n/5).toFixed(2)+')';if(n===5){await wait(500);cam(.5,.3,1.05,1800);await wait(1400);done();}}));}},
-    /* 最後一頁：用手指在空白頁簽名 → 字變金色發光 → 紫色印章蓋下 → 星塵爆開 */
-    {img:null,ar:'320/220',vb:'0 0 320 220',c0:[.5,.5,1],hint:TX[3],art:'<path d="M20 40 Q90 24 158 44 L158 196 Q90 176 20 192Z" fill="#f6ecd0" stroke="#c8963a" stroke-width="3"/><path d="M300 40 Q230 24 162 44 L162 196 Q230 176 300 192Z" fill="#f6ecd0" stroke="#c8963a" stroke-width="3"/><path d="M160 44 L160 198" stroke="#a9781a" stroke-width="3"/>'
-       +'<text x="90" y="118" text-anchor="middle" font-size="11.5" fill="#b8a273" id="ph">'+TX[4]+'</text>'
-       +'<g id="lines" opacity="0" style="transition:opacity .8s"><text x="236" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="#a9781a">下學期・新的篇章</text></g>'
-       +'<g class="seal" id="seal"><circle cx="236" cy="138" r="30" fill="#8a4fc2" stroke="#e6c8ff" stroke-width="3"/><g fill="#f3e0ff">'+STARP(236,138,1.15)+'</g></g>',
+    /* 最後一頁（12/15 使用者選 B「名字變成星座」）：在暗下來的 12 島星空地圖上用手指寫名字（發光金線）→ 收成十幾顆星、連成星座 → 星座飛到城堡上方、地圖亮起、蓋紫色印章。
+       星座座標存在 SIG.stars（900×1594 圖座標），下一幕「十二島亮起」會再畫一次。 */
+    {img:'e2_map',ar:'900/1594',vb:'0 0 900 1594',c0:[.5,.5,1],pre:'brightness(.22) saturate(.6)',hint:TX[3],
+     art:'<g id="cst"></g><g id="seal" style="transform-origin:450px 760px;transform:scale(3);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s"><circle cx="450" cy="760" r="78" fill="#8a4fc2" stroke="#e6c8ff" stroke-width="6"/><text x="450" y="748" text-anchor="middle" font-size="30" font-weight="800" fill="#f3e0ff">下學期</text><text x="450" y="790" text-anchor="middle" font-size="30" font-weight="800" fill="#f3e0ff">新的篇章</text></g>',
      play:(svg,img,done)=>{const cm=$('bk-cam'),cv=document.createElement('canvas');cv.id='sig';cm.appendChild(cv);
         const r0=cm.getBoundingClientRect();cv.width=Math.round(r0.width*2);cv.height=Math.round(r0.height*2);const x=cv.getContext('2d');
-        x.lineCap='round';x.lineJoin='round';x.strokeStyle='#5a3a10';x.lineWidth=6;let last=null,len=0,fin=false;
+        x.lineCap='round';x.lineJoin='round';x.strokeStyle='#ffd66b';x.shadowColor='#ffb84a';x.shadowBlur=16;x.lineWidth=7;
+        let down=false,len=0,fin=false,idle=0;const pts=[];
         const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];};
-        cv.addEventListener('pointerdown',e=>{if(fin)return;e.preventDefault();last=pt(e);try{cv.setPointerCapture(e.pointerId);}catch(_){}const p=svg.getElementById('ph');if(p)p.setAttribute('opacity','0');});
-        cv.addEventListener('pointermove',e=>{if(!last||fin)return;const p=pt(e);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();len+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p;});
-        const up=async()=>{last=null;if(fin||len<200)return;fin=true;voStop();bgGain(0,700);await wait(750);   /* 簽完：背景音樂先完全淡出，金光和弦與印章音效單獨響，避免和音樂打架 */
-          x.globalCompositeOperation='source-in';x.fillStyle='#ffcf4a';x.fillRect(0,0,cv.width,cv.height);cv.classList.add('done');try{const d=x.getImageData(0,0,cv.width,cv.height).data;let x0=cv.width,y0=cv.height,x1=-1,y1=-1;for(let yy=0;yy<cv.height;yy+=2)for(let xx=0;xx<cv.width;xx+=2)if(d[(yy*cv.width+xx)*4+3]>40){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;}   /* 只留簽名範圍，結尾才看得清楚 */
-            if(x1>0){const pd=10,w=x1-x0+pd*2,h=y1-y0+pd*2,c2=document.createElement('canvas');c2.width=w;c2.height=h;c2.getContext('2d').drawImage(cv,x0-pd,y0-pd,w,h,0,0,w,h);SIG.url=c2.toDataURL('image/png');}else SIG.url='';}catch(_){SIG.url='';}chord([523,659,784],90);
-          await wait(800);svg.getElementById('seal').classList.add('on');buzz([80,40,160]);chord([392,523,659,784,1047],120);flash(300);
-          const r=cm.getBoundingClientRect();burst(120,r.left+r.width*.74,r.top+r.height*.63);svg.getElementById('lines').setAttribute('opacity','1');await wait(1200);done();};
-        cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);}}
+        cv.addEventListener('pointerdown',e=>{if(fin)return;e.preventDefault();down=true;clearTimeout(idle);const p=pt(e);pts.push([p[0],p[1],1]);try{cv.setPointerCapture(e.pointerId);}catch(_){}const h=$('bk-h');if(h)h.style.opacity='0';});
+        cv.addEventListener('pointermove',e=>{if(!down||fin)return;const p=pt(e),q=pts[pts.length-1];x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(p[0],p[1]);x.stroke();len+=Math.hypot(p[0]-q[0],p[1]-q[1]);pts.push([p[0],p[1],0]);if(Math.random()<.3)burst(2,e.clientX,e.clientY);});
+        const up=()=>{if(!down)return;down=false;if(!fin&&len>220)idle=setTimeout(make,1300);};
+        cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+        const make=async()=>{fin=true;voStop();bgGain(0,700);   /* 寫完：背景音樂先淡出，星星音效與印章和弦單獨響，避免打架 */
+          try{const d=x.getImageData(0,0,cv.width,cv.height).data;let x0=cv.width,y0=cv.height,x1=-1,y1=-1;for(let yy=0;yy<cv.height;yy+=2)for(let xx=0;xx<cv.width;xx+=2)if(d[(yy*cv.width+xx)*4+3]>60){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;}
+            if(x1>0){const pd=12,w=x1-x0+pd*2,h=y1-y0+pd*2,c2=document.createElement('canvas');c2.width=w;c2.height=h;c2.getContext('2d').drawImage(cv,x0-pd,y0-pd,w,h,0,0,w,h);SIG.url=c2.toDataURL('image/png');}else SIG.url='';}catch(_){SIG.url='';}
+          /* 沿筆畫等距取星（12～18 顆），換成圖座標 */
+          const N=Math.max(12,Math.min(18,Math.round(len/120))),step=len/(N-1),sx=900/cv.width,sy=1594/cv.height,st=[];let acc=0;
+          st.push([pts[0][0]*sx,pts[0][1]*sy,1]);for(let i=1;i<pts.length;i++){if(pts[i][2]){st.push([pts[i][0]*sx,pts[i][1]*sy,1]);acc=0;continue;}acc+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(acc>=step){st.push([pts[i][0]*sx,pts[i][1]*sy,0]);acc=0;}}
+          SIG.stars=st;
+          cv.style.transition='opacity .9s';cv.style.opacity='0';await wait(500);
+          const g=svg.getElementById('cst');g.innerHTML=CONST(st);g.querySelectorAll('.cs').forEach((c,i)=>setTimeout(()=>{c.setAttribute('opacity','1');ping(i);},i*90));
+          await wait(st.length*90+900);
+          const T=CONST_T(st);g.style.transition='transform 2.2s cubic-bezier(.45,0,.25,1)';g.style.transformOrigin='0 0';g.style.transform=T;
+          await wait(2100);img.style.transition='filter 1.6s';img.style.filter='brightness(1) saturate(1)';chord([523,659,784,1047],140);buzz([40,30,80]);
+          {const r=cm.getBoundingClientRect();burst(90,r.left+r.width*.8,r.top+r.height*.72);}
+          await wait(1500);const sl=svg.getElementById('seal');sl.style.transform='scale(1)';sl.style.opacity='1';buzz([80,40,160]);chord([392,523,659,784,1047],120);flash(300);
+          {const r=cm.getBoundingClientRect();burst(120,r.left+r.width*.5,r.top+r.height*.48);}
+          await wait(1200);done();};}}
   ];
   const FIG=(img,ar,vb,art,pre,hint)=>{ar=ar||'900/1512';const r=(ar.split('/')[0]/ar.split('/')[1]).toFixed(4);
     return '<div class="bk-full">'+(img?'<img class="bk-bg" src="'+EA+img+'.webp" alt="" aria-hidden="true">':'')
@@ -1534,7 +1551,7 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
               :'<div class="orow one"><button class="ob bk-tc" id="bk-next" hidden>'+TX[2]+'</button></div>'),P.c0);
       if(last)say('n12_p6');
       P.play($('bk-s'),$('bk-img'),()=>{const t=$('bk-t');if(!t)return;const h=$('bk-h');if(h)h.style.opacity='0';if(!last){chord([784,988],160);buzz(30);}
-        if(!last)say('n'+String(7+i).padStart(2,'0')+'_p'+(i+1));typeIn(t,BKL[i+2],()=>{if(last){const go=()=>{$('bk-stage').onclick=null;turn(isles);};const b=$('bk-again');b.textContent=TX[2];b.className='ob go bk-tc';b.hidden=false;b.onclick=e=>{e.stopPropagation();go();};$('bk-end').remove();setTimeout(()=>{if($('bk-again'))$('bk-stage').onclick=go;},50);return;}
+        if(!last)say('n'+String(7+i).padStart(2,'0')+'_p'+(i+1));typeIn(t,BKL[i+2],()=>{if(last){const go=()=>{$('bk-stage').onclick=null;turn(isles);};const b=$('bk-again');b.textContent=TX[2];b.className='ob bk-tc';b.parentNode.className='orow one';b.hidden=false;b.onclick=e=>{e.stopPropagation();go();};$('bk-end').remove();setTimeout(()=>{if($('bk-again'))$('bk-stage').onclick=go;},50);return;}
           const go=()=>{$('bk-stage').onclick=null;turn(()=>page(i+1));};$('bk-next').hidden=false;$('bk-next').onclick=e=>{e.stopPropagation();go();};setTimeout(()=>{if($('bk-next'))$('bk-stage').onclick=go;},50);});});
     };
     /* ===== 結尾（12/15）：十二島一座座亮起（使用者的 12 島星空地圖）→ 終幕合唱（分鏡 12）＋「第一冊・完」。
@@ -1546,6 +1563,7 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
       const art='<defs><radialGradient id="ehole"><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
         +'<mask id="emask"><rect width="900" height="1594" fill="#fff"/>'+ISL.map(([n,x,y])=>'<circle class="eh" data-n="'+n+'" cx="'+x+'" cy="'+y+'" r="0" fill="url(#ehole)" style="transition:r 1.1s ease-out"/>').join('')+'</mask></defs>'
         +'<rect width="900" height="1594" fill="rgba(7,11,46,.78)" mask="url(#emask)"/>'
+        +(SIG.stars&&SIG.stars.length?'<g style="transform-origin:0 0;transform:'+CONST_T(SIG.stars)+'">'+CONST(SIG.stars).replace(/opacity="0"/g,'opacity="1"')+'</g>':'')
         +ISL.map(([n,x,y])=>'<g class="el" data-n="'+n+'" opacity="0" style="transition:opacity .8s"><rect x="'+(x-74)+'" y="'+(y+92)+'" width="148" height="40" rx="20" fill="rgba(20,16,40,.78)" stroke="#e8c36a" stroke-width="2.5"/><text x="'+x+'" y="'+(y+120)+'" text-anchor="middle" font-size="24" font-weight="700" fill="#ffe08a">'+nm(n)+'</text></g>').join('');
       shell(FIG('e2_map','900/1594','0 0 900 1594',art),'<div class="bk-txt" id="bk-t"></div><div class="orow one"><button class="ob go bk-tc" id="bk-next" hidden>'+TX[2]+'</button></div>',[.5,.15,1.5]);
       const svg=$('bk-s');await wait(700);cam(.5,.5,1,4800);

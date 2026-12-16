@@ -509,6 +509,7 @@ Sfx.probe=function(){
 
   <!-- ===== 商店 ===== -->
   <div class="view" id="v-shop" hidden>
+    <button type="button" class="back" id="shop-back" data-go="ship" hidden>← 回船艙</button>
     <section class="page card" aria-labelledby="sp-h">
       <div class="preview">
         <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/></filter><linearGradient id="rbg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#f6a0a8"/><stop offset=".2" stop-color="#f8c58a"/><stop offset=".4" stop-color="#f7e58a"/><stop offset=".6" stop-color="#a9dc9a"/><stop offset=".8" stop-color="#9cc8f0"/><stop offset="1" stop-color="#c3a6ee"/></linearGradient></defs></svg>
@@ -537,7 +538,12 @@ Sfx.probe=function(){
   <div class="view" id="v-ship" hidden>
     <section class="page card" aria-labelledby="ship-h">
       <div class="sec-head" style="margin:0 0 10px"><h2 id="ship-h">飛行船</h2><span class="rule"></span><svg class="tri" aria-hidden="true"><use href="#i-tri"/></svg></div>
+      <div class="tabs" role="tablist" id="ship-tabs" hidden style="margin-bottom:10px">
+        <button role="tab" aria-selected="false" data-st="ws">外觀・提煉工坊</button>
+        <button role="tab" aria-selected="true" data-st="cab">船艙</button>
+      </div>
       <iframe id="ship-frame" title="凱爾特飛船工坊" scrolling="no" style="display:block;width:100%;height:760px;border:0;border-radius:8px"></iframe>
+      <iframe id="cabin-frame" title="飛行船船艙" scrolling="no" hidden style="display:block;width:100%;height:900px;border:0;border-radius:8px"></iframe>
     </section>
   </div>
 
@@ -699,12 +705,21 @@ const CRIT=Object.fromEntries(ISLE_ART.data.map(d=>[d.n,[d.plant,d.animal]]));  
 function toParent(m){if(m&&m.type==='practice'&&!m.on&&window.__bookOn)return false;   /* 禁書播放中，外層背景音樂一律不恢復（避免兩首音樂打架） */
   try{if(parent!==window){parent.postMessage(m,'*');return true}}catch(e){}return false}
 
-/* 飛行船：第一次進來才載入工坊頁；之後每次進來叫它重讀存檔（練習頁可能剛掉了元素、完成了任務） */
+/* 飛行船：第一次進來才載入工坊頁；之後每次進來叫它重讀存檔（練習頁可能剛掉了元素、完成了任務）
+   第二冊（12/16）：多一個「船艙」分頁（cabin.html），預設開船艙；商店搬進臥艙衣櫃，導覽列不顯示商店 */
+let SHIP_TAB=B2?'cab':'ws';
 function openShip(){
-  const f=$('ship-frame');
-  if(!f.getAttribute('src'))f.src='ship-workshop.html';
-  else try{f.contentWindow.postMessage({type:'ship-refresh'},'*');}catch(e){}
+  const ws=SHIP_TAB==='ws',f=$(ws?'ship-frame':'cabin-frame');
+  $('ship-frame').hidden=!ws;$('cabin-frame').hidden=ws;
+  document.querySelectorAll('#ship-tabs [data-st]').forEach(b=>b.setAttribute('aria-selected',b.dataset.st===SHIP_TAB?'true':'false'));
+  if(!f.getAttribute('src'))f.src=ws?'ship-workshop.html':'cabin.html'+(B2Q>=0?'?b2='+B2Q:DEV?'?dev=1':'');
+  else try{f.contentWindow.postMessage({type:ws?'ship-refresh':'cabin-refresh'},'*');}catch(e){}
 }
+if(B2){$('ship-tabs').hidden=false;$('shop-back').hidden=false;
+  const sb=document.querySelector('.nav button[data-go="shop"]');if(sb){sb.hidden=true;sb.style.display='none';}
+  $('nav-in').style.gridTemplateColumns='repeat('+(CLASS_MODE0()?4:3)+',minmax(0,1fr))';
+  document.querySelectorAll('#ship-tabs [data-st]').forEach(b=>b.addEventListener('click',()=>{SHIP_TAB=b.dataset.st;openShip();}));}
+function CLASS_MODE0(){return new URLSearchParams(location.search).get('class')==='1';}
 function closeClassArc(){const o=$('classArc');if(o.hidden)return;o.hidden=true;$('classArcFrame').src='about:blank';try{$('class-frame').contentWindow.postMessage({type:'class-arc-closed'},'*');}catch(err){}}
 window.addEventListener('message',e=>{
   const d=e.data;
@@ -712,6 +727,7 @@ window.addEventListener('message',e=>{
   if(d&&d.type==='arcade-close'&&e.source===$('classArcFrame').contentWindow){closeClassArc();return;}
   if(d&&e.source===$('class-frame').contentWindow){if(d.type==='class-go'&&d.v)go(d.v);if(d.type==='class-music')toParent({type:'practice',on:!!d.off});if(d.type==='class-h'&&d.h>300)$('class-frame').style.height=Math.ceil(d.h)+'px';}
   if(d&&d.type==='ship-h'&&e.source===$('ship-frame').contentWindow&&d.h>200)$('ship-frame').style.height=Math.ceil(d.h)+'px';
+  if(d&&e.source===$('cabin-frame').contentWindow){if(d.type==='cabin-h'&&d.h>200)$('cabin-frame').style.height=Math.ceil(d.h)+'px';if(d.type==='cabin-go'&&['shop','songs','map'].includes(d.v))go(d.v);if(d.type==='cabin-top'){const y=$('ship-tabs').getBoundingClientRect().top+window.scrollY-12;window.scrollTo({top:Math.max(0,y),behavior:'smooth'});}}
 });
 
 /* 頁面切換（網址 # 後面只放 map / practice / shop / ship / isle / dex） */
@@ -733,7 +749,7 @@ function show(v){
   if(v==='class')openClass();
   if(v!=='practice'){try{stopBlow();closeGame();}catch(e){}}
   VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v;});
-  const hi=(v==='isle'||v==='dex'||v==='fix'||v==='songs')?'map':v;
+  const hi=(v==='isle'||v==='dex'||v==='fix'||v==='songs')?'map':(B2&&v==='shop')?'ship':v;
   document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.go===hi)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   toParent({type:'practice',on:v==='practice'});   /* 進練習頁關背景音樂，離開再恢復 */
   try{elfOnShow(v);}catch(e){}

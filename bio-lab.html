@@ -103,6 +103,8 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
 .cuinfo{left:6%;right:6%;top:69.5%;text-align:center;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .cuinfo #petname span{background:rgba(30,26,22,.9);color:var(--ink);border:2px solid var(--gold);border-radius:12px;padding:2px 12px;font-size:16px}
 .cusub{font-size:13px;color:#F6E7B4;text-shadow:0 1px 3px #000}
+.home{min-height:40px;border:2px solid var(--gold);border-radius:999px;background:var(--gold);color:#2b1d12;font:inherit;font-size:15px;padding:2px 16px;cursor:pointer;box-shadow:0 3px 0 #120F0C}
+.homed{background:rgba(30,26,22,.9);border:1.5px solid var(--leaf);color:var(--leaf);border-radius:10px;padding:0 8px;font-size:13px}
 
 .want{position:absolute;right:4%;top:-4%;min-width:52px;height:52px;padding:4px 8px;border-radius:26px;background:var(--parch);border:2px solid var(--gold);color:#3A2A1A;display:flex;align-items:center;justify-content:center;font-size:13px;z-index:3;animation:bob 2s ease-in-out infinite;box-shadow:0 3px 8px rgba(0,0,0,.35)}
 .want::after{content:"";position:absolute;left:12px;bottom:-9px;width:10px;height:10px;border-radius:50%;background:var(--parch);border:2px solid var(--gold)}
@@ -224,7 +226,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #1d6fd1;outli
     <div class="abs stage" id="tank"><div class="aura" id="aura"></div><div class="want" id="want" hidden></div><div class="pet" id="pet" role="button" tabindex="0" aria-label="生態箱裡的生物"></div></div>
     <button class="abs sw" id="swL" style="left:3%" aria-label="上一隻">◀</button>
     <button class="abs sw" id="swR" style="left:85%" aria-label="下一隻">▶</button>
-    <div class="abs cuinfo"><div id="petname"></div><div class="dots" id="cuDots"></div><div class="cusub" id="cuSub"></div></div>
+    <div class="abs cuinfo"><div id="petname"></div><div class="dots" id="cuDots"></div><div class="cusub" id="cuSub"></div><button class="home" id="goHome" hidden>送牠回家</button></div>
     <div class="abs hint" id="hint"></div>
     <div class="abs echo" id="guess" hidden>
       <div class="erow"><b>猜猜牠唱什麼</b><span>不用吹，用耳朵聽</span></div>
@@ -289,11 +291,14 @@ function norm(){
   ['bond','wd'].forEach(k=>{if(!L[k]||typeof L[k]!=='object'||Array.isArray(L[k]))L[k]={};});
   if(!L.pd||typeof L.pd!=='object')L.pd={d:'',c:{}};
   if(!L.st||typeof L.st!=='object'||Array.isArray(L.st))L.st={};
+  if(!L.home||typeof L.home!=='object'||Array.isArray(L.home))L.home={};
 }
 norm();
 function save(){OLMSave.patch(LK,function(d){for(const k in L)d[k]=L[k];});}
 /* 開島送禮：每座已開的島第一次進來時，種籽與寵物蛋從「現在的成長值」開始算 */
 const OPEN=openCount();
+/* 第二冊（12/16）：修好的島（olm_test_v1.fix），孵化完成的動物可以「送牠回家」（L.home[n]＝送回的日期；不收回、不給獎勵，只蓋「回家了」） */
+const B2FIX=(()=>{const t=OLMSave.read(OLMSave.K.TEST);return t.book===2?Math.max(0,Math.min(12,t.fix|0)):(DEV?3:0);})();
 (function gift(){let ch=false;for(let n=1;n<=OPEN;n++){['p','a'].forEach(k=>{if(!L.st[k+n]){L.st[k+n]=1;ch=true;}});}if(ch)save();})();
 /* 12/12 改版：不再看練習全對次數，改用水晶碎片調「成長藥水」，1 顆碎片＝長 1 階（暫定） */
 const grow=key=>Math.min(5,Math.max(1,L.st[key]|0||1));
@@ -348,7 +353,7 @@ function drawDishes(){
     if(!n)return `<div class="jar pj empty" style="left:${x}%;--c:#888"></div><div class="jar aj empty" style="left:${x}%;--c:#888"></div>`;
     const ps=stageOf(grow('p'+n)),as=stageOf(grow('a'+n)),w=hw(n);
     return `<div class="jar pj ${ps===5?'ready':''}" data-n="${n}" data-k="p" style="left:${x}%;--c:${colOf(n)}" role="button" tabindex="0" aria-label="${ISL[n-1].plant}，${STN[ps-1]}">${plantSVG(n,ps)}<span class="tag">${ISL[n-1].plant}</span></div>`+
-      `<div class="jar aj" data-n="${n}" data-k="a" style="left:${x}%;--c:${colOf(n)}" role="button" tabindex="0" aria-label="${ISL[n-1].animal}">${petSVG(n,as)}<span class="tag">${as===5?ISL[n-1].animal:ISL[n-1].animal+'的蛋'}</span>${w?`<div class="tbadge">${w==='food'?foodImg(n):w==='pet'?'摸摸':'♪'}</div>`:''}</div>`;}).join('');
+      `<div class="jar aj" data-n="${n}" data-k="a" style="left:${x}%;--c:${colOf(n)}" role="button" tabindex="0" aria-label="${ISL[n-1].animal}">${petSVG(n,as)}<span class="tag">${as===5?ISL[n-1].animal+(L.home[n]?'・回家了':''):ISL[n-1].animal+'的蛋'}</span>${w?`<div class="tbadge">${w==='food'?foodImg(n):w==='pet'?'摸摸':'♪'}</div>`:''}</div>`;}).join('');
   $('pgL').hidden=page<=0;$('pgR').hidden=(page+1)*3>=OPEN;
 }
 const pet=$('pet');
@@ -363,8 +368,10 @@ function drawPet(){
   $('mini').innerHTML=petSVG(n,st);
   $('roomname').innerHTML=`<span>${st===5?ISL[n-1].animal:ISL[n-1].animal+'的蛋'}・點生態箱</span>`;
   $('cuDots').innerHTML=[1,2,3,4,5].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('');
-  const bl=bondLv(n);
-  $('cuSub').innerHTML=st===5?`親密度 <b class="hearts">${'♥'.repeat(bl)}<i>${'♥'.repeat(5-bl)}</i></b> ${BONDN[bl-1]}・最愛吃「${FOOD[n-1]}」`:`${ATN[st-1]}・用水晶碎片調成藥水，牠就會長大`;
+  const bl=bondLv(n),hm=!!L.home[n];
+  $('goHome').hidden=!(st===5&&n<=B2FIX&&!hm);
+  if(hm)$('petname').insertAdjacentHTML('beforeend',' <span class="homed">回家了</span>');
+  $('cuSub').innerHTML=(st===5?`親密度 <b class="hearts">${'♥'.repeat(bl)}<i>${'♥'.repeat(5-bl)}</i></b> ${BONDN[bl-1]}・最愛吃「${FOOD[n-1]}」`:`${ATN[st-1]}・用水晶碎片調成藥水，牠就會長大`);
   drawWant();
   const tb=$('tbadge'),hw=isles().find(k=>wantOf(k));
   if(hw){tb.hidden=false;const w=wantOf(hw);tb.innerHTML=w==='food'?foodImg(hw):w==='pet'?'摸摸':'♪';tb.title=ISL[hw-1].animal+'有事想找你';}else tb.hidden=true;
@@ -504,6 +511,7 @@ function feed(f){const d=document.createElement('div');d.className='food';d.inne
     save();drawPet();drawTop();burst(pet,['✦','♥'],4);},700);}
 $('bFeed').onclick=feedMenu;
 /* ===== 生態箱近景 ===== */
+$('goHome').onclick=()=>{const n=L.cur;if(L.home[n]||n>B2FIX||stageOf(grow('a'+n))<5)return;L.home[n]=today();save();sfx('ok');anim(pet,'love');burst(pet,['✦','♪'],5);say(pet,'謝謝你！我要回家了～');hint('牠回到'+ISL[n-1].isle+'了，還是可以常來看牠。');drawPet();drawDishes();};
 function openCU(){if(!OPEN)return;$('cu').hidden=false;drawPet();idleHint();sfx('tap');if(stageOf(grow('a'+L.cur))===5&&bondLv(L.cur)>=5)setTimeout(()=>{anim(pet,'love');say(pet,'你來了！我等你好久了～');},400);setTimeout(()=>$('cuBack').focus(),50);}
 function closeCU(){if(playing)stopMic();$('guess').hidden=true;close();$('cu').hidden=true;draw();const j=document.querySelector(`.jar.aj[data-n="${L.cur}"]`);if(j)j.focus();}
 $('tankBtn').onclick=()=>{const hw=isles().find(k=>wantOf(k));if(hw&&!wantOf(L.cur)){L.cur=hw;save();}openCU();};$('bTank').onclick=openCU;$('cuBack').onclick=closeCU;

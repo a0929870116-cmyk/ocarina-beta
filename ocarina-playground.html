@@ -657,8 +657,10 @@ function openGame(g,wantDemo){
   clearGate();stopCountdown();
   setRange(false);
   gdef=g;cur=g.make(api);
+  if(CLASS_MODE){try{const lv=parseInt(new URLSearchParams(location.search).get('level'),10);const o=cur.options&&cur.options[0];if(lv>=1&&o&&lv<=o.choices.length)o.val=lv-1;}catch(e){}}   /* 課堂任務卡可帶 &level=1~N 指定第一個選項 */
   $('#hub').hidden=true;$('#stage').hidden=false;
   $('#pad').classList.toggle('nof',!!g.hideFing);
+  $('#pad').style.display=g.noPad?'none':'';   /* 進階題目類遊戲不用音鍵 */
   $('#gtitle').textContent=g.name;api.score('');
   fit();cur.reset();cur.state='intro';
   setDemo(false);
@@ -851,7 +853,8 @@ function renderHub(){
     ['吹奏練習','適合開收音：一個音一個音吹準、吹穩',['follow','dragon']],
     ['視譜與指法','看譜認音，手指換得快',['ninja','finger','sprint']],
     ['節奏與旋律','跟著拍子，把整首歌吹出來',['fall','rhythm']],
-    ['聽音訓練','耳朵聽得準，音才吹得準',['ear','echo','fly']]
+    ['聽音訓練','耳朵聽得準，音才吹得準',['ear','echo','fly']],
+    ['進階・不用吹','適合高年級與社團：樂理、讀譜、節奏',['monster']]
   ];
   const used={};let gi=0;
   function card(g){
@@ -2486,6 +2489,174 @@ GAMES.push({id:'tube',name:'複管指法（測試版）',tag:'複管 · 測試',
     });
     c.font='700 16px '+FONT;c.fillStyle=phase==='ok'?'#2E5B46':'#ffd23f';c.textAlign='center';c.fillText(msg,W/2,H-50);
     for(let i=0;i<Q;i++){c.fillStyle=i<q?'#2E5B46':i===q?'#3A2A1A':'rgba(58,42,26,.15)';c.beginPath();c.arc(W/2+(i-(Q-1)/2)*14,H-10,3.5,0,6.2832);c.fill();}
+  };
+  return g;
+ }
+});
+
+/* ================= 進階 1：樂理星空怪獸（不收音；答對幫怪獸找回歌聲，答錯精靈能量 -1） ================= */
+GAMES.push({id:'monster',name:'樂理星空怪獸',tag:'樂理 · 讀譜',color:'#7c6cf0',hideFing:true,noPad:true,
+ pitch:'星空怪獸身上掛著一道題，選對答案就能減少它的走音能量；選錯，精靈的能量會少一格。',
+ why:'練的是：看五線譜與簡譜認音、音符拍子、拍號與常見記號。不用吹，晚上在家或課堂全班搶答都能玩。',
+ make(api){
+  const g={options:[{label:'題目',choices:[['音名'],['節奏'],['樂理'],['綜合']],val:3}],state:'intro'};
+  const MAXE=8,MAXS=3;
+  const SOL=['Do','Re','Mi','Fa','Sol','La','Si'];
+  let lv,mE,sE,q,cur,phase,pickI,time,sched,shake,hit,msg,missed,wrongs,lastKey,deliber,mood,hurt;
+  function at(d,fn){sched.push({t:time+d,fn});}
+  function sh(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function opts(ans,pool){const o=[ans];sh(pool.filter(x=>x!==ans)).slice(0,3).forEach(x=>o.push(x));return sh(o);}
+  /* ---- 題庫：每題 {k:畫法, ask:問句, ans, ch:[4 選項], tip:正解說明} ---- */
+  function qName(){
+    if(Math.random()<.6){const p=-2+Math.floor(Math.random()*8);   /* C4(下加一線)～C5 */
+      const n=SOL[(p+2)%7],nm=p===5?'高音 Do':n;
+      return{key:'s'+p,v:{k:'staff',p},ask:'這個音是？',ans:nm,ch:opts(nm,['Do','Re','Mi','Fa','Sol','La','Si','高音 Do']),tip:'五線譜上這個位置是 '+nm};}
+    const d=Math.floor(Math.random()*7),hi=Math.random()<.3,nm=(hi?'高音 ':'')+SOL[d];
+    return{key:'j'+d+hi,v:{k:'jp',t:String(d+1),dot:hi?1:0},ask:'簡譜這個音唱什麼？',ans:nm,
+      ch:opts(nm,hi?['高音 Do','高音 Re','高音 Mi','高音 Sol',SOL[d]]:SOL),tip:'簡譜 '+(d+1)+(hi?'（上面有一點＝高音）':'')+' 唱 '+nm};
+  }
+  const NOTE_T=[['whole','全音符','4 拍'],['half','二分音符','2 拍'],['quarter','四分音符','1 拍'],['eighth','八分音符','半拍'],['dhalf','附點二分音符','3 拍']];
+  const JP_R=[['5 - - -','4 拍'],['5 -','2 拍'],['5 - -','3 拍'],['5','1 拍'],['5̲','半拍'],['5̲ 5̲','1 拍'],['0','1 拍（休止）']];
+  function qRhythm(){
+    const r=Math.random(),beats=['4 拍','3 拍','2 拍','1 拍','半拍'];
+    if(r<.4){const n=NOTE_T[Math.floor(Math.random()*NOTE_T.length)];
+      return{key:'n'+n[0],v:{k:'note',t:n[0]},ask:'這個音符在 4/4 拍裡是幾拍？',ans:n[2],ch:opts(n[2],beats),tip:n[1]+'＝'+n[2]};}
+    if(r<.7){const j=JP_R[Math.floor(Math.random()*5)];
+      return{key:'r'+j[0],v:{k:'jpr',t:j[0]},ask:'簡譜這樣寫，總共幾拍？',ans:j[1],ch:opts(j[1],beats),tip:'一條橫線（－）多 1 拍，底下一條線是半拍'};}
+    const bars=[['1 2 3','1 拍'],['1 -','2 拍'],['5','3 拍'],['1 2','2 拍'],['3 - -','1 拍']],b=bars[Math.floor(Math.random()*bars.length)];
+    return{key:'b'+b[0],v:{k:'bar',t:b[0]},ask:'4/4 拍的一小節，還差幾拍才填滿？',ans:b[1],ch:opts(b[1],['1 拍','2 拍','3 拍','半拍']),tip:'4/4 拍每小節 4 拍，還差 '+b[1]};
+  }
+  const THEORY=[
+    [{k:'txt',s:'f',it:1},'這個記號是什麼意思？','強','f（forte）＝強',['強','弱','漸強','中強']],
+    [{k:'txt',s:'p',it:1},'這個記號是什麼意思？','弱','p（piano）＝弱',['強','弱','漸弱','中弱']],
+    [{k:'txt',s:'mf',it:1},'這個記號是什麼意思？','中強','mf＝中強',['強','弱','中強','中弱']],
+    [{k:'txt',s:'mp',it:1},'這個記號是什麼意思？','中弱','mp＝中弱',['強','弱','中強','中弱']],
+    [{k:'hair',d:1},'這個記號是什麼意思？','漸強','開口越來越大＝漸強',['漸強','漸弱','強','延長']],
+    [{k:'hair',d:-1},'這個記號是什麼意思？','漸弱','開口越來越小＝漸弱',['漸強','漸弱','弱','延長']],
+    [{k:'frac',a:3,b:4},'3/4 拍是什麼意思？','每小節 3 拍','上面的 3＝每小節 3 拍，下面的 4＝四分音符算 1 拍',['每小節 3 拍','每小節 4 拍','每小節 2 拍','每小節 6 拍']],
+    [{k:'frac',a:2,b:4},'2/4 拍是什麼意思？','每小節 2 拍','上面的 2＝每小節 2 拍',['每小節 2 拍','每小節 4 拍','每小節 3 拍','每小節 1 拍']],
+    [{k:'repeat'},'看到這個記號要怎麼做？','回頭再吹一次','反覆記號：回到前面的反覆記號再吹一次',['回頭再吹一次','停下來休息','吹大聲一點','結束']],
+    [{k:'ferm'},'這個記號叫什麼？','延長記號','延長記號：這個音可以吹長一點',['延長記號','反覆記號','休止符','漸強']],
+    [{k:'txt',s:'#'},'這個記號叫什麼？','升記號','#＝升記號，音升高半音',['升記號','降記號','還原記號','延長記號']],
+    [{k:'txt',s:'♭'},'這個記號叫什麼？','降記號','♭＝降記號，音降低半音',['升記號','降記號','還原記號','反覆記號']],
+    [{k:'jp',t:'0'},'簡譜的 0 是什麼意思？','休止','0＝休止（不吹，但要數拍子）',['休止','Do','吹長一點','高音']]
+  ];
+  function qTheory(){const i=Math.floor(Math.random()*THEORY.length),t=THEORY[i];
+    return{key:'t'+i,v:t[0],ask:t[1],ans:t[2],ch:sh(t[4].slice()),tip:t[3]};}
+  function makeQ(){
+    const f=[qName,qRhythm,qTheory];let o,n=0;
+    do{o=(lv===3?f[Math.floor(Math.random()*3)]:f[lv])();n++;}while(o.key===lastKey&&n<8);
+    lastKey=o.key;return o;
+  }
+  /* ---- 版面 ---- */
+  function lay(){const W=api.W,H=api.H,bw=(W-36)/2,bh=Math.min(64,H*.1),by=H-bh*2-46;
+    const mr=Math.min(W*.3,H*.17);return{mx:W/2,my:H*.26,mr,px:W/2,py:H*.26+mr*.55,
+      cells:[0,1,2,3].map(i=>({x:12+(i%2)*(bw+12),y:by+Math.floor(i/2)*(bh+10),w:bw,h:bh}))};}
+  function nextQ(){cur=makeQ();pickI=-1;phase='ask';msg='';q++;
+    api.score('走音能量 '+mE+'/'+MAXE);
+    if(api.demo){const ok=cur.ch.indexOf(cur.ans),bad=(ok+1)%4,wr=(q===2&&!deliber);if(wr)deliber=true;at(2.4,()=>choose(wr?bad:ok));}}
+  function choose(i){
+    if(phase!=='ask')return;pickI=i;const L=lay();
+    if(cur.ch[i]===cur.ans){
+      phase='ok';mE--;hit=1;msg='答對了！怪獸的走音能量 -1';api.sfx('good');api.tone(Math.min(7,MAXE-mE-1),.35);
+      api.burst(L.mx,L.my,'#ffd23f',18);api.score('走音能量 '+mE+'/'+MAXE);
+      if(mE<=0){phase='end';at(.6,()=>{[0,2,4,7].forEach((n,k)=>at(k*.22,()=>api.tone(n,.3)));});at(1.8,()=>end(true));}
+      else at(.9,()=>api.gate(nextQ,'下一題 ▶',msg));
+    }else{
+      phase='bad';sE--;wrongs++;shake=1;hurt=1;missed.push(cur);api.sfx('miss');
+      msg='不小心選錯了，正解是「'+cur.ans+'」';
+      if(sE<=0){phase='end';at(1.6,()=>end(false));}
+      else at(1.2,()=>api.gate(nextQ,'下一題 ▶',cur.tip));
+    }
+  }
+  function end(win){
+    const st=!win?1:wrongs===0?3:2,stats=[['答對',(q-wrongs)+' 題'],['答錯',wrongs+' 題']];
+    missed.slice(0,3).forEach(m=>stats.push([m.ask.replace(/？$/,''),m.ans]));
+    api.finish({wrong:wrongs,stars:st,title:win?'怪獸找回歌聲了！':'精靈累了，休息一下',stats,
+      note:win?(wrongs?'下次試試一題都不錯，拿三顆星。':'完美！換別的題目類型挑戰看看。'):'錯的題目和正解列在上面，看一下再挑戰一次。'});
+  }
+  g.reset=function(){lv=this.options[0].val;mE=MAXE;sE=MAXS;q=0;time=0;sched=[];shake=0;hit=0;hurt=0;missed=[];wrongs=0;lastKey='';deliber=false;mood=0;nextQ();};
+  g.down=function(i){if(i<4)choose(i);};g.up=function(){};
+  g.tap=function(x,y){lay().cells.forEach((r,i)=>{if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h)choose(i);});};
+  g.update=function(dt){time+=dt;shake=Math.max(0,shake-dt*3);hit=Math.max(0,hit-dt*2.5);hurt=Math.max(0,hurt-dt*1.5);
+    mood+=((1-mE/MAXE)-mood)*Math.min(1,dt*3);
+    for(let k=sched.length-1;k>=0;k--){if(sched[k].t<=time){const f=sched[k].fn;sched.splice(k,1);f();}}};
+  /* ---- 畫題目圖 ---- */
+  function drawV(c,v,x,y,s){
+    c.save();c.strokeStyle='#3A2A1A';c.fillStyle='#3A2A1A';c.lineWidth=Math.max(1.2,s*.04);c.textAlign='center';
+    if(v.k==='staff'){const gap=s*.16,w=s*1.5,top=y-gap*2;
+      for(let i=0;i<5;i++){c.beginPath();c.moveTo(x-w/2,top+i*gap);c.lineTo(x+w/2,top+i*gap);c.stroke();}
+      c.font=(gap*5.2)+'px serif';c.textAlign='left';c.fillText('𝄞',x-w/2+2,top+gap*4.1);c.textAlign='center';
+      const ny=top+gap*4-v.p*gap/2,nx=x+gap*1.2;
+      if(v.p<=-2){c.beginPath();c.moveTo(nx-gap*1.1,top+gap*5);c.lineTo(nx+gap*1.1,top+gap*5);c.stroke();}
+      c.beginPath();c.ellipse(nx,ny,gap*.62,gap*.45,-.35,0,6.2832);c.fill();
+      c.beginPath();if(v.p<4){c.moveTo(nx+gap*.58,ny);c.lineTo(nx+gap*.58,ny-gap*3.3);}else{c.moveTo(nx-gap*.58,ny);c.lineTo(nx-gap*.58,ny+gap*3.3);}c.stroke();
+    }else if(v.k==='jp'||v.k==='jpr'||v.k==='bar'){
+      const fs=v.k==='jp'?s*.55:s*.36;c.font='700 '+fs+'px '+FONT;
+      if(v.k==='bar'){const t='| '+v.t+' |';c.fillText(t,x,y+fs*.35);c.font='13px '+FONT;c.fillText('4/4',x-c.measureText(t).width*.8,y-fs*.5);}
+      else if(v.k==='jpr'){const parts=v.t.split(' ');let tw=0;const sp=fs*.9;tw=(parts.length-1)*sp;
+        parts.forEach((p,i)=>{const px=x-tw/2+i*sp,u=p.indexOf('̲')>=0;c.fillText(p.replace('̲',''),px,y+fs*.35);
+          if(u){c.beginPath();c.moveTo(px-fs*.3,y+fs*.55);c.lineTo(px+fs*.3,y+fs*.55);c.stroke();}});}
+      else{c.fillText(v.t,x,y+fs*.35);if(v.dot){c.beginPath();c.arc(x,y-fs*.6,fs*.08,0,6.2832);c.fill();}}
+    }else if(v.k==='note'){const h=s*.5,nx=x-s*.1,ny=y+s*.2;
+      const open=v.t==='whole'||v.t==='half'||v.t==='dhalf';
+      c.lineWidth=s*.05;c.beginPath();c.ellipse(nx,ny,s*.14,s*.1,-.35,0,6.2832);open?c.stroke():c.fill();
+      if(v.t!=='whole'){c.beginPath();c.moveTo(nx+s*.13,ny);c.lineTo(nx+s*.13,ny-h);c.stroke();}
+      if(v.t==='eighth'){c.beginPath();c.moveTo(nx+s*.13,ny-h);c.quadraticCurveTo(nx+s*.35,ny-h*.6,nx+s*.28,ny-h*.25);c.stroke();}
+      if(v.t==='dhalf'){c.beginPath();c.arc(nx+s*.3,ny,s*.04,0,6.2832);c.fill();}
+    }else if(v.k==='txt'){c.font=(v.it?'italic 700 ':'700 ')+(s*.6)+'px '+(v.it?'Georgia,serif':FONT);c.fillText(v.s,x,y+s*.2);
+    }else if(v.k==='hair'){const w=s*.6,o=s*.18;c.lineWidth=s*.05;c.beginPath();
+      if(v.d>0){c.moveTo(x+w,y-o);c.lineTo(x-w,y);c.lineTo(x+w,y+o);}else{c.moveTo(x-w,y-o);c.lineTo(x+w,y);c.lineTo(x-w,y+o);}c.stroke();
+    }else if(v.k==='frac'){c.font='700 '+(s*.38)+'px '+FONT;c.fillText(String(v.a),x,y-s*.03);c.fillText(String(v.b),x,y+s*.33);
+    }else if(v.k==='repeat'){const gap=s*.14;for(let i=0;i<5;i++){c.lineWidth=1.2;c.beginPath();c.moveTo(x-s*.5,y-gap*2+i*gap);c.lineTo(x+s*.25,y-gap*2+i*gap);c.stroke();}
+      c.fillRect(x+s*.18,y-gap*2,s*.07,gap*4);c.lineWidth=2;c.beginPath();c.moveTo(x+s*.1,y-gap*2);c.lineTo(x+s*.1,y+gap*2);c.stroke();
+      [-.5,.5].forEach(d=>{c.beginPath();c.arc(x,y+d*gap,gap*.18,0,6.2832);c.fill();});
+    }else if(v.k==='ferm'){c.lineWidth=s*.05;c.beginPath();c.arc(x,y+s*.15,s*.32,Math.PI,0);c.stroke();c.beginPath();c.arc(x,y+s*.08,s*.05,0,6.2832);c.fill();}
+    c.restore();
+  }
+  /* ---- 畫怪獸（走音時暗紫、越接近找回歌聲越亮） ---- */
+  function drawMon(c,x,y,r){
+    const m=mood,sx=Math.sin(hit*30)*6*hit,bob=Math.sin(time*2)*r*.04;
+    const col=`rgb(${Math.round(92+(255-92)*m)},${Math.round(70+(210-70)*m)},${Math.round(140+(90-140)*m)})`;
+    c.save();c.translate(x+sx,y+bob);
+    c.fillStyle='rgba(124,108,240,'+(.15+.15*m)+')';c.beginPath();c.arc(0,0,r*1.25,0,6.2832);c.fill();
+    c.fillStyle=col;c.beginPath();
+    for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr2=k%2?r*.78:r*(1.02+.03*Math.sin(time*3+k));c.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2);}
+    c.closePath();c.fill();
+    const ey=-r*.22;c.fillStyle='#fff';[-1,1].forEach(d=>{c.beginPath();c.ellipse(d*r*.28,ey,r*.14,r*.17,0,0,6.2832);c.fill();});
+    c.fillStyle='#2a1d3a';[-1,1].forEach(d=>{c.beginPath();c.arc(d*r*.28+r*.03,ey+r*.03,r*.07,0,6.2832);c.fill();});
+    c.strokeStyle='#2a1d3a';c.lineWidth=r*.05;c.beginPath();
+    if(m>.6)c.arc(0,r*.05,r*.2,.2,Math.PI-.2);else{c.moveTo(-r*.2,r*.12);c.quadraticCurveTo(-r*.1,r*.02,0,r*.12);c.quadraticCurveTo(r*.1,r*.22,r*.2,r*.12);}
+    c.stroke();
+    if(m<.95){c.fillStyle='rgba(60,30,90,.55)';c.font='700 '+(r*.32)+'px '+FONT;c.fillText('♯',-r*.95,-r*.55+Math.sin(time*4)*4);c.fillText('♭',r*.95,-r*.4+Math.cos(time*4)*4);}
+    c.restore();
+  }
+  g.draw=function(c,W,H){
+    const L=lay();c.fillStyle='#1d1838';c.fillRect(0,0,W,H);
+    for(let k=0;k<26;k++){c.fillStyle='rgba(255,255,255,'+(.25+.25*Math.sin(time*2+k))+')';c.fillRect((k*97)%W,(k*53)%(H*.55),2,2);}
+    c.textAlign='center';
+    /* 走音能量條 */
+    const bw=W*.56,bx=(W-bw)/2;c.fillStyle='rgba(255,255,255,.15)';rr(c,bx,10,bw,12,6);c.fill();
+    c.fillStyle='#b48cff';rr(c,bx,10,Math.max(0,bw*mE/MAXE),12,6);c.fill();
+    c.fillStyle='#e9e2ff';c.font='11px '+FONT;c.fillText('怪獸的走音能量',W/2,36);
+    /* 精靈能量 */
+    c.textAlign='left';c.fillStyle='#e9e2ff';c.fillText('精靈能量',10,52);
+    for(let i=0;i<MAXS;i++){const on=i<sE;c.fillStyle=on?'#7fe0c8':'rgba(255,255,255,.15)';c.beginPath();c.arc(70+i*18,48,6+(hurt&&i===sE?hurt*4:0),0,6.2832);c.fill();}
+    c.textAlign='center';
+    drawMon(c,L.mx,L.my,L.mr);
+    /* 掛在怪獸身上的題牌 */
+    const pw=Math.min(W*.62,260),ph=Math.min(H*.2,130),px=L.px-pw/2,py=L.py;
+    c.strokeStyle='#c9a86a';c.lineWidth=2;c.beginPath();c.moveTo(L.px-pw*.25,py);c.lineTo(L.px-L.mr*.3,L.my+L.mr*.4);c.moveTo(L.px+pw*.25,py);c.lineTo(L.px+L.mr*.3,L.my+L.mr*.4);c.stroke();
+    c.fillStyle='#F9F0D6';rr(c,px,py,pw,ph,12);c.fill();
+    if(cur)drawV(c,cur.v,L.px,py+ph*.5,ph*.85);
+    if(cur){c.fillStyle='#fff';c.font='700 17px '+FONT;c.fillText(cur.ask,W/2,py+ph+26);}
+    const sx0=Math.sin(shake*40)*5*shake;
+    L.cells.forEach((r,i)=>{if(!cur)return;const t=cur.ch[i],isAns=t===cur.ans;
+      let bg='#EFE1BF';if(phase!=='ask'){if(isAns)bg='#7fe0c8';else if(i===pickI)bg='#e07a7a';}
+      c.save();c.translate(i===pickI&&phase==='bad'?sx0:0,0);c.fillStyle=bg;rr(c,r.x,r.y,r.w,r.h,14);c.fill();
+      c.fillStyle='#3A2A1A';c.font='700 '+(t.length>5?15:19)+'px '+FONT;c.fillText(t,r.x+r.w/2,r.y+r.h/2+7);
+      c.fillStyle='#6E5337';c.font='11px '+FONT;c.textAlign='left';c.fillText(String(i+1),r.x+8,r.y+15);c.textAlign='center';c.restore();});
+    c.font='700 15px '+FONT;c.fillStyle=phase==='ok'?'#7fe0c8':'#ffd23f';c.fillText(msg,W/2,H-14);
   };
   return g;
  }

@@ -47,8 +47,12 @@ h2,h3,.disp{font-family:'Iansui','Noto Sans TC',serif;font-weight:400;margin:0}
 .rv-top h2{font-size:24px;color:var(--gold-hi);flex:1}
 .scene{position:relative;width:min(100%,380px);aspect-ratio:416/704;margin:0 auto;border:3px double var(--gold);border-radius:14px;overflow:hidden;background:#000}
 .scene img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .9s}
-.scene .shelf{position:absolute;left:4%;right:4%;bottom:3%;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
-.scene .shelf img{width:15%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.rack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 6px;padding:8px 10px 0;border-radius:12px;background:linear-gradient(#2a2017,#211910)}
+.rack:empty{display:none}
+.rack span{position:relative;aspect-ratio:1;border-bottom:7px solid #6b4a2b;box-shadow:0 2px 0 #3a2414;margin-bottom:10px}
+.rack span::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:2px;background:rgba(217,168,67,.55)}
+.rack img{position:absolute;inset:8% 10% 4%;width:80%;height:88%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
+.rack span.no img{opacity:.18;filter:grayscale(1)}
 .scene .wall{position:absolute;left:7%;right:7%;top:20%;bottom:20%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4%;padding:4%;background:rgba(22,16,10,.58);border:0;border-radius:14px;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .scene .wall:empty{display:none}
 .scene .wall span{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;border-radius:50%;background:radial-gradient(circle,rgba(240,200,103,.18),transparent 70%)}
@@ -117,7 +121,8 @@ h2,h3,.disp{font-family:'Iansui','Noto Sans TC',serif;font-weight:400;margin:0}
 <div id="rv" hidden aria-labelledby="rv-h">
   <div class="rv-in">
     <div class="rv-top"><button class="back" id="rv-back" aria-label="回船艙">‹</button><h2 id="rv-h"></h2><span class="pill">碎片 <b id="rv-sh">0</b></span></div>
-    <div class="scene" id="scene"><img class="bg" id="bg0" alt=""><img class="bg" id="bg1" alt="" style="opacity:0"><div class="wall" id="wall"></div><div class="shelf" id="shelf"></div><div class="flash" id="flash"></div></div>
+    <div class="scene" id="scene"><img class="bg" id="bg0" alt=""><img class="bg" id="bg1" alt="" style="opacity:0"><div class="wall" id="wall"></div><div class="flash" id="flash"></div></div>
+    <div class="rack" id="shelf" aria-label="臥艙收藏架"></div>
     <div class="lv" id="lv"></div>
     <div id="mcbox"></div>
     <button class="btn" id="up"></button>
@@ -235,15 +240,15 @@ function drawRoom(){const r=cur,lv=C.lv[r],R=ROOMS[r];
     up.disabled=!full;up.textContent='提煉水晶碎片能量';
     $('chips').innerHTML=EL.map(e=>{const a=avail(e.id);return `<button class="chip" data-put="${e.id}" ${a>0&&!full?'':'disabled'} aria-label="${e.n}，剩 ${a} 顆">${(ISLE_ART.crystalByColor(e.c,26)||'').replace('<svg ','<svg class="gem" ')}<span>${e.n}</span><small>×${a}</small></button>`;}).join('');}
   $('wall').innerHTML=r===4&&FIX?Array.from({length:12},(_,i)=>i<FIX?`<span><img src="assets/cabin/o${i+1}.webp" alt="${ORN[i]}"></span>`:`<span class="no" aria-hidden="true"></span>`).join(''):'';
-  $('shelf').innerHTML=r===2?C.fur.map(i=>`<img src="assets/cabin/f${i}.webp" alt="${FUR[i-1][0]}">`).join(''):'';
+  $('shelf').innerHTML=r===2?FUR.map((f,i)=>C.fur.includes(i+1)?`<span><img src="assets/cabin/f${i+1}.webp" alt="${f[0]}"></span>`:`<span class="no" aria-hidden="true"><img src="assets/cabin/f${i+1}.webp" alt=""></span>`).join(''):'';
   extra(r);report();
 }
 function extra(r){const x=$('extra');let h='';
   if(r===1)h=`<div class="row2"><button class="btn alt" data-go="songs">打開歌之書</button><button class="btn alt" data-go="map">看星空地圖</button></div>`;
   if(r===2){const cn=coins();
     h=`<button class="btn" data-go="shop">打開衣櫃（幫精靈換裝）</button>
-    <section class="sec"><div class="sec-h"><h3>小家具</h3><span class="pill">金幣 <b>${cn}</b></span></div><p class="hint">用金幣買，買了就擺進臥艙。</p>
-    <div class="furs" style="margin-top:8px">${FUR.map((f,i)=>{const own=C.fur.includes(i+1);return `<button class="fur ${own?'own':''}" data-f="${i+1}" aria-label="${f[0]}${own?'，已擺好':'，'+f[1]+' 金幣'}"><img src="assets/cabin/f${i+1}.webp" alt=""><small>${f[0]}</small><b>${own?'已擺好':f[1]+' 金幣'}</b></button>`;}).join('')}</div></section>`;}
+    <section class="sec"><div class="sec-h"><h3>小家具</h3><span class="pill">金幣 <b>${cn}</b></span></div><p class="hint">用金幣買，買了就放上臥艙的收藏架。</p>
+    <div class="furs" style="margin-top:8px">${FUR.map((f,i)=>{const own=C.fur.includes(i+1);return `<button class="fur ${own?'own':''}" data-f="${i+1}" aria-label="${f[0]}${own?'，已買':'，'+f[1]+' 金幣'}"><img src="assets/cabin/f${i+1}.webp" alt=""><small>${f[0]}</small><b>${own?'已買':f[1]+' 金幣'}</b></button>`;}).join('')}</div></section>`;}
   if(r===3)h=`<button class="btn" id="goLab">進入生物研究室</button><p class="hint">修好的島，養到孵化完成的小動物可以在研究室「送牠回家」。</p>`;
   if(r===4)h=`<p class="hint">已掛上 ${FIX} / 12 個擺飾。${FIX<12?'修好下一座島，就會多一個。':'十二座島的謝禮都到齊了！'}</p>`;
   x.innerHTML=h;
@@ -262,9 +267,9 @@ function doUp(r){const used=spendPick();pick=[null,null,null];if(!used){drawRoom
   const nb=1-front;$('bg'+nb).src=roomImg(r);$('bg'+nb).onload=()=>{$('bg'+nb).style.opacity=1;$('bg'+front).style.opacity=0;front=nb;};
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
   toast(`用了 ${used.join('、')}，${ROOMS[r].n}升到第 ${C.lv[r]} 階！`);drawRoom();}
-function buy(i){if(C.fur.includes(i)){toast(`「${FUR[i-1][0]}」已經擺在臥艙了`);return;}
+function buy(i){if(C.fur.includes(i)){toast(`「${FUR[i-1][0]}」已經在收藏架上了`);return;}
   const p=FUR[i-1][1];if(coins()<p){toast(`還差 ${p-coins()} 金幣`);sfx('bad');return;}
-  pay(p);C.fur.push(i);save();sfx('ok');toast(`買了「${FUR[i-1][0]}」，擺進臥艙了`);drawRoom();}
+  pay(p);C.fur.push(i);save();sfx('ok');toast(`買了「${FUR[i-1][0]}」，放上收藏架了`);drawRoom();}
 
 /* ===== 新擺飾：修好島後第一次進船艙，一個一個掛上去 ===== */
 function nextGift(){if(C.seen>=FIX){$('gift').hidden=true;if($('rv').hidden)$('main').hidden=false;drawMain();return;}const n=C.seen+1;

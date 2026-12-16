@@ -177,7 +177,7 @@ function norm(){if(C.v!==1)C={v:1};if(!C.lv||typeof C.lv!=='object')C.lv={};for(
 norm();
 const T0=OLMSave.read(OLMSave.K.TEST);
 const FIX=B2Q>=0?B2Q:Math.max(0,Math.min(12,T0.fix|0));
-let devSh=DEV?30:0, devCoin=DEV?200:0, mem={el:null,coins:null};
+let devSh=DEV?30:0, devCoin=DEV?300:0, mem={el:null,coins:null};
 function save(){if(RO)return;OLMSave.patch(CK,function(d){for(const k in C)d[k]=C[k];});}
 function els(){if(RO){if(!mem.el){const s=OLMSave.read(OLMSave.K.SHIP).el||{};mem.el={};EL.forEach(x=>mem.el[x.id]=(s[x.id]|0)+(DEV?Math.ceil(devSh/12):0));}return mem.el;}return OLMSave.read(OLMSave.K.SHIP).el||{};}
 function shardTotal(){const e=els();return EL.reduce((a,x)=>a+(e[x.id]|0),0);}
@@ -235,10 +235,11 @@ document.querySelectorAll('.room').forEach(b=>b.onclick=()=>openRoom(+b.dataset.
 
 /* ===== 房間近景 ===== */
 let cur=0,front=0,last=null;
+const opt={};
 function furN(){return Math.min(8,C.fur.length);}
-function roomImg(r){if(r===2){const n=furN();return n?`assets/cabin/bed${n}.webp`:'assets/cabin/r2_1.webp';}if(r===4){const n=Math.min(FIX,12);return n?`assets/cabin/gal${n}.webp`:'assets/cabin/r4_1.webp';}return `assets/cabin/r${r}_${C.lv[r]}.webp`;}
-function swapImg(){const nb=1-front;$('bg'+nb).src=roomImg(cur);$('bg'+nb).onload=()=>{$('bg'+nb).style.opacity=1;$('bg'+front).style.opacity=0;front=nb;};const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
-function openRoom(r){cur=r;last=document.activeElement;$('rv').hidden=false;$('main').hidden=true;$('toast').hidden=true;
+function roomImg(r){if(r===2){const n=furN();if(n>=8&&!opt.bed8)return 'assets/cabin/bed9.webp';return n?`assets/cabin/bed${n}.webp`:'assets/cabin/r2_1.webp';}if(r===4){const n=Math.min(FIX,12);return n?`assets/cabin/gal${n}.webp`:'assets/cabin/r4_1.webp';}return `assets/cabin/r${r}_${C.lv[r]}.webp`;}
+function swapImg(){const nb=1-front,a=$('bg'+nb),o=$('bg'+front);front=nb;a.onload=()=>{if(front!==nb)return;a.style.opacity=1;o.style.opacity=0;};a.src=roomImg(cur);const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
+function openRoom(r){cur=r;$('bg0').onload=$('bg1').onload=null;last=document.activeElement;$('rv').hidden=false;$('main').hidden=true;$('toast').hidden=true;
   $('bg'+front).src=roomImg(r);$('bg'+front).style.opacity=1;$('bg'+(1-front)).style.opacity=0;
   drawRoom();sfx('tap');toTop();setTimeout(()=>$('rv-back').focus({preventScroll:true}),30);}
 function closeRoom(){if(busy)return;pick=[null,null,null];$('rv').hidden=true;$('main').hidden=false;$('rv-msg').hidden=true;drawMain();if(last)try{last.focus({preventScroll:true});}catch(e){}}
@@ -267,7 +268,7 @@ function extra(r){const x=$('extra');let h='';
   if(r===2){const cn=coins(),n=furN(),nx=ORDER.find(id=>!C.fur.includes(id));
     h=`<button class="btn" data-go="shop">打開衣櫃（幫精靈換裝）</button>
     <section class="sec"><div class="sec-h"><h3>布置臥艙</h3><span class="pill">金幣 <b>${cn}</b></span></div>
-    ${nx?`<div class="nextfur"><img src="assets/cabin/f${nx}.webp" alt=""><div><b>下一樣：${FUR[nx-1][0]}</b><small>${FUR[nx-1][1]} 金幣・買了就會擺進臥艙</small></div><button class="btn" id="buyNext">買</button></div>`:`<p class="hint">8 樣家具都布置好了！</p>`}
+    ${nx?`<div class="nextfur"><img src="assets/cabin/f${nx}.webp" alt=""><div><b>下一樣：${FUR[nx-1][0]}</b><small>${FUR[nx-1][1]} 金幣・買了就會擺進臥艙</small></div><button class="btn" id="buyNext">買</button></div>`:`<p class="hint">8 樣家具都到齊了，臥艙布置完成！</p>`}
     <div class="furline">${ORDER.map((id,k)=>`<span class="${k<n?'own':''}"><img src="assets/cabin/f${id}.webp" alt="${FUR[id-1][0]}${k<n?'，已布置':''}"></span>`).join('')}</div></section>`;}
   if(r===3)h=`<button class="btn" id="goLab">進入生物研究室</button><p class="hint">修好的島，養到孵化完成的小動物可以在研究室「送牠回家」。</p>`;
   if(r===4)h=`<p class="hint">${FIX<12?'修好下一座島，就會多一個。':'十二座島的謝禮都到齊了！'}</p>`;
@@ -284,12 +285,12 @@ $('up').onclick=()=>{const r=cur;if(C.lv[r]>=MAXLV||busy||!pick.every(Boolean))r
   setTimeout(()=>{busy=false;doUp(r);},1500);};
 function doUp(r){const used=spendPick();pick=[null,null,null];if(!used){drawRoom();return;}
   C.lv[r]++;save();sfx('ok');toTop();
-  const nb=1-front;$('bg'+nb).src=roomImg(r);$('bg'+nb).onload=()=>{$('bg'+nb).style.opacity=1;$('bg'+front).style.opacity=0;front=nb;};
-  const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+  swapImg();
   toast(`用了 ${used.join('、')}，${ROOMS[r].n}升到第 ${C.lv[r]} 階！`);drawRoom();}
 function buy(i){if(!i||C.fur.includes(i))return;
   const p=FUR[i-1][1];if(coins()<p){toast(`還差 ${p-coins()} 金幣`);sfx('bad');return;}
-  pay(p);C.fur.push(i);save();sfx('ok');toTop();swapImg();toast(`「${FUR[i-1][0]}」擺進臥艙了！`);drawRoom();}
+  pay(p);C.fur.push(i);save();sfx('ok');toTop();const done=furN()>=8;opt.bed8=done;swapImg();toast(`「${FUR[i-1][0]}」擺進臥艙了！`);drawRoom();
+  if(done)setTimeout(()=>{opt.bed8=false;if(cur!==2||$('rv').hidden)return;swapImg();sfx('ok');toast('8 樣家具都到齊了，臥艙布置完成！');},2200);}
 
 /* ===== 新擺飾：修好島後第一次進船艙，一個一個掛上去 ===== */
 function nextGift(){if(C.seen>=FIX){$('gift').hidden=true;if($('rv').hidden)$('main').hidden=false;drawMain();return;}const n=C.seen+1;

@@ -56,6 +56,43 @@
    +'.pz-board.win{gap:0;padding:0;background:transparent;box-shadow:0 0 40px 8px rgba(255,224,138,.65)}.pz-board.win .pz-t{border-radius:0;box-shadow:none}'
    +'.pz-act{display:flex;gap:8px}';
   document.head.appendChild(st);
+  const fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap';document.head.appendChild(fl);
+  const st2=document.createElement('style');
+  st2.textContent=
+    '.b2-steps i{width:auto;height:auto;border:0;background:none;border-radius:0}.b2-steps li.done i,.b2-steps li.now i{background:none;border:0}'
+   +'.b2-steps svg{width:40px;height:40px;display:block}'
+   +'.b2-steps li.now svg{filter:drop-shadow(0 0 6px #7fe0ef)}'
+   +'.b2-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}'
+   +'.b2-tile{aspect-ratio:1/.82;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:14px;border:2.5px solid var(--ink);background:var(--vellum-2);box-shadow:inset 0 0 0 3px var(--gold),0 3px 0 var(--shadow);font:inherit;font-family:var(--font-head);font-size:20px;color:var(--ink);cursor:pointer;padding:8px}'
+   +'.b2-tile svg{width:46px;height:46px}.b2-tile small{font-family:var(--font-body);font-size:13px;color:var(--ink-2)}'
+   +'.b2-tile.pri{background:var(--green);color:var(--green-fg)}.b2-tile.pri small{color:var(--green-fg);opacity:.85}'
+   +'.b2-pg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;border:1px solid var(--gold)}'
+   +'.b2-dex{margin-top:12px;padding:16px 14px;border-radius:12px;background:#f3e6c4;background-image:radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(120,80,30,.22));border:2px solid #8a6a32;box-shadow:inset 0 0 0 4px #f3e6c4,inset 0 0 0 5px #b8944a;color:#3a2614;font-family:"LXGW WenKai TC","Noto Serif TC","BiauKai","DFKai-SB",serif}'
+   +'.b2-dex .no{display:flex;justify-content:space-between;font-size:14px;color:#7a5a2a;border-bottom:1px solid #b8944a;padding-bottom:4px}'
+   +'.b2-dex h3{margin:10px 0 2px;font-family:inherit;font-weight:700;font-size:24px;text-align:center;letter-spacing:.08em}'
+   +'.b2-dex .sub{text-align:center;font-size:15px;color:#6a4a22;margin:0}'
+   +'.b2-figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}'
+   +'.b2-figs figure{margin:0;padding:5px;background:#fffaf0;border:1px solid #b8944a;transform:rotate(-1.2deg);box-shadow:1px 2px 0 rgba(90,60,20,.25)}.b2-figs figure+figure{transform:rotate(1.2deg)}'
+   +'.b2-figs img,.b2-figs svg.art{width:100%;height:auto;aspect-ratio:498/560;object-fit:cover;display:block}'
+   +'.b2-figs figcaption{text-align:center;font-size:15px;font-weight:700;margin-top:3px}'
+   +'.b2-note{margin:8px 0 0;font-size:17px;line-height:1.75}.b2-note b{display:inline-block;min-width:4.2em;color:#8a3a1a}'
+   +'.b2-log{display:flex;justify-content:space-between;margin:12px 0 0;padding:8px 4px 0;border-top:1px dashed #b8944a;list-style:none}'
+   +'.b2-log li{display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.3;text-align:center;width:20%}.b2-log svg{width:28px;height:28px}'
+   +'.b2-nav{display:flex;gap:8px;margin-top:12px}.b2-nav .btn{flex:1}';
+  document.head.appendChild(st2);
+
+  /* 凱爾特星星圖騰（進度圈）：done 金星、now 藍光星、其餘只有外圈＋數字 */
+  function emblem(state,num){
+    const ring='<circle r="17" fill="none" stroke="#3A2A1A" stroke-width="2"/><circle r="13.5" fill="none" stroke="#3A2A1A" stroke-width="1" stroke-dasharray="2.2 2.2"/>';
+    let dots='';for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;dots+='<circle cx="'+(17*Math.cos(a)).toFixed(1)+'" cy="'+(17*Math.sin(a)).toFixed(1)+'" r="1.8" fill="#3A2A1A"/>';}
+    let pts='';for(let i=0;i<16;i++){const r=i%2?5:12,a=i*Math.PI/8-Math.PI/2;pts+=(r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1)+' ';}
+    const fill=state==='done'?'#F2C14E':state==='now'?'#7FE0EF':'none';
+    const bg=state==='done'?'#3A2A1A':state==='now'?'#1d2340':'#F4ECD8';
+    const star=state==='todo'?'<text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#6a5a44">'+num+'</text>':'<polygon points="'+pts+'" fill="'+fill+'" stroke="#3A2A1A" stroke-width="1.2" stroke-linejoin="round"/><circle r="2.4" fill="#3A2A1A"/>';
+    return '<svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="18.5" fill="'+bg+'"/>'+ring+dots+star+'</svg>';
+  }
+  const icNote='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10c6-2 11-1 16 2c5-3 10-4 16-2v28c-6-2-11-1-16 2c-5-3-10-4-16-2z"/><path d="M24 12v28"/><path d="M14 30v-9l6-1.5v8.5"/><circle cx="12" cy="30" r="2.2" fill="currentColor"/><circle cx="18" cy="28" r="2.2" fill="currentColor"/><path d="M30 18h6M30 23h6M30 28h4"/></svg>';
+  const icFix='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M29 8a8 8 0 00-9 10L9 29a3.5 3.5 0 005 5l11-11a8 8 0 0010-9l-5 5-4-1-1-4z"/><path d="M33 30l7 7M30 37l7-7" stroke-width="2.2"/><circle cx="38" cy="10" r="1.8" fill="currentColor"/></svg>';
 
   /* 設備示意圖（沒有正式圖時用）：水晶＋裂痕；修好了就發光 */
   function devArt(n,fixed){
@@ -76,25 +113,23 @@
   const whoIcon='<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="12" r="7" fill="#14231B"/><path d="M5 32c0-8 5-13 12-13s12 5 12 13z" fill="#14231B"/><circle cx="14.5" cy="12" r="1.6" fill="#E8BC58"/><circle cx="19.5" cy="12" r="1.6" fill="#E8BC58"/></svg>';
 
   /* ===== 修理頁 ===== */
-  let FN=0;
+  let FN=0, PG=0;
   function openFix(n){FN=n;go('fix');}
   function renderFix(){
     const n=FN||NEXT||12, D=DATA[n], fixed=n<=FIX;
     $('fix-h').textContent='第 '+n+' 島・'+nm(n);
     const done=fixed?5:Math.min(4,Math.floor(JAR/PER)), cur=fixed?-1:done;
-    const steps=STEPS.map((t,i)=>{const c=fixed||i<done?'done':i===cur?'now':'';return '<li class="'+c+'"><i>'+(c==='done'?'✓':i+1)+'</i>'+t+'</li>';}).join('');
+    const steps=STEPS.map((t,i)=>{const c=fixed||i<done?'done':i===cur?'now':'';return '<li class="'+c+'"><i>'+emblem(c||'todo',i+1)+'</i>'+t+'</li>';}).join('');
     const left=fixed?0:Math.ceil((done+1)*PER-JAR);
     $('fix-body').innerHTML=
       '<div class="b2-wish"><div class="b2-who">'+whoIcon+'</div><p class="b2-say"><small>'+esc(D.who)+'</small>'+esc(fixed?D.done:D.wish)+'</p></div>'
      +'<div class="b2-dev">'+devImg(n,fixed)+'<b>'+(fixed?'修好了！':'第 '+(cur+1)+' 步：'+STEPS[cur])+'</b><small>'+(fixed?esc(D.dev)+'又亮起來了':'再 '+left+' 顆星星糖，就能完成這一步')+'</small></div>'
      +'<ol class="b2-steps" aria-label="修理步驟">'+steps+'</ol>'
      +(fixed?'':'<div class="meter" style="margin-top:14px"><div class="row"><span>星星罐</span><span class="num">'+JAR+' / '+NEED+'</span></div><div class="track"><i style="width:'+(JAR/NEED*100)+'%"></i></div></div>')
-     +'<div class="b2-act">'+(fixed?'<button type="button" class="btn" id="b2-pz">拼好零件，讓設備動起來</button><button type="button" class="btn alt" id="b2-sp">看這一頁歌頁</button>':'<button type="button" class="btn" id="b2-go">去吹本週任務</button>')
-     +'<button type="button" class="btn alt" id="b2-bk">打開歌之書</button></div>';
-    const g=$('b2-go');if(g)g.onclick=()=>go('practice');
-    const sp=$('b2-sp');if(sp)sp.onclick=()=>songPage(n);
-    const pz=$('b2-pz');if(pz)pz.onclick=()=>puzzle(n);
-    $('b2-bk').onclick=()=>go('songs');
+     +'<div class="b2-tiles"><button type="button" class="b2-tile" id="b2-bk">'+icNote+'歌之書<small>'+(fixed?'看這座島的筆記':FIX+' / 12 頁')+'</small></button>'
+     +'<button type="button" class="b2-tile pri" id="b2-fx">'+icFix+'修理<small>'+(fixed?'拼零件，讓設備動起來':'去吹本週任務')+'</small></button></div>';
+    $('b2-fx').onclick=fixed?()=>puzzle(n):()=>go('practice');
+    $('b2-bk').onclick=fixed?()=>songPage(n):()=>{PG=0;go('songs');};
   }
 
   /* ===== 零件拼裝（修好的島才有）：修好的設備圖切成 3×3 零件、打亂，點兩塊互換，拼回原樣設備就轉起來。不存檔、不給獎勵。 ===== */
@@ -139,19 +174,33 @@
   /* ===== 歌之書 ===== */
   const note='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M12 22V8l12-3v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="9" cy="22" r="3.5" fill="currentColor"/><circle cx="21" cy="19" r="3.5" fill="currentColor"/></svg>';
   function renderSongs(){
+    if(PG&&PG<=FIX){renderDex(PG);return;}
     $('songs-cnt').textContent=FIX+' / 12';
     let h='<p style="margin:10px 0 0">每修好一座島，島民就把自己的歌寫成一頁。寫滿 12 頁，大家就能一起唱大合唱。</p><div class="b2-book">';
     for(let n=1;n<=12;n++){
-      h+=n<=FIX?'<button type="button" class="b2-pg on" data-n="'+n+'" style="color:var(--gold)">'+note+'<span style="color:var(--ink);font-weight:700">第 '+n+' 頁</span><span style="color:var(--ink)">'+nm(n)+'</span></button>'
+      h+=n<=FIX?'<button type="button" class="b2-pg on" data-n="'+n+'" style="color:var(--gold)"><img src="assets/book2/d'+n+'_ok.webp" alt="" onerror="this.remove()"><span style="color:var(--ink);font-weight:700">第 '+n+' 頁</span><span style="color:var(--ink)">'+nm(n)+'</span></button>'
                :'<div class="b2-pg">'+note+'<span>第 '+n+' 頁</span><span>'+(n===NEXT?'修理中':'還沒寫')+'</span></div>';
     }
     h+='</div>'+(FIX>=12?'<p style="margin:12px 0 0;font-weight:700">十二頁都寫好了！大合唱就快開始了。</p>':'');
     $('songs-body').innerHTML=h;
     $('songs-body').querySelectorAll('.b2-pg.on').forEach(b=>b.onclick=()=>songPage(+b.dataset.n));
   }
-  function songPage(n){
-    sheet(IMG['s04'],'歌之書・第 '+n+' 頁',nm(n)+'的歌',DATA[n].who+'唱起了自己的歌：'+DATA[n].done,'翻閱日記',()=>openIsle(n));
+  function songPage(n){PG=n;go('songs');}
+  function renderDex(n){
+    const D=DATA[n];
+    $('songs-cnt').textContent='第 '+n+' 頁';
+    const log=STEPS.map(t=>'<li>'+emblem('done')+t+'</li>').join('');
+    $('songs-body').innerHTML='<article class="b2-dex" aria-label="第 '+n+' 頁修理筆記">'
+      +'<div class="no"><span>水晶設備圖鑑・No.'+String(n).padStart(2,'0')+'</span><span>第 '+n+' 島・'+esc(nm(n))+'</span></div>'
+      +'<h3>'+esc(D.dev)+'</h3><p class="sub">委託人：'+esc(D.who)+'</p>'
+      +'<div class="b2-figs"><figure>'+devImg(n,false)+'<figcaption>修理前</figcaption></figure><figure>'+devImg(n,true)+'<figcaption>修理後</figcaption></figure></div>'
+      +'<p class="b2-note"><b>修理前</b>'+esc(D.wish)+'</p><p class="b2-note"><b>修理後</b>'+esc(D.done)+'</p>'
+      +'<ol class="b2-log" aria-label="修理紀錄">'+log+'</ol></article>'
+      +'<div class="b2-nav"><button type="button" class="btn alt" id="dx-p"'+(n>1?'':' disabled')+'>← 上一頁</button><button type="button" class="btn alt" id="dx-t">目錄</button><button type="button" class="btn alt" id="dx-n"'+(n<FIX?'':' disabled')+'>下一頁 →</button></div>';
+    $('dx-p').onclick=()=>{if(n>1)songPage(n-1);};$('dx-n').onclick=()=>{if(n<FIX)songPage(n+1);};$('dx-t').onclick=()=>{PG=0;renderSongs();};
+    window.scrollTo(0,0);
   }
+
 
   /* ===== 地圖：疊上第二冊狀態，點島改成修理 ===== */
   function decorateMap(){
@@ -169,7 +218,7 @@
     const q=document.querySelector('#v-map .quick');
     if(q&&!$('q-songs')){const b=document.createElement('button');b.type='button';b.id='q-songs';
       b.innerHTML='<svg aria-hidden="true"><use href="#n-book"/></svg>歌之書<small class="num">'+FIX+' / 12</small>';
-      b.onclick=()=>go('songs');q.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';q.appendChild(b);}
+      b.onclick=()=>{PG=0;go('songs');};q.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';q.appendChild(b);}
   }
   /* 第一次進第二冊（看完禁書按「回地圖」後） */
   window.B2Enter=function(){
@@ -197,6 +246,6 @@
   if(FPEND.length){
     const a=FPEND[0],b=FPEND[FPEND.length-1];
     setTimeout(()=>sheet(IMG['s04'],a===b?'第 '+a+' 島':'第 '+a+'～'+b+' 島',(a===b?nm(a):'這幾座島')+'修好了！',
-      (a===b?DATA[a].done+' ':'')+'島民把自己的歌寫進了《歌之書》，還送上謝禮金幣 '+(30*FPEND.length)+'。','看歌之書',()=>go('songs')),500);
+      (a===b?DATA[a].done+' ':'')+'島民把自己的歌寫進了《歌之書》，還送上謝禮金幣 '+(30*FPEND.length)+'。','看歌之書',()=>{PG=0;go('songs');}),500);
   }
 })();

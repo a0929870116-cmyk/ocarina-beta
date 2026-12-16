@@ -56,7 +56,7 @@
    +'.pz-board.win{gap:0;padding:0;background:transparent;box-shadow:0 0 40px 8px rgba(255,224,138,.65)}.pz-board.win .pz-t{border-radius:0;box-shadow:none}'
    +'.pz-act{display:flex;gap:8px}';
   document.head.appendChild(st);
-  const fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap';document.head.appendChild(fl);
+  const fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap';document.head.appendChild(fl);
   /* 圖鑑頁 5 色：紙 #EFE1BF、墨 #3A2A1A、淡墨 #6E5337、金 #C8963A、蠟紅 #A63D2A */
   const st2=document.createElement('style');
   st2.textContent=
@@ -68,19 +68,32 @@
    +'.b2-tile svg{width:46px;height:46px}.b2-tile small{font-family:var(--font-body);font-size:13px;color:var(--ink-2)}'
    +'.b2-tile.pri{background:var(--green);color:var(--green-fg)}.b2-tile.pri small{color:var(--green-fg);opacity:.85}'
    +'.b2-pg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;border:1px solid var(--gold)}'
-   +'.b2-dex{margin-top:12px;padding:16px 14px 18px;border-radius:6px;background:#EFE1BF;background-image:radial-gradient(120% 90% at 50% 40%,transparent 62%,rgba(110,83,55,.22));border:2px solid #3A2A1A;box-shadow:inset 0 0 0 4px #EFE1BF,inset 0 0 0 5px #C8963A;color:#3A2A1A;font-family:"LXGW WenKai TC","Noto Serif TC","BiauKai","DFKai-SB",serif}'
-   +'.b2-dex .no{display:flex;justify-content:space-between;font-size:14px;color:#6E5337;border-bottom:1px solid #C8963A;padding-bottom:4px}'
-   +'.b2-dex h3{margin:10px 0 2px;font-family:inherit;font-weight:700;font-size:24px;text-align:center;letter-spacing:.08em}'
-   +'.b2-dex .sub{text-align:center;font-size:15px;color:#6E5337;margin:0}'
-   +'.b2-figs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}'
-   +'.b2-figs figure{position:relative;margin:0;padding:5px;background:#EFE1BF;border:1.5px solid #3A2A1A;box-shadow:inset 0 0 0 3px #EFE1BF,inset 0 0 0 4px #C8963A}'
-   +'.b2-figs img,.b2-figs svg.art{width:100%;height:auto;aspect-ratio:498/560;object-fit:cover;display:block;filter:sepia(1) saturate(.45) brightness(1.18) contrast(.88);mix-blend-mode:multiply}'
-   +'.b2-figs .lead{position:absolute;left:5px;top:5px;width:calc(100% - 10px);aspect-ratio:498/560;pointer-events:none;overflow:visible}'
-   +'.b2-figs figcaption{text-align:center;font-size:15px;font-weight:700;margin-top:4px;color:#3A2A1A}'
-   +'.b2-note{margin:8px 0 0;font-size:17px;line-height:1.75}.b2-note b{display:inline-block;min-width:4.2em;color:#A63D2A}'
-   +'.b2-seal{display:flex;justify-content:center;margin:12px 0 2px}.b2-seal svg{width:118px;height:118px;transform:rotate(-8deg);filter:drop-shadow(1px 2px 1.5px rgba(58,42,26,.45))}'
-   +'.b2-log{display:flex;justify-content:space-between;margin:10px 0 0;padding:8px 4px 0;border-top:1px dashed #C8963A;list-style:none}'
-   +'.b2-log li{display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.3;text-align:center;width:20%;color:#6E5337}.b2-log svg{width:28px;height:28px}'
+   +'.b2-dex{--paper:#F4ECD8;--dink:#3B2F24;--soft:#8A7A66;--red:#A63D2A;--dgold:#B8925A;margin-top:12px;background:var(--paper);border:1px solid var(--dink);padding:4px;color:var(--dink);font-family:"Noto Serif TC",serif;letter-spacing:.05em}'
+   +'.b2-dex .pin{border:1px solid var(--dink);padding:20px 16px 24px}'
+   +'.b2-dex .no{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);letter-spacing:.08em}'
+   +'.b2-dex h3{margin:22px 0 4px;text-align:center;font-family:inherit;font-size:25px;font-weight:600;line-height:1.3;letter-spacing:.15em}'
+   +'.b2-dex .sub{text-align:center;font-size:14px;color:var(--soft);margin:0}'
+   +'.b2-dex .orn{display:flex;align-items:center;gap:10px;margin:12px auto 20px;width:70%;color:var(--dgold);font-size:10px}.b2-dex .orn::before,.b2-dex .orn::after{content:"";flex:1;border-top:1px solid var(--dgold)}'
+   +'.b2-dex .anat{position:relative;aspect-ratio:100/62}'
+   +'.b2-dex .anat>img{position:absolute;left:27%;top:2%;width:46%;height:95%;object-fit:cover;border:1px solid var(--dink)}'
+   +'.b2-dex .anat svg{position:absolute;inset:0;width:100%;height:100%;stroke:var(--dink);stroke-width:.35;stroke-dasharray:1 .8;fill:none}'
+   +'.b2-dex .anat svg circle{fill:var(--paper);stroke-dasharray:none}'
+   +'.b2-dex .lb{position:absolute;width:26%;margin:0;font-size:11.5px;line-height:1.35;color:var(--soft);letter-spacing:.02em}.b2-dex .lb b{display:block;color:var(--dink);font-weight:600}.b2-dex .lb.r{text-align:right}'
+   +'.b2-dex .cap{text-align:center;font-size:13px;color:var(--soft);font-style:italic;margin:12px 0 0}.b2-dex .cap b{color:var(--dink);font-style:normal}'
+   +'.b2-dex img.tone,.b2-dex .anat>img{filter:sepia(1) saturate(.45) brightness(1.18) contrast(.88)}'
+   +'.b2-dex .det{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:24px;padding-top:20px;border-top:1px dashed var(--dgold)}'
+   +'.b2-dex .det figure{margin:0}.b2-dex .det i{display:block;width:76%;margin:0 auto;aspect-ratio:1;border-radius:50%;border:1px solid var(--dink);outline:1px solid var(--soft);outline-offset:3px;background-repeat:no-repeat;background-size:300%;filter:sepia(1) saturate(.45) brightness(1.18) contrast(.88)}'
+   +'.b2-dex .det figcaption{margin-top:10px;text-align:center;font-size:12px;line-height:1.5}.b2-dex .det figcaption span{color:var(--soft)}'
+   +'.b2-dex .note{margin:26px 0 0;border:1px solid var(--soft);padding:3px}.b2-dex .note>div{border:1px solid var(--soft);padding:14px 14px}'
+   +'.b2-dex .note h4{margin:0 0 8px;text-align:center;font-size:13px;font-weight:400;color:var(--soft);letter-spacing:.3em}'
+   +'.b2-dex .rec{display:flex;gap:12px;align-items:center}.b2-dex .rec img{flex:none;width:72px;aspect-ratio:9/10;object-fit:cover;border:1px solid var(--dink)}'
+   +'.b2-dex .rec p{margin:0;font-size:15px;line-height:1.5}.b2-dex .rec p+p{margin-top:6px}.b2-dex .rec em{font-style:normal;color:var(--red);margin-right:8px;font-size:13px}'
+   +'.b2-seal{display:flex;justify-content:center;margin:14px 0 0}.b2-seal svg{width:112px;height:112px;transform:rotate(-8deg);filter:drop-shadow(1px 2px 1.5px rgba(59,47,36,.45))}'
+   +'.b2-dex .steps{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center}'
+   +'.b2-dex .steps li{font-size:13px;line-height:1.4;white-space:nowrap}.b2-dex .steps li small{display:block;font-size:11px;color:var(--soft)}'
+   +'.b2-dex .steps svg{display:block;margin:0 auto 6px;width:40px;height:40px;fill:none;stroke:var(--dink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.b2-dex .steps circle.r{stroke:var(--dgold)}'
+   +'.b2-dnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}'
+   +'.b2-dnav button{height:52px;background:#F4ECD8;border:1px solid #3B2F24;color:#3B2F24;font:inherit;font-family:"Noto Serif TC",serif;font-size:16px;white-space:nowrap;cursor:pointer}.b2-dnav button:disabled{opacity:.4}'
    +'.b2-nav{display:flex;gap:8px;margin-top:12px}.b2-nav .btn{flex:1}';
   document.head.appendChild(st2);
 
@@ -96,12 +109,27 @@
   }
   /* 修好圖上能量水晶的位置（%），給引線標註用 */
   const XT={1:[50,16],2:[52,40],3:[50,32],4:[48,12],5:[55,48],6:[60,48],7:[50,58],8:[52,15],9:[50,20],10:[50,25],11:[50,15],12:[50,42]};
+  /* 每座島的部位標註 [名稱, 說明, x%, y%]（修好圖座標）；a 一律是能量水晶。前三項也做圓形放大圖 */
+  const PARTS={
+    1:[['能量水晶','唱對就發亮',50,16],['銅編燈座','托住水晶',50,28],['音紋石柱','刻著旋律',50,55],['石圈','大家上課座',15,62]],
+    2:[['能量水晶','唱對就發亮',52,40],['新月燈架','掛起燈籠',30,35],['睡蓮葉底座','浮在湖面',50,76],['湖面','映出月光',50,92]],
+    3:[['能量水晶','唱對就發亮',50,32],['雕花木架','撐起織布機',25,30],['彩虹經線','織出彩帶',60,62],['踏板','踩下就運作',45,88]],
+    4:[['能量水晶','唱對就發亮',48,12],['頂篷','遮風又擋雨',50,30],['小木馬','載大家轉圈',35,62],['雲朵底座','讓木馬飄浮',50,86]],
+    5:[['能量水晶','唱對就發亮',55,48],['木頭輪輻','帶動轉軸',40,30],['葉片','接住河水',82,55],['河水','推水車轉動',50,90]],
+    6:[['能量水晶','唱對就發亮',60,48],['湯鍋','煮出熱湯',58,20],['爐火口','火苗跳動',65,74],['石砌爐身','隔熱不怕燙',28,60]],
+    7:[['能量水晶','唱對就發亮',50,58],['圓頂','護住燈室',50,22],['燈籠窗格','把光射遠',28,55],['迴廊欄杆','巡邏走道',50,86]],
+    8:[['能量水晶','唱對就發亮',52,15],['鐵塔天線','傳送歌聲',52,36],['大貝殼','放大音量',33,66],['拱門','電台入口',66,73]],
+    9:[['能量水晶','唱對就發亮',50,20],['音符水柱','噴出旋律',76,36],['雕紋水盆','接住水花',50,56],['外池','廣場水池',50,86]],
+    10:[['能量水晶','唱對就發亮',50,25],['金環','箍住冰柱',50,46],['冰柱','透出寒光',50,66],['極光','照亮冰雕',18,26]],
+    11:[['能量水晶','唱對就發亮',50,15],['燈杯','托住水晶',50,31],['石階','通往城堡',70,56],['欄杆','扶著往上走',24,74]],
+    12:[['能量水晶','唱對就發亮',50,42],['彎臂燈架','調整角度',35,42],['書堆','館內藏書',78,72],['木書桌','閱讀桌面',40,88]]
+  };
   function lead(n){
     const [x,y]=XT[n]||[50,30], H=112.4, lx=x<50?96:4, anc=x<50?'end':'start', ly=Math.max(9,y-13), sx=x+(x<50?5:-5);
     return '<svg class="lead" viewBox="0 0 100 '+H+'" aria-hidden="true">'
       +'<circle cx="'+x+'" cy="'+(y*1.124)+'" r="5" fill="none" stroke="#A63D2A" stroke-width="1" stroke-dasharray="2 1.2"/>'
       +'<polyline points="'+sx+','+(y*1.124)+' '+((sx+lx)/2)+','+(ly*1.124)+' '+lx+','+(ly*1.124)+'" fill="none" stroke="#3A2A1A" stroke-width=".8"/>'
-      +'<text x="'+lx+'" y="'+(ly*1.124-2)+'" text-anchor="'+anc+'" font-size="7.5" font-weight="700" fill="#3A2A1A" stroke="#EFE1BF" stroke-width="2" paint-order="stroke" font-family="LXGW WenKai TC,serif">能量水晶</text></svg>';
+      +'<text x="'+lx+'" y="'+(ly*1.124-2)+'" text-anchor="'+anc+'" font-size="7.5" font-weight="700" fill="#3A2A1A" stroke="#EFE1BF" stroke-width="2" paint-order="stroke" font-family="Noto Serif TC,serif">能量水晶</text></svg>';
   }
   /* 凱爾特古老蠟章：不規則邊、立體壓痕、結紋一圈、中間「已修復」 */
   function seal(n){
@@ -113,8 +141,8 @@
       +'<circle cx="50" cy="50" r="35" fill="url(#wi'+n+')" stroke="#5e1d12" stroke-width="1.6"/><circle cx="50" cy="50" r="35" fill="none" stroke="#d27a63" stroke-width=".7" transform="translate(-.8 -.8)"/>'
       +knot
       +'<circle cx="50" cy="50" r="23" fill="none" stroke="#5e1d12" stroke-width="1.4"/><circle cx="50" cy="50" r="23" fill="none" stroke="#d27a63" stroke-width=".6" transform="translate(-.7 -.7)"/>'
-      +'<text x="50" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#5e1d12" font-family="LXGW WenKai TC,serif">已修復</text>'
-      +'<text x="49.4" y="55.4" text-anchor="middle" font-size="14" font-weight="700" fill="#e8977f" opacity=".5" font-family="LXGW WenKai TC,serif">已修復</text>'
+      +'<text x="50" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#5e1d12" font-family="Noto Serif TC,serif">已修復</text>'
+      +'<text x="49.4" y="55.4" text-anchor="middle" font-size="14" font-weight="700" fill="#e8977f" opacity=".5" font-family="Noto Serif TC,serif">已修復</text>'
       +'<ellipse cx="33" cy="25" rx="9" ry="3.6" fill="#fff" opacity=".2" transform="rotate(-35 33 25)"/></svg>';
   }
   const icNote='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10c6-2 11-1 16 2c5-3 10-4 16-2v28c-6-2-11-1-16 2c-5-3-10-4-16-2z"/><path d="M24 12v28"/><path d="M14 30v-9l6-1.5v8.5"/><circle cx="12" cy="30" r="2.2" fill="currentColor"/><circle cx="18" cy="28" r="2.2" fill="currentColor"/><path d="M30 18h6M30 23h6M30 28h4"/></svg>';
@@ -212,21 +240,33 @@
     $('songs-body').querySelectorAll('.b2-pg.on').forEach(b=>b.onclick=()=>songPage(+b.dataset.n));
   }
   function songPage(n){PG=n;go('songs');}
+  const STI=['<circle cx="18" cy="18" r="7"/><path d="M23 23l6 6"/>','<path d="M14 28l12-16M24 12l4 3M12 26l4 3"/><path d="M27 25l2 2M29 22l1 1"/>','<path d="M20 9l6 8-6 14-6-14z M14 17h12"/>','<path d="M17 27V13l9-2v13"/><circle cx="15" cy="27" r="2.5"/><circle cx="24" cy="24" r="2.5"/>','<circle cx="20" cy="20" r="5"/><path d="M20 9v4M20 27v4M9 20h4M27 20h4M12 12l3 3M25 25l3 3M28 12l-3 3M15 25l-3 3"/>'];
+  const STN=['找壞處','清乾淨','裝水晶','試唱','亮燈'];
   function renderDex(n){
-    const D=DATA[n];
+    const D=DATA[n], P=PARTS[n], src='assets/book2/d'+n+'_ok.webp', L='abcd';
     $('songs-cnt').textContent='第 '+n+' 頁';
-    const log=STEPS.map(t=>'<li>'+emblem('done')+t+'</li>').join('');
-    $('songs-body').innerHTML='<article class="b2-dex" aria-label="第 '+n+' 頁修理筆記">'
-      +'<div class="no"><span>水晶設備圖鑑・No.'+String(n).padStart(2,'0')+'</span><span>第 '+n+' 島・'+esc(nm(n))+'</span></div>'
-      +'<h3>'+esc(D.dev)+'</h3><p class="sub">委託人：'+esc(D.who)+'</p>'
-      +'<div class="b2-figs"><figure>'+devImg(n,false)+'<figcaption>修理前</figcaption></figure><figure>'+devImg(n,true)+lead(n)+'<figcaption>修理後</figcaption></figure></div>'
-      +'<p class="b2-note"><b>修理前</b>'+esc(D.wish)+'</p><p class="b2-note"><b>修理後</b>'+esc(D.done)+'</p>'
-      +'<div class="b2-seal">'+seal(n)+'</div>'
-      +'<ol class="b2-log" aria-label="修理紀錄">'+log+'</ol></article>'
-      +'<div class="b2-nav"><button type="button" class="btn alt" id="dx-p"'+(n>1?'':' disabled')+'>← 上一頁</button><button type="button" class="btn alt" id="dx-t">目錄</button><button type="button" class="btn alt" id="dx-n"'+(n<FIX?'':' disabled')+'>下一頁 →</button></div>';
+    /* 標籤：a、c 在左，b、d 在右（同規格）；引線從標籤到圖上的點（圖在 22%～78%、2%～97%） */
+    const LB=[[0,6,26,13],[1,24,74,31],[0,52,26,59],[1,70,74,77]];
+    let lines='',labs='';
+    P.forEach((q,k)=>{const [r,top,ex,ey]=LB[k],px=27+.46*q[2],py=2+.95*q[3];
+      lines+='<path d="M'+ex+' '+ey+' L'+px.toFixed(1)+' '+py.toFixed(1)+'"/><circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r=".9"/>';
+      labs+='<p class="lb'+(r?' r':'')+'" style="'+(r?'right':'left')+':0;top:'+top+'%"><b>'+L[k]+'. '+esc(q[0])+'</b>'+esc(q[1])+'</p>';});
+    const det=P.slice(0,3).map((q,k)=>'<figure><i style="background-image:url('+src+');background-position:'+Math.min(100,Math.max(0,(q[2]-16.7)*1.5))+'% '+Math.min(100,Math.max(0,(q[3]-16.7)*1.5))+'%"></i><figcaption><b>圖 '+(k+2)+'</b> '+esc(q[0])+'<br><span>'+esc(q[1])+'</span></figcaption></figure>').join('');
+    const steps=STI.map((p,k)=>'<li><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="r" cx="20" cy="20" r="18"/>'+p+'</svg>'+STN[k]+'<small>'+(k+1)+'</small></li>').join('');
+    $('songs-body').innerHTML='<article class="b2-dex" aria-label="第 '+n+' 頁修理筆記"><div class="pin">'
+      +'<div class="no"><span>圖鑑 No.'+String(n).padStart(2,'0')+'</span><span>第 '+n+' 島・'+esc(nm(n))+'</span></div>'
+      +'<h3>'+esc(D.dev)+'</h3><p class="sub">委託人　'+esc(D.who)+'</p><div class="orn">◆</div>'
+      +'<div class="anat"><img src="'+src+'" alt="修好的'+esc(D.dev)+'" onerror="this.style.visibility=\'hidden\'"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+labs+'</div>'
+      +'<p class="cap"><b>圖 1</b>　'+esc(D.dev)+'（修好後）</p>'
+      +'<div class="det">'+det+'</div>'
+      +'<div class="note"><div><h4>委託紀錄</h4><div class="rec"><img class="tone" src="assets/book2/d'+n+'.webp" alt="壞掉的'+esc(D.dev)+'" onerror="this.remove()"><div><p><em>修理前</em>'+esc(D.wish)+'</p><p><em>修理後</em>'+esc(D.done)+'</p></div></div>'
+      +'<div class="b2-seal">'+seal(n)+'</div></div></div>'
+      +'<ol class="steps" aria-label="修理步驟">'+steps+'</ol></div></article>'
+      +'<div class="b2-dnav"><button type="button" id="dx-p"'+(n>1?'':' disabled')+'>‹ 上一頁</button><button type="button" id="dx-t">目錄</button><button type="button" id="dx-n"'+(n<FIX?'':' disabled')+'>下一頁 ›</button></div>';
     $('dx-p').onclick=()=>{if(n>1)songPage(n-1);};$('dx-n').onclick=()=>{if(n<FIX)songPage(n+1);};$('dx-t').onclick=()=>{PG=0;renderSongs();};
     window.scrollTo(0,0);
   }
+
 
 
   /* ===== 地圖：疊上第二冊狀態，點島改成修理 ===== */

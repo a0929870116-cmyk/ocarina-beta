@@ -57,6 +57,7 @@
    +'.pz-act{display:flex;gap:8px}';
   document.head.appendChild(st);
   const fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap';document.head.appendChild(fl);
+  /* 圖鑑頁 5 色：紙 #EFE1BF、墨 #3A2A1A、淡墨 #6E5337、金 #C8963A、蠟紅 #A63D2A */
   const st2=document.createElement('style');
   st2.textContent=
     '.b2-steps i{width:auto;height:auto;border:0;background:none;border-radius:0}.b2-steps li.done i,.b2-steps li.now i{background:none;border:0}'
@@ -67,17 +68,19 @@
    +'.b2-tile svg{width:46px;height:46px}.b2-tile small{font-family:var(--font-body);font-size:13px;color:var(--ink-2)}'
    +'.b2-tile.pri{background:var(--green);color:var(--green-fg)}.b2-tile.pri small{color:var(--green-fg);opacity:.85}'
    +'.b2-pg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;border:1px solid var(--gold)}'
-   +'.b2-dex{margin-top:12px;padding:16px 14px;border-radius:12px;background:#f3e6c4;background-image:radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(120,80,30,.22));border:2px solid #8a6a32;box-shadow:inset 0 0 0 4px #f3e6c4,inset 0 0 0 5px #b8944a;color:#3a2614;font-family:"LXGW WenKai TC","Noto Serif TC","BiauKai","DFKai-SB",serif}'
-   +'.b2-dex .no{display:flex;justify-content:space-between;font-size:14px;color:#7a5a2a;border-bottom:1px solid #b8944a;padding-bottom:4px}'
+   +'.b2-dex{margin-top:12px;padding:16px 14px 18px;border-radius:6px;background:#EFE1BF;background-image:radial-gradient(120% 90% at 50% 40%,transparent 62%,rgba(110,83,55,.22));border:2px solid #3A2A1A;box-shadow:inset 0 0 0 4px #EFE1BF,inset 0 0 0 5px #C8963A;color:#3A2A1A;font-family:"LXGW WenKai TC","Noto Serif TC","BiauKai","DFKai-SB",serif}'
+   +'.b2-dex .no{display:flex;justify-content:space-between;font-size:14px;color:#6E5337;border-bottom:1px solid #C8963A;padding-bottom:4px}'
    +'.b2-dex h3{margin:10px 0 2px;font-family:inherit;font-weight:700;font-size:24px;text-align:center;letter-spacing:.08em}'
-   +'.b2-dex .sub{text-align:center;font-size:15px;color:#6a4a22;margin:0}'
-   +'.b2-figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}'
-   +'.b2-figs figure{margin:0;padding:5px;background:#fffaf0;border:1px solid #b8944a;transform:rotate(-1.2deg);box-shadow:1px 2px 0 rgba(90,60,20,.25)}.b2-figs figure+figure{transform:rotate(1.2deg)}'
-   +'.b2-figs img,.b2-figs svg.art{width:100%;height:auto;aspect-ratio:498/560;object-fit:cover;display:block}'
-   +'.b2-figs figcaption{text-align:center;font-size:15px;font-weight:700;margin-top:3px}'
-   +'.b2-note{margin:8px 0 0;font-size:17px;line-height:1.75}.b2-note b{display:inline-block;min-width:4.2em;color:#8a3a1a}'
-   +'.b2-log{display:flex;justify-content:space-between;margin:12px 0 0;padding:8px 4px 0;border-top:1px dashed #b8944a;list-style:none}'
-   +'.b2-log li{display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.3;text-align:center;width:20%}.b2-log svg{width:28px;height:28px}'
+   +'.b2-dex .sub{text-align:center;font-size:15px;color:#6E5337;margin:0}'
+   +'.b2-figs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}'
+   +'.b2-figs figure{position:relative;margin:0;padding:5px;background:#EFE1BF;border:1.5px solid #3A2A1A;box-shadow:inset 0 0 0 3px #EFE1BF,inset 0 0 0 4px #C8963A}'
+   +'.b2-figs img,.b2-figs svg.art{width:100%;height:auto;aspect-ratio:498/560;object-fit:cover;display:block;filter:sepia(1) saturate(.45) brightness(1.18) contrast(.88);mix-blend-mode:multiply}'
+   +'.b2-figs .lead{position:absolute;left:5px;top:5px;width:calc(100% - 10px);aspect-ratio:498/560;pointer-events:none;overflow:visible}'
+   +'.b2-figs figcaption{text-align:center;font-size:15px;font-weight:700;margin-top:4px;color:#3A2A1A}'
+   +'.b2-note{margin:8px 0 0;font-size:17px;line-height:1.75}.b2-note b{display:inline-block;min-width:4.2em;color:#A63D2A}'
+   +'.b2-seal{display:flex;justify-content:center;margin:12px 0 2px}.b2-seal svg{width:118px;height:118px;transform:rotate(-8deg);filter:drop-shadow(1px 2px 1.5px rgba(58,42,26,.45))}'
+   +'.b2-log{display:flex;justify-content:space-between;margin:10px 0 0;padding:8px 4px 0;border-top:1px dashed #C8963A;list-style:none}'
+   +'.b2-log li{display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.3;text-align:center;width:20%;color:#6E5337}.b2-log svg{width:28px;height:28px}'
    +'.b2-nav{display:flex;gap:8px;margin-top:12px}.b2-nav .btn{flex:1}';
   document.head.appendChild(st2);
 
@@ -90,6 +93,29 @@
     const bg=state==='done'?'#3A2A1A':state==='now'?'#1d2340':'#F4ECD8';
     const star=state==='todo'?'<text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#6a5a44">'+num+'</text>':'<polygon points="'+pts+'" fill="'+fill+'" stroke="#3A2A1A" stroke-width="1.2" stroke-linejoin="round"/><circle r="2.4" fill="#3A2A1A"/>';
     return '<svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="18.5" fill="'+bg+'"/>'+ring+dots+star+'</svg>';
+  }
+  /* 修好圖上能量水晶的位置（%），給引線標註用 */
+  const XT={1:[50,16],2:[52,40],3:[50,32],4:[48,12],5:[55,48],6:[60,48],7:[50,58],8:[52,15],9:[50,20],10:[50,25],11:[50,15],12:[50,42]};
+  function lead(n){
+    const [x,y]=XT[n]||[50,30], H=112.4, lx=x<50?96:4, anc=x<50?'end':'start', ly=Math.max(9,y-13), sx=x+(x<50?5:-5);
+    return '<svg class="lead" viewBox="0 0 100 '+H+'" aria-hidden="true">'
+      +'<circle cx="'+x+'" cy="'+(y*1.124)+'" r="5" fill="none" stroke="#A63D2A" stroke-width="1" stroke-dasharray="2 1.2"/>'
+      +'<polyline points="'+sx+','+(y*1.124)+' '+((sx+lx)/2)+','+(ly*1.124)+' '+lx+','+(ly*1.124)+'" fill="none" stroke="#3A2A1A" stroke-width=".8"/>'
+      +'<text x="'+lx+'" y="'+(ly*1.124-2)+'" text-anchor="'+anc+'" font-size="7.5" font-weight="700" fill="#3A2A1A" stroke="#EFE1BF" stroke-width="2" paint-order="stroke" font-family="LXGW WenKai TC,serif">能量水晶</text></svg>';
+  }
+  /* 凱爾特古老蠟章：不規則邊、立體壓痕、結紋一圈、中間「已修復」 */
+  function seal(n){
+    let d='';const N=28;for(let i=0;i<N;i++){const a=i/N*Math.PI*2, r=45+((i*7919+n*31)%9)/2.2-(i%3===0?2.5:0);d+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1);}
+    let knot='';for(let i=0;i<12;i++){knot+='<g transform="rotate('+i*30+' 50 50)"><ellipse cx="50" cy="20.5" rx="6" ry="4.6" fill="none" stroke="#5e1d12" stroke-width="2.2"/><ellipse cx="50" cy="20.5" rx="6" ry="4.6" fill="none" stroke="#d27a63" stroke-width=".7" transform="translate(-.5 -.5)"/></g>';}
+    return '<svg viewBox="0 0 100 100" role="img" aria-label="已修復蠟章"><defs><radialGradient id="wx'+n+'" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#c9644d"/><stop offset=".45" stop-color="#A63D2A"/><stop offset="1" stop-color="#6e2214"/></radialGradient>'
+      +'<radialGradient id="wi'+n+'" cx="60%" cy="65%" r="60%"><stop offset="0" stop-color="#8f3220"/><stop offset="1" stop-color="#A63D2A"/></radialGradient></defs>'
+      +'<path d="'+d+'Z" fill="url(#wx'+n+')" stroke="#6e2214" stroke-width=".8" stroke-linejoin="round"/>'
+      +'<circle cx="50" cy="50" r="35" fill="url(#wi'+n+')" stroke="#5e1d12" stroke-width="1.6"/><circle cx="50" cy="50" r="35" fill="none" stroke="#d27a63" stroke-width=".7" transform="translate(-.8 -.8)"/>'
+      +knot
+      +'<circle cx="50" cy="50" r="23" fill="none" stroke="#5e1d12" stroke-width="1.4"/><circle cx="50" cy="50" r="23" fill="none" stroke="#d27a63" stroke-width=".6" transform="translate(-.7 -.7)"/>'
+      +'<text x="50" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#5e1d12" font-family="LXGW WenKai TC,serif">已修復</text>'
+      +'<text x="49.4" y="55.4" text-anchor="middle" font-size="14" font-weight="700" fill="#e8977f" opacity=".5" font-family="LXGW WenKai TC,serif">已修復</text>'
+      +'<ellipse cx="33" cy="25" rx="9" ry="3.6" fill="#fff" opacity=".2" transform="rotate(-35 33 25)"/></svg>';
   }
   const icNote='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10c6-2 11-1 16 2c5-3 10-4 16-2v28c-6-2-11-1-16 2c-5-3-10-4-16-2z"/><path d="M24 12v28"/><path d="M14 30v-9l6-1.5v8.5"/><circle cx="12" cy="30" r="2.2" fill="currentColor"/><circle cx="18" cy="28" r="2.2" fill="currentColor"/><path d="M30 18h6M30 23h6M30 28h4"/></svg>';
   const icFix='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M29 8a8 8 0 00-9 10L9 29a3.5 3.5 0 005 5l11-11a8 8 0 0010-9l-5 5-4-1-1-4z"/><path d="M33 30l7 7M30 37l7-7" stroke-width="2.2"/><circle cx="38" cy="10" r="1.8" fill="currentColor"/></svg>';
@@ -193,8 +219,9 @@
     $('songs-body').innerHTML='<article class="b2-dex" aria-label="第 '+n+' 頁修理筆記">'
       +'<div class="no"><span>水晶設備圖鑑・No.'+String(n).padStart(2,'0')+'</span><span>第 '+n+' 島・'+esc(nm(n))+'</span></div>'
       +'<h3>'+esc(D.dev)+'</h3><p class="sub">委託人：'+esc(D.who)+'</p>'
-      +'<div class="b2-figs"><figure>'+devImg(n,false)+'<figcaption>修理前</figcaption></figure><figure>'+devImg(n,true)+'<figcaption>修理後</figcaption></figure></div>'
+      +'<div class="b2-figs"><figure>'+devImg(n,false)+'<figcaption>修理前</figcaption></figure><figure>'+devImg(n,true)+lead(n)+'<figcaption>修理後</figcaption></figure></div>'
       +'<p class="b2-note"><b>修理前</b>'+esc(D.wish)+'</p><p class="b2-note"><b>修理後</b>'+esc(D.done)+'</p>'
+      +'<div class="b2-seal">'+seal(n)+'</div>'
       +'<ol class="b2-log" aria-label="修理紀錄">'+log+'</ol></article>'
       +'<div class="b2-nav"><button type="button" class="btn alt" id="dx-p"'+(n>1?'':' disabled')+'>← 上一頁</button><button type="button" class="btn alt" id="dx-t">目錄</button><button type="button" class="btn alt" id="dx-n"'+(n<FIX?'':' disabled')+'>下一頁 →</button></div>';
     $('dx-p').onclick=()=>{if(n>1)songPage(n-1);};$('dx-n').onclick=()=>{if(n<FIX)songPage(n+1);};$('dx-t').onclick=()=>{PG=0;renderSongs();};

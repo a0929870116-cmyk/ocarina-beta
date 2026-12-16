@@ -53,11 +53,12 @@ h2,h3,.disp{font-family:'Iansui','Noto Sans TC',serif;font-weight:400;margin:0}
 .rack span::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:2px;background:rgba(217,168,67,.55)}
 .rack img{position:absolute;inset:8% 10% 4%;width:80%;height:88%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
 .rack span.no img{opacity:.18;filter:grayscale(1)}
-.scene .wall{position:absolute;left:7%;right:7%;top:20%;bottom:20%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4%;padding:4%;background:rgba(22,16,10,.58);border:0;border-radius:14px;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-.scene .wall:empty{display:none}
-.scene .wall span{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;border-radius:50%;background:radial-gradient(circle,rgba(240,200,103,.18),transparent 70%)}
-.scene .wall span.no{border:1.5px dashed rgba(217,168,67,.45);background:none;border-radius:50%;aspect-ratio:1;width:60%;height:auto;justify-self:center;align-self:center}
-.scene .wall img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px;border-radius:14px;background:linear-gradient(#2a2017,#211910);box-shadow:inset 0 0 0 1px rgba(217,168,67,.25)}
+.wall:empty{display:none}
+.wall span{position:relative;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2b3a6e,#16204a 72%);box-shadow:inset 0 0 0 2px #d9a843,inset 0 0 0 5px #3a2414,inset 0 0 0 6px rgba(217,168,67,.6)}
+.wall span.no{background:none;box-shadow:inset 0 0 0 1.5px rgba(217,168,67,.35)}
+.wall span.no::after{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#8a7552}
+.wall img{position:absolute;inset:14%;width:72%;height:72%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .mc{display:block;width:100%;max-width:300px;margin:0 auto}
 .mc .sl{transform-box:fill-box;transform-origin:center}
 .mc .la,.mc .rl,.mc .burst{opacity:0}
@@ -121,8 +122,9 @@ h2,h3,.disp{font-family:'Iansui','Noto Sans TC',serif;font-weight:400;margin:0}
 <div id="rv" hidden aria-labelledby="rv-h">
   <div class="rv-in">
     <div class="rv-top"><button class="back" id="rv-back" aria-label="回船艙">‹</button><h2 id="rv-h"></h2><span class="pill">碎片 <b id="rv-sh">0</b></span></div>
-    <div class="scene" id="scene"><img class="bg" id="bg0" alt=""><img class="bg" id="bg1" alt="" style="opacity:0"><div class="wall" id="wall"></div><div class="flash" id="flash"></div></div>
+    <div class="scene" id="scene"><img class="bg" id="bg0" alt=""><img class="bg" id="bg1" alt="" style="opacity:0"><div class="flash" id="flash"></div></div>
     <div class="rack" id="shelf" aria-label="臥艙收藏架"></div>
+    <div class="wall" id="wall" aria-label="紀念牆"></div>
     <div class="lv" id="lv"></div>
     <div id="mcbox"></div>
     <button class="btn" id="up"></button>
@@ -200,7 +202,7 @@ function circleSvg(r){
   const full=pick.every(Boolean),cc=full?pick.map(x=>byId(x).c):null;
   const lit=full?`<g aria-hidden="true">`+[[p0,p1],[p1,p2],[p2,p0]].map(([a,b],i)=>`<path class="la" style="--i:${i}" d="M${f(a[0])} ${f(a[1])} ${arc(a,b)}" fill="none" stroke="${cc[i]}" stroke-width="8" stroke-linecap="round"/>`).join('')+`<circle class="rl" cx="150" cy="150" r="118" fill="none" stroke="${cc[1]}" stroke-width="10"/></g>`:'';
   const burst=full?`<circle class="burst" cx="150" cy="150" r="50" fill="${mix(cc[0],'#ffffff',.35)}" aria-hidden="true"/>`:'';
-  const center=`<circle cx="150" cy="150" r="50" fill="#342a1e" stroke="${D}" stroke-width="3"/><circle cx="150" cy="150" r="44" fill="none" stroke="${G}" stroke-width="2" stroke-dasharray="3 4"/><g transform="translate(132 120) scale(.9)" fill="none" stroke="${G}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${RICON[r]}</g><text x="150" y="180" text-anchor="middle" font-size="${ROOMS[r].n.length>3?10:12}" font-weight="400" fill="${G}" ${ROOMS[r].n.length>3?'textLength="56" lengthAdjust="spacingAndGlyphs"':''}>${ROOMS[r].n}</text>`;
+  const center=`<circle cx="150" cy="150" r="50" fill="#342a1e" stroke="${D}" stroke-width="3"/><circle cx="150" cy="150" r="44" fill="none" stroke="${G}" stroke-width="2" stroke-dasharray="3 4"/><g transform="translate(132 113) scale(.9)" fill="none" stroke="${G}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${RICON[r]}</g><text x="150" y="171" text-anchor="middle" font-size="${ROOMS[r].n.length>3?10:12}" font-weight="400" fill="${G}" ${ROOMS[r].n.length>3?'textLength="50" lengthAdjust="spacingAndGlyphs"':''}>${ROOMS[r].n}</text>`;
   return `<svg class="mc" id="mc" viewBox="-12 -12 324 324" role="group" aria-label="提煉陣，三個水晶碎片格">${ringBraid(150,150,118,5.5,12,'rb')}${trik}${lit}${center}${slots}${burst}</svg>`;}
 function pay(n){if(RO){mem.coins-=n;return;}OLMSave.patch(OLMSave.K.TEST,function(t){t.coins=Math.max(0,(t.coins|0)-n);});}
 function sfx(k){try{if(window.SFX&&SFX[k])SFX[k]();}catch(e){}}
@@ -239,7 +241,7 @@ function drawRoom(){const r=cur,lv=C.lv[r],R=ROOMS[r];
     $('mcbox').innerHTML=circleSvg(r)+`<p class="prev">${full?`${R.n} 第 ${lv} 階 → 第 ${lv+1} 階`:shardTotal()<COST?`還差 ${COST-shardTotal()} 顆水晶碎片。每週任務多練、星空試煉都會掉落。`:`點下面的水晶碎片，放進魔法陣（${n}／${COST}）`}</p>`;
     up.disabled=!full;up.textContent='提煉水晶碎片能量';
     $('chips').innerHTML=EL.map(e=>{const a=avail(e.id);return `<button class="chip" data-put="${e.id}" ${a>0&&!full?'':'disabled'} aria-label="${e.n}，剩 ${a} 顆">${(ISLE_ART.crystalByColor(e.c,26)||'').replace('<svg ','<svg class="gem" ')}<span>${e.n}</span><small>×${a}</small></button>`;}).join('');}
-  $('wall').innerHTML=r===4&&FIX?Array.from({length:12},(_,i)=>i<FIX?`<span><img src="assets/cabin/o${i+1}.webp" alt="${ORN[i]}"></span>`:`<span class="no" aria-hidden="true"></span>`).join(''):'';
+  $('wall').innerHTML=r===4&&FIX?Array.from({length:12},(_,i)=>i<FIX?`<span><img src="assets/cabin/o${i+1}.webp" alt="${ORN[i]}"></span>`:`<span class="no" data-n="${i+1}" aria-hidden="true"></span>`).join(''):'';
   $('shelf').innerHTML=r===2?FUR.map((f,i)=>C.fur.includes(i+1)?`<span><img src="assets/cabin/f${i+1}.webp" alt="${f[0]}"></span>`:`<span class="no" aria-hidden="true"><img src="assets/cabin/f${i+1}.webp" alt=""></span>`).join(''):'';
   extra(r);report();
 }

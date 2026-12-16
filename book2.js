@@ -286,9 +286,13 @@
     const cnt=document.querySelector('#v-map .sec-head .cnt');if(cnt)cnt.textContent='修好 '+FIX+' / 12';
     const lg=document.querySelector('#v-map .legend');if(lg)lg.innerHTML='<span><i style="background:#FFD66B"></i>修好了</span><span><i style="background:#9a9a9a"></i>水晶設備還壞著</span>';
     const q=document.querySelector('#v-map .quick');
-    if(q&&!$('q-songs')){const b=document.createElement('button');b.type='button';b.id='q-songs';
-      b.innerHTML='<svg aria-hidden="true"><use href="#n-book"/></svg>歌之書<small class="num">'+FIX+' / 12</small>';
-      b.onclick=()=>{PG=0;go('songs');};q.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';q.appendChild(b);}
+    if(q&&!$('q-songs')){   /* 第二冊不需要鑰匙碎片：歌之書、故事序章、全部圖鑑一排三格 */
+      const lk=$('q-lock');if(lk)lk.remove();
+      const b=document.createElement('button');b.type='button';b.id='q-songs';
+      b.innerHTML=icNote.replace('<svg ','<svg style="color:var(--green)" ')+'歌之書<small class="num">'+FIX+' / 12</small>';
+      b.onclick=()=>{PG=0;go('songs');};q.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';q.prepend(b);
+      const st=$('q-story'),dx=$('q-dex');if(st&&dx)q.insertBefore(st,dx);}
+    const jn=$('jar-n');if(jn&&jn.nextElementSibling)jn.nextElementSibling.textContent=' / '+NEED;
   }
   /* 第一次進第二冊（看完禁書按「回地圖」後） */
   window.B2Enter=function(){

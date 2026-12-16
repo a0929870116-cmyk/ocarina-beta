@@ -63,9 +63,10 @@
     '.b2-steps i{width:auto;height:auto;border:0;background:none;border-radius:0}.b2-steps li.done i,.b2-steps li.now i{background:none;border:0}'
    +'.b2-steps svg{width:40px;height:40px;display:block}'
    +'.b2-steps li.now svg{filter:drop-shadow(0 0 6px #7fe0ef)}'
-   +'.b2-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}'
-   +'.b2-tile{aspect-ratio:1/.82;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:14px;border:2.5px solid var(--ink);background:var(--vellum-2);box-shadow:inset 0 0 0 3px var(--gold),0 3px 0 var(--shadow);font:inherit;font-family:var(--font-head);font-size:20px;color:var(--ink);cursor:pointer;padding:8px}'
-   +'.b2-tile svg{width:46px;height:46px}.b2-tile small{font-family:var(--font-body);font-size:13px;color:var(--ink-2)}'
+   +'.b2-steps li{position:relative}.b2-steps svg.arw{position:absolute;top:10px;right:-23%;width:30%;height:20px;filter:none}'
+   +'.b2-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}'
+   +'.b2-tile{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;border:2.5px solid var(--ink);background:var(--vellum-2);box-shadow:inset 0 0 0 3px var(--gold),0 3px 0 var(--shadow);font:inherit;font-family:var(--font-head);font-size:17px;line-height:1.2;color:var(--ink);cursor:pointer;padding:6px;text-align:center}'
+   +'.b2-tile svg{width:34px;height:34px;flex:none}.b2-tile svg.jar{width:30px;height:37px}.b2-tile small{font-family:var(--font-body);font-size:11.5px;line-height:1.3;color:var(--ink-2)}'
    +'.b2-tile.pri{background:var(--green);color:var(--green-fg)}.b2-tile.pri small{color:var(--green-fg);opacity:.85}'
    +'.b2-pg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;border:1px solid var(--gold)}'
    +'.b2-dex{--paper:#F4ECD8;--dink:#3B2F24;--soft:#8A7A66;--red:#A63D2A;--dgold:#B8925A;margin-top:12px;background:var(--paper);border:1px solid var(--dink);padding:4px;color:var(--dink);font-family:"Noto Serif TC",serif;letter-spacing:.05em}'
@@ -80,9 +81,8 @@
    +'.b2-dex .anat svg circle{fill:var(--paper);stroke-dasharray:none}'
    +'.b2-dex .lb{position:absolute;width:26%;margin:0;font-size:11.5px;line-height:1.35;color:var(--soft);letter-spacing:.02em}.b2-dex .lb b{display:block;color:var(--dink);font-weight:600}.b2-dex .lb.r{text-align:right}'
    +'.b2-dex .cap{text-align:center;font-size:13px;color:var(--soft);font-style:italic;margin:12px 0 0}.b2-dex .cap b{color:var(--dink);font-style:normal}'
-   +'.b2-dex img.tone,.b2-dex .anat>img{filter:sepia(1) saturate(.45) brightness(1.18) contrast(.88)}'
    +'.b2-dex .det{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:24px;padding-top:20px;border-top:1px dashed var(--dgold)}'
-   +'.b2-dex .det figure{margin:0}.b2-dex .det i{display:block;width:76%;margin:0 auto;aspect-ratio:1;border-radius:50%;border:1px solid var(--dink);outline:1px solid var(--soft);outline-offset:3px;background-repeat:no-repeat;background-size:300%;filter:sepia(1) saturate(.45) brightness(1.18) contrast(.88)}'
+   +'.b2-dex .det figure{margin:0}.b2-dex .det i{display:block;width:76%;margin:0 auto;aspect-ratio:1;border-radius:50%;border:1px solid var(--dink);outline:1px solid var(--soft);outline-offset:3px;background-repeat:no-repeat;background-size:300%}'
    +'.b2-dex .det figcaption{margin-top:10px;text-align:center;font-size:12px;line-height:1.5}.b2-dex .det figcaption span{color:var(--soft)}'
    +'.b2-dex .note{margin:26px 0 0;border:1px solid var(--soft);padding:3px}.b2-dex .note>div{border:1px solid var(--soft);padding:14px 14px}'
    +'.b2-dex .note h4{margin:0 0 8px;text-align:center;font-size:13px;font-weight:400;color:var(--soft);letter-spacing:.3em}'
@@ -145,6 +145,9 @@
       +'<text x="49.4" y="55.4" text-anchor="middle" font-size="14" font-weight="700" fill="#e8977f" opacity=".5" font-family="Noto Serif TC,serif">已修復</text>'
       +'<ellipse cx="33" cy="25" rx="9" ry="3.6" fill="#fff" opacity=".2" transform="rotate(-35 33 25)"/></svg>';
   }
+  function jarSvg(v){const el=document.getElementById('jarsvg');if(!el||typeof drawJar!=='function')return '';const keep=el.innerHTML;try{drawJar(v);return el.innerHTML;}finally{el.innerHTML=keep;}}
+  /* 凱爾特箭頭：繩結小圈＋箭頭，串起修理步驟 */
+  const ARW='<svg class="arw" viewBox="0 0 30 20" aria-hidden="true"><path d="M1 10h7c2-6 8-6 8 0s-6 6-8 0M16 10h9" fill="none" stroke="#3A2A1A" stroke-width="2.6" stroke-linecap="round"/><path d="M1 10h7c2-6 8-6 8 0s-6 6-8 0M16 10h9" fill="none" stroke="#E8BC58" stroke-width="1.2" stroke-linecap="round"/><path d="M22 5.5l6 4.5-6 4.5" fill="#E8BC58" stroke="#3A2A1A" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   const icNote='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10c6-2 11-1 16 2c5-3 10-4 16-2v28c-6-2-11-1-16 2c-5-3-10-4-16-2z"/><path d="M24 12v28"/><path d="M14 30v-9l6-1.5v8.5"/><circle cx="12" cy="30" r="2.2" fill="currentColor"/><circle cx="18" cy="28" r="2.2" fill="currentColor"/><path d="M30 18h6M30 23h6M30 28h4"/></svg>';
   const icFix='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M29 8a8 8 0 00-9 10L9 29a3.5 3.5 0 005 5l11-11a8 8 0 0010-9l-5 5-4-1-1-4z"/><path d="M33 30l7 7M30 37l7-7" stroke-width="2.2"/><circle cx="38" cy="10" r="1.8" fill="currentColor"/></svg>';
 
@@ -173,15 +176,15 @@
     const n=FN||NEXT||12, D=DATA[n], fixed=n<=FIX;
     $('fix-h').textContent='第 '+n+' 島・'+nm(n);
     const done=fixed?5:Math.min(4,Math.floor(JAR/PER)), cur=fixed?-1:done;
-    const steps=STEPS.map((t,i)=>{const c=fixed||i<done?'done':i===cur?'now':'';return '<li class="'+c+'"><i>'+emblem(c||'todo',i+1)+'</i>'+t+'</li>';}).join('');
+    const steps=STEPS.map((t,i)=>{const c=fixed||i<done?'done':i===cur?'now':'';return '<li class="'+c+'"><i>'+emblem(c||'todo',i+1)+'</i>'+t+(i<4?ARW:'')+'</li>';}).join('');
     const left=fixed?0:Math.ceil((done+1)*PER-JAR);
     $('fix-body').innerHTML=
       '<div class="b2-wish"><div class="b2-who">'+whoIcon+'</div><p class="b2-say"><small>'+esc(D.who)+'</small>'+esc(fixed?D.done:D.wish)+'</p></div>'
      +'<div class="b2-dev">'+devImg(n,fixed)+'<b>'+(fixed?'修好了！':'第 '+(cur+1)+' 步：'+STEPS[cur])+'</b><small>'+(fixed?esc(D.dev)+'又亮起來了':'再 '+left+' 顆星星糖，就能完成這一步')+'</small></div>'
      +'<ol class="b2-steps" aria-label="修理步驟">'+steps+'</ol>'
-     +(fixed?'':'<div class="meter" style="margin-top:14px"><div class="row"><span>星星罐</span><span class="num">'+JAR+' / '+NEED+'</span></div><div class="track"><i style="width:'+(JAR/NEED*100)+'%"></i></div></div>')
-     +'<div class="b2-tiles"><button type="button" class="b2-tile" id="b2-bk">'+icNote+'歌之書<small>'+(fixed?'看這座島的筆記':FIX+' / 12 頁')+'</small></button>'
-     +'<button type="button" class="b2-tile pri" id="b2-fx">'+icFix+'修理<small>'+(fixed?'拼零件，讓設備動起來':'去吹本週任務')+'</small></button></div>';
+     +'<div class="b2-tiles"><div class="b2-tile" role="img" aria-label="星星罐 '+(fixed?NEED:JAR)+' / '+NEED+'"><svg class="jar" viewBox="0 0 160 196" aria-hidden="true">'+jarSvg(fixed?NEED:JAR)+'</svg>星星罐<small class="num">'+(fixed?NEED:JAR)+' / '+NEED+'</small></div>'
+     +'<button type="button" class="b2-tile" id="b2-bk">'+icNote+'歌之書<small>'+(fixed?'看筆記':FIX+' / 12 頁')+'</small></button>'
+     +'<button type="button" class="b2-tile pri" id="b2-fx">'+icFix+'修理<small>'+(fixed?'拼零件':'去吹任務')+'</small></button></div>';
     $('b2-fx').onclick=fixed?()=>puzzle(n):()=>go('practice');
     $('b2-bk').onclick=fixed?()=>songPage(n):()=>{PG=0;go('songs');};
   }

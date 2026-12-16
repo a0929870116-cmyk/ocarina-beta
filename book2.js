@@ -65,7 +65,7 @@
    +'.b2-steps li.now svg{filter:drop-shadow(0 0 6px #7fe0ef)}'
    +'.b2-steps li{position:relative}.b2-steps svg.arw{position:absolute;top:10px;right:-23%;width:30%;height:20px;filter:none}'
    +'.b2-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}'
-   +'.b2-tile{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;border:2.5px solid var(--ink);background:var(--vellum-2);box-shadow:inset 0 0 0 3px var(--gold),0 3px 0 var(--shadow);font:inherit;font-family:var(--font-head);font-size:17px;line-height:1.2;color:var(--ink);cursor:pointer;padding:6px;text-align:center}'
+   +'.b2-tile{overflow:hidden;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;border:2.5px solid var(--ink);background:var(--vellum-2);box-shadow:inset 0 0 0 3px var(--gold),0 3px 0 var(--shadow);font:inherit;font-family:var(--font-head);font-size:17px;line-height:1.2;color:var(--ink);cursor:pointer;padding:6px;text-align:center}'
    +'.b2-tile svg{width:34px;height:34px;flex:none}.b2-tile svg.jar{width:30px;height:37px}.b2-tile small{font-family:var(--font-body);font-size:11.5px;line-height:1.3;color:var(--ink-2)}'
    +'.b2-tile.pri{background:var(--green);color:var(--green-fg)}.b2-tile.pri small{color:var(--green-fg);opacity:.85}'
    +'.b2-pg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;border:1px solid var(--gold)}'
@@ -90,7 +90,7 @@
    +'.b2-dex .rec p{margin:0;font-size:15px;line-height:1.5}.b2-dex .rec p+p{margin-top:6px}.b2-dex .rec em{font-style:normal;color:var(--red);margin-right:8px;font-size:13px}'
    +'.b2-seal{display:flex;justify-content:center;margin:14px 0 0}.b2-seal svg{width:112px;height:112px;transform:rotate(-8deg);filter:drop-shadow(1px 2px 1.5px rgba(59,47,36,.45))}'
    +'.b2-dex .steps{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center}'
-   +'.b2-dex .steps li{font-size:13px;line-height:1.4;white-space:nowrap}.b2-dex .steps li small{display:block;font-size:11px;color:var(--soft)}'
+   +'.b2-dex .steps li{position:relative;font-size:13px;line-height:1.4;white-space:nowrap}.b2-dex .steps svg.arw{position:absolute;top:10px;right:-26%;width:32%;height:20px;margin:0;stroke:none}.b2-dex .steps li small{display:block;font-size:11px;color:var(--soft)}'
    +'.b2-dex .steps svg{display:block;margin:0 auto 6px;width:40px;height:40px;fill:none;stroke:var(--dink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.b2-dex .steps circle.r{stroke:var(--dgold)}'
    +'.b2-dnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}'
    +'.b2-dnav button{height:52px;background:#F4ECD8;border:1px solid #3B2F24;color:#3B2F24;font:inherit;font-family:"Noto Serif TC",serif;font-size:16px;white-space:nowrap;cursor:pointer}.b2-dnav button:disabled{opacity:.4}'
@@ -255,7 +255,7 @@
       lines+='<path d="M'+ex+' '+ey+' L'+px.toFixed(1)+' '+py.toFixed(1)+'"/><circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r=".9"/>';
       labs+='<p class="lb'+(r?' r':'')+'" style="'+(r?'right':'left')+':0;top:'+top+'%"><b>'+L[k]+'. '+esc(q[0])+'</b>'+esc(q[1])+'</p>';});
     const det=P.slice(0,3).map((q,k)=>'<figure><i style="background-image:url('+src+');background-position:'+Math.min(100,Math.max(0,(q[2]-16.7)*1.5))+'% '+Math.min(100,Math.max(0,(q[3]-16.7)*1.5))+'%"></i><figcaption><b>圖 '+(k+2)+'</b> '+esc(q[0])+'<br><span>'+esc(q[1])+'</span></figcaption></figure>').join('');
-    const steps=STI.map((p,k)=>'<li><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="r" cx="20" cy="20" r="18"/>'+p+'</svg>'+STN[k]+'<small>'+(k+1)+'</small></li>').join('');
+    const steps=STI.map((p,k)=>'<li><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="r" cx="20" cy="20" r="18"/>'+p+'</svg>'+STN[k]+'<small>'+(k+1)+'</small>'+(k<4?ARW:'')+'</li>').join('');
     $('songs-body').innerHTML='<article class="b2-dex" aria-label="第 '+n+' 頁修理筆記"><div class="pin">'
       +'<div class="no"><span>圖鑑 No.'+String(n).padStart(2,'0')+'</span><span>第 '+n+' 島・'+esc(nm(n))+'</span></div>'
       +'<h3>'+esc(D.dev)+'</h3><p class="sub">委託人　'+esc(D.who)+'</p><div class="orn">◆</div>'

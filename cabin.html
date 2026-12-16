@@ -49,8 +49,30 @@ h2,h3,.disp{font-family:'Iansui','Noto Sans TC',serif;font-weight:400;margin:0}
 .scene img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .9s}
 .scene .shelf{position:absolute;left:4%;right:4%;bottom:3%;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .scene .shelf img{width:15%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
-.scene .wall{position:absolute;left:6%;right:6%;top:30%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 6px}
-.scene .wall img{width:100%;filter:drop-shadow(0 4px 5px rgba(0,0,0,.65))}
+.scene .wall{position:absolute;left:7%;right:7%;top:20%;bottom:20%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4%;padding:4%;background:rgba(22,16,10,.58);border:2px solid rgba(217,168,67,.75);border-radius:14px;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.scene .wall:empty{display:none}
+.scene .wall span{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;border-radius:50%;background:radial-gradient(circle,rgba(240,200,103,.18),transparent 70%)}
+.scene .wall span.no{border:1.5px dashed rgba(217,168,67,.45);background:none;border-radius:50%;aspect-ratio:1;width:60%;height:auto;justify-self:center;align-self:center}
+.scene .wall img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.mc{display:block;width:100%;max-width:300px;margin:0 auto}
+.mc .sl{transform-box:fill-box;transform-origin:center}
+.mc .la,.mc .rl,.mc .burst{opacity:0}
+.mc .burst{transform-box:fill-box;transform-origin:center}
+.mc.cast .sl{animation:fly .8s cubic-bezier(.5,0,.8,.5) forwards;animation-delay:calc(var(--i)*.2s)}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.25);opacity:.15}}
+.mc.cast .la{animation:lita .5s ease-out forwards;animation-delay:calc(.35s + var(--i)*.22s)}
+@keyframes lita{to{opacity:.95}}
+.mc.cast .rl{animation:rl 1.2s ease-in-out .5s forwards}
+@keyframes rl{0%{opacity:0}60%{opacity:.55}100%{opacity:.3}}
+.mc.cast .burst{animation:bst .5s ease-out 1s forwards}
+@keyframes bst{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.8)}}
+.pulse{animation:pl 2s ease-in-out infinite}@keyframes pl{50%{opacity:.45}}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:64px;padding:6px 2px;background:#211b15;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.chip:disabled{opacity:.4;cursor:default}
+.chip small{color:var(--ink2);font-size:12px}
+.gem{width:26px;height:26px}
+.prev{text-align:center;font-size:14px;color:var(--ink2);margin:0}
 .lv{display:flex;gap:6px;justify-content:center;align-items:center}
 .lv i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold)}
 .lv i.on{background:var(--gold-hi)}
@@ -69,7 +91,7 @@ h2,h3,.disp{font-family:'Iansui','Noto Sans TC',serif;font-weight:400;margin:0}
 .gift-in{max-width:360px;margin:0 auto;background:var(--card);border:3px double var(--gold);border-radius:18px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .gift-in img{width:56%;animation:drop 1s ease}
 @keyframes drop{0%{transform:translateY(-40px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.flash.go,.gift-in img{animation:none}.scene img.bg{transition:none}}
+@media (prefers-reduced-motion:reduce){.flash.go,.gift-in img,.pulse,.mc.cast *{animation:none!important}.scene img.bg{transition:none}}
 </style>
 </head>
 <body>
@@ -97,8 +119,10 @@ h2,h3,.disp{font-family:'Iansui','Noto Sans TC',serif;font-weight:400;margin:0}
     <div class="rv-top"><button class="back" id="rv-back" aria-label="回船艙">‹</button><h2 id="rv-h"></h2><span class="pill">碎片 <b id="rv-sh">0</b></span></div>
     <div class="scene" id="scene"><img class="bg" id="bg0" alt=""><img class="bg" id="bg1" alt="" style="opacity:0"><div class="wall" id="wall"></div><div class="shelf" id="shelf"></div><div class="flash" id="flash"></div></div>
     <div class="lv" id="lv"></div>
+    <div id="mcbox"></div>
     <button class="btn" id="up"></button>
     <div class="toast" id="rv-msg" hidden role="status"></div>
+    <div class="chips" id="chips"></div>
     <div id="extra" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
 </div>
@@ -125,7 +149,9 @@ const ROOMS=[null,
 const ORN=['石圈教室的水晶夜燈','湖心的月光水晶燈','水晶織布機','雲朵旋轉木馬','水晶水車','小餐館的水晶爐灶','燈塔頂的大水晶燈','貝殼收音機的水晶電台','音符噴泉','極光水晶柱','星空階梯的水晶燈','流光圖書館的水晶書燈'];
 /* 小家具（金幣，價格暫定） */
 const FUR=[['星星抱枕',20],['編織地毯',25],['小盆栽',20],['提燈',25],['木製音樂盒',35],['掛毯',30],['小書櫃',35],['望遠鏡',40]];
-const EL=ISLE_ART.data.map(d=>({id:d.cid,n:d.crystal}));
+const EL=ISLE_ART.data.map((d,i)=>({id:d.cid,n:d.crystal,c:d.c,k:i+1}));
+const D='#3a2414',G='#d9b25b';
+const RICON=[null,'<circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="4"/><path d="M20 7v9M20 24v9M7 20h9M24 20h9"/>','<path d="M6 28h28M6 28v-9h28v9M9 19v-5h9v5"/><path d="M27 6a5 5 0 1 0 5 8a6 6 0 0 1-5-8z"/>','<path d="M16 6h8M17 6v9l-7 13a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-13V6"/><path d="M13 23h14"/>','<path d="M20 5l3.5 8 8.5.8-6.4 5.6 1.9 8.4L20 23.4l-7.5 4.4 1.9-8.4L8 13.8l8.5-.8z"/>'];
 
 /* ===== 存檔 ===== */
 let C=OLMSave.read(CK);
@@ -138,12 +164,39 @@ function save(){if(RO)return;OLMSave.patch(CK,function(d){for(const k in C)d[k]=
 function els(){if(RO){if(!mem.el){const s=OLMSave.read(OLMSave.K.SHIP).el||{};mem.el={};EL.forEach(x=>mem.el[x.id]=(s[x.id]|0)+(DEV?Math.ceil(devSh/12):0));}return mem.el;}return OLMSave.read(OLMSave.K.SHIP).el||{};}
 function shardTotal(){const e=els();return EL.reduce((a,x)=>a+(e[x.id]|0),0);}
 function coins(){if(RO){if(mem.coins==null){const t=OLMSave.read(OLMSave.K.TEST);mem.coins=(t.coins|0)+devCoin;}return mem.coins;}const t=OLMSave.read(OLMSave.K.TEST);return t.coins|0;}
-/* 用掉 3 顆：從最多的那幾種先拿（不挑配色） */
-function spend3(){const e=els(),bag=EL.map(x=>({id:x.id,n:x.n,k:e[x.id]|0})),used=[];
-  for(let i=0;i<COST;i++){bag.sort((a,b)=>b.k-a.k);if(bag[0].k<=0)return null;bag[0].k--;used.push(bag[0]);}
-  if(RO){used.forEach(u=>mem.el[u.id]--);}
-  else OLMSave.patch(OLMSave.K.SHIP,function(d){if(!d.el)d.el={};used.forEach(u=>{d.el[u.id]=Math.max(0,(d.el[u.id]|0)-1);});});
-  return used.map(u=>u.n);}
+/* 魔法陣：學生自己挑 3 顆放進陣裡（和飛行船提煉工坊同樣玩法，房間不分配色） */
+let pick=[null,null,null],busy=false;
+const byId=id=>EL.find(x=>x.id===id);
+function avail(id){return (els()[id]|0)-pick.filter(p=>p===id).length;}
+function spendPick(){const e=els();const need={};pick.forEach(id=>need[id]=(need[id]|0)+1);
+  if(!Object.entries(need).every(([k,v])=>(e[k]|0)>=v))return null;
+  if(RO)Object.entries(need).forEach(([k,v])=>mem.el[k]-=v);
+  else OLMSave.patch(OLMSave.K.SHIP,function(d){if(!d.el)d.el={};Object.entries(need).forEach(([k,v])=>{d.el[k]=Math.max(0,(d.el[k]|0)-v);});});
+  return pick.map(id=>byId(id).n);}
+const MC={cx:150,cy:150,R:118};
+const SP=[0,1,2].map(i=>{const a=(-90+i*120)*Math.PI/180;return [MC.cx+Math.cos(a)*MC.R,MC.cy+Math.sin(a)*MC.R];});
+function ringBraid(cx,cy,R,a,k,id){const N=240,pa=[],pb=[];
+  for(let i=0;i<=N;i++){const th=i/N*Math.PI*2,d=Math.sin(th*k)*a;pa.push((cx+Math.cos(th)*(R+d)).toFixed(1)+','+(cy+Math.sin(th)*(R+d)).toFixed(1));pb.push((cx+Math.cos(th)*(R-d)).toFixed(1)+','+(cy+Math.sin(th)*(R-d)).toFixed(1));}
+  const da='M'+pa.join('L')+'Z',db='M'+pb.join('L')+'Z';
+  const st=d=>`<path d="${d}" fill="none" stroke="${D}" stroke-width="6.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${G}" stroke-width="3.4" stroke-linecap="round"/>`;
+  let s=st(da)+st(db);
+  for(let j=1;j<2*k;j+=2){const th=j*Math.PI/k;s+=`<clipPath id="${id}${j}"><circle cx="${(cx+Math.cos(th)*R).toFixed(1)}" cy="${(cy+Math.sin(th)*R).toFixed(1)}" r="7"/></clipPath><g clip-path="url(#${id}${j})">${st(da)}</g>`;}
+  return s;}
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+function circleSvg(r){
+  const [p0,p1,p2]=SP,f=v=>v.toFixed(1);
+  const mid=(a,b)=>[(a[0]+b[0])/2*0.82+MC.cx*0.18,(a[1]+b[1])/2*0.82+MC.cy*0.18];
+  const arc=(a,b)=>`Q${f(mid(a,b)[0])} ${f(mid(a,b)[1])} ${f(b[0])} ${f(b[1])}`;
+  const tri=`M${f(p0[0])} ${f(p0[1])} ${arc(p0,p1)} ${arc(p1,p2)} ${arc(p2,p0)}Z`;
+  const trik=`<path d="${tri}" fill="none" stroke="${D}" stroke-width="6" stroke-linejoin="round"/><path d="${tri}" fill="none" stroke="${G}" stroke-width="3" stroke-linejoin="round"/>`;
+  const slots=SP.map((p,i)=>{const id=pick[i],c=id?byId(id).c:null;
+    const inner=id?`<circle cx="${p[0]}" cy="${p[1]}" r="38" fill="${c}" opacity=".22" class="pulse"/><g transform="translate(${p[0]-20} ${p[1]-20}) scale(1.25)">${ISLE_ART.crystalInner(byId(id).k)}</g>`:`<text x="${p[0]}" y="${p[1]+5}" text-anchor="middle" font-size="13" fill="#8d7a52">放碎片</text>`;
+    return `<g class="sl" style="--dx:${f(MC.cx-p[0])}px;--dy:${f(MC.cy-p[1])}px;--i:${i}"><g ${id?`data-clear="${i}" role="button" tabindex="0" aria-label="取出${byId(id).n}" style="cursor:pointer"`:`aria-label="空格"`}><circle cx="${p[0]}" cy="${p[1]}" r="31" fill="#342a1e" stroke="${G}" stroke-width="3" ${id?'':'stroke-dasharray="6 5"'}/>${inner}</g></g>`;}).join('');
+  const full=pick.every(Boolean),cc=full?pick.map(x=>byId(x).c):null;
+  const lit=full?`<g aria-hidden="true">`+[[p0,p1],[p1,p2],[p2,p0]].map(([a,b],i)=>`<path class="la" style="--i:${i}" d="M${f(a[0])} ${f(a[1])} ${arc(a,b)}" fill="none" stroke="${cc[i]}" stroke-width="8" stroke-linecap="round"/>`).join('')+`<circle class="rl" cx="150" cy="150" r="118" fill="none" stroke="${cc[1]}" stroke-width="10"/></g>`:'';
+  const burst=full?`<circle class="burst" cx="150" cy="150" r="50" fill="${mix(cc[0],'#ffffff',.35)}" aria-hidden="true"/>`:'';
+  const center=`<circle cx="150" cy="150" r="50" fill="#342a1e" stroke="${D}" stroke-width="3"/><circle cx="150" cy="150" r="44" fill="none" stroke="${G}" stroke-width="2" stroke-dasharray="3 4"/><g transform="translate(126 116) scale(1.2)" fill="none" stroke="${G}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${RICON[r]}</g><text x="150" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="${G}">${ROOMS[r].n}</text>`;
+  return `<svg class="mc" id="mc" viewBox="-12 -12 324 324" role="group" aria-label="提煉陣，三個水晶碎片格">${ringBraid(150,150,118,5.5,12,'rb')}${trik}${lit}${center}${slots}${burst}</svg>`;}
 function pay(n){if(RO){mem.coins-=n;return;}OLMSave.patch(OLMSave.K.TEST,function(t){t.coins=Math.max(0,(t.coins|0)-n);});}
 function sfx(k){try{if(window.SFX&&SFX[k])SFX[k]();}catch(e){}}
 let tt;function toast(t){const e=$($('rv').hidden?'toast':'rv-msg');e.textContent=t;e.hidden=false;report();clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true;report();},3200);}
@@ -168,17 +221,20 @@ function roomImg(r){return `assets/cabin/r${r}_${C.lv[r]}.webp`;}
 function openRoom(r){cur=r;last=document.activeElement;$('rv').hidden=false;$('main').hidden=true;$('toast').hidden=true;
   $('bg'+front).src=roomImg(r);$('bg'+front).style.opacity=1;$('bg'+(1-front)).style.opacity=0;
   drawRoom();sfx('tap');toTop();setTimeout(()=>$('rv-back').focus({preventScroll:true}),30);}
-function closeRoom(){$('rv').hidden=true;$('main').hidden=false;$('rv-msg').hidden=true;drawMain();if(last)try{last.focus({preventScroll:true});}catch(e){}}
+function closeRoom(){if(busy)return;pick=[null,null,null];$('rv').hidden=true;$('main').hidden=false;$('rv-msg').hidden=true;drawMain();if(last)try{last.focus({preventScroll:true});}catch(e){}}
 $('rv-back').onclick=closeRoom;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rv').hidden)closeRoom();});
 function drawRoom(){const r=cur,lv=C.lv[r],R=ROOMS[r];
   $('rv-h').textContent=R.n;$('rv-sh').textContent=shardTotal();
   $('bg'+front).alt=R.n+'（第 '+lv+' 階）：'+R.d[lv-1];
   $('lv').innerHTML=[1,2,3].map(k=>`<i class="${k<=lv?'on':''}"></i>`).join('')+`<span>第 ${lv} 階・${R.d[lv-1]}</span>`;
-  const up=$('up');
-  if(lv>=MAXLV){up.disabled=true;up.textContent='已經升到最高階';}
-  else{const ok=shardTotal()>=COST;up.disabled=!ok;up.textContent=ok?`升級房間（用 ${COST} 顆水晶碎片）`:`還差 ${COST-shardTotal()} 顆水晶碎片才能升級`;}
-  $('wall').innerHTML=r===4?Array.from({length:FIX},(_,i)=>`<img src="assets/cabin/o${i+1}.webp" alt="${ORN[i]}">`).join(''):'';
+  const up=$('up'),full=pick.every(Boolean),n=pick.filter(Boolean).length;
+  if(lv>=MAXLV){$('mcbox').innerHTML='';$('chips').innerHTML='';up.disabled=true;up.textContent='已經升到最高階';}
+  else{
+    $('mcbox').innerHTML=circleSvg(r)+`<p class="prev">${full?`${R.n} 第 ${lv} 階 → 第 ${lv+1} 階`:shardTotal()<COST?`還差 ${COST-shardTotal()} 顆水晶碎片。每週任務多練、星空試煉都會掉落。`:`點下面的水晶碎片，放進魔法陣（${n}／${COST}）`}</p>`;
+    up.disabled=!full;up.textContent='提煉水晶碎片能量';
+    $('chips').innerHTML=EL.map(e=>{const a=avail(e.id);return `<button class="chip" data-put="${e.id}" ${a>0&&!full?'':'disabled'} aria-label="${e.n}，剩 ${a} 顆">${(ISLE_ART.crystalByColor(e.c,26)||'').replace('<svg ','<svg class="gem" ')}<span>${e.n}</span><small>×${a}</small></button>`;}).join('');}
+  $('wall').innerHTML=r===4&&FIX?Array.from({length:12},(_,i)=>i<FIX?`<span><img src="assets/cabin/o${i+1}.webp" alt="${ORN[i]}"></span>`:`<span class="no" aria-hidden="true"></span>`).join(''):'';
   $('shelf').innerHTML=r===2?C.fur.map(i=>`<img src="assets/cabin/f${i}.webp" alt="${FUR[i-1][0]}">`).join(''):'';
   extra(r);report();
 }
@@ -195,11 +251,17 @@ function extra(r){const x=$('extra');let h='';
   const gl=$('goLab');if(gl)gl.onclick=()=>{try{(window.top||window).location.href='bio-lab.html';}catch(e){location.href='bio-lab.html';}};
   x.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>buy(+b.dataset.f));
 }
-$('up').onclick=()=>{const r=cur;if(C.lv[r]>=MAXLV)return;const used=spend3();if(!used){drawRoom();return;}
-  C.lv[r]++;save();sfx('ok');
+$('mcbox').onclick=e=>{const g=e.target.closest('[data-clear]');if(g&&!busy){pick[+g.dataset.clear]=null;sfx('tap');drawRoom();}};
+$('mcbox').onkeydown=e=>{const g=e.target.closest('[data-clear]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.click();}};
+$('chips').onclick=e=>{const b=e.target.closest('[data-put]');if(!b||busy)return;const i=pick.indexOf(null);if(i<0||avail(b.dataset.put)<=0)return;pick[i]=b.dataset.put;sfx('tap');drawRoom();};
+$('up').onclick=()=>{const r=cur;if(C.lv[r]>=MAXLV||busy||!pick.every(Boolean))return;
+  busy=true;const mc=$('mc');if(mc)mc.classList.add('cast');sfx('snap');
+  setTimeout(()=>{busy=false;doUp(r);},1500);};
+function doUp(r){const used=spendPick();pick=[null,null,null];if(!used){drawRoom();return;}
+  C.lv[r]++;save();sfx('ok');toTop();
   const nb=1-front;$('bg'+nb).src=roomImg(r);$('bg'+nb).onload=()=>{$('bg'+nb).style.opacity=1;$('bg'+front).style.opacity=0;front=nb;};
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
-  toast(`用了 ${used.join('、')}，${ROOMS[r].n}升到第 ${C.lv[r]} 階！`);drawRoom();};
+  toast(`用了 ${used.join('、')}，${ROOMS[r].n}升到第 ${C.lv[r]} 階！`);drawRoom();}
 function buy(i){if(C.fur.includes(i)){toast(`「${FUR[i-1][0]}」已經擺在臥艙了`);return;}
   const p=FUR[i-1][1];if(coins()<p){toast(`還差 ${p-coins()} 金幣`);sfx('bad');return;}
   pay(p);C.fur.push(i);save();sfx('ok');toast(`買了「${FUR[i-1][0]}」，擺進臥艙了`);drawRoom();}

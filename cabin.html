@@ -97,6 +97,16 @@ h2,h3,.disp{font-family:'Iansui','Noto Sans TC',serif;font-weight:400;margin:0}
 .gift-in img{width:56%;animation:drop 1s ease}
 @keyframes drop{0%{transform:translateY(-40px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.flash.go,.gift-in img,.pulse,.mc.cast *{animation:none!important}.scene img.bg{transition:none}}
+.nextfur{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,248,230,.06)}
+.nextfur img{width:52px;height:52px;object-fit:contain;flex:none}
+.nextfur div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nextfur b{font-weight:500;font-size:15px}.nextfur small{font-size:12px;opacity:.75}
+.nextfur .btn{width:auto;flex:none;padding:8px 18px;margin:0}
+.furline{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px}
+.furline span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(217,178,91,.35);overflow:hidden}
+.furline img{width:78%;height:78%;object-fit:contain;filter:grayscale(1) brightness(.6);opacity:.35}
+.furline .own{border-color:#d9b25b}.furline .own img{filter:none;opacity:1}
+#up[hidden],.pill[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -155,6 +165,7 @@ const ROOMS=[null,
 /* 擺飾名稱：照 book2.js 每島的設備 */
 const ORN=['石圈教室的水晶夜燈','湖心的月光水晶燈','水晶織布機','雲朵旋轉木馬','水晶水車','小餐館的水晶爐灶','燈塔頂的大水晶燈','貝殼收音機的水晶電台','音符噴泉','極光水晶柱','星空階梯的水晶燈','流光圖書館的水晶書燈'];
 /* 小家具（金幣，價格暫定） */
+const ORDER=[2,4,3,1,6,7,5,8];/* 臥艙依序買：地毯→提燈→盆栽→星星抱枕→掛毯→小書櫃→音樂盒→望遠鏡 */
 const FUR=[['星星抱枕',20],['編織地毯',25],['小盆栽',20],['提燈',25],['木製音樂盒',35],['掛毯',30],['小書櫃',35],['望遠鏡',40]];
 const EL=ISLE_ART.data.map((d,i)=>({id:d.cid,n:d.crystal,c:d.c,k:i+1}));
 const D='#3a2414',G='#d9b25b';
@@ -214,7 +225,7 @@ function toTop(){if(!toParent({type:'cabin-top'}))window.scrollTo(0,0);}
 /* ===== 船艙總覽 ===== */
 function drawMain(){
   $('coin').textContent=coins();$('shard').textContent=shardTotal();
-  for(let r=1;r<=4;r++)$('t'+r).textContent='Lv'+C.lv[r];
+  for(let r=1;r<=4;r++)$('t'+r).textContent=r===2?furN()+'/8':r===4?Math.min(FIX,12)+'/12':'Lv'+C.lv[r];
   $('hk-n').textContent=FIX;
   $('hooks').innerHTML=Array.from({length:12},(_,i)=>i<FIX?`<button class="hook on" data-o="${i+1}" aria-label="第 ${i+1} 島送的${ORN[i]}"><img src="assets/cabin/o${i+1}.webp" alt=""></button>`:`<div class="hook" aria-hidden="true">${i+1}</div>`).join('');
   report();
@@ -224,7 +235,9 @@ document.querySelectorAll('.room').forEach(b=>b.onclick=()=>openRoom(+b.dataset.
 
 /* ===== 房間近景 ===== */
 let cur=0,front=0,last=null;
-function roomImg(r){return `assets/cabin/r${r}_${C.lv[r]}.webp`;}
+function furN(){return Math.min(8,C.fur.length);}
+function roomImg(r){if(r===2){const n=furN();return n?`assets/cabin/bed${n}.webp`:'assets/cabin/r2_1.webp';}if(r===4){const n=Math.min(FIX,12);return n?`assets/cabin/gal${n}.webp`:'assets/cabin/r4_1.webp';}return `assets/cabin/r${r}_${C.lv[r]}.webp`;}
+function swapImg(){const nb=1-front;$('bg'+nb).src=roomImg(cur);$('bg'+nb).onload=()=>{$('bg'+nb).style.opacity=1;$('bg'+front).style.opacity=0;front=nb;};const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
 function openRoom(r){cur=r;last=document.activeElement;$('rv').hidden=false;$('main').hidden=true;$('toast').hidden=true;
   $('bg'+front).src=roomImg(r);$('bg'+front).style.opacity=1;$('bg'+(1-front)).style.opacity=0;
   drawRoom();sfx('tap');toTop();setTimeout(()=>$('rv-back').focus({preventScroll:true}),30);}
@@ -234,6 +247,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rv').hidden)clo
 function drawRoom(){const r=cur,lv=C.lv[r],R=ROOMS[r];
   $('rv-h').textContent=R.n;$('rv-sh').textContent=shardTotal();
   $('bg'+front).alt=R.n+'（第 '+lv+' 階）：'+R.d[lv-1];
+  $('wall').innerHTML='';$('shelf').innerHTML='';
+  if(r===2||r===4){const n=r===2?furN():Math.min(FIX,12),N=r===2?8:12;
+    $('bg'+front).alt=R.n+(r===2?`：已布置 ${n} 樣家具`:`：已掛上 ${n} 個擺飾`);
+    $('lv').innerHTML=`<span>${r===2?'已布置':'已掛上'} ${n} / ${N}</span>`;
+    $('mcbox').innerHTML='';$('chips').innerHTML='';$('up').hidden=true;$('rv-sh').parentNode.hidden=true;extra(r);report();return;}
+  $('up').hidden=false;$('rv-sh').parentNode.hidden=false;
   $('lv').innerHTML=[1,2,3].map(k=>`<i class="${k<=lv?'on':''}"></i>`).join('')+`<span>第 ${lv} 階・${R.d[lv-1]}</span>`;
   const up=$('up'),full=pick.every(Boolean),n=pick.filter(Boolean).length;
   if(lv>=MAXLV){$('mcbox').innerHTML='';$('chips').innerHTML='';up.disabled=true;up.textContent='已經升到最高階';}
@@ -241,22 +260,21 @@ function drawRoom(){const r=cur,lv=C.lv[r],R=ROOMS[r];
     $('mcbox').innerHTML=circleSvg(r)+`<p class="prev">${full?`${R.n} 第 ${lv} 階 → 第 ${lv+1} 階`:shardTotal()<COST?`還差 ${COST-shardTotal()} 顆水晶碎片。每週任務多練、星空試煉都會掉落。`:`點下面的水晶碎片，放進魔法陣（${n}／${COST}）`}</p>`;
     up.disabled=!full;up.textContent='提煉水晶碎片能量';
     $('chips').innerHTML=EL.map(e=>{const a=avail(e.id);return `<button class="chip" data-put="${e.id}" ${a>0&&!full?'':'disabled'} aria-label="${e.n}，剩 ${a} 顆">${(ISLE_ART.crystalByColor(e.c,26)||'').replace('<svg ','<svg class="gem" ')}<span>${e.n}</span><small>×${a}</small></button>`;}).join('');}
-  $('wall').innerHTML=r===4&&FIX?Array.from({length:12},(_,i)=>i<FIX?`<span><img src="assets/cabin/o${i+1}.webp" alt="${ORN[i]}"></span>`:`<span class="no" data-n="${i+1}" aria-hidden="true"></span>`).join(''):'';
-  $('shelf').innerHTML=r===2?FUR.map((f,i)=>C.fur.includes(i+1)?`<span><img src="assets/cabin/f${i+1}.webp" alt="${f[0]}"></span>`:`<span class="no" aria-hidden="true"><img src="assets/cabin/f${i+1}.webp" alt=""></span>`).join(''):'';
   extra(r);report();
 }
 function extra(r){const x=$('extra');let h='';
   if(r===1)h=`<div class="row2"><button class="btn alt" data-go="songs">打開歌之書</button><button class="btn alt" data-go="map">看星空地圖</button></div>`;
-  if(r===2){const cn=coins();
+  if(r===2){const cn=coins(),n=furN(),nx=ORDER.find(id=>!C.fur.includes(id));
     h=`<button class="btn" data-go="shop">打開衣櫃（幫精靈換裝）</button>
-    <section class="sec"><div class="sec-h"><h3>小家具</h3><span class="pill">金幣 <b>${cn}</b></span></div><p class="hint">用金幣買，買了就放上臥艙的收藏架。</p>
-    <div class="furs" style="margin-top:8px">${FUR.map((f,i)=>{const own=C.fur.includes(i+1);return `<button class="fur ${own?'own':''}" data-f="${i+1}" aria-label="${f[0]}${own?'，已買':'，'+f[1]+' 金幣'}"><img src="assets/cabin/f${i+1}.webp" alt=""><small>${f[0]}</small><b>${own?'已買':f[1]+' 金幣'}</b></button>`;}).join('')}</div></section>`;}
+    <section class="sec"><div class="sec-h"><h3>布置臥艙</h3><span class="pill">金幣 <b>${cn}</b></span></div>
+    ${nx?`<div class="nextfur"><img src="assets/cabin/f${nx}.webp" alt=""><div><b>下一樣：${FUR[nx-1][0]}</b><small>${FUR[nx-1][1]} 金幣・買了就會擺進臥艙</small></div><button class="btn" id="buyNext">買</button></div>`:`<p class="hint">8 樣家具都布置好了！</p>`}
+    <div class="furline">${ORDER.map((id,k)=>`<span class="${k<n?'own':''}"><img src="assets/cabin/f${id}.webp" alt="${FUR[id-1][0]}${k<n?'，已布置':''}"></span>`).join('')}</div></section>`;}
   if(r===3)h=`<button class="btn" id="goLab">進入生物研究室</button><p class="hint">修好的島，養到孵化完成的小動物可以在研究室「送牠回家」。</p>`;
-  if(r===4)h=`<p class="hint">已掛上 ${FIX} / 12 個擺飾。${FIX<12?'修好下一座島，就會多一個。':'十二座島的謝禮都到齊了！'}</p>`;
+  if(r===4)h=`<p class="hint">${FIX<12?'修好下一座島，就會多一個。':'十二座島的謝禮都到齊了！'}</p>`;
   x.innerHTML=h;
   x.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(!toParent({type:'cabin-go',v:b.dataset.go}))toast('請從遊戲裡的飛行船進來，才能切換畫面');});
   const gl=$('goLab');if(gl)gl.onclick=()=>{try{(window.top||window).location.href='bio-lab.html';}catch(e){location.href='bio-lab.html';}};
-  x.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>buy(+b.dataset.f));
+  const bn=$('buyNext');if(bn)bn.onclick=()=>buy(ORDER.find(id=>!C.fur.includes(id)));
 }
 $('mcbox').onclick=e=>{const g=e.target.closest('[data-clear]');if(g&&!busy){pick[+g.dataset.clear]=null;sfx('tap');drawRoom();}};
 $('mcbox').onkeydown=e=>{const g=e.target.closest('[data-clear]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.click();}};
@@ -269,9 +287,9 @@ function doUp(r){const used=spendPick();pick=[null,null,null];if(!used){drawRoom
   const nb=1-front;$('bg'+nb).src=roomImg(r);$('bg'+nb).onload=()=>{$('bg'+nb).style.opacity=1;$('bg'+front).style.opacity=0;front=nb;};
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
   toast(`用了 ${used.join('、')}，${ROOMS[r].n}升到第 ${C.lv[r]} 階！`);drawRoom();}
-function buy(i){if(C.fur.includes(i)){toast(`「${FUR[i-1][0]}」已經在收藏架上了`);return;}
+function buy(i){if(!i||C.fur.includes(i))return;
   const p=FUR[i-1][1];if(coins()<p){toast(`還差 ${p-coins()} 金幣`);sfx('bad');return;}
-  pay(p);C.fur.push(i);save();sfx('ok');toast(`買了「${FUR[i-1][0]}」，放上收藏架了`);drawRoom();}
+  pay(p);C.fur.push(i);save();sfx('ok');toTop();swapImg();toast(`「${FUR[i-1][0]}」擺進臥艙了！`);drawRoom();}
 
 /* ===== 新擺飾：修好島後第一次進船艙，一個一個掛上去 ===== */
 function nextGift(){if(C.seen>=FIX){$('gift').hidden=true;if($('rv').hidden)$('main').hidden=false;drawMain();return;}const n=C.seen+1;

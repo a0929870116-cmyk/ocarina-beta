@@ -44,7 +44,17 @@
    +'.b2-pg.on{border:2px solid var(--gold);background:var(--vellum-2);color:var(--ink);cursor:pointer;box-shadow:0 2px 0 var(--shadow)}'
    +'.b2-pg svg{width:26px;height:26px}'
    +'.cell .b2b{position:absolute;top:8%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:700;padding:0 8px;border-radius:999px;background:rgba(20,16,40,.78);color:#ffe08a;border:1.5px solid #e8c36a}'
-   +'.cell.b2todo{filter:saturate(.45) brightness(.8)}';
+   +'.cell.b2todo{filter:saturate(.45) brightness(.8)}'
+   +'#b2pz{position:fixed;inset:0;z-index:90;background:rgba(10,14,36,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;color:#f4ecd8;text-align:center}'
+   +'#b2pz h3{margin:0;font-family:var(--font-head);font-size:22px;color:#ffe08a}'
+   +'#b2pz p{margin:0;font-size:15px;line-height:1.5;max-width:340px}'
+   +'.pz-top{display:flex;align-items:center;gap:10px}.pz-top img{width:56px;height:auto;border-radius:6px;border:2px solid #e8c36a}'
+   +'.pz-board{position:relative;width:min(86vw,340px);aspect-ratio:498/560;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;padding:3px;border-radius:12px;background:#e8c36a;transition:gap .5s,padding .5s}'
+   +'.pz-t{border:0;padding:0;border-radius:7px;background-repeat:no-repeat;background-size:300% 300%;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s}'
+   +'.pz-t.sel{transform:scale(.92);box-shadow:0 0 0 3px #7fe0ef,0 0 14px #7fe0ef}'
+   +'.pz-t.ok{box-shadow:inset 0 0 0 2px rgba(255,224,138,.9)}'
+   +'.pz-board.win{gap:0;padding:0;background:transparent;box-shadow:0 0 40px 8px rgba(255,224,138,.65)}.pz-board.win .pz-t{border-radius:0;box-shadow:none}'
+   +'.pz-act{display:flex;gap:8px}';
   document.head.appendChild(st);
 
   /* 設備示意圖（沒有正式圖時用）：水晶＋裂痕；修好了就發光 */
@@ -79,11 +89,51 @@
      +'<div class="b2-dev">'+devImg(n,fixed)+'<b>'+(fixed?'修好了！':'第 '+(cur+1)+' 步：'+STEPS[cur])+'</b><small>'+(fixed?esc(D.dev)+'又亮起來了':'再 '+left+' 顆星星糖，就能完成這一步')+'</small></div>'
      +'<ol class="b2-steps" aria-label="修理步驟">'+steps+'</ol>'
      +(fixed?'':'<div class="meter" style="margin-top:14px"><div class="row"><span>星星罐</span><span class="num">'+JAR+' / '+NEED+'</span></div><div class="track"><i style="width:'+(JAR/NEED*100)+'%"></i></div></div>')
-     +'<div class="b2-act">'+(fixed?'<button type="button" class="btn" id="b2-sp">看這一頁歌頁</button>':'<button type="button" class="btn" id="b2-go">去吹本週任務</button>')
+     +'<div class="b2-act">'+(fixed?'<button type="button" class="btn" id="b2-pz">拼好零件，讓設備動起來</button><button type="button" class="btn alt" id="b2-sp">看這一頁歌頁</button>':'<button type="button" class="btn" id="b2-go">去吹本週任務</button>')
      +'<button type="button" class="btn alt" id="b2-bk">打開歌之書</button></div>';
     const g=$('b2-go');if(g)g.onclick=()=>go('practice');
     const sp=$('b2-sp');if(sp)sp.onclick=()=>songPage(n);
+    const pz=$('b2-pz');if(pz)pz.onclick=()=>puzzle(n);
     $('b2-bk').onclick=()=>go('songs');
+  }
+
+  /* ===== 零件拼裝（修好的島才有）：修好的設備圖切成 3×3 零件、打亂，點兩塊互換，拼回原樣設備就轉起來。不存檔、不給獎勵。 ===== */
+  function puzzle(n){
+    const src='assets/book2/d'+n+'_ok.webp', D=DATA[n];
+    const im=new Image();
+    im.onerror=()=>toast('這座島的設備圖還沒準備好');
+    im.onload=()=>{
+      let ord=[...Array(9).keys()];
+      do{for(let i=8;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]];}}while(ord.every((v,i)=>v===i)||ord.filter((v,i)=>v===i).length>2);
+      let sel=-1, moves=0;
+      const ov=document.createElement('div');ov.id='b2pz';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','零件拼裝');
+      ov.innerHTML='<div class="pz-top"><img src="'+src+'" alt="拼好的樣子"><div style="text-align:left"><h3>拼裝'+esc(D.dev)+'</h3><p>依序點兩塊零件，就能交換位置。</p></div></div>'
+        +'<div class="pz-board" id="pz-b"></div><div class="pz-act"><button type="button" class="btn alt" id="pz-x">稍後再拼</button></div>';
+      document.body.appendChild(ov);
+      const B=ov.querySelector('#pz-b');
+      const draw=()=>{B.innerHTML='';ord.forEach((p,i)=>{const t=document.createElement('button');t.type='button';
+        t.className='pz-t'+(p===i?' ok':'')+(i===sel?' sel':'');t.setAttribute('aria-label','零件 '+(i+1));
+        t.style.backgroundImage='url('+src+')';t.style.backgroundPosition=(p%3)*50+'% '+Math.floor(p/3)*50+'%';
+        t.onclick=()=>tap(i);B.appendChild(t);});};
+      const tap=i=>{
+        if(sel<0){sel=i;draw();return;}
+        if(sel!==i){[ord[sel],ord[i]]=[ord[i],ord[sel]];moves++;}
+        sel=-1;draw();
+        if(ord.every((v,k)=>v===k))win();
+      };
+      const win=()=>{
+        B.classList.add('win');B.querySelectorAll('.pz-t').forEach(t=>t.onclick=null);
+        try{[523,659,784,1047].forEach((f,k)=>setTimeout(()=>{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),v=c.createGain();o.type='triangle';o.frequency.value=f;v.gain.value=.1;v.gain.exponentialRampToValueAtTime(.001,c.currentTime+1.4);o.connect(v);v.connect(c.destination);o.start();o.stop(c.currentTime+1.4);setTimeout(()=>c.close(),1800);},k*130));}catch(e){}
+        try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}
+        setTimeout(()=>{ov.querySelector('.pz-top').innerHTML='<div><h3>設備動起來了！</h3><p>'+esc(D.who)+'：'+esc(D.done)+'</p><p style="font-size:13px;color:#c4cbe8;margin-top:4px">交換 '+moves+' 次完成</p></div>';
+          ov.querySelector('.pz-act').innerHTML='<button type="button" class="btn alt" id="pz-r">再拼一次</button><button type="button" class="btn" id="pz-x">完成</button>';
+          ov.querySelector('#pz-r').onclick=()=>{ov.remove();puzzle(n);};
+          ov.querySelector('#pz-x').onclick=()=>ov.remove();},900);
+      };
+      ov.querySelector('#pz-x').onclick=()=>ov.remove();
+      draw();
+    };
+    im.src=src;
   }
 
   /* ===== 歌之書 ===== */

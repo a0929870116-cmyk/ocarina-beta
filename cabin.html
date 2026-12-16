@@ -49,7 +49,7 @@ h2,h3,.disp{font-family:'Iansui','Noto Sans TC',serif;font-weight:400;margin:0}
 .scene img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .9s}
 .scene .shelf{position:absolute;left:4%;right:4%;bottom:3%;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .scene .shelf img{width:15%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
-.scene .wall{position:absolute;left:7%;right:7%;top:20%;bottom:20%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4%;padding:4%;background:rgba(22,16,10,.58);border:2px solid rgba(217,168,67,.75);border-radius:14px;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.scene .wall{position:absolute;left:7%;right:7%;top:20%;bottom:20%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4%;padding:4%;background:rgba(22,16,10,.58);border:0;border-radius:14px;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .scene .wall:empty{display:none}
 .scene .wall span{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;border-radius:50%;background:radial-gradient(circle,rgba(240,200,103,.18),transparent 70%)}
 .scene .wall span.no{border:1.5px dashed rgba(217,168,67,.45);background:none;border-radius:50%;aspect-ratio:1;width:60%;height:auto;justify-self:center;align-self:center}
@@ -195,7 +195,7 @@ function circleSvg(r){
   const full=pick.every(Boolean),cc=full?pick.map(x=>byId(x).c):null;
   const lit=full?`<g aria-hidden="true">`+[[p0,p1],[p1,p2],[p2,p0]].map(([a,b],i)=>`<path class="la" style="--i:${i}" d="M${f(a[0])} ${f(a[1])} ${arc(a,b)}" fill="none" stroke="${cc[i]}" stroke-width="8" stroke-linecap="round"/>`).join('')+`<circle class="rl" cx="150" cy="150" r="118" fill="none" stroke="${cc[1]}" stroke-width="10"/></g>`:'';
   const burst=full?`<circle class="burst" cx="150" cy="150" r="50" fill="${mix(cc[0],'#ffffff',.35)}" aria-hidden="true"/>`:'';
-  const center=`<circle cx="150" cy="150" r="50" fill="#342a1e" stroke="${D}" stroke-width="3"/><circle cx="150" cy="150" r="44" fill="none" stroke="${G}" stroke-width="2" stroke-dasharray="3 4"/><g transform="translate(126 116) scale(1.2)" fill="none" stroke="${G}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${RICON[r]}</g><text x="150" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="${G}">${ROOMS[r].n}</text>`;
+  const center=`<circle cx="150" cy="150" r="50" fill="#342a1e" stroke="${D}" stroke-width="3"/><circle cx="150" cy="150" r="44" fill="none" stroke="${G}" stroke-width="2" stroke-dasharray="3 4"/><g transform="translate(132 120) scale(.9)" fill="none" stroke="${G}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${RICON[r]}</g><text x="150" y="180" text-anchor="middle" font-size="${ROOMS[r].n.length>3?10:12}" font-weight="400" fill="${G}" ${ROOMS[r].n.length>3?'textLength="56" lengthAdjust="spacingAndGlyphs"':''}>${ROOMS[r].n}</text>`;
   return `<svg class="mc" id="mc" viewBox="-12 -12 324 324" role="group" aria-label="提煉陣，三個水晶碎片格">${ringBraid(150,150,118,5.5,12,'rb')}${trik}${lit}${center}${slots}${burst}</svg>`;}
 function pay(n){if(RO){mem.coins-=n;return;}OLMSave.patch(OLMSave.K.TEST,function(t){t.coins=Math.max(0,(t.coins|0)-n);});}
 function sfx(k){try{if(window.SFX&&SFX[k])SFX[k]();}catch(e){}}

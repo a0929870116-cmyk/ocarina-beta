@@ -237,7 +237,7 @@ document.querySelectorAll('.room').forEach(b=>b.onclick=()=>openRoom(+b.dataset.
 let cur=0,front=0,last=null;
 function fin(r){return !!(C.fin&&C.fin[r]);}
 function furN(){return Math.min(8,C.fur.length);}
-function roomImg(r){if(r===2){const n=furN();if(fin(2))return 'assets/cabin/bed9.webp';return n?`assets/cabin/bed${n}.webp`:'assets/cabin/r2_1.webp';}if(r===4){const n=Math.min(FIX,12);return n?`assets/cabin/gal${n}.webp`:'assets/cabin/r4_1.webp';}return `assets/cabin/r${r}_${C.lv[r]}.webp`;}
+function roomImg(r){if(r===2){const n=furN();if(fin(2))return 'assets/cabin/bed9.webp';return n?`assets/cabin/bed${n}.webp`:'assets/cabin/r2_1.webp';}if(r===4){if(fin(4))return 'assets/cabin/gal13.webp';const n=Math.min(FIX,12);return n?`assets/cabin/gal${n}.webp`:'assets/cabin/r4_1.webp';}return `assets/cabin/r${r}_${C.lv[r]}.webp`;}
 function swapImg(){const nb=1-front,a=$('bg'+nb),o=$('bg'+front);front=nb;a.onload=()=>{if(front!==nb)return;a.style.opacity=1;o.style.opacity=0;};a.src=roomImg(cur);const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
 function openRoom(r){cur=r;$('bg0').onload=$('bg1').onload=null;last=document.activeElement;$('rv').hidden=false;$('main').hidden=true;$('toast').hidden=true;
   $('bg'+front).src=roomImg(r);$('bg'+front).style.opacity=1;$('bg'+(1-front)).style.opacity=0;
@@ -249,17 +249,17 @@ function drawRoom(){const r=cur,lv=C.lv[r],R=ROOMS[r];
   $('rv-h').textContent=R.n;$('rv-sh').textContent=shardTotal();
   $('bg'+front).alt=R.n+'（第 '+lv+' 階）：'+R.d[lv-1];
   $('wall').innerHTML='';$('shelf').innerHTML='';
-  const bedMC=r===2&&furN()>=8&&!fin(2);
-  if((r===2&&!bedMC)||r===4){const n=r===2?furN():Math.min(FIX,12),N=r===2?8:12;
+  const bedMC=(r===2&&furN()>=8&&!fin(2))||(r===4&&FIX>=12&&!fin(4));
+  if((r===2||r===4)&&!bedMC){const n=r===2?furN():Math.min(FIX,12),N=r===2?8:12;
     $('bg'+front).alt=R.n+(r===2?`：已布置 ${n} 樣家具`:`：已掛上 ${n} 個擺飾`);
-    $('lv').innerHTML=`<span>${r===2?(fin(2)?'華麗完成版・已布置':'已布置'):'已掛上'} ${n} / ${N}</span>`;
+    $('lv').innerHTML=`<span>${r===2?(fin(2)?'華麗完成版・已布置':'已布置'):(fin(4)?'華麗完成版・已掛上':'已掛上')} ${n} / ${N}</span>`;
     $('mcbox').innerHTML='';$('chips').innerHTML='';$('up').hidden=true;$('rv-sh').parentNode.hidden=true;extra(r);report();return;}
   $('up').hidden=false;$('rv-sh').parentNode.hidden=false;
-  if(bedMC)$('lv').innerHTML='<span>8 樣家具都到齊了・用 3 顆水晶碎片升級成華麗完成版</span>';else $('lv').innerHTML=[1,2,3].map(k=>`<i class="${k<=lv?'on':''}"></i>`).join('')+`<span>第 ${lv} 階・${R.d[lv-1]}</span>`;
+  if(bedMC)$('lv').innerHTML=`<span>${r===2?'8 樣家具都到齊了':'12 個擺飾都掛齊了'}・用 3 顆水晶碎片升級成華麗完成版</span>`;else $('lv').innerHTML=[1,2,3].map(k=>`<i class="${k<=lv?'on':''}"></i>`).join('')+`<span>第 ${lv} 階・${R.d[lv-1]}</span>`;
   const up=$('up'),full=pick.every(Boolean),n=pick.filter(Boolean).length;
   if(lv>=MAXLV&&!bedMC){$('mcbox').innerHTML='';$('chips').innerHTML='';up.disabled=true;up.textContent='已經升到最高階';}
   else{
-    $('mcbox').innerHTML=circleSvg(r)+`<p class="prev">${full?(bedMC?'臥艙 → 華麗完成版':`${R.n} 第 ${lv} 階 → 第 ${lv+1} 階`):shardTotal()<COST?`還差 ${COST-shardTotal()} 顆水晶碎片。每週任務多練、星空試煉都會掉落。`:`點下面的水晶碎片，放進魔法陣（${n}／${COST}）`}</p>`;
+    $('mcbox').innerHTML=circleSvg(r)+`<p class="prev">${full?(bedMC?`${R.n} → 華麗完成版`:`${R.n} 第 ${lv} 階 → 第 ${lv+1} 階`):shardTotal()<COST?`還差 ${COST-shardTotal()} 顆水晶碎片。每週任務多練、星空試煉都會掉落。`:`點下面的水晶碎片，放進魔法陣（${n}／${COST}）`}</p>`;
     up.disabled=!full;up.textContent='提煉水晶碎片能量';
     $('chips').innerHTML=EL.map(e=>{const a=avail(e.id);return `<button class="chip" data-put="${e.id}" ${a>0&&!full?'':'disabled'} aria-label="${e.n}，剩 ${a} 顆">${(ISLE_ART.crystalByColor(e.c,26)||'').replace('<svg ','<svg class="gem" ')}<span>${e.n}</span><small>×${a}</small></button>`;}).join('');}
   extra(r);report();
@@ -272,7 +272,7 @@ function extra(r){const x=$('extra');let h='';
     <div class="furline">${ORDER.map((id,k)=>`<span class="${k<n?'own':''}"><img src="assets/cabin/f${id}.webp" alt="${FUR[id-1][0]}${k<n?'，已布置':''}"></span>`).join('')}</div></section>
     <button class="btn" data-go="shop" style="margin-top:12px">打開衣櫃（幫精靈換裝）</button>`;}
   if(r===3)h=`<button class="btn" id="goLab">進入生物研究室</button><p class="hint">修好的島，養到孵化完成的小動物可以在研究室「送牠回家」。</p>`;
-  if(r===4)h=`<p class="hint">${FIX<12?'修好下一座島，就會多一個。':'十二座島的謝禮都到齊了！'}</p>`;
+  if(r===4)h=`<p class="hint">${FIX<12?'修好下一座島，就會多一個。':fin(4)?'十二座島的謝禮都到齊，長廊已經是華麗完成版了！':'十二座島的謝禮都到齊了！上面的魔法陣可以把長廊升級成華麗完成版。'}</p>`;
   x.innerHTML=h;
   x.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(!toParent({type:'cabin-go',v:b.dataset.go}))location.href='game-test.html'+location.search+'#'+b.dataset.go;});
   const gl=$('goLab');if(gl)gl.onclick=()=>{try{(window.top||window).location.href='bio-lab.html';}catch(e){location.href='bio-lab.html';}};
@@ -281,13 +281,13 @@ function extra(r){const x=$('extra');let h='';
 $('mcbox').onclick=e=>{const g=e.target.closest('[data-clear]');if(g&&!busy){pick[+g.dataset.clear]=null;sfx('tap');drawRoom();}};
 $('mcbox').onkeydown=e=>{const g=e.target.closest('[data-clear]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.click();}};
 $('chips').onclick=e=>{const b=e.target.closest('[data-put]');if(!b||busy)return;const i=pick.indexOf(null);if(i<0||avail(b.dataset.put)<=0)return;pick[i]=b.dataset.put;sfx('tap');drawRoom();};
-$('up').onclick=()=>{const r=cur;if((r===2?fin(2)||furN()<8:C.lv[r]>=MAXLV)||busy||!pick.every(Boolean))return;
+$('up').onclick=()=>{const r=cur;if((r===2?fin(2)||furN()<8:r===4?fin(4)||FIX<12:C.lv[r]>=MAXLV)||busy||!pick.every(Boolean))return;
   busy=true;const mc=$('mc');if(mc)mc.classList.add('cast');sfx('snap');
   setTimeout(()=>{busy=false;doUp(r);},1500);};
 function doUp(r){const used=spendPick();pick=[null,null,null];if(!used){drawRoom();return;}
-  if(r===2){C.fin=C.fin||{};C.fin[2]=1;}else C.lv[r]++;save();sfx('ok');toTop();
+  if(r===2||r===4){C.fin=C.fin||{};C.fin[r]=1;}else C.lv[r]++;save();sfx('ok');toTop();
   swapImg();
-  toast(r===2?`用了 ${used.join('、')}，臥艙變成華麗完成版了！`:`用了 ${used.join('、')}，${ROOMS[r].n}升到第 ${C.lv[r]} 階！`);drawRoom();}
+  toast(r===2||r===4?`用了 ${used.join('、')}，${ROOMS[r].n}變成華麗完成版了！`:`用了 ${used.join('、')}，${ROOMS[r].n}升到第 ${C.lv[r]} 階！`);drawRoom();}
 function buy(i){if(!i||C.fur.includes(i))return;
   const p=FUR[i-1][1];if(coins()<p){toast(`還差 ${p-coins()} 金幣`);sfx('bad');return;}
   pay(p);C.fur.push(i);save();sfx('ok');toTop();swapImg();toast(furN()>=8?'8 樣家具都到齊了！用水晶碎片魔法陣，把臥艙升級成華麗完成版吧':`「${FUR[i-1][0]}」擺進臥艙了！`);drawRoom();}

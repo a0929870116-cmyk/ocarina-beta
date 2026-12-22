@@ -1,5 +1,5 @@
 /* 陶笛失落地圖｜每週任務伴奏（acc.js，全域 OLM_ACC）
-   給 weekly-practice.html、song-practice.html 的「跟伴奏吹」共用：依旋律自動配和弦，用 WebAudio 合成伴奏（不用音檔）。
+   給 weekly-practice.html、song-practice.html 共用：依旋律自動配和弦，用 WebAudio 合成伴奏（不用音檔）。
    ⚠ 所有伴奏音都壓在 G4（MIDI 67）以下，陶笛最低音是 A4（69）：手機喇叭的伴奏被麥克風收進去時，
      練習頁把低於 MIN_MIDI 的畫格丟掉，伴奏就不會被當成吹奏。改音域時兩邊要一起看。 */
 (function(g){
@@ -42,46 +42,79 @@ function harmonize(notes,total,bpb){
   return segs.map((s,j)=>({beat:s.b,dur:s.d,root:ST[path[j]].r,minor:!!ST[path[j]].m,key:ST[path[j]].k}));
 }
 const hz=m=>440*Math.pow(2,(m-69)/12);
-/* 風格：同一首歌固定同一種，不同歌聽起來不一樣；三拍子與八分音符拍號用圓舞曲 */
+/* 節奏型：同一首歌固定同一種，不同歌聽起來不一樣；三拍子用圓舞曲 */
 const STYLES=['harp','cafe','lake','walk'];
 function styleOf(id,bpb){
   if(bpb===3)return 'waltz';
   let h=0;String(id||'').split('').forEach(c=>{h=(h*31+c.charCodeAt(0))>>>0;});
   return STYLES[h%STYLES.length];
 }
-/* 播放：S＝第一拍的時間（ctx 秒），beat＝一拍秒數。回傳 {stop()} */
+const INST=[['piano','鋼琴'],['guitar','吉他'],['strings','弦樂'],['band','貝斯＋鼓']];
+/* 播放：S＝第一拍的時間（ctx 秒），beat＝一拍秒數，vol 0～1，inst 見 INST。
+   melody：''＝不放旋律；'real'＝原音高（聆聽用，麥克風是關的）；'low'＝低八度、純正弦（跟著吹用，練習頁用 isGuide 濾掉）。回傳 {stop()} */
 function play(ctx,dest,o){
-  const beat=o.beat,S=o.S,bpb=o.bpb,ch=harmonize(o.notes,o.total,bpb),st=o.style||styleOf(o.id,bpb),src=[];
+  const beat=o.beat,S=o.S,bpb=o.bpb,ch=harmonize(o.notes,o.total,bpb),st=o.style||styleOf(o.id,bpb),inst=o.inst||'piano',src=[];
   const out=ctx.createGain(),comp=ctx.createDynamicsCompressor();
-  out.gain.value=o.vol||.5;out.connect(comp);comp.connect(dest);
+  out.gain.value=o.vol==null?.5:o.vol*.85;out.connect(comp);comp.connect(dest);
   const osc=(type,f,t,end,dst)=>{const x=ctx.createOscillator();x.type=type;x.frequency.value=f;x.connect(dst);x.start(t);x.stop(end);src.push(x);return x;};
   const env=(t,a,peak,d,dst)=>{const q=ctx.createGain();q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(peak,t+a);q.gain.exponentialRampToValueAtTime(.0001,t+a+d);q.connect(dst||out);return q;};
   const sub=(v,dst)=>{const q=ctx.createGain();q.gain.value=v;q.connect(dst);return q;};
-  const harp=(m,t,v,d)=>{const q=env(t,.008,v,d);osc('triangle',hz(m),t,t+d+.1,q);osc('sine',hz(m)*2,t,t+d+.1,sub(.2,q));};
-  const bass=(m,t,d,v)=>{const q=env(t,.012,v,Math.max(.25,d));osc('triangle',hz(m),t,t+d+.3,q);osc('sine',hz(m)*2,t,t+d+.3,sub(.25,q));};
-  const pad=(ms,t,d,v)=>ms.forEach(m=>{
-    const q=ctx.createGain(),lp=ctx.createBiquadFilter();q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(v,t+Math.min(.4,d*.4));q.gain.setValueAtTime(v,t+d*.8);q.gain.linearRampToValueAtTime(.0001,t+d+.15);
-    q.connect(out);lp.type='lowpass';lp.frequency.value=900;lp.connect(q);osc('sawtooth',hz(m),t,t+d+.2,lp);osc('sawtooth',hz(m)*1.004,t,t+d+.2,lp);});
-  const drum=(t,v)=>{const q=env(t,.003,v,.2),x=osc('sine',150,t,t+.3,q);x.frequency.setValueAtTime(150,t);x.frequency.exponentialRampToValueAtTime(60,t+.2);
-    const n=Math.floor(ctx.sampleRate*.05),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
-    const ns=ctx.createBufferSource(),bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;ns.buffer=b;ns.connect(bp);bp.connect(sub(v*.5,out));ns.start(t);src.push(ns);};
+  const noise=(t,len,type,f,v)=>{const n=Math.floor(ctx.sampleRate*len),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+    const ns=ctx.createBufferSource(),bp=ctx.createBiquadFilter();bp.type=type;bp.frequency.value=f;ns.buffer=b;ns.connect(bp);bp.connect(sub(v,out));ns.start(t);src.push(ns);};
+  const bow=(m,t,d,v)=>{const q=ctx.createGain(),lp=ctx.createBiquadFilter(),a=Math.min(.18,d*.35);q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(v,t+a);q.gain.setValueAtTime(v,t+Math.max(a,d*.85));q.gain.linearRampToValueAtTime(.0001,t+d+.12);
+    q.connect(out);lp.type='lowpass';lp.frequency.value=1000;lp.connect(q);osc('sawtooth',hz(m),t,t+d+.15,lp);osc('sawtooth',hz(m)*1.004,t,t+d+.15,lp);};
+  /* 中音（和弦）與低音：依樂器換音色 */
+  const tone=(m,t,v,d)=>{
+    if(inst==='strings'){bow(m,t,Math.max(d,beat*.9),v*.4);return;}
+    if(inst==='guitar'){const q=env(t,.004,v*1.1,d*.8),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(2200,t);lp.frequency.exponentialRampToValueAtTime(400,t+d*.7);lp.connect(q);osc('sawtooth',hz(m),t,t+d+.1,lp);return;}
+    const q=env(t,.006,v,d);osc('triangle',hz(m),t,t+d+.1,q);osc('sine',hz(m)*2,t,t+d+.1,sub(.3,q));osc('sine',hz(m)*3,t,t+d+.1,sub(.1,q));};
+  const bass=(m,t,d,v)=>{
+    if(inst==='strings'){bow(m,t,Math.max(d,beat*.9),v*.4);return;}
+    const q=env(t,.012,v,Math.max(.25,d));osc('triangle',hz(m),t,t+d+.3,q);osc('sine',hz(m)*2,t,t+d+.3,sub(.25,q));};
+  const band=inst==='band';
+  const drum=(t,ib)=>{
+    const v=band?(ib===0?.6:.4):(ib===0?.36:.2);   /* 每拍都有鼓點，取代節拍器 */
+    if(band&&ib%2===1)noise(t,.12,'bandpass',1800,.45);
+    else{const q=env(t,.003,v,.2),x=osc('sine',150,t,t+.3,q);x.frequency.setValueAtTime(150,t);x.frequency.exponentialRampToValueAtTime(60,t+.2);noise(t,.05,'bandpass',900,v*.5);}
+    if(band){noise(t,.03,'highpass',6000,.12);noise(t+beat/2,.03,'highpass',6000,.09);}};
   const low=pc=>48+pc;                                         /* 低音 C3～B3 */
   const mid=pc=>{let m=60+pc;while(m>TOP)m-=12;return m;};     /* 中音 G#3～G4 */
+  const harp=(m,t,v,d)=>tone(m,t,band?v*.6:v,d);
   ch.forEach((c,ci)=>{
     const R=low(c.root),tri=[c.root,(c.root+(c.minor?3:4))%12,(c.root+7)%12].map(mid).sort((a,b)=>a-b),fifth=R+7<=59?R+7:R-5,last=ci===ch.length-1;
-    if(st==='lake'||st==='waltz')pad(tri,S+c.beat*beat,c.dur*beat,st==='lake'?.05:.03);
+    if(inst==='strings')tri.forEach(m=>bow(m,S+c.beat*beat,c.dur*beat,.06));
     for(let i=0;i<c.dur-1e-6;i++){
       const pos=c.beat+i,t=S+pos*beat,ib=Math.round(pos%bpb)%bpb,one=ib===0,rest=Math.min(1,c.dur-i);
-      drum(t,one?.5:.26);   /* 每拍都有手鼓，取代節拍器 */
+      drum(t,ib);
       if(last&&i>=1&&st!=='waltz')continue;
+      if(inst==='strings'){if(i===0)bass(R,t,c.dur*beat*.9,.3);continue;}
       if(st==='waltz'){if(one)bass(R,t,beat*.9,.3);else{harp(tri[1],t,.13,.5);harp(tri[2],t,.12,.5);}}
       else if(st==='cafe'){bass(i%2?fifth:R,t,beat*.5,.28);if(rest>.5){harp(tri[1],t+beat/2,.11,.3);harp(tri[2],t+beat/2,.1,.3);}}
-      else if(st==='walk'){bass([R,fifth][i%2],t,beat*.8,.28);harp(tri[(i+1)%3],t,.13,.8);if(rest>.5)harp(tri[(i+2)%3],t+beat/2,.09,.5);}
-      else if(st==='lake'){if(i===0)bass(R,t,beat*1.6,.26);harp(tri[(i*2)%3],t,.1,1.2);}
+      else if(st==='walk'){bass(i%2?fifth:R,t,beat*.8,.28);harp(tri[(i+1)%3],t,.13,.8);if(rest>.5)harp(tri[(i+2)%3],t+beat/2,.09,.5);}
+      else if(st==='lake'){if(i===0){bass(R,t,beat*1.6,.26);tri.forEach(m=>harp(m,t,.08,1.6));}else harp(tri[(i*2)%3],t,.1,1.2);}
       else{if(i===0)bass(R,t,beat*1.6,.24);harp(tri[i%2?2:0],t,.15,1.2);if(rest>.5)harp(tri[1],t+beat/2,.12,1);}
     }
   });
+  if(o.melody){const lowG=o.melody==='low';o.notes.forEach(e=>{
+    const len=e.dur*beat,d=len-Math.min(.06,.15*len),t=S+e.beat*beat,q=ctx.createGain(),v=.34,f=hz(e.midi-(lowG?12:0));   /* 尾端留空隙，同音連吹才分得開 */
+    q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(v,t+Math.min(.04,.3*d));q.gain.setValueAtTime(v,Math.max(t+Math.min(.04,.3*d),t+d-Math.min(.07,.2*d)));q.gain.linearRampToValueAtTime(.0001,t+d);
+    q.connect(out);osc('sine',f,t,t+d+.02,q);if(!lowG)osc('sine',f*2,t,t+d+.02,sub(.12,q));});}
   return {chords:ch,style:st,stop(){try{const n=ctx.currentTime;out.gain.setValueAtTime(out.gain.value,n);out.gain.linearRampToValueAtTime(.0001,n+.15);src.forEach(x=>{try{x.stop(n+.2);}catch(e){}});}catch(e){}}};
 }
-g.OLM_ACC={harmonize,play,styleOf,MIN_MIDI,TOP};
+/* 這個音高是不是喇叭放出來的（伴奏，或「跟著吹」的低八度示範旋律）？pos＝目前拍位 */
+function isGuide(m,pos,notes,melody){
+  if(m<MIN_MIDI)return true;
+  if(!melody)return false;
+  const near=(d,tail)=>notes.some(e=>pos>e.beat-.3&&pos<e.beat+e.dur+tail&&Math.abs(m-e.midi-d)<.7);
+  return near(-12,.6)&&!near(0,.3);   /* 剛好也是附近該吹的音，就當成是學生吹的 */
+}
+/* 「跟著吹」的收音濾波：低八度的示範旋律和學生吹的音是倍頻關係，混在一起會被判成低八度，
+   所以先把「目前該吹的音」以下的聲音濾掉再判音高；喇叭失真的殘音靠較高的音量門檻 GUIDE_RMS 擋。set(midi,t)：換音時更新 */
+const GUIDE_RMS=.02;
+function guideFilter(ctx){
+  const fs=[.52,.6,.9,2.56].map(Q=>{const f=ctx.createBiquadFilter();f.type='highpass';f.Q.value=20*Math.log10(Q);f.frequency.value=400;return f;});
+  fs.forEach((f,i)=>{if(i)fs[i-1].connect(f);});
+  return {input:fs[0],output:fs[3],set(midi,t){fs.forEach(f=>f.frequency.setTargetAtTime(hz(midi)*.8,t,.01));}};
+}
+g.OLM_ACC={harmonize,play,styleOf,isGuide,guideFilter,GUIDE_RMS,INST,MIN_MIDI,TOP};
 })(typeof window!=='undefined'?window:globalThis);

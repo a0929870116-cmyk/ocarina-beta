@@ -20,13 +20,8 @@ h2{font-size:17px;margin:0 0 8px}
 .btn{width:100%;font:inherit;font-size:20px;font-weight:800;padding:13px;border:2.5px solid var(--ink);border-radius:16px;background:var(--gold-hi);color:var(--ink);cursor:pointer}
 .btn:active{transform:translateY(2px)}
 .btn.alt{background:var(--vellum-2);font-size:16px;padding:9px}
-.btnrow{display:flex;gap:8px}
-.btnrow .btn{width:auto}
-#goBtn{flex:1.2}
-#accBtn{flex:1}
-.btnrow .btn{white-space:nowrap;font-size:18px}
-#accBtn{font-size:16px}
-.btn:disabled{opacity:.5}
+.adv{margin-top:10px;font-size:14px;color:var(--ink-2)}
+.adv summary{cursor:pointer;padding:6px 0}
 .hint{font-size:13px;color:var(--ink-2);margin:6px 0 0}
 .task{font-size:18px;font-weight:800}
 .bar{height:16px;border:2px solid var(--ink);border-radius:10px;background:#fff8;overflow:hidden;margin:8px 0 4px}
@@ -63,12 +58,13 @@ ul.errs li b{font-weight:800}
 .vol i{display:block;height:100%;width:0;background:var(--green)}
 [hidden]{display:none!important}
 </style>
-<script src="save-core.js"></script>
+<script src="save-core.js?v=2"></script>
 <script src="sfx.js"></script>
 <script src="wk-core.js"></script>
 <script src="feedback.js"></script>
-<script src="acc.js?v=1"></script>   <!-- 跟伴奏吹 -->
-<script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#accBtn):not(#stopBtn)','tap');}</script>
+<script src="acc.js?v=2"></script>   <!-- 自動配和弦、合成伴奏 -->
+<script src="practice-set.js?v=1"></script>   <!-- 模式、速度、樂器、音量 -->
+<script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#stopBtn)','tap');}</script>
 </head>
 <body>
 <div class="wrap">
@@ -102,13 +98,13 @@ ul.errs li b{font-weight:800}
   </section>
 
   <section class="card" id="ctlCard">
-    <div class="btnrow"><button class="btn" id="goBtn" data-nosfx>🎤 開始吹奏</button><button class="btn alt" id="accBtn" data-nosfx>🎵 跟伴奏吹</button></div>
+    <button class="btn" id="goBtn" data-nosfx>🎤 開始吹奏</button>
     <button class="btn alt" id="stopBtn" data-nosfx hidden style="margin-top:8px">⏹ 中途停止（這次不算）</button>
-    <div class="row"><label for="bpm">速度</label>
-      <select id="bpm"><option value="50">♩=50（慢）</option><option value="60" selected>♩=60（標準）</option><option value="72">♩=72（稍快）</option></select></div>
-    <div class="row"><label for="tol">音準容許</label>
+    <div id="setBox"></div>
+    <details class="adv"><summary>進階</summary><div class="row"><label for="tol">音準容許</label>
       <select id="tol"><option value="10">±10 音分</option><option value="15">±15 音分</option><option value="25">±25 音分（鬆）</option><option value="40" selected>±40 音分（很鬆）</option></select></div>
-    <p class="hint">按下後先聽 4 拍預備拍，第 5 拍開始照譜吹，每音一拍（最後的音兩拍）。吹完一遍就算 1 次，吹完 3 次任務就完成；音準、節拍全對還有加碼星星糖。「跟伴奏吹」一樣算次數。建議戴耳機，聽得清楚，也判得更準。</p>
+    <p class="hint">數字越小越嚴格，全對越難。</p></details>
+    <p class="hint">先聽 4 拍預備拍再吹。吹完一遍算 1 次，吹完 3 次任務就完成，全對還有加碼。戴耳機會判得更準。</p>
     <div class="err" id="errMsg" hidden></div>
   </section>
 
@@ -344,7 +340,6 @@ const TASKS=Core.TASKS,BUDGET=Core.BUDGET,ELEM_CAP=Core.ELEM_CAP,ELEM_EVERY=Core
 const TASK_ID=(new URLSearchParams(location.search).get('task'))||'basic-1-1';
 if(!TASKS.length){document.body.innerHTML='<div style="padding:40px 20px;text-align:center;font-size:18px">待老師指派任務<br><br><a href="game-test.html#practice">回練習</a></div>';throw new Error('待老師指派任務');}   /* 已登入但老師還沒指派：沒有任務可練 */
 const TASK=Core.taskById(TASK_ID)||TASKS[0],GOAL=TASK.T;
-if(TASK.speed){const sel=document.getElementById('bpm');let o=[...sel.options].find(x=>+x.value===TASK.speed);if(!o){o=document.createElement('option');o.value=String(TASK.speed);o.textContent='♩='+TASK.speed+'（老師指定）';sel.appendChild(o);}sel.value=String(TASK.speed);}   /* 後台指定速度：預設選這個，仍可自己改 */
 let P=Core.P;
 function saveP(){Core.save();}
 function recordPerfect(){return Core.recordPerfect(TASK.id);}
@@ -363,6 +358,7 @@ renderP();
 /* ========== 收音與節拍 ========== */
 const ua=navigator.userAgent||'';
 if(/Line\/|FBAN|FBAV|Instagram|MicroMessenger|Messenger|Threads/i.test(ua))$('inapp').hidden=false;
+let gf=null,anG=null;   /* 跟著吹：濾掉低八度示範旋律後的收音 */
 let ctx=null,stream=null,an=null,buf=null,raf=0;
 let run=null; // 目前的一次練習
 function showErr(t){const e=$('errMsg');e.textContent=t||'';e.hidden=!t;}
@@ -384,6 +380,7 @@ async function openMic(){
   if(ctx.state==='suspended')await ctx.resume();
   const src=ctx.createMediaStreamSource(stream);
   an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(an.fftSize);
+  gf=OLM_ACC.guideFilter(ctx);src.connect(gf.input);anG=ctx.createAnalyser();anG.fftSize=2048;gf.output.connect(anG);
 }
 function closeMic(){
   window.Sfx&&Sfx.mic(false);
@@ -415,44 +412,55 @@ function showGauge(diff,nr){
 }
 function setLive(c,l){$('count').textContent=c;$('live').textContent=l||' ';}
 
-let useAcc=false;   /* 這一次是不是「跟伴奏吹」 */
-async function startRun(acc){
-  useAcc=acc===true&&!!window.OLM_ACC;
+const RUNLBL={follow:'🎤 開始吹奏',listen:'🔊 開始聆聽',solo:'🎤 開始吹奏',acc:'🎤 開始吹奏'};
+/* 聆聽模式：只開喇叭、不開麥克風 */
+async function openOut(){
+  closeMic();ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended')await ctx.resume();
+}
+async function startRun(){
+  if(run)return;
+  const mode=OLM_SET.mode,listen=mode==='listen',useAcc=mode!=='solo';
   showErr('');
-  $('goBtn').disabled=$('accBtn').disabled=true;
-  try{await openMic();}catch(e){showErr(micError(e));$('goBtn').disabled=$('accBtn').disabled=false;return;}
+  $('goBtn').disabled=true;
+  if(listen){try{await openOut();}catch(e){showErr('無法播放聲音。請確認手機沒有開靜音，並用 Safari 或 Chrome 開啟。');closeMic();$('goBtn').disabled=false;return;}}
+  else{try{await openMic();}catch(e){showErr(micError(e));$('goBtn').disabled=false;return;}}
   window.Sfx&&Sfx.mic(true);
-  const bpm=parseInt($('bpm').value,10),beat=60/bpm,tol=parseFloat($('tol').value);
+  const bpm=OLM_SET.bpm(),beat=60/bpm,tol=parseFloat($('tol').value);
   const T0=ctx.currentTime+0.7;
   const S=T0+COUNT_IN*beat;
   const clicks=[],nodes=[];
   for(let k=0;k<COUNT_IN+(useAcc?0:TOTAL_BEATS);k++){const t=T0+k*beat;clicks.push(t);nodes.push(click(t,k%4===0));}
-  run={bpm,beat,tol,T0,S,clicks,nodes,frames:[],hist:[],raw:0,lastBeat:-1,outLat:(ctx.outputLatency||0)+(ctx.baseLatency||0),done:false,useAcc};
-  if(useAcc)run.acc=OLM_ACC.play(ctx,ctx.destination,{notes:NOTES,total:TOTAL_BEATS,bpb:4,beat,S,id:'basic-1-1',style:'cafe'});
+  run={bpm,beat,tol,T0,S,clicks,nodes,frames:[],hist:[],raw:0,lastBeat:-1,outLat:(ctx.outputLatency||0)+(ctx.baseLatency||0),done:false,useAcc,mode,listen};
+  if(useAcc)run.acc=OLM_ACC.play(ctx,ctx.destination,{notes:NOTES,total:TOTAL_BEATS,bpb:4,beat,S,id:'basic-1-1',inst:OLM_SET.inst,vol:OLM_SET.vol,melody:listen?'real':mode==='follow'?'low':''});
   resetPaint();
   r0Gauge(tol);
   $('resCard').hidden=true;$('liveBox').hidden=false;
-  $('goBtn').hidden=true;$('stopBtn').hidden=false;$('accBtn').hidden=true;$('goBtn').disabled=$('accBtn').disabled=false;
-  $('bpm').disabled=true;$('tol').disabled=true;
-  setLive('預備','聽 4 拍，第 5 拍開始吹');
+  $('goBtn').hidden=true;$('stopBtn').hidden=false;$('goBtn').disabled=false;
+  $('tol').disabled=true;OLM_SET.lock(true);
+  setLive('預備',listen?'先數 4 拍':'聽 4 拍，第 5 拍開始吹');['gauge','gText'].forEach(id=>$(id).hidden=listen);$('volBar').parentNode.hidden=listen;$('stopBtn').textContent=listen?'⏹ 停止':'⏹ 中途停止（這次不算）';
   notifyParent(true);
   loop();
 }
 function killClicks(r){if(!r||!r.nodes)return;if(r.acc){r.acc.stop();r.acc=null;}r.nodes.forEach(x=>{try{x.o.onended=null;x.o.stop();}catch(e){}try{x.o.disconnect();x.g.disconnect();}catch(e){}});r.nodes=[];}
+function doneUi(){$('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;$('tol').disabled=false;OLM_SET.lock(false);}
 function stopRun(){
   window.Sfx&&Sfx.mic(false);
   if(run){run.done=true;killClicks(run);run=null;}
   cancelAnimationFrame(raf);
-  $('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;$('accBtn').hidden=false;$('bpm').disabled=false;$('tol').disabled=false;
+  doneUi();
   resetPaint();
 }
 function loop(){
   if(!run||run.done)return;
   raf=requestAnimationFrame(loop);
   const now=ctx.currentTime,r=run;
-  an.getFloatTimeDomainData(buf);
-  let sum=0;for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];
-  const rms=Math.sqrt(sum/buf.length);
+  let sum=0;
+  if(!r.listen){
+    if(r.mode==='follow'){const pp=(now+.03-r.S)/r.beat,e=NOTES.find(x=>pp<x.beat+x.dur);if(e&&e!==r.gfE){r.gfE=e;gf.set(e.midi,now);}anG.getFloatTimeDomainData(buf);}   /* 提早一點點換到下一個音 */
+    else an.getFloatTimeDomainData(buf);
+    for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];}
+  const rms=r.listen?0:Math.sqrt(sum/buf.length);
   $('volBar').style.width=Math.min(100,rms*400)+'%';
   // 目前拍點顯示
   const bi=Math.floor((now-r.T0)/r.beat);
@@ -464,19 +472,19 @@ function loop(){
       const cur=NOTES.find(n=>b>=n.beat&&b<n.beat+n.dur);
       NOTES.forEach(n=>n.hl.setAttribute('opacity',cur&&n===cur?.55:0));
       setLive(cur?jpNum(cur.midi):'',cur?'第 '+(cur.bar+1)+' 小節':'');
-      if(b>=TOTAL_BEATS)setLive('✓','吹完了，分析中…');
+      if(b>=TOTAL_BEATS)setLive('✓',r.listen?'聽完了':'吹完了，分析中…');
     }
   }
   // 音高（節拍器 click 附近 70ms 的畫格丟掉，避免誤判）
   const ft=now-1024/ctx.sampleRate-(ctx.baseLatency||0);
   const nearClick=r.clicks.some(c=>ft>=c&&ft<=c+0.07);
   let voiced=false,detected=false;
-  if(rms>=0.012&&!nearClick){
+  if(rms>=(r.mode==='follow'?OLM_ACC.GUIDE_RMS:0.012)&&!nearClick){
     const p=detectPitch(buf,ctx.sampleRate);
     if(p&&p.clarity>=0.85){
       detected=true;
       const m=69+12*Math.log2(p.freq/440);
-      if(r.useAcc&&m<OLM_ACC.MIN_MIDI)r.hist=[];   /* 比陶笛最低音還低＝喇叭的伴奏，不算吹奏 */
+      if(r.useAcc&&OLM_ACC.isGuide(m,(ft-r.S)/r.beat,NOTES,r.mode==='follow'))r.hist=[];   /* 喇叭放出來的伴奏、低八度示範旋律，不算吹奏 */
       else{r.hist.push(m);if(r.hist.length>3)r.hist.shift();}
       if(r.hist.length>=3){r.frames.push({t:ft,m:median(r.hist),v:rms});voiced=true;}
     }
@@ -494,9 +502,10 @@ function finish(){
   const r=run;if(!r)return;
   window.Sfx&&Sfx.mic(false);
   r.done=true;killClicks(r);cancelAnimationFrame(raf);run=null;
+  if(r.listen){doneUi();notifyParent(true);return;}
   const res=judge(r.frames,r.S,r.beat,r.outLat,r.tol);
   showResult(res,r);
-  $('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;$('accBtn').hidden=false;$('bpm').disabled=false;$('tol').disabled=false;
+  doneUi();
   notifyParent(false);
 }
 
@@ -559,8 +568,9 @@ function leave(){
   if(history.length>1)history.back();else location.href='game-test.html';
 }
 $('back').addEventListener('click',leave);
+OLM_SET.mount($('setBox'),m=>{$('goBtn').textContent=RUNLBL[m];});
+OLM_SET.song('basic-1-1',75,TASK.speed);   /* 100% ＝ ♩=75，80% ＝ ♩=60 */
 $('goBtn').addEventListener('click',startRun);
-$('accBtn').addEventListener('click',()=>startRun(true));
 $('stopBtn').addEventListener('click',()=>{stopRun();notifyParent(true);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){stopRun();}});
 window.addEventListener('pagehide',()=>{notifyParent(false);closeMic();});

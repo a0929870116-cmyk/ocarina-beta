@@ -21,14 +21,8 @@ h2{font-size:17px;margin:0 0 8px}
 .btn:active{transform:translateY(2px)}
 .btn.alt{background:var(--vellum-2);font-size:16px;padding:9px}
 .btn:disabled{opacity:.5}
-.btnrow{display:flex;gap:8px}
-.btnrow .btn{width:auto}
-#goBtn{flex:1.2}
-#accBtn{flex:1}
-.btnrow .btn{white-space:nowrap;font-size:18px}
-.btnrow #accBtn{font-size:16px}
-#demoBtn{flex:1;font-size:17px;background:var(--vellum-2)}
-#demoBtn.on{background:var(--gold-hi)}
+.adv{margin-top:10px;font-size:14px;color:var(--ink-2)}
+.adv summary{cursor:pointer;padding:6px 0}
 .hint{font-size:13px;color:var(--ink-2);margin:6px 0 0}
 .task{font-size:18px;font-weight:800}
 .bar{height:16px;border:2px solid var(--ink);border-radius:10px;background:#fff8;overflow:hidden;margin:8px 0 4px}
@@ -65,10 +59,10 @@ ul.errs li b{font-weight:800}
 .vol i{display:block;height:100%;width:0;background:var(--green)}
 [hidden]{display:none!important}
 </style>
-<script src="save-core.js"></script>
+<script src="save-core.js?v=2"></script>
 <script src="sfx.js"></script>
 <script src="wk-core.js"></script>
-<script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#accBtn):not(#stopBtn):not(#demoBtn)','tap');}</script>
+<script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#stopBtn)','tap');}</script>
 </head>
 <body>
 <div class="wrap">
@@ -104,8 +98,7 @@ ul.errs li b{font-weight:800}
   </section>
 
   <section class="card" id="ctlCard">
-    <div class="btnrow"><button class="btn" id="goBtn" data-nosfx>🎤 開始吹奏</button><button class="btn alt" id="accBtn" data-nosfx>🎵 跟伴奏吹</button></div>
-    <button class="btn alt" id="demoBtn" data-nosfx style="margin-top:8px">🔊 聽示範</button>
+    <button class="btn" id="goBtn" data-nosfx>🎤 開始吹奏</button>
     <button class="btn alt" id="stopBtn" data-nosfx hidden style="margin-top:8px">⏹ 中途停止（這次不算）</button>
     <div class="row" id="rowSong"><label for="song">曲子</label><select id="song"></select></div>
     <div class="row" id="rowPreset"><label for="preset">範圍</label><select id="preset"></select></div>
@@ -114,11 +107,11 @@ ul.errs li b{font-weight:800}
       <span>到</span>
       <input id="to" type="number" inputmode="numeric" min="1" style="width:70px;font:inherit;font-size:16px;padding:6px;border:2px solid var(--ink-2);border-radius:10px">
       <span id="rangeMax" style="font-size:12px;color:var(--ink-2)"></span></div>
-    <div class="row"><label for="bpm">速度</label>
-      <select id="bpm"><option value="40">♩=40（很慢）</option><option value="50">♩=50（慢）</option><option value="60" selected>♩=60（標準）</option><option value="72">♩=72（稍快）</option><option value="90">♩=90（快）</option></select></div>
-    <div class="row"><label for="tol">音準容許</label>
+    <div id="setBox"></div>
+    <details class="adv"><summary>進階</summary><div class="row"><label for="tol">音準容許</label>
       <select id="tol"><option value="10">±10 音分</option><option value="15">±15 音分</option><option value="25">±25 音分（鬆）</option><option value="40" selected>±40 音分（很鬆）</option></select></div>
-    <p class="hint">「聽示範」會用目前選的小節與速度，先 4 拍預備拍再播一遍（合成音，不是真陶笛），樂譜游標會跟著走；示範時麥克風是關的。<br>按「開始吹奏」後先聽 4 拍預備拍，接著照譜吹；休止符就停下來。吹完一遍就算 1 次，吹完 3 次任務就完成；音準、節拍全對還有加碼。相同的音連著吹時，請用舌頭輕輕「tu」斷開。「跟伴奏吹」一樣算次數。建議戴耳機，聽得清楚，也判得更準。一次最多練 16 小節。</p>
+    <p class="hint">數字越小越嚴格，全對越難。</p></details>
+    <p class="hint">先聽 4 拍預備拍再吹。吹完一遍算 1 次，吹完 3 次任務就完成，全對還有加碼。戴耳機會判得更準。</p>
     <div class="err" id="errMsg" hidden></div>
   </section>
 
@@ -136,7 +129,8 @@ ul.errs li b{font-weight:800}
 </div>
 <script src="songs.js?v=2"></script>
 <script src="songs-sk.js?v=1"></script>   <!-- 深耕教材內建曲目 -->
-<script src="acc.js?v=1"></script>   <!-- 跟伴奏吹：自動配和弦、合成伴奏 -->
+<script src="acc.js?v=2"></script>   <!-- 自動配和弦、合成伴奏 -->
+<script src="practice-set.js?v=1"></script>   <!-- 模式、速度、樂器、音量 -->
 <script src="songdb.js?v=1"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
 <script>
 (function(){
@@ -479,6 +473,7 @@ function badgeOf(r){
 /* ========== 收音與節拍 ========== */
 const ua=navigator.userAgent||'';
 if(/Line\/|FBAN|FBAV|Instagram|MicroMessenger|Messenger|Threads/i.test(ua))$('inapp').hidden=false;
+let gf=null,anG=null;   /* 跟著吹：濾掉低八度示範旋律後的收音 */
 let ctx=null,stream=null,an=null,buf=null,raf=0;
 let run=null; // 目前的一次練習
 function showErr(t){const e=$('errMsg');e.textContent=t||'';e.hidden=!t;}
@@ -500,6 +495,7 @@ async function openMic(){
   if(ctx.state==='suspended')await ctx.resume();
   const src=ctx.createMediaStreamSource(stream);
   an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(an.fftSize);
+  gf=OLM_ACC.guideFilter(ctx);src.connect(gf.input);anG=ctx.createAnalyser();anG.fftSize=2048;gf.output.connect(anG);
 }
 function closeMic(){
   window.Sfx&&Sfx.mic(false);
@@ -564,7 +560,7 @@ function applyRange(){
   if(cfg.to-cfg.from+1>MAX_BARS)cfg.to=cfg.from+MAX_BARS-1;
   R=build(cfg.song,cfg.from,cfg.to);
   $('from').value=cfg.from;$('to').value=cfg.to;$('rangeMax').textContent='（共 '+max+' 小節）';
-  drawScore();renderP();
+  drawScore();renderP();OLM_SET.song(cfg.song,SONGS[cfg.song].tempo,TASK&&TASK.speed);
   $('resCard').hidden=true;lastRes=null;
 }
 function fillSongUi(){
@@ -578,37 +574,44 @@ function fillSongUi(){
 let lastRes=null;
 
 
-let useAcc=false;   /* 這一次是不是「跟伴奏吹」 */
-async function startRun(acc){
-  useAcc=acc===true&&!!window.OLM_ACC;
-  if(demo)return;
+const RUNLBL={follow:'🎤 開始吹奏',listen:'🔊 開始聆聽',solo:'🎤 開始吹奏',acc:'🎤 開始吹奏'};
+/* 聆聽模式：只開喇叭、不開麥克風 */
+async function openOut(){
+  closeMic();ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended')await ctx.resume();
+}
+async function startRun(){
+  if(run)return;
+  const mode=OLM_SET.mode,listen=mode==='listen',useAcc=mode!=='solo';
   showErr('');
-  $('goBtn').disabled=$('accBtn').disabled=true;
-  try{await openMic();}catch(e){showErr(micError(e));$('goBtn').disabled=$('accBtn').disabled=false;return;}
+  $('goBtn').disabled=true;
+  if(listen){try{await openOut();}catch(e){showErr('無法播放聲音。請確認手機沒有開靜音，並用 Safari 或 Chrome 開啟。');closeMic();$('goBtn').disabled=false;return;}}
+  else{try{await openMic();}catch(e){showErr(micError(e));$('goBtn').disabled=false;return;}}
   window.Sfx&&Sfx.mic(true);
-  const bpm=parseInt($('bpm').value,10),beat=60/bpm,tol=parseFloat($('tol').value);
+  const bpm=OLM_SET.bpm(),beat=60/bpm,tol=parseFloat($('tol').value);
   const T0=ctx.currentTime+0.7;
   const S=T0+COUNT_IN*beat,TB=R.totalBeats,bpb=R.song.barBeats||R.song.ts[0];
   const clicks=[],nodes=[];
   for(let k=0;k<COUNT_IN+(useAcc?0:Math.ceil(TB));k++){const t=T0+k*beat;clicks.push(t);nodes.push(click(t,k%bpb===0));}
-  run={bpm,beat,tol,T0,S,TB,clicks,nodes,frames:[],amps:[],hist:[],lastBeat:-1,lastHl:-2,outLat:(ctx.outputLatency||0)+(ctx.baseLatency||0),done:false,R,useAcc};
-  if(useAcc)run.acc=OLM_ACC.play(ctx,ctx.destination,{notes:R.events,total:TB,bpb,beat,S,id:R.song.id});
+  run={bpm,beat,tol,T0,S,TB,clicks,nodes,frames:[],amps:[],hist:[],lastBeat:-1,lastHl:-2,outLat:(ctx.outputLatency||0)+(ctx.baseLatency||0),done:false,R,useAcc,mode,listen};
+  if(useAcc)run.acc=OLM_ACC.play(ctx,ctx.destination,{notes:R.events,total:TB,bpb,beat,S,id:R.song.id,inst:OLM_SET.inst,vol:OLM_SET.vol,melody:listen?'real':mode==='follow'?'low':''});
   resetPaint();
   r0Gauge(tol);
   $('resCard').hidden=true;$('liveBox').hidden=false;
-  $('goBtn').hidden=true;$('demoBtn').hidden=true;$('stopBtn').hidden=false;$('accBtn').hidden=true;$('goBtn').disabled=$('accBtn').disabled=false;
-  ['bpm','tol','song','preset','from','to'].forEach(id=>$(id).disabled=true);
-  setLive('預備','聽 4 拍，第 5 拍開始吹');
+  $('goBtn').hidden=true;$('stopBtn').hidden=false;$('goBtn').disabled=false;
+  ['tol','song','preset','from','to'].forEach(id=>$(id).disabled=true);OLM_SET.lock(true);
+  setLive('預備',listen?'先數 4 拍':'聽 4 拍，第 5 拍開始吹');['gauge','gText'].forEach(id=>$(id).hidden=listen);$('volBar').parentNode.hidden=listen;$('stopBtn').textContent=listen?'⏹ 停止':'⏹ 中途停止（這次不算）';
   notifyParent(true);
   loop();
 }
-function unlockCtl(){['bpm','tol','song','preset','from','to'].forEach(id=>$(id).disabled=false);}
+function unlockCtl(){['tol','song','preset','from','to'].forEach(id=>$(id).disabled=false);OLM_SET.lock(false);}
 function killClicks(r){if(!r||!r.nodes)return;if(r.acc){r.acc.stop();r.acc=null;}r.nodes.forEach(x=>{try{x.o.onended=null;x.o.stop();}catch(e){}try{x.o.disconnect();x.g.disconnect();}catch(e){}});r.nodes=[];}
+function doneUi(){$('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;unlockCtl();}
 function stopRun(){
   window.Sfx&&Sfx.mic(false);
   if(run){run.done=true;killClicks(run);run=null;}
   cancelAnimationFrame(raf);
-  $('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;$('accBtn').hidden=false;$('demoBtn').hidden=false;unlockCtl();
+  doneUi();
   resetPaint();
 }
 function noteAt(r,pos){return r.R.notes.find(n=>pos>=n.beat-1e-9&&pos<n.beat+n.dur-1e-9);}
@@ -616,15 +619,18 @@ function loop(){
   if(!run||run.done)return;
   raf=requestAnimationFrame(loop);
   const now=ctx.currentTime,r=run;
-  an.getFloatTimeDomainData(buf);
-  let sum=0;for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];
-  const rms=Math.sqrt(sum/buf.length);
+  let sum=0;
+  if(!r.listen){
+    if(r.mode==='follow'){const pp=(now+.03-r.S)/r.beat,e=r.R.events.find(x=>pp<x.beat+x.dur);if(e&&e!==r.gfE){r.gfE=e;gf.set(e.midi,now);}anG.getFloatTimeDomainData(buf);}   /* 提早一點點換到下一個音 */
+    else an.getFloatTimeDomainData(buf);
+    for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];}
+  const rms=r.listen?0:Math.sqrt(sum/buf.length);
   $('volBar').style.width=Math.min(100,rms*400)+'%';
   const bi=Math.floor((now-r.T0)/r.beat);
   if(bi!==r.lastBeat&&bi>=0){
     r.lastBeat=bi;
     if(bi<COUNT_IN)setLive(String(COUNT_IN-bi),'預備拍');
-    else if(bi-COUNT_IN>=r.TB)setLive('✓','吹完了，分析中…');
+    else if(bi-COUNT_IN>=r.TB)setLive('✓',r.listen?'聽完了':'吹完了，分析中…');
   }
   /* 目前該吹的音（每個畫格更新，8 分音符也跟得上） */
   const pos=(now-r.S)/r.beat;
@@ -637,12 +643,12 @@ function loop(){
   const nearClick=r.clicks.some(c=>ft>=c&&ft<=c+0.07);
   if(!nearClick)r.amps.push({t:ft,rms});
   let voiced=false,detected=false;
-  if(rms>=0.012&&!nearClick){
+  if(rms>=(r.mode==='follow'?OLM_ACC.GUIDE_RMS:0.012)&&!nearClick){
     const p=detectPitch(buf,ctx.sampleRate);
     if(p&&p.clarity>=0.85){
       detected=true;
       const m=69+12*Math.log2(p.freq/440);
-      if(r.useAcc&&m<OLM_ACC.MIN_MIDI)r.hist=[];   /* 比陶笛最低音還低＝喇叭的伴奏，不算吹奏 */
+      if(r.useAcc&&OLM_ACC.isGuide(m,(ft-r.S)/r.beat,r.R.events,r.mode==='follow'))r.hist=[];   /* 喇叭放出來的伴奏、低八度示範旋律，不算吹奏 */
       else{r.hist.push(m);if(r.hist.length>3)r.hist.shift();}
       if(r.hist.length>=3){r.frames.push({t:ft,m:median(r.hist)});voiced=true;}
     }
@@ -660,86 +666,13 @@ function finish(){
   const r=run;if(!r)return;
   window.Sfx&&Sfx.mic(false);
   r.done=true;killClicks(r);cancelAnimationFrame(raf);run=null;
+  if(r.listen){doneUi();notifyParent(true);return;}
   const res=judge(r.frames,r.amps,r.S,r.beat,r.outLat,r.tol,r.R.events);
   showResult(res);
-  $('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;$('accBtn').hidden=false;$('demoBtn').hidden=false;unlockCtl();
+  doneUi();
   notifyParent(false);
 }
 
-
-/* ========== 聽示範（程式合成音；範圍與速度同目前設定） ========== */
-const SYNTH_GAIN=0.22;
-let demo=null;
-function synthNote(t,dur,midi){
-  const f=440*Math.pow(2,(midi-69)/12);
-  const rel=Math.min(0.07,0.2*dur),end=t+dur;
-  const g=ctx.createGain();
-  g.gain.setValueAtTime(0.0001,t);
-  g.gain.linearRampToValueAtTime(SYNTH_GAIN,t+Math.min(0.04,0.3*dur));
-  g.gain.setValueAtTime(SYNTH_GAIN,Math.max(t+0.05,end-rel));
-  g.gain.linearRampToValueAtTime(0.0001,end);
-  g.connect(ctx.destination);
-  const o1=ctx.createOscillator(),o2=ctx.createOscillator(),g2=ctx.createGain();
-  o1.type='sine';o1.frequency.value=f;
-  o2.type='sine';o2.frequency.value=f*2;g2.gain.value=0.12;   /* 一點點二倍音，音色較像笛子 */
-  o1.connect(g);o2.connect(g2);g2.connect(g);
-  o1.start(t);o2.start(t);o1.stop(end+0.02);o2.stop(end+0.02);
-  return [o1,o2,g,g2];
-}
-function killDemoNodes(d){if(!d)return;d.nodes.forEach(x=>{try{x.stop&&x.stop();}catch(e){}try{x.disconnect();}catch(e){}});d.nodes=[];}
-function demoUi(on){
-  const b=$('demoBtn');b.classList.toggle('on',on);b.textContent=on?'⏹ 停止示範':'🔊 聽示範';
-  $('goBtn').disabled=$('accBtn').disabled=on;
-  ['bpm','tol','song','preset','from','to'].forEach(id=>$(id).disabled=on);
-  ['gauge','gText'].forEach(id=>$(id).hidden=on);$('volBar').parentNode.hidden=on;
-  $('liveBox').hidden=!on;
-}
-async function startDemo(){
-  if(run||demo)return;
-  showErr('');
-  closeMic();   /* 示範時麥克風關閉；iPhone 需在點擊內建立 AudioContext */
-  try{
-    ctx=new (window.AudioContext||window.webkitAudioContext)();
-    if(ctx.state==='suspended')await ctx.resume();
-  }catch(e){showErr('無法播放聲音。請確認手機沒有開靜音，並用 Safari 或 Chrome 開啟。');closeMic();return;}
-  const bpm=parseInt($('bpm').value,10),beat=60/bpm,bpb=R.song.barBeats||R.song.ts[0];
-  const T0=ctx.currentTime+0.4,S=T0+COUNT_IN*beat,TB=R.totalBeats;
-  const nodes=[];
-  for(let k=0;k<COUNT_IN;k++){const c=click(T0+k*beat,k%bpb===0);nodes.push(c.o,c.g);}
-  R.events.forEach(e=>{
-    const len=e.dur*beat,gap=Math.min(0.06,0.15*len);   /* 每個音尾端留一點空隙，同音連吹才分得開 */
-    synthNote(S+e.beat*beat,len-gap,e.midi).forEach(x=>nodes.push(x));
-  });
-  demo={beat,T0,S,TB,nodes,lastBeat:-1,lastHl:-2,done:false,R};
-  resetPaint();$('resCard').hidden=true;lastRes=null;
-  demoUi(true);
-  setLive('預備','聽 4 拍，第 5 拍開始播');
-  notifyParent(true);
-  demoLoop();
-}
-function demoLoop(){
-  if(!demo||demo.done)return;
-  raf=requestAnimationFrame(demoLoop);
-  const d=demo,now=ctx.currentTime;
-  const bi=Math.floor((now-d.T0)/d.beat);
-  if(bi!==d.lastBeat&&bi>=0){
-    d.lastBeat=bi;
-    if(bi<COUNT_IN)setLive(String(COUNT_IN-bi),'預備拍');
-  }
-  const pos=(now-d.S)/d.beat;
-  if(bi>=COUNT_IN&&pos<d.TB){
-    const cur=noteAt({R:d.R},pos),id=cur?cur.i:-1;
-    if(id!==d.lastHl){d.lastHl=id;d.R.notes.forEach(n=>n.hl.setAttribute('opacity',cur&&n===cur?.55:0));
-      if(cur)setLive(cur.rest?'·':jpNum(cur),'第 '+cur.bar+' 小節'+(cur.rest?'（休止）':''));}
-  }
-  if(pos>=d.TB+0.3)stopDemo();
-}
-function stopDemo(){
-  if(!demo)return;
-  demo.done=true;killDemoNodes(demo);demo=null;
-  cancelAnimationFrame(raf);closeMic();
-  demoUi(false);resetPaint();
-}
 
 /* ========== 結果顯示 ========== */
 function showResult(res){
@@ -809,15 +742,14 @@ function notifyParent(on){try{if(window.parent&&window.parent!==window)window.pa
 notifyParent(true);
 function leave(){
   notifyParent(false);
-  stopRun();stopDemo();closeMic();
+  stopRun();closeMic();
   if(history.length>1)history.back();else location.href='game-test.html';
 }
 $('back').addEventListener('click',leave);
+OLM_SET.mount($('setBox'),m=>{$('goBtn').textContent=RUNLBL[m];});
 $('goBtn').addEventListener('click',startRun);
-$('accBtn').addEventListener('click',()=>startRun(true));
 $('stopBtn').addEventListener('click',()=>{stopRun();notifyParent(true);});
-$('demoBtn').addEventListener('click',()=>{if(demo)stopDemo();else startDemo();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){stopRun();}if(document.hidden&&demo){stopDemo();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){stopRun();}});
 window.addEventListener('pagehide',()=>{notifyParent(false);closeMic();});
 $('song').addEventListener('change',()=>{cfg.song=$('song').value;const p=SONGS[cfg.song].presets[0];cfg.from=p[1];cfg.to=p[2];fillSongUi();applyRange();});
 $('preset').addEventListener('change',()=>{const v=$('preset').value;if(v==='')return;const p=SONGS[cfg.song].presets[+v];cfg.from=p[1];cfg.to=p[2];applyRange();});
@@ -832,12 +764,11 @@ if(TASK){   /* 任務模式：曲子與範圍由任務指定，不給改；標�
   ['rowSong','rowPreset','rowRange'].forEach(id=>$(id).hidden=true);
   $('protoNote').hidden=true;$('mockNote').hidden=!TASK.mock;
   $('pageTitle').textContent='本週任務';
-  if(TASK.speed){const sel=$('bpm');let o=[...sel.options].find(x=>+x.value===TASK.speed);if(!o){o=document.createElement('option');o.value=String(TASK.speed);o.textContent='♩='+TASK.speed+'（老師指定）';sel.appendChild(o);}sel.value=String(TASK.speed);}   /* 後台指定速度：預設選這個，仍可自己改 */
   document.title='陶笛失落地圖｜本週任務：'+TASK.name;
 }
 
 /* 測試掛鉤（僅供除錯，不影響使用） */
-window.__sp={TASK,Core,showResult,judge,summarize,describe,detectPitch,ampOnsets,get R(){return R;},get cfg(){return cfg;},applyRange,build,SONGS,drawScore,startDemo,stopDemo,get demo(){return demo;}};
+window.__sp={TASK,Core,showResult,judge,summarize,describe,detectPitch,ampOnsets,get R(){return R;},get cfg(){return cfg;},applyRange,build,SONGS,drawScore};
 })();
 </script>
 <script src="tour.js?v=2"></script>   <!-- 新手導覽 -->

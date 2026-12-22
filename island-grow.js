@@ -14,9 +14,9 @@
     return Math.min(3,Math.max(m,FIX-n));
   }
   function status(n){   /* 點島時的說明：現在長到哪、下一階怎麼來 */
-    const s=stage(n);if(s===3)return '燈都亮了，這座島已經是最漂亮的樣子。';
-    const need=s+1-(FIX-n),can=FIX+need<=12;
-    return ['剛修好，正準備長大。','長草了。','開滿花了。'][s]+(can?'再修好 '+need+' 座島或拿':'挑戰島之歌拿')+MEDAL[s+1]+'，就會'+NAME[s+1]+'。';
+    const s=stage(n);if(s===3)return '這座島長到最漂亮了！';
+    const need=s+1-(FIX-n);
+    return (FIX+need<=12?'再修好 '+need+' 座島':'吹島之歌拿'+MEDAL[s+1])+'，就會'+NAME[s+1]+'。';
   }
 
   const st=document.createElement('style');
@@ -26,7 +26,7 @@
    +'#v-map .legend.gw-l{align-items:center}'
    +'.gw-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none;text-align:center;font-size:16px}'
    +'.gw-3 img{display:block;width:100%;aspect-ratio:470/560;border-radius:10px;background:#1c2656;border:2px solid var(--gold);margin-bottom:4px;box-sizing:border-box}'
-   +'.gw-t{margin:0;font-size:16px;line-height:1.6}'
+   +'.gw-t{margin:4px 0;font-size:20px;line-height:1.7;text-align:center}'
    +'@media (prefers-reduced-motion:reduce){.gw img{transition:none}}';
   document.head.appendChild(st);
 
@@ -84,10 +84,7 @@
       help=document.createElement('div');help.id='gw-help';
       help.innerHTML='<div class="scrim"></div><div class="sheet scroll" role="dialog" aria-modal="true" aria-labelledby="gw-h"><div class="sheet-in"><h3 id="gw-h">島會慢慢長大</h3>'
        +'<ul class="gw-3">'+[1,2,3].map(s=>'<li><img src="'+src(1,s)+'" alt="">'+NAME[s]+'</li>').join('')+'</ul>'
-       +'<p class="gw-t">修好的島會慢慢長大：先長草，再開花，最後亮燈。</p>'
-       +'<p class="gw-t">方法一：每多修好一座島，原本修好的島就長大一階。</p>'
-       +'<p class="gw-t">方法二：挑戰島之歌，銅章長草，銀章開花，金章亮燈。</p>'
-       +'<p class="gw-t">取比較好的那種算，長大後就不會再變回去。</p>'
+       +'<p class="gw-t">多修好 1 座島，島會長大。<br>吹島之歌拿獎章，長更快。</p>'
        +'<button type="button" class="btn">知道了</button></div></div>';
       document.body.appendChild(help);
       help.querySelector('.scrim').onclick=help.querySelector('.btn').onclick=closeHelp;

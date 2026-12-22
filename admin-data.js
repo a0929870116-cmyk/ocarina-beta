@@ -10,11 +10,12 @@
      name   真實姓名；school1 校名縮寫 2～4 字（只有同名且後來加入者才需要）；start 該生開始日 YYYY-MM-DD（週界起算，與 wk-core.js 同規則）
      ack    註冊時「家長知悉」已勾選；created 建立時間
      uid    （雲端）學生登入帳號的 uid；null＝還沒註冊（或剛重設），學生用同樣名字註冊會認領。學生自己註冊的 id ＝ 名字的鑰匙，見 student-auth.js
-   tasks: { 學生id: {tasks:[{id,type,name,song,from,to,T,speed}], updated} }   → Firestore：tasks/{學生id}
+   tasks: { 學生id: {tasks:[{id,type,name,song,from,to,T,speed}], updated, hist} }   → Firestore：tasks/{學生id}
      type 'drill'（教材，weekly-practice.html）或 'song'（歌曲＋小節範圍，song-practice.html）；欄位同 wk-core.js 的 TASKS
-     speed 為選填（BPM），遊戲端尚未讀取
-   logs: [{id, sid, ts, task, perfect, errs:[{bar, k, c}]}]       → Firestore：logs/{id}（文件內容不含 id）
-     一次練習一筆彙總；errs 只記錯的音：bar＝歌曲為小節號、教材為第幾個音；k＝high|low|wrong|miss|early|late；c＝音分（選填）
+     speed 為選填（BPM）
+     hist  以前指派過的任務 [{tasks, from}]（from＝那次指派的時間，舊到新，最多 20 筆），用來算「連續幾週沒過」；學生端不讀
+   logs: [{id, sid, ts, task, perfect, errs:[{bar, k, c, n}]}]     → Firestore：logs/{id}（文件內容不含 id）
+     一次練習一筆彙總；errs 只記錯的音：bar＝歌曲為小節號、教材為第幾個音；k＝high|low|wrong|miss|early|late|short；c＝音分（選填）；n＝應該吹的音 MIDI（選填，12/22 起）
    mock: true 代表目前資料含模擬資料（只有 local 模式有；可一鍵清除） */
 (function(g){
 'use strict';
@@ -48,6 +49,12 @@ function commit(ops){
   });
 }
 function strip(x){var y=JSON.parse(JSON.stringify(x));delete y.id;return y;}   /* 去掉 id、undefined（Firestore 不收 undefined） */
+/* Firestore 讀回來的欄位順序不固定，比對前先排序 */
+function sortKeys(v){
+  if(Array.isArray(v))return v.map(sortKeys);
+  if(v&&typeof v==='object'){var r={};Object.keys(v).sort().forEach(function(k){r[k]=sortKeys(v[k]);});return r;}
+  return v;
+}
 function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function ok(v){return Promise.resolve(v);}
 function fail(m){return Promise.reject(new Error(m));}
@@ -224,7 +231,10 @@ var Store={
     var o=load(),t=new Date().toISOString(),ops=[];
     ids.forEach(function(id){
       if(!o.students.some(function(s){return s.id===id;}))return;
-      o.tasks[id]={tasks:JSON.parse(JSON.stringify(tasks)),updated:t};
+      var old=o.tasks[id],now=JSON.parse(JSON.stringify(tasks)),hist=(old&&old.hist)||[];
+      if(old&&JSON.stringify(sortKeys(old.tasks))===JSON.stringify(sortKeys(now)))return;   /* 內容沒變：保留原本的指派時間 */
+      if(old&&old.tasks&&old.updated)hist=hist.concat([{tasks:old.tasks,from:old.updated}]).slice(-20);
+      o.tasks[id]={tasks:now,updated:t,hist:hist};
       ops.push({t:'set',c:'tasks',id:id,d:strip(o.tasks[id])});
     });
     save(o);return commit(ops).then(function(){return ids.length;});
@@ -339,8 +349,8 @@ var Store={
       o.students.push({id:sid,name:nm,school1:dup?schools[i%2]:'',note:i%7===0?'模擬資料：會一起練習的組員':'模擬資料',start:start,ack:true,created:new Date().toISOString()});
       var tasks=[{id:'basic-1-1',type:'drill',name:'基本指法 1-1',T:20},{id:'song-pig',type:'song',name:'豬之歌',song:'pig',from:1,to:4,T:20}];
       if(i%5===0)tasks[1]={id:'song-star',type:'song',name:'數星星',song:'star',from:1,to:8,T:15};
-      o.tasks[sid]={tasks:tasks,updated:new Date().toISOString()};
-      var diligence=0.15+rnd()*0.85;   /* 0.15～1：越高練越勤 */
+      o.tasks[sid]={tasks:tasks,updated:new Date(Date.parse(start+'T00:00:00Z')).toISOString()};
+      var diligence=i%6===5?0:0.15+rnd()*0.85;   /* 0.15～1：越高練越勤 */
       for(var d=27;d>=0;d--){
         if(rnd()>diligence*0.8)continue;
         var tries=1+Math.floor(rnd()*4*diligence+1);
@@ -352,9 +362,9 @@ var Store={
             var ne=1+Math.floor(rnd()*3);
             for(var e=0;e<ne;e++){
               var bar=tk.type==='song'?(rnd()<0.6?songHot[Math.floor(rnd()*songHot.length)]%(tk.to)+1:1+Math.floor(rnd()*tk.to)):(rnd()<0.6?[5,6,12,13][Math.floor(rnd()*4)]:1+Math.floor(rnd()*16));
-              var kinds=['high','low','wrong','miss','early','late'];
+              var kinds=['high','low','wrong','miss','early','late','short'];
               var kd=kinds[Math.floor(rnd()*kinds.length)];
-              errs.push({bar:bar,k:kd,c:(kd==='high'||kd==='low')?Math.round(20+rnd()*45)*(kd==='low'?-1:1):undefined});
+              errs.push({bar:bar,k:kd,c:(kd==='high'||kd==='low')?Math.round(20+rnd()*45)*(kd==='low'?-1:1):undefined,n:[72,74,76,77,79,81,83][bar%7]});
             }
           }
           var ts=new Date(today-d*864e5+(10+Math.floor(rnd()*11))*3600e3-8*3600e3+k*60e3).toISOString();

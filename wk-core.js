@@ -144,15 +144,18 @@ function recordPerfect(taskId){try{
 }catch(e){return '';}}
 
 /* 練習紀錄（給後台「練習進度與錯誤熱點」）：每次有效吹奏（有吹完）一筆彙總，排進手機佇列 olm_logq_v1，由首頁的 cloud-tasks.js 送上雲端。
-   只有「已登入」的分頁（sessionStorage 有 olm_live_sid）才記，訪客不記；失敗不影響遊玩。格式同 admin-data.js：{sid,ts,task,perfect,errs:[{bar,k,c}]} */
+   只有「已登入」的分頁（sessionStorage 有 olm_live_sid）才記，訪客不記；失敗不影響遊玩。格式同 admin-data.js：{sid,ts,task,perfect,errs:[{bar,k,c,n}]}
+   12/22 起：n＝應該吹的音（MIDI，72＝中音 1），k 多一種 'short'（沒吹滿）；更早的紀錄沒有這兩項。 */
 function errsFrom(res,barOf){
   const out=[];
   try{(res||[]).forEach((r,i)=>{
-    const bar=barOf(r,i)|0;
-    if(r.miss){out.push({bar,k:'miss'});return;}
-    if(r.pitch==='high'||r.pitch==='low')out.push({bar,k:r.pitch,c:Math.round(r.cents)});
-    else if(r.pitch==='wrong')out.push({bar,k:'wrong'});
-    if(r.timing==='early'||r.timing==='late')out.push({bar,k:r.timing});
+    const bar=barOf(r,i)|0,src=r.e||r.n,n=src&&src.midi>0?Math.round(src.midi):0;
+    const add=(k,c)=>{const x={bar,k};if(c!==undefined)x.c=c;if(n)x.n=n;out.push(x);};
+    if(r.miss){add('miss');return;}
+    if(r.pitch==='high'||r.pitch==='low')add(r.pitch,Math.round(r.cents));
+    else if(r.pitch==='wrong')add('wrong');
+    if(r.timing==='early'||r.timing==='late')add(r.timing);
+    if(r.short)add('short');
   });}catch(e){}
   return out.slice(0,100);
 }

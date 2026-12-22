@@ -52,6 +52,16 @@ tr.sel td{background:var(--green2)}
 .trow .f{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
 .trow .num{width:74px}
 .hot{display:grid;grid-template-columns:150px 1fr 60px;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.focus{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.focus{grid-template-columns:1fr;gap:0}}
+.fi{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.fi:last-child{border-bottom:none}
+.fi .t{flex:1;min-width:0}.fi .t .muted{display:block}
+.fi .no{width:24px;height:24px;border-radius:50%;background:var(--gold2);color:#6b5320;text-align:center;line-height:24px;font-size:13px;flex:none}
+.fi .chip{flex:none}
+button.fi{width:100%;font:inherit;color:inherit;text-align:left;background:none;border-width:0 0 1px;cursor:pointer}
+button.fi:hover{background:#f7efdc}
+.notes{margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--line)}
 .modal{position:fixed;inset:0;background:rgba(40,30,20,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .modal.on{display:flex}
 .modal .box{background:var(--card);border-radius:14px;padding:20px;max-width:440px;width:100%;max-height:90vh;overflow:auto}
@@ -143,6 +153,10 @@ header .hbtn button{font:inherit;font-size:13px;border:1px solid rgba(255,255,25
 
 <!-- ================= 進度 ================= -->
 <section id="t-progress">
+  <div class="focus">
+    <div class="card"><h2>上課先複習 <span class="muted">近 7 天</span></h2><div id="fc-review"></div></div>
+    <div class="card"><h2>需要關心的學生 <span class="muted">連續 2 週以上沒過任務</span></h2><div id="fc-care"></div></div>
+  </div>
   <div class="card">
     <h2>本週練習概況</h2>
     <div class="kpis" id="pg-kpis"></div>
@@ -151,7 +165,7 @@ header .hbtn button{font:inherit;font-size:13px;border:1px solid rgba(255,255,25
       <label>搜尋<input id="pg-q" placeholder="姓名"></label>
     </div>
     <div class="tw"><table><thead><tr><th>學生</th><th>第幾週</th><th>任務完成度</th><th>星星糖</th><th>練習天數</th><th>次數</th><th>全對率</th><th>最近練習</th><th>狀態</th></tr></thead><tbody id="pg-body"></tbody></table></div>
-    <p class="muted">週界：從每位學生的「開始日」起算每 7 天一週（台北時間），和遊戲內規則相同。點一列看個人詳情。</p>
+    <p class="muted">週界：從每位學生的「開始日」起算每 7 天一週（台北時間），和遊戲內規則相同。每個任務吹完 3 次就算完成，不看對錯；全對是星星糖加碼。點一列看個人詳情。</p>
   </div>
   <div class="card" id="pg-detail" style="display:none"></div>
   <div class="card">
@@ -222,7 +236,7 @@ var A=window.OLMAdmin,SONGS=window.OLM_SONGS.SONGS;
 var D={students:[],tasks:{},logs:[],mock:false};
 var DN={};
 var BUDGET=20,MAXBARS=16;
-var KIND={high:'偏高',low:'偏低',wrong:'吹錯音',miss:'漏音',early:'太早',late:'太晚'};
+var KIND={high:'偏高',low:'偏低',wrong:'吹錯音',miss:'漏音',early:'太早',late:'太晚',short:'沒吹滿'};
 var selAssign={};          /* 指派頁已勾的學生 id */
 var rows=[];               /* 指派頁任務編輯列 */
 var curDetail=null;
@@ -238,14 +252,35 @@ function weekIdxOf(start,dayKey){return Math.max(0,Math.floor((Date.parse(dayKey
 function weekRange(start,idx){var s=Date.parse(start+'T00:00:00Z')+idx*7*864e5;return [new Date(s).toISOString().slice(0,10),new Date(s+6*864e5).toISOString().slice(0,10)];}
 function studentTasks(sid){return (D.tasks[sid]&&D.tasks[sid].tasks)||[];}
 function logsOf(sid){return D.logs.filter(function(l){return l.sid===sid;});}
+/* 完成度＝基本進度（吹完 PART_T 次就算完成，不看對錯）；星星糖＝基本 60%＋全對加碼 40%。數字要和 wk-core.js 的 BASE_SHARE／PART_T 一致（12/22 使用者定案） */
+var BASE_SHARE=0.6,PART_T=3;
+/* 某一週有效的任務：本週用現在的；過去的週用「當時指派、涵蓋最多天」的那份，查不到或涵蓋不到 4 天 → 空清單（不判斷） */
+function tasksInWeek(s,idx){
+  if(idx>=weekIdxOf(s.start,A.todayKey()))return studentTasks(s.id);
+  var d=D.tasks[s.id];if(!d||!d.updated)return [];
+  var list=(d.hist||[]).concat([{tasks:d.tasks,from:d.updated}]),ws=Date.parse(weekRange(s.start,idx)[0]+'T00:00:00Z'),we=ws+7*864e5,best=[],bd=0;
+  list.forEach(function(x,i){
+    var a=Date.parse(A.dayKeyOf(x.from)+'T00:00:00Z'),b=list[i+1]?Date.parse(A.dayKeyOf(list[i+1].from)+'T00:00:00Z'):Infinity;
+    var n=(Math.min(b,we)-Math.max(a,ws))/864e5;
+    if(n>=4&&n>bd){bd=n;best=x.tasks||[];}
+  });
+  return best;
+}
+/* 從上週往回數，連續幾週沒過；本週已經過了就算 0（本週還沒結束，不算進沒過） */
+function failStreak(s){
+  var cur=curStats(s),n=0,plays=0;
+  if(!cur.tasks.length||cur.comp>=1)return {n:0,plays:0};
+  for(var k=cur.idx-1;k>=0;k--){var st=statsFor(s,k);if(!st.tasks.length||st.comp>=1)break;n++;plays+=st.tries;}
+  return {n:n,plays:plays+cur.tries,from:n?weekRange(s.start,cur.idx-n)[0]:''};
+}
 function statsFor(s,idx){
-  var tk=studentTasks(s.id),rg=weekRange(s.start,idx),ls=logsOf(s.id).filter(function(l){var d=A.dayKeyOf(l.ts);return d>=rg[0]&&d<=rg[1];});
-  var days={},perf=0,per={};ls.forEach(function(l){days[A.dayKeyOf(l.ts)]=1;if(l.perfect){perf++;per[l.task]=(per[l.task]||0)+1;}});
-  var w=weightsFor(tk.length),sw=w.reduce(function(a,b){return a+b;},0),comp=0,detail=[];
-  tk.forEach(function(t,i){var n=per[t.id]||0;comp+=Math.min(n/t.T,1)*w[i];detail.push({t:t,n:n,q:BUDGET*w[i]/sw});});
-  comp=sw?comp/sw:0;
+  var tk=tasksInWeek(s,idx),rg=weekRange(s.start,idx),ls=logsOf(s.id).filter(function(l){var d=A.dayKeyOf(l.ts);return d>=rg[0]&&d<=rg[1];});
+  var days={},perf=0,per={},plays={};ls.forEach(function(l){days[A.dayKeyOf(l.ts)]=1;plays[l.task]=(plays[l.task]||0)+1;if(l.perfect){perf++;per[l.task]=(per[l.task]||0)+1;}});
+  var w=weightsFor(tk.length),sw=w.reduce(function(a,b){return a+b;},0),comp=0,share=0,detail=[];
+  tk.forEach(function(t,i){var n=per[t.id]||0,p=plays[t.id]||0,b=Math.min(p/PART_T,1);comp+=b*w[i];share+=(b*BASE_SHARE+Math.min(n/t.T,1)*(1-BASE_SHARE))*w[i];detail.push({t:t,n:n,p:p,q:BUDGET*w[i]/sw});});
+  comp=sw?comp/sw:0;share=sw?share/sw:0;if(comp>1-1e-9)comp=1;
   var last=ls.length?ls.map(function(l){return l.ts;}).sort().pop():null;
-  return {tasks:tk,detail:detail,days:Object.keys(days).length,tries:ls.length,perf:perf,rate:ls.length?perf/ls.length:null,comp:comp,candy:Math.floor(BUDGET*comp+1e-9),last:last,range:rg,idx:idx};
+  return {tasks:tk,detail:detail,days:Object.keys(days).length,tries:ls.length,perf:perf,rate:ls.length?perf/ls.length:null,comp:comp,candy:Math.floor(BUDGET*share+1e-9),last:last,range:rg,idx:idx};
 }
 function curStats(s){return statsFor(s,weekIdxOf(s.start,A.todayKey()));}
 function pct(x){return x==null?'—':Math.round(x*100)+'%';}
@@ -267,7 +302,7 @@ function reload(){
 function tasksAll(){var a=[];Object.keys(D.tasks).forEach(function(k){((D.tasks[k]&&D.tasks[k].tasks)||[]).forEach(function(t){a.push(t);});});return a;}
 function toast(t,kind){var e=$('sg-toast');if(!e){e=document.createElement('div');e.id='sg-toast';e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3b2f24;color:#fff;padding:9px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90vw';document.body.appendChild(e);}
   e.textContent=t;e.style.background=kind==='err'?'#a64b3c':'#2f5d50';e.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){e.style.display='none';},3200);}
-function renderAll(){renderStudents();renderAssignList();renderRows();renderProgress();renderHot();renderData();}
+function renderAll(){renderStudents();renderAssignList();renderRows();renderFocus();renderProgress();renderHot();renderData();}
 
 /* ===== 分頁 ===== */
 $('nav').addEventListener('click',function(e){
@@ -389,10 +424,10 @@ function renderRows(){
   var w=weightsFor(rows.length),sw=w.reduce(function(a,b){return a+b;},0);
   $('as-rows').innerHTML=rows.map(function(r,i){
     var q=BUDGET*w[i]/sw,per=q/(r.T||1);
-    return '<div class="trow" data-i="'+i+'"><div><b>任務 '+(i+1)+'</b><div class="muted">份額 '+q.toFixed(1)+' 顆<br>每次全對 +'+per.toFixed(2)+'</div></div><div class="f">'+
+    return '<div class="trow" data-i="'+i+'"><div><b>任務 '+(i+1)+'</b><div class="muted">份額 '+q.toFixed(1)+' 顆<br>吹完 '+PART_T+' 次得 '+(q*BASE_SHARE).toFixed(1)+'<br>每次全對 +'+(per*(1-BASE_SHARE)).toFixed(2)+'</div></div><div class="f">'+
       '<label>類型<select data-f="type"><option value="drill"'+(r.type==='drill'?' selected':'')+'>基本指法 1-1</option><option value="song"'+(r.type==='song'?' selected':'')+'>歌曲＋小節範圍</option></select></label>'+
       (r.type==='song'?'<label>冊別<select data-f="book">'+bookOptions(r.book)+'</select></label><label>搜尋歌名<input type="search" data-f="q" value="'+esc(r.q||'')+'" placeholder="跨冊搜尋"></label><label>歌曲<select data-f="song">'+songOptions(r)+'</select></label><label>起小節<input class="num" type="number" min="1" data-f="from" value="'+r.from+'"></label><label>到小節<input class="num" type="number" min="1" data-f="to" value="'+r.to+'"></label>':'')+
-      '<label>目標次數 T<input class="num" type="number" min="1" max="99" data-f="T" value="'+r.T+'"></label><label>速度 BPM（選填）<input class="num" type="number" min="30" max="200" data-f="speed" value="'+esc(r.speed)+'" placeholder="學生選"></label></div>'+
+      '<label>全對加碼次數 T<input class="num" type="number" min="1" max="99" data-f="T" value="'+r.T+'"></label><label>速度 BPM（選填）<input class="num" type="number" min="30" max="200" data-f="speed" value="'+esc(r.speed)+'" placeholder="學生選"></label></div>'+
       '<div><button class="b ghost sm" data-rm="'+i+'" style="color:var(--red);border-color:var(--red)">移除</button></div></div>';
   }).join('');
   $('as-addrow').disabled=rows.length>=5;
@@ -470,16 +505,17 @@ function renderProgress(){
   if(curDetail&&!D.students.some(function(s){return s.id===curDetail;}))curDetail=null;
   renderDetail();
 }
-$('pg-body').addEventListener('click',function(e){var tr=e.target.closest('tr[data-id]');if(!tr)return;curDetail=tr.dataset.id;$('hs-scope').value=curDetail;renderProgress();renderHot();$('pg-detail').scrollIntoView({behavior:'smooth',block:'nearest'});});
+$('pg-body').addEventListener('click',function(e){var tr=e.target.closest('tr[data-id]');if(tr)showDetail(tr.dataset.id);});
+function showDetail(id){curDetail=id;$('hs-scope').value=id;renderProgress();renderHot();$('pg-detail').scrollIntoView({behavior:'smooth',block:'nearest'});}
 function renderDetail(){
   var box=$('pg-detail');
   var s=D.students.filter(function(x){return x.id===curDetail;})[0];
   if(!s){box.style.display='none';return;}
   var cur=curStats(s),idx=cur.idx,h='<h2>'+esc(nm(s))+'　<span class="muted">第 '+(idx+1)+' 週（'+cur.range[0]+' ～ '+cur.range[1]+'）</span></h2>';
   if(!cur.tasks.length)h+='<p class="muted">還沒指派任務。</p>';
-  else h+='<div class="tw"><table><thead><tr><th>任務</th><th>全對 / 目標</th><th></th><th>星星糖份額</th></tr></thead><tbody>'+cur.detail.map(function(d){var p=Math.min(d.n/d.t.T,1);return '<tr><td>'+esc(d.t.type==='song'?d.t.name+'（第 '+d.t.from+'–'+d.t.to+' 小節）':d.t.name)+'</td><td>'+d.n+' / '+d.t.T+'</td><td><div class="bar"><i style="width:'+Math.round(p*100)+'%"></i></div></td><td>'+d.q.toFixed(1)+' 顆</td></tr>';}).join('')+'</tbody></table></div>';
+  else h+='<div class="tw"><table><thead><tr><th>任務</th><th>吹完次數</th><th></th><th>全對加碼</th><th>星星糖份額</th></tr></thead><tbody>'+cur.detail.map(function(d){var p=Math.min(d.p/PART_T,1);return '<tr><td>'+esc(d.t.type==='song'?d.t.name+'（第 '+d.t.from+'–'+d.t.to+' 小節）':d.t.name)+'</td><td>'+d.p+' / '+PART_T+(p>=1?' ✓':'')+'</td><td><div class="bar"><i style="width:'+Math.round(p*100)+'%"></i></div></td><td>'+d.n+' / '+d.t.T+'</td><td>'+d.q.toFixed(1)+' 顆</td></tr>';}).join('')+'</tbody></table></div>';
   h+='<h2 style="margin-top:14px">近 4 週趨勢</h2><div class="tw"><table><thead><tr><th>週</th><th>日期</th><th>練習天數</th><th>次數</th><th>全對率</th><th>完成度</th></tr></thead><tbody>';
-  for(var k=idx;k>=Math.max(0,idx-3);k--){var st=statsFor(s,k);h+='<tr><td>第 '+(k+1)+' 週'+(k===idx?'（本週）':'')+'</td><td>'+st.range[0].slice(5)+' ～ '+st.range[1].slice(5)+'</td><td>'+st.days+'</td><td>'+st.tries+'</td><td>'+pct(st.rate)+'</td><td>'+pct(st.comp)+'</td></tr>';}
+  for(var k=idx;k>=Math.max(0,idx-3);k--){var st=statsFor(s,k);h+='<tr><td>第 '+(k+1)+' 週'+(k===idx?'（本週）':'')+'</td><td>'+st.range[0].slice(5)+' ～ '+st.range[1].slice(5)+'</td><td>'+st.days+'</td><td>'+st.tries+'</td><td>'+pct(st.rate)+'</td><td>'+(st.tasks.length?pct(st.comp):'—')+'</td></tr>';}
   h+='</tbody></table></div><p class="muted" style="margin-bottom:0">備註：'+esc(s.note||'—')+'；開始日 '+esc(s.start)+'</p>';
   box.innerHTML=h;box.style.display='block';
 }
@@ -492,26 +528,56 @@ function taskLabelOf(sid,taskId){
   return taskId;
 }
 $('hs-scope').onchange=renderHot;$('hs-range').onchange=renderHot;
+/* 錯誤位置：同一首歌不同段落的任務合併（小節號是整首歌的小節）。回傳依「幾位學生錯」排序的清單 */
+function placeOf(l,bar){
+  var m=/^song-([a-z0-9]+)(?:-\d+)?$/.exec(l.task);
+  return m?{key:m[1]+'|'+bar,lab:songTitle(m[1])+' 第 '+bar+' 小節'}:{key:l.task+'|'+bar,lab:taskLabelOf(l.sid,l.task)+' 第 '+bar+' 個音'};
+}
+function noteName(n){
+  var P=['1','♯1','2','♯2','3','4','♯4','5','♯5','6','♭7','7'];
+  return (n<72?'低音 ':n<84?'中音 ':n<96?'高音 ':'最高音 ')+P[((n%12)+12)%12];
+}
+function size(o){return Object.keys(o).length;}
+function hotspots(logs){
+  var map={},notes={};
+  logs.forEach(function(l){(l.errs||[]).forEach(function(er){
+    var p=placeOf(l,er.bar),m=map[p.key]||(map[p.key]={lab:p.lab,n:0,k:{},s:{},notes:{}});
+    m.n++;m.k[er.k]=(m.k[er.k]||0)+1;m.s[l.sid]=1;
+    if(er.n){m.notes[er.n]=(m.notes[er.n]||0)+1;var x=notes[er.n]||(notes[er.n]={note:er.n,n:0,s:{}});x.n++;x.s[l.sid]=1;}
+  });});
+  function sorted(o){return Object.keys(o).map(function(k){return o[k];}).sort(function(a,b){return size(b.s)-size(a.s)||b.n-a.n;});}
+  return {places:sorted(map),notes:sorted(notes)};
+}
+function top(o,n){return Object.keys(o).sort(function(a,b){return o[b]-o[a];}).slice(0,n);}
+function sinceDay(days){return new Date(Date.parse(A.todayKey()+'T00:00:00Z')-(days-1)*864e5).toISOString().slice(0,10);}
+function isStudentLog(l){return D.students.some(function(s){return s.id===l.sid;});}
+
+/* ===== 上課先複習／需要關心的學生 ===== */
+function renderFocus(){
+  var h=hotspots(D.logs.filter(function(l){return isStudentLog(l)&&A.dayKeyOf(l.ts)>=sinceDay(7);})),pl=h.places.slice(0,5);
+  $('fc-review').innerHTML=(pl.length?pl.map(function(m,i){
+    var ns=top(m.notes,2).map(function(n){return noteName(+n);});
+    return '<div class="fi"><span class="no">'+(i+1)+'</span><span class="t">'+esc(m.lab)+'<span class="muted">'+(ns.length?esc(ns.join('、'))+'；':'')+esc(top(m.k,2).map(function(k){return KIND[k]||k;}).join('、'))+'</span></span><span class="chip a">'+size(m.s)+' 位錯</span></div>';
+  }).join(''):'<p class="muted" style="margin:0">近 7 天沒有錯誤紀錄。</p>')+
+  (h.notes.length?'<p class="notes"><b>最常錯的音</b>　'+h.notes.slice(0,3).map(function(x){return '<span style="white-space:nowrap">'+esc(noteName(x.note))+'（'+size(x.s)+' 位）</span>';}).join(' ')+'</p>':'');
+  var care=D.students.map(function(s){return {s:s,f:failStreak(s)};}).filter(function(x){return x.f.n>=2;}).sort(function(a,b){return b.f.n-a.f.n||a.f.plays-b.f.plays;});
+  $('fc-care').innerHTML=care.length?care.map(function(x){
+    var ls=logsOf(x.s.id).filter(function(l){return A.dayKeyOf(l.ts)>=x.f.from;}),p=hotspots(ls).places[0];
+    return '<button type="button" class="fi" data-id="'+esc(x.s.id)+'"><span class="t"><b>'+esc(nm(x.s))+'</b><span class="muted">'+(x.f.plays?'有練 '+x.f.plays+' 次，但每週仍有任務沒吹滿 3 次'+(p?'；最常錯在 '+esc(p.lab):''):'這段時間都沒練習')+'</span></span><span class="chip '+(x.f.plays?'a':'r')+'">連續 '+x.f.n+' 週</span></button>';
+  }).join(''):'<p class="muted" style="margin:0">目前沒有連續 2 週以上沒過的學生。</p>';
+}
+$('fc-care').addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(b)showDetail(b.dataset.id);});
 function renderHot(){
   var scope=$('hs-scope').value,weeks=+$('hs-range').value;
   var cutoff=weeks>=999?'0000-00-00':new Date(Date.parse(A.todayKey()+'T00:00:00Z')-(weeks===1?6:weeks*7-1)*864e5).toISOString().slice(0,10);
-  var map={},total=0;
-  D.logs.forEach(function(l){
-    if(scope!=='all'&&l.sid!==scope)return;
-    if(A.dayKeyOf(l.ts)<cutoff)return;
-    total++;
-    (l.errs||[]).forEach(function(er){
-      var lab=taskLabelOf(l.sid,l.task),isSong=l.task.indexOf('song-')===0,key=l.task+'|'+er.bar;
-      var m=map[key]||(map[key]={lab:lab+(isSong?' 第 '+er.bar+' 小節':' 第 '+er.bar+' 個音'),n:0,k:{}});
-      m.n++;m.k[er.k]=(m.k[er.k]||0)+1;
-    });
-  });
-  var arr=Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return b.n-a.n;}).slice(0,12);
+  var ls=D.logs.filter(function(l){return (scope==='all'?isStudentLog(l):l.sid===scope)&&A.dayKeyOf(l.ts)>=cutoff;}),total=ls.length;
+  var arr=hotspots(ls).places.slice(0,12),one=scope!=='all';
   if(!arr.length){$('hs-body').innerHTML='<p class="muted">這個範圍內沒有錯誤紀錄（共 '+total+' 次練習）。</p>';return;}
-  var mx=arr[0].n;
-  $('hs-body').innerHTML='<p class="muted" style="margin-top:0">共 '+total+' 次練習；列出錯得最多的前 '+arr.length+' 個位置。</p>'+arr.map(function(m){
-    var kinds=Object.keys(m.k).sort(function(a,b){return m.k[b]-m.k[a];}).map(function(k){return (KIND[k]||k)+' '+m.k[k];}).join('、');
-    return '<div class="hot"><div>'+esc(m.lab)+'</div><div><div class="bar a"><i style="width:'+Math.round(m.n/mx*100)+'%"></i></div><span class="muted">'+esc(kinds)+'</span></div><div><b>'+m.n+'</b> 次</div></div>';
+  function val(m){return one?m.n:size(m.s);}
+  var mx=val(arr[0]);
+  $('hs-body').innerHTML='<p class="muted" style="margin-top:0">共 '+total+' 次練習；'+(one?'依錯誤次數排序':'依幾位學生錯排序，同一位學生重複錯只算一位')+'，列出前 '+arr.length+' 個位置。</p>'+arr.map(function(m){
+    var kinds=top(m.k,7).map(function(k){return (KIND[k]||k)+' '+m.k[k];}).join('、'),ns=top(m.notes,2).map(function(n){return noteName(+n);}).join('、');
+    return '<div class="hot"><div>'+esc(m.lab)+'</div><div><div class="bar a"><i style="width:'+Math.round(val(m)/mx*100)+'%"></i></div><span class="muted">'+(ns?esc(ns)+'；':'')+esc(kinds)+'</span></div><div><b>'+val(m)+'</b> '+(one?'次':'位')+'</div></div>';
   }).join('');
 }
 
@@ -525,10 +591,10 @@ function download(name,text,type){
   a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
 }
 $('ex-prog').onclick=function(){
-  var head=['姓名','校名縮寫','備註','開始日','第幾週','任務數','完成度%','預計星星糖','練習天數','練習次數','全對次數','全對率%','最近練習日','各任務（全對/目標）'];
+  var head=['姓名','校名縮寫','備註','開始日','第幾週','任務數','完成度%','預計星星糖','練習天數','練習次數','全對次數','全對率%','最近練習日','各任務（吹完次數，全對/目標）'];
   var lines=[head].concat(D.students.map(function(s){
     var st=curStats(s);
-    return [nm(s),s.school1,s.note,s.start,st.idx+1,st.tasks.length,Math.round(st.comp*100),st.candy,st.days,st.tries,st.perf,st.rate==null?'':Math.round(st.rate*100),st.last?A.dayKeyOf(st.last):'',st.detail.map(function(d){return d.t.name+' '+d.n+'/'+d.t.T;}).join('；')];
+    return [nm(s),s.school1,s.note,s.start,st.idx+1,st.tasks.length,Math.round(st.comp*100),st.candy,st.days,st.tries,st.perf,st.rate==null?'':Math.round(st.rate*100),st.last?A.dayKeyOf(st.last):'',st.detail.map(function(d){return d.t.name+' 吹完 '+d.p+' 次，全對 '+d.n+'/'+d.t.T;}).join('；')];
   }));
   download('陶笛失落地圖_本週進度_'+A.todayKey()+'.csv',lines.map(function(r){return r.map(csvCell).join(',');}).join('\r\n'));
 };
@@ -536,7 +602,7 @@ $('ex-logs').onclick=function(){
   var byId={};D.students.forEach(function(s){byId[s.id]=s;});
   var lines=[['時間（台北）','姓名','任務','全對','錯誤（位置:類型）']].concat(D.logs.slice().sort(function(a,b){return a.ts<b.ts?-1:1;}).map(function(l){
     var s=byId[l.sid];
-    return [new Date(Date.parse(l.ts)+8*3600e3).toISOString().slice(0,16).replace('T',' '),s?nm(s):'（已刪除）',taskLabelOf(l.sid,l.task),l.perfect?'是':'否',(l.errs||[]).map(function(e){return e.bar+':'+(KIND[e.k]||e.k);}).join('；')];
+    return [new Date(Date.parse(l.ts)+8*3600e3).toISOString().slice(0,16).replace('T',' '),s?nm(s):'（已刪除）',taskLabelOf(l.sid,l.task),l.perfect?'是':'否',(l.errs||[]).map(function(e){return e.bar+':'+(KIND[e.k]||e.k)+(e.n?'('+noteName(e.n)+')':'');}).join('；')];
   }));
   download('陶笛失落地圖_練習紀錄_'+A.todayKey()+'.csv',lines.map(function(r){return r.map(csvCell).join(',');}).join('\r\n'));
 };

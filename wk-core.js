@@ -30,12 +30,15 @@ applyTasks();
 const BUDGET=20,NEED_STAR=40,WK='olm_wk_v2';
 const ELEM_ON=true;   /* 11/12 20:5x 使用者決定：每週任務恢復掉水晶碎片（先前 11/12 早上曾停用，關掉改 false） */
 /* 12/07 使用者決定（學生反應太難）：星星糖改兩層——「吹完一遍」＝基本進度（BASE_SHARE 比例，每任務每天最多 PART_DAY 次、達 PART_T 次拿滿），
-   「全對」＝加碼（其餘比例，達 T 次拿滿）。水晶碎片仍只看全對超額。每日上限 PART_DAY 與 PART_T 是我依建議暫定，未經使用者確認。 */
-const BASE_SHARE=0.6,PART_T=6,PART_DAY=3;
+   「全對」＝加碼（其餘比例，達 T 次拿滿）。水晶碎片仍只看全對超額。
+   12/22 使用者決定：先求有吹就好，每個任務吹完 3 次（PART_T）就算完成、打勾、給基本獎勵；全對只是加碼。 */
+const BASE_SHARE=0.6,PART_T=3,PART_DAY=3;
 function partT(t){return t&&t.PT>0?t.PT:PART_T;}
 const ELEM_EVERY=2,ELEM_CAP=10;   /* 超過目標的全對，每 ELEM_EVERY 次掉 1 個，每週所有任務合計上限 ELEM_CAP */
 
 /* 權重：三個任務以內一律相同；超過三個時任務一最高、依序遞減 1、0.8、0.6、0.4、0.2（使用者 11/11 定案） */
+function taskDone(o,t){return ((o.part&&o.part[t.id])|0)>=partT(t)||((o.tasks[t.id])|0)>=t.T;}   /* 任務完成（打勾）：吹完 partT 次，或全對達 T 次 */
+function taskBar(o,t){return taskDone(o,t)?1:((o.part&&o.part[t.id])|0)/partT(t);}   /* 畫面進度條：打勾時剛好滿格（星星糖另看 taskProg） */
 function weightOf(i,n){return n>3?Math.max(0.2,1-0.2*i):1;}
 function weights(){const n=TASKS.length;return TASKS.map((t,i)=>weightOf(i,n)*(t.weight||1));}
 function qList(){const w=weights(),s=w.reduce((a,b)=>a+b,0);return w.map(x=>BUDGET*x/s);}   /* 各任務的星星糖份額 Q */
@@ -98,10 +101,11 @@ function recordPlayed(){P.played=(P.played|0)+1;save();}
 /* 吹完一遍（不論對錯）＝基本進度：每任務每天最多 PART_DAY 次。把新增的星星糖加進遊戲頁存檔。回傳 {n,capped,delta,msg} */
 function recordPart(taskId){try{
   const t=taskById(taskId);if(!t)return {n:0,capped:false,delta:0,msg:''};
+  const need=partT(t),was=P.part[taskId]|0;
   const day=todayKey(),pd=P.pday[taskId];
   if(!pd||pd.d!==day)P.pday[taskId]={d:day,n:0};
-  if(P.pday[taskId].n>=PART_DAY){save();return {n:P.part[taskId]|0,capped:true,delta:0,msg:'（今天這個任務的基本進度已記滿 '+PART_DAY+' 次，明天再來，或挑戰全對加碼！）'};}
-  P.pday[taskId].n++;P.part[taskId]=(P.part[taskId]|0)+1;
+  if(was<need&&P.pday[taskId].n>=PART_DAY){save();return {n:was,capped:true,delta:0,msg:'（今天已記滿 '+PART_DAY+' 次，明天再來！）'};}
+  P.pday[taskId].n++;P.part[taskId]=was+1;
   const delta=earned(P)-P.given;
   if(delta>0){
     const o=OLMSave.read(OLMSave.K.TEST);if(o.jar==null)o.jar=9;
@@ -109,9 +113,9 @@ function recordPart(taskId){try{
     OLMSave.patch(OLMSave.K.TEST,function(d){d.jar=o.jar;});
   }
   save();
-  const n=P.part[taskId],T=partT(t);
-  const msg=delta>0?'（吹完一遍，進度 '+Math.min(n,T)+'／'+T+'，+'+delta+' 星星糖，本週已拿 '+P.given+'／'+BUDGET+'）':'（吹完一遍，基本進度 '+Math.min(n,T)+'／'+T+'）';
-  return {n,capped:false,delta,msg};
+  const n=was+1,candy=delta>0?'　+'+delta+' 星星糖':'';
+  const msg=(n<need?'吹完 '+n+'／'+need+' 次，再吹 '+(need-n)+' 次就完成任務！':n===need?'🎉 任務完成！你吹完 '+need+' 次了':'又多練一次，很棒！')+candy;
+  return {n,capped:false,delta,msg,done:n===need};
 }catch(e){return {n:0,capped:false,delta:0,msg:''};}}
 /* 全對一次：記該任務次數、算本週該拿幾顆、把新增的加進遊戲頁存檔（olm_test_v1 的 jar，上限 NEED_STAR）。回傳畫面提示 */
 function recordPerfect(taskId){try{
@@ -162,7 +166,7 @@ function recordLog(taskId,perfect,errs){
   }catch(e){return false;}
 }
 
-g.OLM_WK={TASKS,BUDGET,BASE_SHARE,PART_T,PART_DAY,partT,taskProg,recordPart,NEED_STAR,WK,ELEM_EVERY,ELEM_CAP,weightOf,weights,qList,qOf,taskById,taskUrl,taskLabel,
+g.OLM_WK={TASKS,BUDGET,BASE_SHARE,PART_T,PART_DAY,partT,taskProg,taskDone,taskBar,recordPart,NEED_STAR,WK,ELEM_EVERY,ELEM_CAP,weightOf,weights,qList,qOf,taskById,taskUrl,taskLabel,
   todayKey,weekIdx,earned,overflow,elemEarned,load,save,reload,recordPlayed,recordPerfect,addTypedElem,recordLog,errsFrom,applyTasks,waiting,
   get P(){return P;}};
 })(window);

@@ -71,7 +71,7 @@ ul.errs li b{font-weight:800}
   <div class="card warn" id="inapp" hidden>⚠️ 看起來在 LINE／臉書／IG 的內建瀏覽器，常常擋麥克風。請點右上角「⋯」→ 用 Safari／Chrome 開啟。</div>
 
   <section class="card" id="taskCard">
-    <div class="task">本週任務：基本指法 1-1 正確吹奏 20 次</div>
+    <div class="task">本週任務：基本指法 1-1 吹完 3 次</div>
     <div class="bar"><i id="barFill"></i></div>
     <div class="stat"><span id="doneTxt">正確 0／20 次</span><span id="perfTxt">總共吹了 0 次</span></div>
     <div id="doneMsg" class="verdict" style="color:var(--green);margin-top:8px" hidden>🎉 本週任務完成！</div>
@@ -101,7 +101,7 @@ ul.errs li b{font-weight:800}
       <select id="bpm"><option value="50">♩=50（慢）</option><option value="60" selected>♩=60（標準）</option><option value="72">♩=72（稍快）</option></select></div>
     <div class="row"><label for="tol">音準容許</label>
       <select id="tol"><option value="10">±10 音分</option><option value="15">±15 音分</option><option value="25">±25 音分（鬆）</option><option value="40" selected>±40 音分（很鬆）</option></select></div>
-    <p class="hint">按下後先聽 4 拍預備拍，第 5 拍開始照譜吹，每音一拍（最後的音兩拍）。音準、節拍都對，才算一次「正確」，正確次數會累計。建議戴耳機，節拍聲才不會被麥克風收進去。</p>
+    <p class="hint">按下後先聽 4 拍預備拍，第 5 拍開始照譜吹，每音一拍（最後的音兩拍）。吹完一遍就算 1 次，吹完 3 次任務就完成；音準、節拍全對還有加碼星星糖。建議戴耳機，節拍聲才不會被麥克風收進去。</p>
     <div class="err" id="errMsg" hidden></div>
   </section>
 
@@ -344,12 +344,11 @@ function recordPerfect(){return Core.recordPerfect(TASK.id);}
 function renderP(){
   P=Core.P;
   const n=P.tasks[TASK.id],d=Math.min(n,GOAL);
-  $('barFill').style.width=(d/GOAL*100)+'%';
   const pt=Core.partT(TASK),pn=Math.min(P.part[TASK.id]|0,pt);
-  $('barFill').style.width=(Core.taskProg(P,TASK)*100)+'%';
-  $('doneTxt').textContent='基本進度 '+pn+'／'+pt+'　全對加碼 '+d+'／'+GOAL+' 次';
+  $('barFill').style.width=(Core.taskBar(P,TASK)*100)+'%';
+  $('doneTxt').textContent='吹完 '+pn+'／'+pt+' 次　全對加碼 '+d+'／'+GOAL+' 次';
   $('perfTxt').textContent='總共吹了 '+P.played+' 次　第 '+(P.week+1)+' 週星星糖 '+P.given+'／'+BUDGET;
-  $('doneMsg').hidden=n<GOAL;$('doneMsg').textContent='🎉 本週任務完成！（本週正確 '+n+' 次）';
+  $('doneMsg').hidden=!Core.taskDone(P,TASK);$('doneMsg').textContent='🎉 本週任務完成！';
 }
 window.__star={recordPerfect,saveP,earned:Core.earned,elemEarned:Core.elemEarned,overflow:Core.overflow,todayKey:Core.todayKey,weekIdx:Core.weekIdx,loadWK:Core.reload,TASKS,Core,get P(){return Core.P;}};   /* 測試用 */
 renderP();
@@ -506,12 +505,12 @@ function showResult(res,r){
   if(!s.counted){
     v.textContent='好像沒吹完，這次不算次數。請確認有收到聲音再試一次。';v.style.color='var(--ruby)';
   }else{
-    try{window.Sfx&&(s.perfect?Sfx.ok():Sfx.bad());}catch(e){}
+    try{window.Sfx&&Sfx.ok();}catch(e){}
     Core.recordPlayed();Core.recordLog(TASK.id,s.perfect,Core.errsFrom(res,(r,i)=>i+1));const part=Core.recordPart(TASK.id);let starMsg='';if(s.perfect){starMsg=recordPerfect();}saveP();renderP();
     if(s.perfect){
-      v.textContent=(P.tasks[TASK.id]===GOAL?'🎉 恭喜完成本週任務！正確 '+GOAL+' 次達成':'全部都對！本週這個任務正確 '+P.tasks[TASK.id]+' 次 🌟')+(part.delta>0&&!/星星糖/.test(starMsg)?part.msg:'')+starMsg;
+      v.textContent='全部都對！本週全對 '+P.tasks[TASK.id]+' 次 🌟 '+part.msg+starMsg;
       v.style.color='var(--green)';
-    }else{v.textContent='這次還沒全對，不計入正確次數。看看下面哪裡要改'+part.msg;v.style.color='var(--ink)';}
+    }else{v.textContent=part.msg;v.style.color='var(--green)';}
   }
   const off=$('offTxt');
   if(s.counted&&Math.abs(s.offset)>=0.12)off.textContent='整體來看，你的拍子平均'+(s.offset>0?'偏晚':'偏早')+'約 '+Math.abs(s.offset).toFixed(1)+' 拍。';

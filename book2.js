@@ -108,20 +108,23 @@
    +'.b2-dex .stf .fi{fill:var(--dink)}.b2-dex .stf .ho{fill:var(--paper);stroke:var(--dink);stroke-width:1.4}'
    +'.b2-dex .stf .clef{font-family:"Noto Music",serif;font-size:44px;fill:var(--dink)}.b2-dex .stf .ts{font-family:"Noto Serif TC",serif;font-size:21px;font-weight:900;fill:var(--dink);text-anchor:middle}'
    +'.b2-dex .stf .sn.on .fi{fill:var(--dgold)}.b2-dex .stf .sn.on .ho{stroke:var(--dgold);fill:#f2dfb6}.b2-dex .stf .sn.on line,.b2-dex .stf .sn.on path{stroke:var(--dgold)}'
-   +'.b2-dex .sg-chal{display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 8px);margin:14px 4px 0;min-height:56px;padding:8px 14px;border:1px solid var(--dgold);outline:1px solid var(--dink);outline-offset:3px;background:linear-gradient(135deg,#231c3d,#3a2d5c);color:#f3e7c4;font:inherit;text-align:left;cursor:pointer}'
-   +'.b2-dex .sg-chal .cl{display:flex;flex-direction:column;font-size:16px;letter-spacing:.08em}.b2-dex .sg-chal small{font-size:12px;color:#cdbfa0;letter-spacing:0}.b2-dex .sg-chal .cb{display:flex;align-items:center;gap:6px;flex:none}'
-   +'#sg-game{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;background:#14102a;color:#f3e7c4;font-family:"Noto Serif TC",serif}'
-   +'#sg-game .gm-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;border-bottom:1px solid rgba(233,199,123,.35)}'
-   +'#sg-game .gm-x{width:36px;height:36px;border:1px solid rgba(233,199,123,.5);background:none;color:#f3e7c4;font-size:15px;cursor:pointer}'
-   +'#sg-game .gm-ttl{flex:1;font-size:16px;letter-spacing:.15em;text-align:center}#sg-game .gm-sc{min-width:72px;text-align:right;display:flex;flex-direction:column}#sg-game .gm-sc b{font-size:20px;font-weight:600;color:#f6dc9a}#sg-game .gm-sc small{font-size:12px;color:#8fd9cf;min-height:14px}'
+   +'.b2-dex .sg-chal{display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 8px);margin:14px 4px 0;min-height:56px;padding:8px 14px;border:1px solid var(--dgold);outline:1px solid var(--dink);outline-offset:3px;background:var(--dink);color:var(--paper);font:inherit;text-align:left;cursor:pointer}'
+   +'.b2-dex .sg-chal .cl{display:flex;flex-direction:column;gap:2px;font-size:16px;font-weight:500;letter-spacing:.15em}.b2-dex .sg-chal small{font-size:12px;color:#d9c9a8;letter-spacing:0}.b2-dex .sg-chal .cb{display:flex;align-items:center;gap:6px;flex:none}'
+   +'#sg-game{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;background:#211a13;color:#F4ECD8;font-family:"Noto Serif TC",serif;--paper:#F4ECD8;--dink:#3B2F24;--soft:#8A7A66;--red:#A63D2A;--dgold:#B8925A}'
+   +'#sg-game .gm-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:#2b2219;border-bottom:1px solid var(--dgold);box-shadow:0 3px 0 -2px rgba(184,146,90,.5)}'
+   +'#sg-game .gm-x{width:36px;height:36px;border:1px solid var(--dgold);background:none;color:var(--paper);font:inherit;font-size:15px;cursor:pointer}'
+   +'#sg-game .gm-ttl{flex:1;font-size:17px;font-weight:500;letter-spacing:.3em;text-align:center}#sg-game .gm-sc{min-width:72px;text-align:right;display:flex;flex-direction:column}#sg-game .gm-sc b{font-size:20px;font-weight:500;color:#E9C98A}#sg-game .gm-sc small{font-size:12px;color:#d9c9a8;min-height:14px;letter-spacing:.05em}'
    +'#sg-game canvas{flex:1;width:100%;min-height:0;display:block}'
-   +'#sg-game .gm-msg:empty{display:none}#sg-game .gm-msg{position:absolute;inset:60px 0 0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,8,22,.55)}'
-   +'#sg-game .gm-card{width:min(320px,100%);padding:24px 20px;text-align:center;background:#1e1838;border:1px solid #e9c77b;outline:1px solid rgba(233,199,123,.35);outline-offset:4px}'
-   +'#sg-game .gm-card h3{margin:0 0 12px;font-size:20px;font-weight:600;letter-spacing:.2em;color:#f6dc9a}#sg-game .gm-card p{margin:0 0 10px;font-size:14px;line-height:1.8}#sg-game .gm-s2{color:#a99fc4;font-size:13px!important}'
-   +'#sg-game .gm-go{min-width:120px;height:44px;margin-top:8px;border:1px solid #e9c77b;background:#e9c77b;color:#1e1838;font:inherit;font-size:16px;letter-spacing:.15em;cursor:pointer}#sg-game .gm-ghost{background:none;color:#f3e7c4}'
-   +'#sg-game .gm-btns{display:flex;gap:12px;justify-content:center}#sg-game .gm-btns .gm-go{min-width:0;flex:1}'
-   +'#sg-game .gm-big{font-size:40px;font-weight:600;color:#f6dc9a;margin:6px 0 2px}#sg-game .gm-new{font-size:13px;color:#8fd9cf;letter-spacing:.2em}#sg-game .gm-noseal{font-size:15px;color:#a99fc4;letter-spacing:.2em;padding:20px 0}'
-   +'#sg-game .gm-tb{list-style:none;margin:14px 0 6px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}#sg-game .gm-tb li{display:flex;justify-content:space-between;border-bottom:1px dotted rgba(233,199,123,.4);padding:4px 2px;font-size:14px}#sg-game .gm-tb b{font-weight:600;color:#f6dc9a}'
+   +'#sg-game .gm-msg:empty{display:none}#sg-game .gm-msg{position:absolute;inset:60px 0 0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(18,13,9,.6)}'
+   +'#sg-game .gm-card{width:min(320px,100%);padding:24px 20px 22px;text-align:center;background:var(--paper);color:var(--dink);border:1px solid var(--dink);outline:1px solid var(--dgold);outline-offset:4px;box-shadow:0 10px 30px rgba(0,0,0,.35)}'
+   +'#sg-game .gm-card h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:.3em}#sg-game .gm-card h3+.orn{color:var(--dgold);font-size:12px;margin:0 0 12px}#sg-game .gm-card p{margin:0 0 10px;font-size:14px;line-height:1.8}#sg-game .gm-s2{color:var(--soft);font-size:13px!important}'
+   +'#sg-game .gm-go{min-width:120px;height:44px;margin-top:8px;border:1px solid var(--dink);outline:1px solid var(--dgold);outline-offset:3px;background:var(--dink);color:var(--paper);font:inherit;font-size:16px;letter-spacing:.2em;cursor:pointer}#sg-game .gm-ghost{background:var(--paper);color:var(--dink)}'
+   +'#sg-game .gm-btns{display:flex;gap:16px;justify-content:center}#sg-game .gm-btns .gm-go{min-width:0;flex:1}'
+   +'#sg-game .gm-big{font-size:38px;font-weight:500;color:var(--dink);margin:6px 0 2px}#sg-game .gm-new{font-size:13px;color:var(--red);letter-spacing:.3em}#sg-game .gm-noseal{font-size:15px;color:var(--soft);letter-spacing:.3em;padding:20px 0}'
+   +'#sg-game .gm-tb{list-style:none;margin:14px 0 8px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}#sg-game .gm-tb li{display:flex;justify-content:space-between;border-bottom:1px dotted var(--soft);padding:4px 2px;font-size:14px}#sg-game .gm-tb b{font-weight:500;color:var(--dink)}'
+   +'.b2-dex .sg-pre:empty{display:none}.b2-dex .sg-pre{margin:0 0 8px;font-size:15px;letter-spacing:.3em;color:var(--dgold);text-align:center}.b2-dex .song.pre .sv{opacity:.35;transition:opacity .2s}'
+   +'.b2-dex .sg-help{margin-left:10px;vertical-align:middle;height:24px;padding:0 8px;border:1px solid var(--soft);background:var(--paper);color:var(--soft);font:inherit;font-size:12px;letter-spacing:.05em;cursor:pointer}.b2-dex .sg-help[aria-expanded="true"]{border-color:var(--dink);color:var(--dink)}'
+   +'.b2-dex .sg-how{margin:0 4px 14px;padding:12px 14px 12px 32px;border:1px solid var(--dink);outline:1px solid var(--dgold);outline-offset:3px;text-align:left;font-size:13px;line-height:1.7;color:var(--dink)}.b2-dex .sg-how li{margin:2px 0}.b2-dex .sg-how b{font-weight:600;margin-right:6px}'
    +'.b2-dex .song .tip{margin:12px 0 0;font-size:13px;color:var(--soft)}'
    +'.b2-dnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}'
    +'.b2-dnav button{height:52px;background:#F4ECD8;border:1px solid #3B2F24;color:#3B2F24;font:inherit;font-family:"Noto Serif TC",serif;font-size:16px;white-space:nowrap;cursor:pointer}.b2-dnav button:disabled{opacity:.4}'
@@ -377,7 +380,6 @@
   /* 排一首：回傳每個音的 {k,t,d,midi,deg,oct} 與結束時間；t0＝第一拍 */
   function arrange(ctx,dest,n,t0,o){
     const S=SONG[n],beat=60/S.bpm,[bt]=S.m.split('/').map(Number),B=band(ctx,dest,o.accVol),st=STYLE[n],prog=PROG[n].split(' ');
-    if(o.countIn)for(let i=0;i<bt;i++)B.tick(t0-(bt-i)*beat,i===0);
     const accBar=(c,t,last)=>{const [r,th,fi]=CH[c],O=12,bl=bt*beat,b=beat;
       switch(st){
         case 'lull':for(let i=0;i<bt;i++)B.harp([r,th,fi][i%3]+O,t+i*b,.18,1.6);if(last)B.harp(r+O+12,t,.12,2.5);break;
@@ -394,6 +396,9 @@
         case 'quiet':B.harp(r,t,.16,2.2);B.harp(fi,t+b,.1,1.4);B.harp(th+O,t+2*b,.1,1.4);B.harp(fi,t+3*b,.09,1.4);if(last)B.harp(r+O+12,t+b,.08,3);break;
       }};
     prog.forEach((c,i)=>accBar(c,t0+i*bt*beat,i===prog.length-1));
+    /* 前奏 2 小節（用最後兩小節的和弦收進主歌）；要吹的模式在第 2 小節逐拍倒數 */
+    if(o.intro){const ti=t0-2*bt*beat;accBar(prog[prog.length-2],ti,false);accBar(prog[prog.length-1],ti+bt*beat,false);
+      if(o.countIn)for(let i=0;i<bt;i++)B.tick(t0-(bt-i)*beat,i===0);}
     const mel=o.melody?(()=>{const g=ctx.createGain();g.gain.value=.55;g.connect(dest);return g;})():null;
     const N=[];let t=t0,k=0;
     S.b.join(' ').split(' ').forEach(x=>{const q=tok(x),d=q.dur*beat;if(mel)B.flute(q.midi,t,t+d*.94,mel);N.push({k:k++,t,d,midi:q.midi,deg:q.deg,oct:q.oct});t+=d;});
@@ -403,15 +408,20 @@
   /* ---- 試聽：mode 'demo'＝旋律＋伴奏；'acc'＝只放伴奏（先數一小節拍子） ---- */
   let PLAY=null;
   function lit(k){document.querySelectorAll('.song .on').forEach(e=>e.classList.remove('on'));if(k<0)return;document.querySelectorAll('.song [data-k="'+k+'"]').forEach(e=>e.classList.add('on'));}
-  function stopSong(){if(!PLAY)return;PLAY.t.forEach(clearTimeout);try{PLAY.ctx.close();}catch(e){}lit(-1);
+  function stopSong(){if(!PLAY)return;PLAY.t.forEach(clearTimeout);try{PLAY.ctx.close();}catch(e){}lit(-1);{const sec=document.querySelector('.b2-dex .song');if(sec)sec.classList.remove('pre');const tg=$('sg-pre');if(tg)tg.textContent='';}
     document.querySelectorAll('.sg-btn').forEach(b=>{b.classList.remove('on');b.innerHTML=b.dataset.m==='acc'?SGACC:SGDEMO;});PLAY=null;}
   function playSong(n,mode){
     const was=PLAY&&PLAY.mode;stopSong();if(was===mode)return;
     let ctx;try{ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
     const comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
     const beat=60/SONG[n].bpm,bt=+SONG[n].m.split('/')[0];
-    const t0=ctx.currentTime+.2+(mode==='acc'?bt*beat:0);
-    const A=arrange(ctx,comp,n,t0,{melody:mode==='demo',accVol:mode==='acc'?.5:.32,countIn:mode==='acc'}),T=[];
+    const t0=ctx.currentTime+.2+2*bt*beat;
+    const A=arrange(ctx,comp,n,t0,{melody:mode==='demo',accVol:mode==='acc'?.5:.32,countIn:mode==='acc',intro:true}),T=[];
+    const sec=document.querySelector('.b2-dex .song'),tag=$('sg-pre');
+    const pre=t=>{if(sec)sec.classList.toggle('pre',!!t);if(tag)tag.textContent=t||'';};
+    pre('前奏');
+    if(mode==='acc')for(let i=0;i<bt;i++)T.push(setTimeout(()=>pre(String(bt-i)),(t0-(bt-i)*beat-ctx.currentTime)*1000));
+    T.push(setTimeout(()=>pre(''),(t0-ctx.currentTime)*1000));
     A.notes.forEach(q=>T.push(setTimeout(()=>lit(q.k),(q.t-ctx.currentTime)*1000)));
     T.push(setTimeout(stopSong,(A.end-ctx.currentTime)*1000+1800));
     PLAY={ctx,t:T,mode};const b=document.querySelector('.sg-btn[data-m="'+mode+'"]');if(b){b.classList.add('on');b.innerHTML=SGSTOP;}
@@ -455,11 +465,12 @@
     document.body.appendChild(ov);document.body.style.overflow='hidden';
     ov.querySelector('.gm-x').onclick=quitGame;
     const msg=$('gm-msg');
-    msg.innerHTML='<div class="gm-card"><h3>魔法挑戰</h3><p>伴奏響起後，符文會從上方落下。<br>符文碰到魔法陣時，吹出上面的音。</p><p class="gm-s2">戴耳機效果最好，需要允許麥克風。</p><button type="button" class="gm-go" id="gm-go">開始</button></div>';
+    msg.innerHTML='<div class="gm-card"><h3>魔法挑戰</h3><div class="orn">◆</div><p>先聽 2 小節前奏，倒數完開始吹。<br>符文碰到魔法陣時，吹出上面的音。</p><p class="gm-s2">戴耳機效果最好，需要允許麥克風。</p><button type="button" class="gm-go" id="gm-go">開始</button></div>';
     $('gm-go').onclick=()=>run(n);
   }
   async function run(n){
     const msg=$('gm-msg');msg.innerHTML='';
+    try{await document.fonts.load('500 16px "Noto Serif TC"','完美不錯錯過前奏1234567');}catch(e){}
     let ctx,stream;
     try{
       if(!window.isSecureContext||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))throw 0;
@@ -467,13 +478,13 @@
       stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
       if(ctx.state==='suspended')await ctx.resume();
     }catch(e){try{ctx&&ctx.close();}catch(_){}
-      msg.innerHTML='<div class="gm-card"><h3>收不到聲音</h3><p>請用 Safari 或 Chrome 開啟（不要在 LINE 裡），並允許使用麥克風。</p><button type="button" class="gm-go" id="gm-back">回歌之書</button></div>';$('gm-back').onclick=quitGame;return;}
+      msg.innerHTML='<div class="gm-card"><h3>收不到聲音</h3><div class="orn">◆</div><p>請用 Safari 或 Chrome 開啟（不要在 LINE 裡），並允許使用麥克風。</p><button type="button" class="gm-go" id="gm-back">回歌之書</button></div>';$('gm-back').onclick=quitGame;return;}
     if(!$('sg-game')){stream.getTracks().forEach(t=>t.stop());ctx.close();return;}
     const an=ctx.createAnalyser();an.fftSize=2048;ctx.createMediaStreamSource(stream).connect(an);const buf=new Float32Array(an.fftSize);
     const comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
     const beat=60/SONG[n].bpm,bt=+SONG[n].m.split('/')[0];
-    const t0=ctx.currentTime+.4+bt*beat;
-    const A=arrange(ctx,comp,n,t0,{melody:false,accVol:.42,countIn:true});
+    const t0=ctx.currentTime+.4+2*bt*beat;
+    const A=arrange(ctx,comp,n,t0,{melody:false,accVol:.42,countIn:true,intro:true});
     const G=GAME=window.__sgGame={n,ctx,stream,an,buf,A,T:[],raf:0,hist:[],live:null,score:0,combo:0,maxC:0,cnt:{p:0,g:0,m:0},fx:[],pops:[],res:{}};
     A.notes.forEach(q=>{q.hitT=0;q.first=null;q.done=false;});
     G.maxScore=A.notes.reduce((s,q,i)=>s+100+Math.min(i,20)*2,0);
@@ -506,38 +517,41 @@
         if(q&&Math.abs(m-q.midi)<.6){q.hitT+=1/60;if(q.first===null)q.first=Math.max(ft,q.t);}}
       A.notes.forEach(q=>{if(!q.done&&ft>=q.t+q.d+.05)judge(q);});
       /* 畫面：夜空 */
-      const bg=c2.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#14102a');bg.addColorStop(1,'#2a2047');c2.fillStyle=bg;c2.fillRect(0,0,W,H);
-      stars.forEach(s=>{c2.globalAlpha=.35+.35*Math.sin(now*1.5+s[3]);c2.fillStyle='#f3e7c4';c2.beginPath();c2.arc(s[0]*W,s[1]*H,s[2],0,6.283);c2.fill();});c2.globalAlpha=1;
+      const bg=c2.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#211a13');bg.addColorStop(1,'#3B2F24');c2.fillStyle=bg;c2.fillRect(0,0,W,H);
+      stars.forEach(s=>{c2.globalAlpha=.35+.35*Math.sin(now*1.5+s[3]);c2.fillStyle='#F4ECD8';c2.beginPath();c2.arc(s[0]*W,s[1]*H,s[2],0,6.283);c2.fill();});c2.globalAlpha=1;
       /* 軌道 */
-      for(let i=0;i<7;i++){c2.fillStyle=i%2?'rgba(255,255,255,.025)':'rgba(255,255,255,.045)';c2.fillRect(x0+i*lw,0,lw,lineY);}
-      if(G.live!==null){const d=dia(Math.round(G.live))%7,lx=x0+d*lw;const g=c2.createLinearGradient(0,lineY,0,lineY-220);g.addColorStop(0,'rgba(143,217,207,.35)');g.addColorStop(1,'rgba(143,217,207,0)');c2.fillStyle=g;c2.fillRect(lx,lineY-220,lw,220);}
+      for(let i=0;i<7;i++){c2.fillStyle=i%2?'rgba(244,236,216,.03)':'rgba(244,236,216,.055)';c2.fillRect(x0+i*lw,0,lw,lineY);}
+      if(G.live!==null){const d=dia(Math.round(G.live))%7,lx=x0+d*lw;const g=c2.createLinearGradient(0,lineY,0,lineY-220);g.addColorStop(0,'rgba(226,201,149,.35)');g.addColorStop(1,'rgba(226,201,149,0)');c2.fillStyle=g;c2.fillRect(lx,lineY-220,lw,220);}
       /* 大魔法陣：連擊越多轉越快、越亮 */
       const cx=W/2,cy=lineY+64,R=Math.min(W*.62,300),glow=Math.min(1,.25+G.combo/16),rot=now*(.15+Math.min(G.combo,24)*.03);
-      c2.save();c2.translate(cx,cy);c2.rotate(rot);c2.strokeStyle='rgba(233,199,123,'+(.25+glow*.55)+')';c2.shadowColor='#e9c77b';c2.shadowBlur=8+glow*18;c2.lineWidth=1.4;
+      c2.save();c2.translate(cx,cy);c2.rotate(rot);c2.strokeStyle='rgba(184,146,90,'+(.3+glow*.6)+')';c2.shadowColor='#E2C995';c2.shadowBlur=8+glow*18;c2.lineWidth=1.4;
       [R,R*.86,R*.5].forEach(r=>{c2.beginPath();c2.arc(0,0,r,0,6.283);c2.stroke();});
       c2.beginPath();for(let i=0;i<=6;i++){const a=i*2*6.283/6-1.571;const px=Math.cos(a*1)*R*.86,py=Math.sin(a*1)*R*.86;i?c2.lineTo(px,py):c2.moveTo(px,py);}c2.stroke();
       for(let i=0;i<24;i++){const a=i*6.283/24;c2.beginPath();c2.moveTo(Math.cos(a)*R*.86,Math.sin(a)*R*.86);c2.lineTo(Math.cos(a)*R*(i%2?.9:.95),Math.sin(a)*R*(i%2?.9:.95));c2.stroke();}
       for(let i=0;i<3;i++){c2.beginPath();for(let j=0;j<=40;j++){const a=j/40*6.283,rr=R*.68+Math.sin(a*6+i*2.1)*R*.08;const px=Math.cos(a)*rr,py=Math.sin(a)*rr;j?c2.lineTo(px,py):c2.moveTo(px,py);}c2.stroke();}
       c2.restore();
       /* 判定符文環 */
-      c2.font='600 15px "Noto Serif TC",serif';c2.textAlign='center';c2.textBaseline='middle';
-      for(let i=0;i<7;i++){const x=x0+i*lw+lw/2;c2.strokeStyle='rgba(233,199,123,.75)';c2.lineWidth=1.6;c2.shadowBlur=0;c2.beginPath();c2.arc(x,lineY,lw*.36,0,6.283);c2.stroke();
-        c2.beginPath();c2.arc(x,lineY,lw*.28,0,6.283);c2.strokeStyle='rgba(233,199,123,.35)';c2.lineWidth=1;c2.stroke();c2.fillStyle='rgba(243,231,196,.7)';c2.fillText(String(i+1),x,lineY+1);}
+      c2.font='500 15px "Noto Serif TC",serif';c2.textAlign='center';c2.textBaseline='middle';
+      for(let i=0;i<7;i++){const x=x0+i*lw+lw/2;c2.strokeStyle='rgba(226,201,149,.8)';c2.lineWidth=1.4;c2.shadowBlur=0;c2.beginPath();c2.arc(x,lineY,lw*.36,0,6.283);c2.stroke();
+        c2.beginPath();c2.arc(x,lineY,lw*.28,0,6.283);c2.strokeStyle='rgba(184,146,90,.45)';c2.lineWidth=1;c2.stroke();c2.fillStyle='rgba(244,236,216,.75)';c2.fillText(String(i+1),x,lineY+1);}
       /* 落下的符文 */
       A.notes.forEach(q=>{const dt=q.t-now;if(dt>LEAD||q.t+q.d<now-.6)return;
         const x=x0+lane(q)*lw+lw/2,y=lineY-dt/LEAD*lineY,tail=q.d/LEAD*lineY,r=lw*.34;
-        const col=q.done?(q.hitT>=q.d*.35?'#e9c77b':'rgba(166,61,42,.8)'):'#8fd9cf';
-        if(tail>r){const g=c2.createLinearGradient(0,y-tail,0,y);g.addColorStop(0,'rgba(143,217,207,0)');g.addColorStop(1,q.done?'rgba(233,199,123,.25)':'rgba(143,217,207,.35)');c2.fillStyle=g;c2.fillRect(x-r*.45,y-tail,r*.9,tail);}
-        c2.save();c2.shadowColor=col;c2.shadowBlur=14;c2.fillStyle='rgba(20,16,42,.85)';c2.strokeStyle=col;c2.lineWidth=2;
+        const col=q.done?(q.hitT>=q.d*.35?'#E9C98A':'#c0614c'):'#F4ECD8';
+        if(tail>r){const g=c2.createLinearGradient(0,y-tail,0,y);g.addColorStop(0,'rgba(244,236,216,0)');g.addColorStop(1,q.done?'rgba(226,201,149,.3)':'rgba(244,236,216,.28)');c2.fillStyle=g;c2.fillRect(x-r*.45,y-tail,r*.9,tail);}
+        c2.save();c2.shadowColor=col;c2.shadowBlur=12;c2.fillStyle='rgba(33,26,19,.9)';c2.strokeStyle=col;c2.lineWidth=2;
         c2.beginPath();for(let j=0;j<8;j++){const a=j*.785+.39,rr=j%2?r:r*.92;const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;j?c2.lineTo(px,py):c2.moveTo(px,py);}c2.closePath();c2.fill();c2.stroke();c2.restore();
-        c2.fillStyle=col;c2.font='600 '+Math.round(r*.95)+'px "Noto Serif TC",serif';c2.fillText(String(q.deg),x,y+1);
+        c2.fillStyle=col;c2.font='500 '+Math.round(r*.95)+'px "Noto Serif TC",serif';c2.fillText(String(q.deg),x,y+1);
         if(q.oct){c2.beginPath();c2.arc(x,y+(q.oct>0?-r*.62:r*.62),2.2,0,6.283);c2.fill();}});
       /* 星光粒子與判定字 */
       const dtf=1/60;
-      G.fx=G.fx.filter(p=>(p.t+=dtf)<p.life);G.fx.forEach(p=>{const x=x0+p.l*lw+lw/2+p.vx*p.t,y=lineY+p.vy*p.t+90*p.t*p.t;c2.globalAlpha=1-p.t/p.life;c2.fillStyle='#f6dc9a';c2.beginPath();c2.arc(x,y,2,0,6.283);c2.fill();});c2.globalAlpha=1;
-      G.pops=G.pops.filter(p=>(p.t+=dtf)<.8);G.pops.forEach(p=>{const x=x0+p.l*lw+lw/2;c2.globalAlpha=1-p.t/.8;c2.font='600 14px "Noto Serif TC",serif';c2.fillStyle=p.r==='m'?'#e08a78':p.r==='p'?'#f6dc9a':'#bfe8e1';c2.fillText(p.r==='p'?'完美':p.r==='g'?'不錯':'錯過',x,lineY-lw*.6-p.t*30);});c2.globalAlpha=1;
+      G.fx=G.fx.filter(p=>(p.t+=dtf)<p.life);G.fx.forEach(p=>{const x=x0+p.l*lw+lw/2+p.vx*p.t,y=lineY+p.vy*p.t+90*p.t*p.t;c2.globalAlpha=1-p.t/p.life;c2.fillStyle='#E9C98A';c2.beginPath();c2.arc(x,y,2,0,6.283);c2.fill();});c2.globalAlpha=1;
+      G.pops=G.pops.filter(p=>(p.t+=dtf)<.8);G.pops.forEach(p=>{const x=x0+p.l*lw+lw/2;c2.globalAlpha=1-p.t/.8;c2.font='500 15px "Noto Serif TC",serif';c2.fillStyle=p.r==='m'?'#d98c7a':p.r==='p'?'#E9C98A':'#F4ECD8';c2.fillText(p.r==='p'?'完美':p.r==='g'?'不錯':'錯過',x,lineY-lw*.6-p.t*30);});c2.globalAlpha=1;
       /* 預備拍倒數 */
-      if(now<t0){const k=Math.ceil((t0-now)/beat);c2.font='600 54px "Noto Serif TC",serif';c2.fillStyle='rgba(246,220,154,.9)';c2.fillText(String(k),W/2,lineY*.42);}
+      if(now<t0){c2.fillStyle='rgba(18,13,9,.62)';c2.fillRect(0,0,W,H);
+        const k=Math.ceil((t0-now)/beat);c2.textAlign='center';
+        if(k<=bt){c2.font='500 56px "Noto Serif TC",serif';c2.fillStyle='#E9C98A';c2.fillText(String(k),W/2,lineY*.42);c2.font='500 14px "Noto Serif TC",serif';c2.fillStyle='rgba(244,236,216,.8)';c2.fillText('倒數完開始吹',W/2,lineY*.42+46);}
+        else{c2.font='500 22px "Noto Serif TC",serif';c2.fillStyle='rgba(244,236,216,.85)';c2.fillText('前 奏',W/2,lineY*.42);c2.font='500 14px "Noto Serif TC",serif';c2.fillStyle='rgba(244,236,216,.6)';c2.fillText('先聽，還不用吹',W/2,lineY*.42+34);}}
       if(now>A.end+1.2)finish(G);
     }
     G.raf=requestAnimationFrame(frame);
@@ -556,6 +570,19 @@
   }
   function chalBtn(n){const b=getBest(n),r=b&&RANK.find(x=>x[1]===b.r);
     return '<button type="button" class="sg-chal" id="sg-chal"><span class="cl">✦ 魔法挑戰<small>跟伴奏吹，麥克風判分</small></span>'+(b?'<span class="cb">'+(r?rankSeal(r,30):'')+'<small>最高 '+b.s+'</small></span>':'')+'</button>';}
+  /* 使用解說：第一次打開島之歌自動展開，之後點「？ 怎麼用」再看（記在 olm_elf_v1.tips.song；預覽只記這次） */
+  const HOW='<ol class="sg-how" id="sg-how" hidden>'
+    +'<li><b>五線譜／簡譜</b>點上面的按鈕，換成你習慣的譜。</li>'
+    +'<li><b>聽示範</b>先聽一次陶笛怎麼吹，正在吹的音會亮起來。</li>'
+    +'<li><b>只放伴奏</b>先聽 2 小節前奏，倒數完換你跟著伴奏吹。</li>'
+    +'<li><b>魔法挑戰</b>符文落到魔法陣時，吹出上面的音。吹得準又準時，就能拿到金章。</li></ol>';
+  let HOWSEEN=false;
+  function howSeen(){if(B2Q>=0)return HOWSEEN;try{const t=(OLMSave.read('olm_elf_v1').tips)||{};return !!t.song;}catch(e){return true;}}
+  function setHowSeen(){HOWSEEN=true;if(B2Q>=0)return;try{OLMSave.patch('olm_elf_v1',o=>{o.tips=o.tips||{};o.tips.song=1;});}catch(e){}}
+  function bindHow(){const b=$('sg-help'),box=$('sg-how');if(!b||!box)return;
+    const set=v=>{box.hidden=!v;b.setAttribute('aria-expanded',v);};
+    b.onclick=()=>{set(box.hidden);setHowSeen();};
+    if(!howSeen()){set(true);setHowSeen();}}
   let VIEW='staff';
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSong();});
 
@@ -576,16 +603,16 @@
       +'<div class="anat"><img src="'+src+'" alt="修好的'+esc(D.dev)+'" onerror="this.style.visibility=\'hidden\'"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+labs+'</div>'
       +'<p class="cap"><b>圖 1</b>　'+esc(D.dev)+'（修好後）</p>'
       +'<div class="det">'+det+'</div>'
-      +'<section class="song" aria-label="島之歌"><h4>'+esc(nm(n))+'之歌</h4><p class="meta">'+SONG[n].m+' 拍・1＝C</p>'
+      +'<section class="song" aria-label="島之歌"><h4>'+esc(nm(n))+'之歌</h4><p class="meta">'+SONG[n].m+' 拍・1＝C<button type="button" class="sg-help" id="sg-help" aria-expanded="false" aria-controls="sg-how">？ 怎麼用</button></p>'+HOW
       +'<div class="seg" role="tablist"><button type="button" role="tab" data-v="staff">五線譜</button><button type="button" role="tab" data-v="jp">簡譜</button></div>'
-      +'<div class="sv" data-v="staff">'+staff(n)+'</div><div class="sv" data-v="jp">'+jianpu(n)+'</div>'
+      +'<div class="sg-pre" id="sg-pre" aria-live="polite"></div><div class="sv" data-v="staff">'+staff(n)+'</div><div class="sv" data-v="jp">'+jianpu(n)+'</div>'
       +'<div class="sg-row"><button type="button" class="sg-btn" data-m="demo">'+SGDEMO+'</button><button type="button" class="sg-btn" data-m="acc">'+SGACC+'</button></div>'+chalBtn(n)+'<p class="tip">先聽示範，再放伴奏自己吹。</p></section>'
       +'<div class="note"><div><h4>委託紀錄</h4><div class="rec"><img class="tone" src="assets/book2/d'+n+'.webp" alt="壞掉的'+esc(D.dev)+'" onerror="this.remove()"><div><p><em>修理前</em>'+esc(D.wish)+'</p><p><em>修理後</em>'+esc(D.done)+'</p></div></div>'
       +'<div class="b2-seal">'+seal(n)+'</div></div></div>'
       +'<ol class="steps" aria-label="修理步驟">'+steps+'</ol></div></article>'
       +'<div class="b2-dnav"><button type="button" id="dx-p"'+(n>1?'':' disabled')+'>‹ 上一頁</button><button type="button" id="dx-t">目錄</button><button type="button" id="dx-n"'+(n<FIX?'':' disabled')+'>下一頁 ›</button></div>';
     stopSong();document.querySelectorAll('.sg-btn').forEach(b=>b.onclick=()=>playSong(n,b.dataset.m));
-    $('sg-chal').onclick=()=>startGame(n);
+    $('sg-chal').onclick=()=>startGame(n);bindHow();
     const setV=v=>{VIEW=v;document.querySelectorAll('.song .seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.song .sv').forEach(e=>e.hidden=e.dataset.v!==v);};
     document.querySelectorAll('.song .seg button').forEach(b=>b.onclick=()=>setV(b.dataset.v));setV(VIEW);
     $('dx-p').onclick=()=>{if(n>1)songPage(n-1);};$('dx-n').onclick=()=>{if(n<FIX)songPage(n+1);};$('dx-t').onclick=()=>{stopSong();PG=0;renderSongs();};

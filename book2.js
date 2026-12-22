@@ -465,7 +465,7 @@
     document.body.appendChild(ov);document.body.style.overflow='hidden';
     ov.querySelector('.gm-x').onclick=quitGame;
     const msg=$('gm-msg');
-    msg.innerHTML='<div class="gm-card"><h3>魔法挑戰</h3><div class="orn">◆</div><p>先聽 2 小節前奏，倒數完開始吹。<br>符文碰到魔法陣時，吹出上面的音。</p><p class="gm-s2">戴耳機效果最好，需要允許麥克風。</p><button type="button" class="gm-go" id="gm-go">開始</button></div>';
+    msg.innerHTML='<div class="gm-card"><h3>魔法挑戰</h3><div class="orn">◆</div><p>先聽 2 小節前奏與倒數，<br>符文碰法陣時吹出該音。</p><p class="gm-s2">戴耳機最準，記得開麥克風。</p><button type="button" class="gm-go" id="gm-go">開始</button></div>';
     $('gm-go').onclick=()=>run(n);
   }
   async function run(n){
@@ -478,7 +478,7 @@
       stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
       if(ctx.state==='suspended')await ctx.resume();
     }catch(e){try{ctx&&ctx.close();}catch(_){}
-      msg.innerHTML='<div class="gm-card"><h3>收不到聲音</h3><div class="orn">◆</div><p>請用 Safari 或 Chrome 開啟（不要在 LINE 裡），並允許使用麥克風。</p><button type="button" class="gm-go" id="gm-back">回歌之書</button></div>';$('gm-back').onclick=quitGame;return;}
+      msg.innerHTML='<div class="gm-card"><h3>聽不見咒音</h3><div class="orn">◆</div><p>請改用 Safari 或 Chrome 開啟（別用 LINE），並開麥克風。</p><button type="button" class="gm-go" id="gm-back">回歌之書</button></div>';$('gm-back').onclick=quitGame;return;}
     if(!$('sg-game')){stream.getTracks().forEach(t=>t.stop());ctx.close();return;}
     const an=ctx.createAnalyser();an.fftSize=2048;ctx.createMediaStreamSource(stream).connect(an);const buf=new Float32Array(an.fftSize);
     const comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
@@ -546,12 +546,12 @@
       /* 星光粒子與判定字 */
       const dtf=1/60;
       G.fx=G.fx.filter(p=>(p.t+=dtf)<p.life);G.fx.forEach(p=>{const x=x0+p.l*lw+lw/2+p.vx*p.t,y=lineY+p.vy*p.t+90*p.t*p.t;c2.globalAlpha=1-p.t/p.life;c2.fillStyle='#E9C98A';c2.beginPath();c2.arc(x,y,2,0,6.283);c2.fill();});c2.globalAlpha=1;
-      G.pops=G.pops.filter(p=>(p.t+=dtf)<.8);G.pops.forEach(p=>{const x=x0+p.l*lw+lw/2;c2.globalAlpha=1-p.t/.8;c2.font='500 15px "Noto Serif TC",serif';c2.fillStyle=p.r==='m'?'#d98c7a':p.r==='p'?'#E9C98A':'#F4ECD8';c2.fillText(p.r==='p'?'完美':p.r==='g'?'不錯':'錯過',x,lineY-lw*.6-p.t*30);});c2.globalAlpha=1;
+      G.pops=G.pops.filter(p=>(p.t+=dtf)<.8);G.pops.forEach(p=>{const x=x0+p.l*lw+lw/2;c2.globalAlpha=1-p.t/.8;c2.font='500 15px "Noto Serif TC",serif';c2.fillStyle=p.r==='m'?'#d98c7a':p.r==='p'?'#E9C98A':'#F4ECD8';c2.fillText(p.r==='p'?'精準':p.r==='g'?'可以':'錯過',x,lineY-lw*.6-p.t*30);});c2.globalAlpha=1;
       /* 預備拍倒數 */
       if(now<t0){c2.fillStyle='rgba(18,13,9,.62)';c2.fillRect(0,0,W,H);
         const k=Math.ceil((t0-now)/beat);c2.textAlign='center';
-        if(k<=bt){c2.font='500 56px "Noto Serif TC",serif';c2.fillStyle='#E9C98A';c2.fillText(String(k),W/2,lineY*.42);c2.font='500 14px "Noto Serif TC",serif';c2.fillStyle='rgba(244,236,216,.8)';c2.fillText('倒數完開始吹',W/2,lineY*.42+46);}
-        else{c2.font='500 22px "Noto Serif TC",serif';c2.fillStyle='rgba(244,236,216,.85)';c2.fillText('前 奏',W/2,lineY*.42);c2.font='500 14px "Noto Serif TC",serif';c2.fillStyle='rgba(244,236,216,.6)';c2.fillText('先聽，還不用吹',W/2,lineY*.42+34);}}
+        if(k<=bt){c2.font='500 56px "Noto Serif TC",serif';c2.fillStyle='#E9C98A';c2.fillText(String(k),W/2,lineY*.42);c2.font='500 14px "Noto Serif TC",serif';c2.fillStyle='rgba(244,236,216,.8)';c2.fillText('倒數完就開吹',W/2,lineY*.42+46);}
+        else{c2.font='500 22px "Noto Serif TC",serif';c2.fillStyle='rgba(244,236,216,.85)';c2.fillText('前 奏',W/2,lineY*.42);c2.font='500 14px "Noto Serif TC",serif';c2.fillStyle='rgba(244,236,216,.6)';c2.fillText('先聽，別急著吹',W/2,lineY*.42+34);}}
       if(now>A.end+1.2)finish(G);
     }
     G.raf=requestAnimationFrame(frame);
@@ -562,20 +562,20 @@
     const pct=G.score/G.maxScore,rk=rankOf(pct),old=getBest(G.n),nb=!old||G.score>old.s;
     if(nb&&G.score>0)setBest(G.n,{s:G.score,r:rk?rk[1]:''});
     const ov=$('sg-game');if(!ov)return;
-    $('gm-msg').innerHTML='<div class="gm-card gm-end">'+(rk?rankSeal(rk,76):'<div class="gm-noseal">再試一次</div>')
-      +'<div class="gm-big">'+G.score+'</div>'+(nb&&old?'<div class="gm-new">新紀錄</div>':'')
-      +'<ul class="gm-tb"><li><span>完美</span><b>'+G.cnt.p+'</b></li><li><span>不錯</span><b>'+G.cnt.g+'</b></li><li><span>錯過</span><b>'+G.cnt.m+'</b></li><li><span>最高連擊</span><b>'+G.maxC+'</b></li></ul>'
+    $('gm-msg').innerHTML='<div class="gm-card gm-end">'+(rk?rankSeal(rk,76):'<div class="gm-noseal">再來一次</div>')
+      +'<div class="gm-big">'+G.score+'</div>'+(nb&&old?'<div class="gm-new">新印記</div>':'')
+      +'<ul class="gm-tb"><li><span>精準</span><b>'+G.cnt.p+'</b></li><li><span>可以</span><b>'+G.cnt.g+'</b></li><li><span>錯過</span><b>'+G.cnt.m+'</b></li><li><span>最高連擊</span><b>'+G.maxC+'</b></li></ul>'
       +'<div class="gm-btns"><button type="button" class="gm-go gm-ghost" id="gm-back">回歌之書</button><button type="button" class="gm-go" id="gm-again">再挑戰</button></div></div>';
     $('gm-back').onclick=()=>{quitGame();songPage(G.n);};$('gm-again').onclick=()=>run(G.n);
   }
   function chalBtn(n){const b=getBest(n),r=b&&RANK.find(x=>x[1]===b.r);
-    return '<button type="button" class="sg-chal" id="sg-chal"><span class="cl">✦ 魔法挑戰<small>跟伴奏吹，麥克風判分</small></span>'+(b?'<span class="cb">'+(r?rankSeal(r,30):'')+'<small>最高 '+b.s+'</small></span>':'')+'</button>';}
+    return '<button type="button" class="sg-chal" id="sg-chal"><span class="cl">✦ 魔法挑戰<small>伴奏收音判分</small></span>'+(b?'<span class="cb">'+(r?rankSeal(r,30):'')+'<small>最高 '+b.s+'</small></span>':'')+'</button>';}
   /* 使用解說：第一次打開島之歌自動展開，之後點「？ 怎麼用」再看（記在 olm_elf_v1.tips.song；預覽只記這次） */
   const HOW='<ol class="sg-how" id="sg-how" hidden>'
-    +'<li><b>五線譜／簡譜</b>點上面的按鈕，換成你習慣的譜。</li>'
-    +'<li><b>聽示範</b>先聽一次陶笛怎麼吹，正在吹的音會亮起來。</li>'
-    +'<li><b>只放伴奏</b>先聽 2 小節前奏，倒數完換你跟著伴奏吹。</li>'
-    +'<li><b>魔法挑戰</b>符文落到魔法陣時，吹出上面的音。吹得準又準時，就能拿到金章。</li></ol>';
+    +'<li><b>五線譜／簡譜</b>點上方符印，切換你最順手的譜。</li>'
+    +'<li><b>聽示範</b>先聽陶笛吟唱，亮起的音就是現在吹的音。</li>'
+    +'<li><b>只放伴奏</b>聽完 2 小節前奏，倒數結束就換你吹。</li>'
+    +'<li><b>魔法挑戰</b>符文落入法陣時吹出對應音，準又穩就能奪金章。</li></ol>';
   let HOWSEEN=false;
   function howSeen(){if(B2Q>=0)return HOWSEEN;try{const t=(OLMSave.read('olm_elf_v1').tips)||{};return !!t.song;}catch(e){return true;}}
   function setHowSeen(){HOWSEEN=true;if(B2Q>=0)return;try{OLMSave.patch('olm_elf_v1',o=>{o.tips=o.tips||{};o.tips.song=1;});}catch(e){}}

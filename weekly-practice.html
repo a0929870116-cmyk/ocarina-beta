@@ -62,7 +62,7 @@ ul.errs li b{font-weight:800}
 <script src="sfx.js"></script>
 <script src="wk-core.js"></script>
 <script src="feedback.js"></script>
-<script src="acc.js?v=2"></script>   <!-- 自動配和弦、合成伴奏 -->
+<script src="acc.js?v=3"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="practice-set.js?v=1"></script>   <!-- 模式、速度、樂器、音量 -->
 <script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#stopBtn)','tap');}</script>
 </head>
@@ -104,7 +104,7 @@ ul.errs li b{font-weight:800}
     <details class="adv"><summary>進階</summary><div class="row"><label for="tol">音準容許</label>
       <select id="tol"><option value="10">±10 音分</option><option value="15">±15 音分</option><option value="25">±25 音分（鬆）</option><option value="40" selected>±40 音分（很鬆）</option></select></div>
     <p class="hint">數字越小越嚴格，全對越難。</p></details>
-    <p class="hint">先聽 4 拍預備拍再吹。吹完一遍算 1 次，吹完 3 次任務就完成，全對還有加碼。戴耳機會判得更準。</p>
+    <p class="hint">先聽前奏，倒數完再吹。吹完一遍算 1 次，吹完 3 次任務就完成，全對還有加碼。戴耳機會判得更準。</p>
     <div class="err" id="errMsg" hidden></div>
   </section>
 
@@ -428,17 +428,19 @@ async function startRun(){
   window.Sfx&&Sfx.mic(true);
   const bpm=OLM_SET.bpm(),beat=60/bpm,tol=parseFloat($('tol').value);
   const T0=ctx.currentTime+0.7;
-  const S=T0+COUNT_IN*beat;
+  /* 有伴奏：前奏 2 小節，最後 4 拍倒數；單獨吹奏：4 拍預備拍 */
+  const ci=useAcc?OLM_ACC.INTRO_BARS*4:COUNT_IN,cd=COUNT_IN;
+  const S=T0+ci*beat;
   const clicks=[],nodes=[];
-  for(let k=0;k<COUNT_IN+(useAcc?0:TOTAL_BEATS);k++){const t=T0+k*beat;clicks.push(t);nodes.push(click(t,k%4===0));}
-  run={bpm,beat,tol,T0,S,clicks,nodes,frames:[],hist:[],raw:0,lastBeat:-1,outLat:(ctx.outputLatency||0)+(ctx.baseLatency||0),done:false,useAcc,mode,listen};
-  if(useAcc)run.acc=OLM_ACC.play(ctx,ctx.destination,{notes:NOTES,total:TOTAL_BEATS,bpb:4,beat,S,id:'basic-1-1',inst:OLM_SET.inst,vol:OLM_SET.vol,melody:listen?'real':mode==='follow'?'low':''});
+  for(let k=useAcc?ci-cd:0;k<ci+(useAcc?0:TOTAL_BEATS);k++){const t=T0+k*beat;clicks.push(t);nodes.push(click(t,k%4===0));}
+  run={bpm,beat,tol,T0,S,clicks,nodes,frames:[],hist:[],raw:0,lastBeat:-1,outLat:(ctx.outputLatency||0)+(ctx.baseLatency||0),done:false,useAcc,mode,listen,ci,cd};
+  if(useAcc)run.acc=OLM_ACC.play(ctx,ctx.destination,{notes:NOTES,total:TOTAL_BEATS,bpb:4,beat,S,intro:true,id:'basic-1-1',inst:OLM_SET.inst,vol:OLM_SET.vol,melody:listen?'real':mode==='follow'?'low':''});
   resetPaint();
   r0Gauge(tol);
   $('resCard').hidden=true;$('liveBox').hidden=false;
   $('goBtn').hidden=true;$('stopBtn').hidden=false;$('goBtn').disabled=false;
   $('tol').disabled=true;OLM_SET.lock(true);
-  setLive('預備',listen?'先數 4 拍':'聽 4 拍，第 5 拍開始吹');['gauge','gText'].forEach(id=>$(id).hidden=listen);$('volBar').parentNode.hidden=listen;$('stopBtn').textContent=listen?'⏹ 停止':'⏹ 中途停止（這次不算）';
+  setLive(useAcc?'前奏':'預備',listen?'':useAcc?'先聽前奏，倒數完再吹':'聽 4 拍，第 5 拍開始吹');['gauge','gText'].forEach(id=>$(id).hidden=listen);$('volBar').parentNode.hidden=listen;$('stopBtn').textContent=listen?'⏹ 停止':'⏹ 中途停止（這次不算）';
   notifyParent(true);
   loop();
 }
@@ -466,9 +468,10 @@ function loop(){
   const bi=Math.floor((now-r.T0)/r.beat);
   if(bi!==r.lastBeat&&bi>=0){
     r.lastBeat=bi;
-    if(bi<COUNT_IN)setLive(String(COUNT_IN-bi),'預備拍');
+    if(bi<r.ci-r.cd)setLive('前奏',r.listen?'':'先聽，倒數完再吹');
+    else if(bi<r.ci)setLive(String(r.ci-bi),r.listen?'':'準備');
     else{
-      const b=bi-COUNT_IN;
+      const b=bi-r.ci;
       const cur=NOTES.find(n=>b>=n.beat&&b<n.beat+n.dur);
       NOTES.forEach(n=>n.hl.setAttribute('opacity',cur&&n===cur?.55:0));
       setLive(cur?jpNum(cur.midi):'',cur?'第 '+(cur.bar+1)+' 小節':'');
@@ -490,7 +493,7 @@ function loop(){
     }
   }
   if(!detected&&!nearClick)r.hist=[];
-  if(voiced&&bi>=COUNT_IN&&bi<COUNT_IN+TOTAL_BEATS){
+  if(voiced&&bi>=r.ci&&bi<r.ci+TOTAL_BEATS){
     const m=median(r.hist),nr=Math.round(m);
     const tb=(now-r.outLat-0.1-r.S)/r.beat,tn=NOTES.find(n=>tb>=n.beat&&tb<n.beat+n.dur);
     if(tn){showGauge((m-tn.midi)*100,nr);r.gT=now;}

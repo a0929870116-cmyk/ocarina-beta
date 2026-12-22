@@ -50,10 +50,16 @@ function styleOf(id,bpb){
   return STYLES[h%STYLES.length];
 }
 const INST=[['piano','鋼琴'],['guitar','吉他'],['strings','弦樂'],['band','貝斯＋鼓']];
-/* 播放：S＝第一拍的時間（ctx 秒），beat＝一拍秒數，vol 0～1，inst 見 INST。
+/* 前奏 2 小節（拍位是負的，結束在第 0 拍）：主和弦一小節，下一小節下屬→屬和弦，帶進第一句 */
+const INTRO_BARS=2;
+function introOf(ch,bpb){
+  const k=ch[0].key,c=(beat,dur,d,minor)=>({beat,dur,root:(k+d)%12,minor:!!minor,key:k});
+  return bpb>=4?[c(-2*bpb,bpb,0),c(-bpb,bpb/2,5),c(-bpb/2,bpb/2,7)]:[c(-2*bpb,bpb,0),c(-bpb,bpb,7)];
+}
+/* 播放：intro＝true 時先彈前奏（從 S 往前 INTRO_BARS 小節）。S＝第一拍的時間（ctx 秒），beat＝一拍秒數，vol 0～1，inst 見 INST。
    melody：''＝不放旋律；'real'＝原音高（聆聽用，麥克風是關的）；'low'＝低八度、純正弦（跟著吹用，練習頁用 isGuide 濾掉）。回傳 {stop()} */
 function play(ctx,dest,o){
-  const beat=o.beat,S=o.S,bpb=o.bpb,ch=harmonize(o.notes,o.total,bpb),st=o.style||styleOf(o.id,bpb),inst=o.inst||'piano',src=[];
+  const beat=o.beat,S=o.S,bpb=o.bpb,main=harmonize(o.notes,o.total,bpb),ch=(o.intro?introOf(main,bpb):[]).concat(main),st=o.style||styleOf(o.id,bpb),inst=o.inst||'piano',src=[];
   const out=ctx.createGain(),comp=ctx.createDynamicsCompressor();
   out.gain.value=o.vol==null?.5:o.vol*.85;out.connect(comp);comp.connect(dest);
   const osc=(type,f,t,end,dst)=>{const x=ctx.createOscillator();x.type=type;x.frequency.value=f;x.connect(dst);x.start(t);x.stop(end);src.push(x);return x;};
@@ -84,7 +90,7 @@ function play(ctx,dest,o){
     const R=low(c.root),tri=[c.root,(c.root+(c.minor?3:4))%12,(c.root+7)%12].map(mid).sort((a,b)=>a-b),fifth=R+7<=59?R+7:R-5,last=ci===ch.length-1;
     if(inst==='strings')tri.forEach(m=>bow(m,S+c.beat*beat,c.dur*beat,.06));
     for(let i=0;i<c.dur-1e-6;i++){
-      const pos=c.beat+i,t=S+pos*beat,ib=Math.round(pos%bpb)%bpb,one=ib===0,rest=Math.min(1,c.dur-i);
+      const pos=c.beat+i,t=S+pos*beat,ib=(Math.round(pos)%bpb+bpb)%bpb,one=ib===0,rest=Math.min(1,c.dur-i);
       drum(t,ib);
       if(last&&i>=1&&st!=='waltz')continue;
       if(inst==='strings'){if(i===0)bass(R,t,c.dur*beat*.9,.3);continue;}
@@ -116,5 +122,5 @@ function guideFilter(ctx){
   fs.forEach((f,i)=>{if(i)fs[i-1].connect(f);});
   return {input:fs[0],output:fs[3],set(midi,t){fs.forEach(f=>f.frequency.setTargetAtTime(hz(midi)*.8,t,.01));}};
 }
-g.OLM_ACC={harmonize,play,styleOf,isGuide,guideFilter,GUIDE_RMS,INST,MIN_MIDI,TOP};
+g.OLM_ACC={INTRO_BARS,introOf,harmonize,play,styleOf,isGuide,guideFilter,GUIDE_RMS,INST,MIN_MIDI,TOP};
 })(typeof window!=='undefined'?window:globalThis);

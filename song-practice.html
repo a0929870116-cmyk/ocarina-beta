@@ -23,7 +23,10 @@ h2{font-size:17px;margin:0 0 8px}
 .btn:disabled{opacity:.5}
 .btnrow{display:flex;gap:8px}
 .btnrow .btn{width:auto}
-#goBtn{flex:1.5}
+#goBtn{flex:1.2}
+#accBtn{flex:1}
+.btnrow .btn{white-space:nowrap;font-size:18px}
+.btnrow #accBtn{font-size:16px}
 #demoBtn{flex:1;font-size:17px;background:var(--vellum-2)}
 #demoBtn.on{background:var(--gold-hi)}
 .hint{font-size:13px;color:var(--ink-2);margin:6px 0 0}
@@ -65,7 +68,7 @@ ul.errs li b{font-weight:800}
 <script src="save-core.js"></script>
 <script src="sfx.js"></script>
 <script src="wk-core.js"></script>
-<script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#stopBtn):not(#demoBtn)','tap');}</script>
+<script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#accBtn):not(#stopBtn):not(#demoBtn)','tap');}</script>
 </head>
 <body>
 <div class="wrap">
@@ -101,7 +104,8 @@ ul.errs li b{font-weight:800}
   </section>
 
   <section class="card" id="ctlCard">
-    <div class="btnrow"><button class="btn" id="goBtn" data-nosfx>🎤 開始吹奏</button><button class="btn alt" id="demoBtn" data-nosfx>🔊 聽示範</button></div>
+    <div class="btnrow"><button class="btn" id="goBtn" data-nosfx>🎤 開始吹奏</button><button class="btn alt" id="accBtn" data-nosfx>🎵 跟伴奏吹</button></div>
+    <button class="btn alt" id="demoBtn" data-nosfx style="margin-top:8px">🔊 聽示範</button>
     <button class="btn alt" id="stopBtn" data-nosfx hidden style="margin-top:8px">⏹ 中途停止（這次不算）</button>
     <div class="row" id="rowSong"><label for="song">曲子</label><select id="song"></select></div>
     <div class="row" id="rowPreset"><label for="preset">範圍</label><select id="preset"></select></div>
@@ -114,7 +118,7 @@ ul.errs li b{font-weight:800}
       <select id="bpm"><option value="40">♩=40（很慢）</option><option value="50">♩=50（慢）</option><option value="60" selected>♩=60（標準）</option><option value="72">♩=72（稍快）</option><option value="90">♩=90（快）</option></select></div>
     <div class="row"><label for="tol">音準容許</label>
       <select id="tol"><option value="10">±10 音分</option><option value="15">±15 音分</option><option value="25">±25 音分（鬆）</option><option value="40" selected>±40 音分（很鬆）</option></select></div>
-    <p class="hint">「聽示範」會用目前選的小節與速度，先 4 拍預備拍再播一遍（合成音，不是真陶笛），樂譜游標會跟著走；示範時麥克風是關的。<br>按「開始吹奏」後先聽 4 拍預備拍，接著照譜吹；休止符就停下來。吹完一遍就算 1 次，吹完 3 次任務就完成；音準、節拍全對還有加碼。相同的音連著吹時，請用舌頭輕輕「tu」斷開。建議戴耳機，節拍聲才不會被麥克風收進去。一次最多練 16 小節。</p>
+    <p class="hint">「聽示範」會用目前選的小節與速度，先 4 拍預備拍再播一遍（合成音，不是真陶笛），樂譜游標會跟著走；示範時麥克風是關的。<br>按「開始吹奏」後先聽 4 拍預備拍，接著照譜吹；休止符就停下來。吹完一遍就算 1 次，吹完 3 次任務就完成；音準、節拍全對還有加碼。相同的音連著吹時，請用舌頭輕輕「tu」斷開。「跟伴奏吹」一樣算次數。建議戴耳機，聽得清楚，也判得更準。一次最多練 16 小節。</p>
     <div class="err" id="errMsg" hidden></div>
   </section>
 
@@ -132,6 +136,7 @@ ul.errs li b{font-weight:800}
 </div>
 <script src="songs.js?v=2"></script>
 <script src="songs-sk.js?v=1"></script>   <!-- 深耕教材內建曲目 -->
+<script src="acc.js?v=1"></script>   <!-- 跟伴奏吹：自動配和弦、合成伴奏 -->
 <script src="songdb.js?v=1"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
 <script>
 (function(){
@@ -573,34 +578,37 @@ function fillSongUi(){
 let lastRes=null;
 
 
-async function startRun(){
+let useAcc=false;   /* 這一次是不是「跟伴奏吹」 */
+async function startRun(acc){
+  useAcc=acc===true&&!!window.OLM_ACC;
   if(demo)return;
   showErr('');
-  $('goBtn').disabled=true;
-  try{await openMic();}catch(e){showErr(micError(e));$('goBtn').disabled=false;return;}
+  $('goBtn').disabled=$('accBtn').disabled=true;
+  try{await openMic();}catch(e){showErr(micError(e));$('goBtn').disabled=$('accBtn').disabled=false;return;}
   window.Sfx&&Sfx.mic(true);
   const bpm=parseInt($('bpm').value,10),beat=60/bpm,tol=parseFloat($('tol').value);
   const T0=ctx.currentTime+0.7;
   const S=T0+COUNT_IN*beat,TB=R.totalBeats,bpb=R.song.barBeats||R.song.ts[0];
   const clicks=[],nodes=[];
-  for(let k=0;k<COUNT_IN+Math.ceil(TB);k++){const t=T0+k*beat;clicks.push(t);nodes.push(click(t,k%bpb===0));}
-  run={bpm,beat,tol,T0,S,TB,clicks,nodes,frames:[],amps:[],hist:[],lastBeat:-1,lastHl:-2,outLat:(ctx.outputLatency||0)+(ctx.baseLatency||0),done:false,R};
+  for(let k=0;k<COUNT_IN+(useAcc?0:Math.ceil(TB));k++){const t=T0+k*beat;clicks.push(t);nodes.push(click(t,k%bpb===0));}
+  run={bpm,beat,tol,T0,S,TB,clicks,nodes,frames:[],amps:[],hist:[],lastBeat:-1,lastHl:-2,outLat:(ctx.outputLatency||0)+(ctx.baseLatency||0),done:false,R,useAcc};
+  if(useAcc)run.acc=OLM_ACC.play(ctx,ctx.destination,{notes:R.events,total:TB,bpb,beat,S,id:R.song.id});
   resetPaint();
   r0Gauge(tol);
   $('resCard').hidden=true;$('liveBox').hidden=false;
-  $('goBtn').hidden=true;$('demoBtn').hidden=true;$('stopBtn').hidden=false;$('goBtn').disabled=false;
+  $('goBtn').hidden=true;$('demoBtn').hidden=true;$('stopBtn').hidden=false;$('accBtn').hidden=true;$('goBtn').disabled=$('accBtn').disabled=false;
   ['bpm','tol','song','preset','from','to'].forEach(id=>$(id).disabled=true);
   setLive('預備','聽 4 拍，第 5 拍開始吹');
   notifyParent(true);
   loop();
 }
 function unlockCtl(){['bpm','tol','song','preset','from','to'].forEach(id=>$(id).disabled=false);}
-function killClicks(r){if(!r||!r.nodes)return;r.nodes.forEach(x=>{try{x.o.onended=null;x.o.stop();}catch(e){}try{x.o.disconnect();x.g.disconnect();}catch(e){}});r.nodes=[];}
+function killClicks(r){if(!r||!r.nodes)return;if(r.acc){r.acc.stop();r.acc=null;}r.nodes.forEach(x=>{try{x.o.onended=null;x.o.stop();}catch(e){}try{x.o.disconnect();x.g.disconnect();}catch(e){}});r.nodes=[];}
 function stopRun(){
   window.Sfx&&Sfx.mic(false);
   if(run){run.done=true;killClicks(run);run=null;}
   cancelAnimationFrame(raf);
-  $('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;$('demoBtn').hidden=false;unlockCtl();
+  $('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;$('accBtn').hidden=false;$('demoBtn').hidden=false;unlockCtl();
   resetPaint();
 }
 function noteAt(r,pos){return r.R.notes.find(n=>pos>=n.beat-1e-9&&pos<n.beat+n.dur-1e-9);}
@@ -634,7 +642,8 @@ function loop(){
     if(p&&p.clarity>=0.85){
       detected=true;
       const m=69+12*Math.log2(p.freq/440);
-      r.hist.push(m);if(r.hist.length>3)r.hist.shift();
+      if(r.useAcc&&m<OLM_ACC.MIN_MIDI)r.hist=[];   /* 比陶笛最低音還低＝喇叭的伴奏，不算吹奏 */
+      else{r.hist.push(m);if(r.hist.length>3)r.hist.shift();}
       if(r.hist.length>=3){r.frames.push({t:ft,m:median(r.hist)});voiced=true;}
     }
   }
@@ -653,7 +662,7 @@ function finish(){
   r.done=true;killClicks(r);cancelAnimationFrame(raf);run=null;
   const res=judge(r.frames,r.amps,r.S,r.beat,r.outLat,r.tol,r.R.events);
   showResult(res);
-  $('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;$('demoBtn').hidden=false;unlockCtl();
+  $('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;$('accBtn').hidden=false;$('demoBtn').hidden=false;unlockCtl();
   notifyParent(false);
 }
 
@@ -680,7 +689,7 @@ function synthNote(t,dur,midi){
 function killDemoNodes(d){if(!d)return;d.nodes.forEach(x=>{try{x.stop&&x.stop();}catch(e){}try{x.disconnect();}catch(e){}});d.nodes=[];}
 function demoUi(on){
   const b=$('demoBtn');b.classList.toggle('on',on);b.textContent=on?'⏹ 停止示範':'🔊 聽示範';
-  $('goBtn').disabled=on;
+  $('goBtn').disabled=$('accBtn').disabled=on;
   ['bpm','tol','song','preset','from','to'].forEach(id=>$(id).disabled=on);
   ['gauge','gText'].forEach(id=>$(id).hidden=on);$('volBar').parentNode.hidden=on;
   $('liveBox').hidden=!on;
@@ -805,6 +814,7 @@ function leave(){
 }
 $('back').addEventListener('click',leave);
 $('goBtn').addEventListener('click',startRun);
+$('accBtn').addEventListener('click',()=>startRun(true));
 $('stopBtn').addEventListener('click',()=>{stopRun();notifyParent(true);});
 $('demoBtn').addEventListener('click',()=>{if(demo)stopDemo();else startDemo();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){stopRun();}if(document.hidden&&demo){stopDemo();}});

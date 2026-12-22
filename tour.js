@@ -9,13 +9,14 @@
    預覽：game-test.html?tour=1 一定會播，不寫入永久紀錄。 */
 (function(g){
 'use strict';
+if(g.OLMTour)return;
 var KEY='olm_elf_v1',SS='olm_tour',PV='olm_tour_pv',d=document;
 var TXT={
   hi:'嗨！我是陶笛精靈。\n這是星空地圖，\n12 座島等你點亮！',
   nav:'先去練習一下吧！\n點「練習」出發。',
   task:'這是本週的任務，\n挑一個按下去吧！',
   wait:'任務還在路上喔，\n等老師排好任務，\n我再帶你去練習！',
-  go:'陶笛拿好了嗎？\n按「開始吹奏」，\n聽 4 拍再照譜吹。',
+  go:'陶笛拿好了嗎？\n按「開始吹奏」，\n倒數完就照譜吹。',
   jar:'練習拿到的星星糖，\n通通收進星星罐，\n滿 {N} 顆就{ACT}一座島！',
   end:'太棒啦，你學會了！\n想重看就回地圖，\n隨時點我都可以。',
   shop:'這裡能幫我換新衣！\n開島拿到的金幣，\n可以買喜歡的道具。',
@@ -95,6 +96,7 @@ function quit(){ss(SS,null);mark('skip');close();}
 
 /* ===== 遊戲頁 ===== */
 var running=false;
+function book2(){return typeof B2!=='undefined'&&!!B2;}   /* 正式站還沒有第二冊，沒有 B2 這個變數 */
 function isClass(){return Q.get('class')==='1';}
 function played(){   /* 已經玩過的學生：不自動出現 */
   var s=OLMSave.read('olm_test_v1'),P=OLM_WK.reload(),k;
@@ -116,13 +118,13 @@ function stepTask(){
 function stepJar(v){
   running=true;ss(SS,null);mark('done');hushElf();
   var el=v==='practice'?$('wk-jar-t').closest('.meter'):$('jar-h').closest('section');
-  step({t:TXT.jar.replace('{N}',NEED).replace('{ACT}',B2?'修好':'開啟'),i:4,el:el,scroll:1,next:function(){
+  step({t:TXT.jar.replace('{N}',NEED).replace('{ACT}',book2()?'修好':'開啟'),i:4,el:el,scroll:1,next:function(){
     step({t:TXT.end,n:TXT.ok,next:function(){running=false;close();}});}});
 }
 function end(){running=false;quit();}
 function tip(v){
   var r=rec();if(!r.tour&&!preview())return;
-  if(B2||(r.tips&&r.tips[v]))return;
+  if(book2()||(r.tips&&r.tips[v]))return;
   if(preview()){if(ss('olm_tour_'+v))return;ss('olm_tour_'+v,'1');}
   else OLMSave.patch(KEY,function(o){o.tips=o.tips||{};o.tips[v]=1;});
   step({t:TXT[v],n:TXT.ok,next:function(){close();}});
@@ -138,7 +140,7 @@ function onShow(v){
   var t=rec().tour;
   if(v==='shop'||v==='ship'){tip(v);return;}
   if(v==='practice'&&t==='wait'&&!preview()){if(d.querySelector('#wk-tasks .wk-item'))stepTask();return;}
-  if(v==='map'&&(preview()?!ss('olm_tour_seen'):(!t&&!B2&&!played()))){if(preview())ss('olm_tour_seen','1');stepHi();}
+  if(v==='map'&&(preview()?!ss('olm_tour_seen'):(!t&&!book2()&&!played()))){if(preview())ss('olm_tour_seen','1');stepHi();}
 }
 function replay(){hushElf();if($('v-map').hidden)go('map');stepHi();}
 /* 精靈泡泡裡的「重看新手導覽」：精靈每次說話都會重寫泡泡文字，所以說完再補上 */

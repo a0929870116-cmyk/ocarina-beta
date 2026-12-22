@@ -20,7 +20,7 @@
   }
 
   const st=document.createElement('style');
-  st.textContent='.gw{position:absolute;inset:0;pointer-events:none}.gw img{position:absolute;display:block;transition:opacity .8s}'
+  st.textContent='.gw{position:absolute;inset:0;pointer-events:none}.gw img{position:absolute;display:block;transition:opacity 1s}.gw i{position:absolute;opacity:0;background:radial-gradient(closest-side,rgba(255,232,150,.75),rgba(255,214,107,.3) 55%,transparent);animation:gwg 1.2s ease-out}@keyframes gwg{40%{opacity:1}}'
    +'.sheet-row img.gw-pic{width:112px;max-height:none;border-radius:10px;background:#1c2656;border:2px solid var(--gold)}'
    +'.gw-q{font:inherit;font-size:14px;min-height:44px;margin-left:auto;padding:0 4px;border:0;background:none;color:var(--green);text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
    +'#v-map .legend.gw-l{align-items:center}'
@@ -34,23 +34,51 @@
   const atlas=document.querySelector('#v-map .atlas'),cellsEl=document.getElementById('cells');
   if(!atlas||!cellsEl)return;
   const layer=document.createElement('div');layer.className='gw';layer.setAttribute('aria-hidden','true');atlas.insertBefore(layer,cellsEl);
-  const pics={};
-  function draw(){
-    ISLES.forEach((I,i)=>{
-      const n=I.n,s=stage(n);let im=pics[n];
-      if(!s){if(im){im.remove();delete pics[n];}return;}
-      if(im&&im.dataset.s===String(s))return;
-      if(!im){im=pics[n]=document.createElement('img');im.alt='';const r=Y[Math.floor(i/3)];
-        im.style.cssText='left:'+X[i%3]/MW*100+'%;top:'+r[0]/MH*100+'%;width:'+470/MW*100+'%;height:'+r[1]/MH*100+'%;opacity:0';
-        im.onload=()=>{im.style.opacity=1;};im.onerror=()=>{im.style.opacity=0;};   /* 圖載不到就看原本的地圖 */
-        layer.appendChild(im);}
-      im.dataset.s=s;im.src=src(n,s);
+  /* 先畫「上次看到的樣子」，等地圖真的在畫面上、沒有彈窗擋住，再一階一階長到現在的階段。
+     看過的階段記在 olm_elf_v1.grow（只管要不要播動畫）；預覽只記在這一頁。 */
+  const pics={},CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let seen=null,busy=false,timer=0;
+  function loadSeen(){if(seen)return;seen={};if(B2Q<0)try{Object.assign(seen,(OLMSave.read('olm_elf_v1')||{}).grow||{});}catch(e){}}
+  function saveSeen(){if(B2Q<0)try{OLMSave.patch('olm_elf_v1',o=>{o.grow=Object.assign({},seen);});}catch(e){}}
+  function put(i,n,s,fade){   /* 疊上第 s 階的圖；fade＝慢慢浮現，浮現完才拿掉前一階 */
+    return new Promise(ok=>{
+      const old=pics[n],im=document.createElement('img'),r=Y[Math.floor(i/3)];im.alt='';
+      im.style.cssText='left:'+X[i%3]/MW*100+'%;top:'+r[0]/MH*100+'%;width:'+470/MW*100+'%;height:'+r[1]/MH*100+'%;opacity:0';
+      const done=()=>{if(old)old.remove();ok();};
+      im.onload=()=>{if(!fade||CALM){im.style.transition='none';im.style.opacity=1;done();return;}
+        im.getBoundingClientRect();im.style.opacity=1;const gl=document.createElement('i');gl.style.cssText=im.style.cssText;gl.style.opacity='';layer.appendChild(gl);setTimeout(()=>gl.remove(),1250);setTimeout(done,1000);};
+      im.onerror=()=>{im.remove();if(pics[n]===im)pics[n]=old;ok();};   /* 圖載不到就看原本的地圖 */
+      pics[n]=im;layer.appendChild(im);im.dataset.s=s;im.src=src(n,s);
     });
   }
+  function draw(){
+    loadSeen();if(busy)return;
+    ISLES.forEach((I,i)=>{const n=I.n,s=Math.min(stage(n),seen[n]||0),im=pics[n];
+      if(!s){if(im){im.remove();delete pics[n];}}
+      else if(!im||im.dataset.s!==String(s))put(i,n,s,false);});
+    clearTimeout(timer);if(ISLES.some(I=>stage(I.n)>(seen[I.n]||0)))timer=setTimeout(waitGrow,500);
+  }
+  function free(){   /* 地圖看得到、沒有彈窗 */
+    const h=document.getElementById('gw-help'),r=atlas.getBoundingClientRect();
+    return !document.getElementById('v-map').hidden&&document.getElementById('layer').hidden&&!(h&&!h.hidden)&&!document.hidden&&r.top<innerHeight*.6&&r.bottom>innerHeight*.3;
+  }
+  function waitGrow(){clearTimeout(timer);if(busy)return;if(!free()){timer=setTimeout(waitGrow,400);return;}grow();}
+  async function grow(){
+    busy=true;
+    for(let s=1;s<=3;s++){
+      const L=ISLES.map((I,i)=>[I.n,i]).filter(([n])=>stage(n)>=s&&(seen[n]||0)<s);
+      if(!L.length)continue;
+      await Promise.all(L.map(([n,i])=>put(i,n,s,true)));L.forEach(([n])=>{seen[n]=s;});
+      if(!CALM)await new Promise(r=>setTimeout(r,500));
+    }
+    busy=false;saveSeen();
+  }
+  function replay(){if(busy)return;seen={};draw();}   /* 看完使用解說，從剛修好的樣子重新長一次 */
 
   /* 使用解說 */
   let help=null,back=null;
-  function closeHelp(){help.hidden=true;if(back)try{back.focus({preventScroll:true});}catch(e){}}
+  function closeHelp(){help.hidden=true;if(back)try{back.focus({preventScroll:true});}catch(e){}
+    try{atlas.scrollIntoView({block:'start',behavior:CALM?'auto':'smooth'});}catch(e){}replay();}
   function openHelp(){
     if(!help){
       help=document.createElement('div');help.id='gw-help';
@@ -88,7 +116,7 @@
   const _sheet=window.sheet;   /* 其他彈窗沿用原本的小圖樣式 */
   if(typeof _sheet==='function')window.sheet=function(){document.getElementById('sh-img').classList.remove('gw-pic');return _sheet.apply(this,arguments);};
   const _show=window.show;     /* 挑戰完島之歌回到地圖時，重算一次 */
-  window.show=function(v){const r=_show.apply(this,arguments);if(v==='map'){draw();setTimeout(firstTime,900);}return r;};
+  window.show=function(v){const r=_show.apply(this,arguments);if(v==='map'){setTimeout(firstTime,900);draw();}return r;};
 
-  draw();setTimeout(firstTime,1200);
+  setTimeout(firstTime,400);setTimeout(draw,450);
 })();

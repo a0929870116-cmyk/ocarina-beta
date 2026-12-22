@@ -92,6 +92,17 @@
    +'.b2-dex .steps{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center}'
    +'.b2-dex .steps li{position:relative;font-size:13px;line-height:1.4;white-space:nowrap}.b2-dex .steps svg.arw{position:absolute;top:10px;right:-26%;width:32%;height:20px;margin:0;stroke:none}.b2-dex .steps li small{display:block;font-size:11px;color:var(--soft)}'
    +'.b2-dex .steps svg{display:block;margin:0 auto 6px;width:40px;height:40px;fill:none;stroke:var(--dink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.b2-dex .steps circle.r{stroke:var(--dgold)}'
+   +'.b2-dex .song{margin:26px 0 0;padding:16px 10px 14px;border-top:1px dashed var(--dgold);border-bottom:1px dashed var(--dgold);text-align:center}'
+   +'.b2-dex .song h4{margin:0;font-size:18px;font-weight:600;letter-spacing:.2em}.b2-dex .song .meta{margin:2px 0 10px;font-size:12px;color:var(--soft)}'
+   +'.b2-dex .jp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px;border-left:1px solid var(--dink);font-family:"Noto Serif TC",serif;font-size:18px;line-height:1}'
+   +'.b2-dex .jp .bar{display:flex;align-items:flex-end;justify-content:space-around;gap:1px;padding:0 4px;border-right:1px solid var(--dink)}.b2-dex .jp .bar:last-child{border-right:3px double var(--dink)}'
+   +'.b2-dex .jp b{position:relative;display:inline-block;min-width:.75em;padding:6px 1px 7px;font-weight:400;text-align:center;border-radius:4px;transition:background .12s,color .12s}'
+   +'.b2-dex .jp b.u{border-bottom:1.5px solid var(--dink);padding-bottom:5px}.b2-dex .jp b.ds{color:var(--soft)}'
+   +'.b2-dex .jp i{position:absolute;left:0;right:0;font-style:normal;font-size:14px;line-height:1;text-align:center}.b2-dex .jp i.hi{top:-6px}.b2-dex .jp i.lo{bottom:-3px}'
+   +'.b2-dex .jp b.on{background:var(--dgold);color:#fff}'
+   +'.b2-dex .sg-btn{display:inline-flex;align-items:center;gap:6px;margin-top:16px;height:44px;padding:0 22px;border:1px solid var(--dink);outline:1px solid var(--dgold);outline-offset:3px;background:var(--paper);color:var(--dink);font:inherit;font-size:16px;letter-spacing:.1em;cursor:pointer}'
+   +'.b2-dex .sg-btn svg{width:16px;height:16px;color:var(--red)}.b2-dex .sg-btn.on{background:var(--dink);color:var(--paper)}.b2-dex .sg-btn.on svg{color:var(--paper)}'
+   +'.b2-dex .song .tip{margin:12px 0 0;font-size:13px;color:var(--soft)}'
    +'.b2-dnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}'
    +'.b2-dnav button{height:52px;background:#F4ECD8;border:1px solid #3B2F24;color:#3B2F24;font:inherit;font-family:"Noto Serif TC",serif;font-size:16px;white-space:nowrap;cursor:pointer}.b2-dnav button:disabled{opacity:.4}'
    +'.b2-nav{display:flex;gap:8px;margin-top:12px}.b2-nav .btn{flex:1}';
@@ -245,6 +256,54 @@
   function songPage(n){PG=n;go('songs');}
   const STI=['<circle cx="18" cy="18" r="7"/><path d="M23 23l6 6"/>','<path d="M14 28l12-16M24 12l4 3M12 26l4 3"/><path d="M27 25l2 2M29 22l1 1"/>','<path d="M20 9l6 8-6 14-6-14z M14 17h12"/>','<path d="M17 27V13l9-2v13"/><circle cx="15" cy="27" r="2.5"/><circle cx="24" cy="24" r="2.5"/>','<circle cx="20" cy="20" r="5"/><path d="M20 9v4M20 27v4M9 20h4M27 20h4M12 12l3 3M25 25l3 3M28 12l-3 3M15 25l-3 3"/>'];
   const STN=['找壞處','清乾淨','裝水晶','試唱','亮燈'];
+  /* ===== 島之歌（12/22）：每島一段原創短旋律，簡譜格式同 songs.js（1＝C5；' 高八度、, 低八度；:拍數）。歌頁按「聽這首歌」播陶笛音色，音符依序亮起 ===== */
+  const SONG={
+    1:{m:'3/4',b:['5:1 3:1 5:1','6:2 5:1','3:1 2:1 1:1','2:3','5:1 3:1 5:1','6:2 1\':1','5:1 3:1 2:1','1:3'],bpm:84},
+    2:{m:'4/4',b:['3:2 5:2','6:1 5:1 3:2','2:1 3:1 5:1 6:1','5:4','6:2 1\':2','6:1 5:1 3:2','2:1 3:1 2:1 1:1','1:4'],bpm:76},
+    3:{m:'4/4',b:['1:0.5 2:0.5 3:0.5 5:0.5 6:1 5:1','3:0.5 5:0.5 6:0.5 1\':0.5 6:2','5:1 3:1 2:1 3:1','5:4','1\':0.5 6:0.5 5:0.5 3:0.5 2:1 3:1','5:0.5 6:0.5 5:0.5 3:0.5 2:2','1:1 2:1 3:1 2:1','1:4'],bpm:96},
+    4:{m:'3/4',b:['1:1 3:1 5:1','1\':2 5:1','6:1 5:1 4:1','3:3','2:1 4:1 6:1','5:2 4:1','3:1 2:1 7,:1','1:3'],bpm:100},
+    5:{m:'4/4',b:['1:1 3:1 2:1 4:1','3:1 5:1 4:2','5:1 6:1 5:1 3:1','2:4','1:1 3:1 2:1 4:1','3:1 5:1 6:2','5:1 3:1 2:1 7,:1','1:4'],bpm:92},
+    6:{m:'4/4',b:['5:0.5 5:0.5 3:1 5:0.5 5:0.5 3:1','6:1 5:1 3:2','2:0.5 2:0.5 3:1 2:0.5 2:0.5 1:1','2:4','5:0.5 5:0.5 3:1 5:0.5 5:0.5 1\':1','6:1 5:1 3:2','2:1 3:1 2:1 7,:1','1:4'],bpm:100},
+    7:{m:'4/4',b:['1:2 5:2','1\':2 7:1 6:1','5:2 3:2','5:4','6:2 5:1 3:1','2:2 5:2','3:1 2:1 7,:2','1:4'],bpm:80},
+    8:{m:'4/4',b:['3:1 5:1 6:1 5:1','3:0.5 2:0.5 1:1 2:2','3:1 5:1 6:1 1\':1','6:4','5:1 6:1 5:1 3:1','2:0.5 3:0.5 5:1 3:2','2:1 1:1 6,:1 2:1','1:4'],bpm:92},
+    9:{m:'4/4',b:['5:0.5 1\':0.5 5:0.5 3:0.5 5:1 1\':1','6:0.5 5:0.5 4:0.5 3:0.5 2:2','4:0.5 6:0.5 4:0.5 2:0.5 4:1 6:1','5:4','5:0.5 1\':0.5 5:0.5 3:0.5 5:1 1\':1','2\':1 1\':1 7:1 6:1','5:1 4:1 3:1 2:1','1:4'],bpm:96},
+    10:{m:'4/4',b:['6,:2 1:2','3:3 2:1','1:1 7,:1 6,:2','3:4','6:2 5:2','3:3 2:1','1:1 2:1 7,:2','6,:4'],bpm:72},
+    11:{m:'4/4',b:['1:1 2:1 3:1 4:1','5:2 3:2','2:1 3:1 4:1 5:1','6:2 4:2','3:1 4:1 5:1 6:1','7:2 1\':2','6:1 5:1 4:1 2:1','1:4'],bpm:88},
+    12:{m:'4/4',b:['5:1 3:1 1:1 3:1','4:2 6:2','5:1 3:1 2:1 3:1','1:4','6:1 5:1 4:1 6:1','5:2 3:2','4:1 2:1 7,:1 2:1','1:4'],bpm:80}
+  };
+  const PCS=[0,2,4,5,7,9,11];
+  function tok(t){const [p,d]=t.split(':');let i=0,deg=+p[i++],oct=0;for(;i<p.length;i++)oct+=p[i]==="'"?1:-1;return {deg,oct,dur:+d,midi:72+12*oct+PCS[deg-1]};}
+  /* 簡譜：數字上下點表示八度、底線表示半拍、「－」表示多一拍 */
+  function jianpu(n){
+    let k=0;
+    return '<div class="jp" role="img" aria-label="第 '+n+' 島之歌簡譜">'+SONG[n].b.map(bar=>'<span class="bar">'+bar.split(' ').map(t=>{const q=tok(t);
+      const dots=q.oct>0?'<i class="hi">'+'·'.repeat(q.oct)+'</i>':q.oct<0?'<i class="lo">'+'·'.repeat(-q.oct)+'</i>':'';
+      let h='<b class="nt'+(q.dur<1?' u':'')+'" data-k="'+(k++)+'">'+q.deg+dots+'</b>';
+      for(let x=1;x<q.dur;x++)h+='<b class="ds">－</b>';return h;}).join('')+'</span>').join('')+'</div>';
+  }
+  let PLAY=null;
+  function stopSong(){if(!PLAY)return;PLAY.t.forEach(clearTimeout);try{PLAY.ctx.close();}catch(e){}const b=document.getElementById('sg-btn');if(b){b.classList.remove('on');b.innerHTML=SGBTN;}document.querySelectorAll('.jp .nt.on').forEach(e=>e.classList.remove('on'));PLAY=null;}
+  function playSong(n){
+    if(PLAY){stopSong();return;}
+    let ctx;try{ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+    const S=SONG[n], beat=60/S.bpm, t0=ctx.currentTime+.15, T=[];let t=t0,k=0;
+    const out=ctx.createGain();out.gain.value=.5;out.connect(ctx.destination);
+    S.b.join(' ').split(' ').forEach(x=>{const q=tok(x),f=440*Math.pow(2,(q.midi-69)/12),d=q.dur*beat,end=t+d*.94,kk=k++;
+      const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.32,t+.04);g.gain.setValueAtTime(.32,Math.max(t+.05,end-.07));g.gain.linearRampToValueAtTime(.0001,end);g.connect(out);
+      const o1=ctx.createOscillator(),o2=ctx.createOscillator(),g2=ctx.createGain();o1.type='sine';o1.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.12;
+      /* 一點點顫音，像吹出來的氣息 */
+      const lf=ctx.createOscillator(),lg=ctx.createGain();lf.frequency.value=5;lg.gain.value=f*.004;lf.connect(lg);lg.connect(o1.frequency);
+      o1.connect(g);o2.connect(g2);g2.connect(g);[o1,o2,lf].forEach(o=>{o.start(t);o.stop(end+.02);});
+      const ms=(t-ctx.currentTime)*1000;
+      T.push(setTimeout(()=>{document.querySelectorAll('.jp .nt.on').forEach(e=>e.classList.remove('on'));const e=document.querySelector('.jp .nt[data-k="'+kk+'"]');if(e)e.classList.add('on');},ms));
+      t+=q.dur*beat;});
+    T.push(setTimeout(stopSong,(t-ctx.currentTime)*1000+300));
+    PLAY={ctx,t:T};const b=document.getElementById('sg-btn');if(b){b.classList.add('on');b.innerHTML=SGSTOP;}
+  }
+  const SGBTN='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>聽這首歌';
+  const SGSTOP='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1.5" fill="currentColor"/></svg>停止';
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSong();});
+
   function renderDex(n){
     const D=DATA[n], P=PARTS[n], src='assets/book2/d'+n+'_ok.webp', L='abcd';
     $('songs-cnt').textContent='第 '+n+' 頁';
@@ -262,11 +321,14 @@
       +'<div class="anat"><img src="'+src+'" alt="修好的'+esc(D.dev)+'" onerror="this.style.visibility=\'hidden\'"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+labs+'</div>'
       +'<p class="cap"><b>圖 1</b>　'+esc(D.dev)+'（修好後）</p>'
       +'<div class="det">'+det+'</div>'
+      +'<section class="song" aria-label="島之歌"><h4>'+esc(nm(n))+'之歌</h4><p class="meta">'+SONG[n].m+' 拍・1＝C</p>'+jianpu(n)
+      +'<button type="button" class="sg-btn" id="sg-btn">'+SGBTN+'</button><p class="tip">先聽一次，再拿起陶笛跟著吹。</p></section>'
       +'<div class="note"><div><h4>委託紀錄</h4><div class="rec"><img class="tone" src="assets/book2/d'+n+'.webp" alt="壞掉的'+esc(D.dev)+'" onerror="this.remove()"><div><p><em>修理前</em>'+esc(D.wish)+'</p><p><em>修理後</em>'+esc(D.done)+'</p></div></div>'
       +'<div class="b2-seal">'+seal(n)+'</div></div></div>'
       +'<ol class="steps" aria-label="修理步驟">'+steps+'</ol></div></article>'
       +'<div class="b2-dnav"><button type="button" id="dx-p"'+(n>1?'':' disabled')+'>‹ 上一頁</button><button type="button" id="dx-t">目錄</button><button type="button" id="dx-n"'+(n<FIX?'':' disabled')+'>下一頁 ›</button></div>';
-    $('dx-p').onclick=()=>{if(n>1)songPage(n-1);};$('dx-n').onclick=()=>{if(n<FIX)songPage(n+1);};$('dx-t').onclick=()=>{PG=0;renderSongs();};
+    stopSong();$('sg-btn').onclick=()=>playSong(n);
+    $('dx-p').onclick=()=>{if(n>1)songPage(n-1);};$('dx-n').onclick=()=>{if(n<FIX)songPage(n+1);};$('dx-t').onclick=()=>{stopSong();PG=0;renderSongs();};
     window.scrollTo(0,0);
   }
 
@@ -301,7 +363,7 @@
 
   /* 包住 show：切到修理頁、歌之書時才畫內容 */
   const _show=show;
-  window.show=show=function(v){_show(v);try{if(B2&&v==='fix')renderFix();if(B2&&v==='songs')renderSongs();}catch(e){}};
+  window.show=show=function(v){if(v!=='songs')stopSong();_show(v);try{if(B2&&v==='fix')renderFix();if(B2&&v==='songs')renderSongs();}catch(e){}};
 
   if(!B2){   /* 第一冊：修理頁、歌之書不開放 */
     const h=location.hash.slice(1);if(h==='fix'||h==='songs')go('map');

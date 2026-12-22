@@ -238,11 +238,12 @@ form{display:flex;flex-direction:column;gap:10px}
 [hidden]{display:none!important}
 .pv,.pvtodo{display:none!important}
 #gamefr{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:20;background:var(--vellum)}
-/* 開場影片：第一次進遊戲自動播（可跳過），遊戲內「開場影片」可重看 */
+/* 開場影片：每支手機第一次打開自動播（可跳過），之後按「故事序章」重看 */
 #introv{position:fixed;inset:0;z-index:40;background:#000;display:flex;align-items:center;justify-content:center}
 #introv video{width:100%;height:100%;object-fit:contain;background:#000}
 #introv .iv-skip{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;min-height:44px;padding:0 18px;border:2px solid rgba(255,255,255,.75);border-radius:22px;background:rgba(0,0,0,.45);color:#fff;font-size:16px;font-weight:700;letter-spacing:.1em;cursor:pointer}
 #introv .iv-play{position:absolute;inset:0;margin:auto;width:150px;height:150px;border-radius:50%;border:3px solid #f2cf7a;background:rgba(10,12,40,.65);color:#ffe08a;font-size:18px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+#introv .iv-tip{position:absolute;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));margin:0;text-align:center;font-size:15px;line-height:1.5;color:#fff;text-shadow:0 1px 4px #000,0 0 10px #000;pointer-events:none}
 #introv .iv-play b{font-size:46px;line-height:1}
 /* 電腦版序章：書頁加寬、圖片高度可縮、文字不被壓縮（手機寬度不受影響） */
 @media (min-width:700px){
@@ -311,7 +312,7 @@ form{display:flex;flex-direction:column;gap:10px}
 </details>
 
 <iframe id="gamefr" title="陶笛失落地圖" allow="microphone; autoplay" hidden></iframe>
-<div id="introv" hidden role="dialog" aria-label="開場影片"><video playsinline webkit-playsinline preload="none" poster="assets/intro/opening_poster.jpg"></video><button type="button" class="iv-play" hidden><b>▶</b>點一下觀看</button><button type="button" class="iv-skip">跳過 ›</button></div>
+<div id="introv" hidden role="dialog" aria-label="開場影片"><video playsinline webkit-playsinline preload="none" poster="assets/intro/opening_poster.jpg"></video><button type="button" class="iv-play" hidden><b>▶</b>點一下觀看</button><button type="button" class="iv-skip">跳過 ›</button><p class="iv-tip" hidden>想再看一次，按首頁的「故事序章」</p></div>
 
 <div class="app" id="app">
   <div class="stage" role="img" aria-label="十二座漂浮星空島嶼，以星星足跡相連"></div>
@@ -595,13 +596,16 @@ function enterGame(){
   setGameVisible(true);
 }
 /* ===== 開場影片（assets/intro/opening.mp4，約 112 秒，含旁白與字幕）=====
-   12/15 起「故事序章」按鈕（首頁與遊戲地圖頁）改為播這支影片，原本的繪本序章不再使用；不自動播放。 */
-function playIntro(){
+   12/15 起「故事序章」按鈕（首頁與遊戲地圖頁）改為播這支影片，原本的繪本序章不再使用。
+   12/23 起每支手機第一次打開網站會自動播一次；看完或跳過就記在 olm_intro_seen（裝置設定、不上雲）。網址加 ?intro=1 可強制再播（測試用）。 */
+function introSeen(){try{return OLMSave.flag('olm_intro_seen')}catch(e){return true}}
+function playIntro(first){
   const ov=$('#introv'),v=ov.querySelector('video'),pl=ov.querySelector('.iv-play');
   introHold=true;bgm();ov.hidden=false;
+  const tip=ov.querySelector('.iv-tip');tip.hidden=true;
   if(!v.getAttribute('src')){v.src='assets/intro/opening.mp4';}
   v.currentTime=0;
-  const go=()=>{pl.hidden=true;const p=v.play();if(p&&p.catch)p.catch(()=>{pl.hidden=false});};
+  const go=()=>{pl.hidden=true;if(first){first=false;tip.hidden=false;setTimeout(()=>{tip.hidden=true},6000);}const p=v.play();if(p&&p.catch)p.catch(()=>{pl.hidden=false});};
   pl.onclick=go;ov.querySelector('.iv-skip').onclick=()=>endIntro();v.onended=()=>endIntro();
   go();   /* 手機若擋自動播放（有聲音），會顯示「點一下觀看」 */
 }
@@ -609,6 +613,7 @@ function endIntro(){
   const ov=$('#introv'),v=ov.querySelector('video');
   try{v.pause()}catch(e){}
   ov.hidden=true;introHold=false;
+  try{OLMSave.setFlag('olm_intro_seen',true)}catch(e){}
   bgm();
 }
 function storyEnd(finished){
@@ -628,6 +633,7 @@ addEventListener('message',e=>{
 });
 function fromHash(){const h=(location.hash||'').slice(1);show(h==='home'?'login':(h!=='story'&&T[h]?h:'splash'))}   /* 重新整理時不能直接跳到「登入成功」畫面（會繞過登入），改回登入頁；已登入的會看到「繼續冒險」 */
 addEventListener('hashchange',fromHash);fromHash();
+if(curV==='splash'&&(!introSeen()||/[?&]intro=1(&|$)/.test(location.search)))playIntro(true);   /* 這支手機第一次打開：先播開場影片，再到首頁 */
 </script>
 
 </body></html>

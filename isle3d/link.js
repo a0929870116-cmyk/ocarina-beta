@@ -34,6 +34,7 @@
     + '#start .how{margin:0 0 16px;font-size:17px;line-height:1.8}'
     + '#start .duo .btn{flex:1;min-width:0;padding:0 10px}'
     + '.home3{pointer-events:auto;height:44px;min-width:0;padding:0 12px;font-size:16px;gap:6px}.home3 svg{width:20px;height:20px}'
+    + '#place{white-space:nowrap}@media(max-width:360px){#place small{display:none}}'
     + '@media(max-height:560px){#start .plate{padding:12px 24px 14px;width:min(560px,100%)}#start .sub,#start .rule,#start .head{display:none}#start h1{margin:0;font-size:24px}#start .map{aspect-ratio:auto;height:112px;margin:8px 0 6px}#start .how{margin:0 0 8px;line-height:1.5}#start .how br{display:none}#start .lv{margin:0 0 10px}#start .btn{height:48px}}';
   document.head.appendChild(css);
   function btn(cls) {
@@ -45,7 +46,7 @@
   h[0].textContent = '第 ' + isle + ' 島'; h[1].textContent = '登島逛逛';
   st.querySelector('h1').textContent = NAMES[isle - 1];
   var im = st.querySelector('.map'); im.src = 'cover' + isle + '.jpg'; im.alt = '走在 3D 的' + NAMES[isle - 1] + '上';
-  var how = document.createElement('p'); how.className = 'how'; how.innerHTML = '走一走，找到發光的星星。<br>右上角可以回地圖。'; im.after(how);
+  var how = document.createElement('p'); how.className = 'how'; how.innerHTML = '按「關卡」，直接到想玩的地方。<br>右上角可以回地圖。'; im.after(how);
   var duo = document.createElement('div'); duo.className = 'duo'; go.before(duo); duo.append(btn(''), go);
   $('#hud').append(btn('home3'));
   $('#fail .plate').append(btn('main'));

@@ -26,13 +26,25 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*k;c=aces(c*.74);float l
 
     /* ----- 聲音：接近陶笛的圓潤音色，加上殘響 ----- */
     let ac, bus, music; const FREQ = { 1: 523.25, 2: 587.33, 3: 659.25, 4: 698.46, 5: 783.99, 6: 880, 7: 987.77, 8: 1046.5, a: 1174.66, b: 1318.51 };
-    function wake() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+    // iPhone 側邊開靜音時也要有聲音：改成「播放」類別；舊 iPhone 循環播一段無聲音檔
+    let quiet, before = null; addEventListener('pagehide', () => { if (quiet) quiet.pause(); (before || []).forEach(([a, t]) => { try { a.type = t; } catch (e) { } }); before = null; });
+    function loud() {
+      const first = !before; before = before || []; let ok = false; for (const w of new Set([window, window.parent])) try { const a = w.navigator.audioSession; if (a) { if (first) before.push([a, a.type]); a.type = 'playback'; ok = true; } } catch (e) { }
+      if (ok || !/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) || !navigator.maxTouchPoints) return;
+      if (!quiet) { // 舊 iPhone 沒有這個設定：循環播一段無聲音檔，效果相同
+        const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), t = (o, x) => [...x].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); t(0, 'RIFF'); b.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); t(36, 'data'); b.setUint32(40, n, true); for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+        quiet = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' }))); quiet.loop = true; quiet.setAttribute('playsinline', '');
+      }
+      if (quiet.paused) { const p = quiet.play(); if (p) p.catch(() => { }); }
+    }
+    function wake() {
+      loud();
       if (!ac) {
         ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); const wet = ac.createGain(), cv = ac.createConvolver(), n = ac.sampleRate * 1.6 | 0, ir = ac.createBuffer(2, n, ac.sampleRate);
         for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * .35; d[i] = y * Math.exp(-i / ac.sampleRate * 3.6); } }
         cv.buffer = ir; wet.gain.value = .32; bus.connect(ac.destination); bus.connect(cv); cv.connect(wet); wet.connect(ac.destination); music = ac.createGain(); music.gain.value = S.mute ? 0 : 1; music.connect(bus);
       }
-      if (ac.state !== 'running') ac.resume();
+      if (ac.state !== 'running') { const p = ac.resume(); if (p) p.catch(() => { }); }
     }
     function tone(n, at = 0, len = .55, vol = .2, out = bus) {
       if (!ac) return; const t = ac.currentTime + at + .02, g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .04); g.gain.setValueAtTime(vol, t + Math.max(.05, len - .09)); g.gain.linearRampToValueAtTime(0, t + len); g.connect(out);

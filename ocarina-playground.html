@@ -305,7 +305,7 @@ function arcSettle(wrong){
     try{OLMSave.patch(OLMSave.K.TEST,function(T){
       const sw=!!(T.worn&&T.worn.hand==='sword');          /* 穿水晶劍：每天第一次 +8 */
       out.coin=sw?ARC_COIN_SWORD:ARC_COIN;out.sword=sw;
-      T.coins=(T.coins==null?86:(T.coins|0))+out.coin;});}catch(e){out.coin=ARC_COIN;}   /* 金幣入帳（商店錢包） */
+      T.coins=(T.coins|0)+out.coin;});}catch(e){out.coin=ARC_COIN;}   /* 金幣入帳（商店錢包） */
   }
   const isle=(S.isle>=1&&S.isle<=12)?S.isle:1;
   S.el=S.el||{};S.isle=isle;
@@ -845,6 +845,7 @@ async function toggleMic(){
 }
 document.getElementById('micBtn').addEventListener('click',toggleMic);
 document.getElementById('micS').addEventListener('click',toggleMic);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&Mic.on){Mic.stop();micUi();}});   /* 切到別的 App 就關掉收音；iPhone 回來時舊的收音會變成聽不到，要重新按 */
 micUi();
 
 /* ---------- 主選單 ---------- */

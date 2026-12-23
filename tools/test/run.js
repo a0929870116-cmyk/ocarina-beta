@@ -1,0 +1,15 @@
+/* 上線前自動測試：node tools/test/run.js [只跑名稱含這幾個字的]
+   預設測這個資料夾的網站；SITE=/路徑/ocarina-test 可改測正式站的檔案。雲端是模擬的，不會碰到真的學生資料。
+   需要 Node 與 playwright（NODE_PATH=$(npm root -g)）。約 1～2 分鐘；全部 ✓ 才推正式站。
+   EMU=1 SDK_DIR=<firebase 套件資料夾>：改用 Firebase 模擬器（auth 9099、firestore 8085），連 firestore.rules 一起測。
+   測不到：真手機的麥克風、喇叭、iPhone 切換 App 的行為。 */
+const os=require('os'),L=require('./lib'),want=process.argv[2]||'';
+(async()=>{
+  const save=require('./save'),prac=require('./practice');
+  const site=await L.serve(),b=await L.chromium.launch({args:prac.args}),cloud=new L.Cloud();
+  const all=Object.entries(Object.assign({},prac.tests(b,site,cloud),save.tests(b,site,cloud))).filter(x=>x[0].includes(want)),n=all.length;let bad=0;
+  await Promise.all(Array.from({length:Math.max(2,Math.min(4,os.cpus().length))},async()=>{
+    while(all.length){const [name,fn]=all.shift();
+      try{await fn();console.log('✓ '+name);}catch(e){bad++;console.log('✗ '+name+'\n   '+String(e.message).slice(0,400));}}}));
+  await b.close();site.close();console.log(bad?`有 ${bad}／${n} 項沒過，先不要上線`:`${n} 項全部通過`);process.exit(bad?1:0);
+})();

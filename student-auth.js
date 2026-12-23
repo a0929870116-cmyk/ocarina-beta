@@ -74,23 +74,34 @@ function make(sdk,auth,db){
       if(!name||name.length>16||/[<>&"'\/\\]/.test(name))return Promise.reject(E('badname'));
       if(String(pw||'').length<4)return Promise.reject(E('weak'));
       if(!ack)return Promise.reject(E('noack'));
-      var key,user=null;
+      var key,user=null,uid='';
       return keyOf(name).then(function(k){key=k;return getGen(key);}).then(function(gen){
-        return sdk.createUserWithEmailAndPassword(auth,emailOf(key,gen),pw+PAD).catch(function(e){throw mapAuthErr(e);});
+        return sdk.createUserWithEmailAndPassword(auth,emailOf(key,gen),pw+PAD).then(function(cred){user=cred.user;return cred;},function(e){
+          e=mapAuthErr(e);if(e.code!=='dup')throw e;
+          /* 名字用過了，但密碼也一樣：如果雲端還沒有他的資料，就是上次建到一半斷線，這次接著建完；已經有資料就照樣說「名稱已有人使用」（可能是同名又用同樣密碼的別人） */
+          return sdk.signInWithEmailAndPassword(auth,emailOf(key,gen),pw+PAD).catch(function(){throw e;});
+        });
       }).then(function(cred){
-        user=cred.user;
-        var d={name:name,school1:'',note:String(note||'').slice(0,40),start:todayKey(),ack:true,created:new Date().toISOString(),uid:user.uid};
-        return sdk.setDoc(stuRef(key),d).catch(function(){
-          /* 名單上已有這位（老師先建的，或老師剛重設）→ 認領 */
-          return sdk.updateDoc(stuRef(key),{uid:user.uid,ack:true});
-        }).catch(function(e){throw isDenied(e)?E('denied',null,e):E('other',null,e);});
-      }).then(function(){return readMine(key,user.uid);}).then(function(me){
+        uid=cred.user.uid;
+        if(user)return create();
+        return readMine(key,uid).then(function(me){
+          if(me){sdk.signOut(auth).catch(noop);throw E('dup');}
+          return create().catch(function(e){sdk.signOut(auth).catch(noop);throw e;});
+        });
+      }).then(function(){return readMine(key,uid);}).then(function(me){
         if(!me)throw E('denied');
         return me;
       }).catch(function(e){
         if(user){try{sdk.deleteUser(user).catch(noop);}catch(x){}}   /* 沒建完就把剛建的帳號收掉，免得下次卡在「名字已有人用」 */
         throw e&&e.code?e:E('other',null,e);
       });
+      function create(){
+        var d={name:name,school1:'',note:String(note||'').slice(0,40),start:todayKey(),ack:true,created:new Date().toISOString(),uid:uid};
+        return sdk.setDoc(stuRef(key),d).catch(function(){
+          /* 名單上已有這位（老師先建的，或老師剛重設）→ 認領 */
+          return sdk.updateDoc(stuRef(key),{uid:uid,ack:true});
+        }).catch(function(e){throw isDenied(e)?E('denied',null,e):E('other',null,e);});
+      }
     },
 
     login:function(rawName,pw){

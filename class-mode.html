@@ -691,7 +691,7 @@ function passCard(){
 }
 /* ---- 命運：風 ---- */
 function showWind(){
-  const t=OLMSave.read(TEST); const have=(t.jar==null?9:(t.jar|0)); const lose=Math.min(WIND_LOSS,have);
+  const t=OLMSave.read(TEST); const have=(t.jar|0); const lose=Math.min(WIND_LOSS,have);
   C.phase='wind'; C.wind={lose:lose,from:have,to:have-lose}; save(); paintWind(true);
 }
 function paintWind(anim){
@@ -703,7 +703,7 @@ function paintWind(anim){
 function windOk(){
   if(S.busy) return; S.busy=true;
   const w=C.wind||{lose:0};
-  if(w.lose>0) OLMSave.patch(TEST,function(t){t.jar=Math.max(0,(t.jar==null?9:(t.jar|0))-w.lose);});
+  if(w.lose>0) OLMSave.patch(TEST,function(t){t.jar=Math.max(0,(t.jar|0)-w.lose);});
   S.busy=false; idle();
 }
 /* ---- 命運：動物救援（全班配音樂合奏一次，五條藤蔓一起鬆開；音樂由老師播放） ---- */
@@ -767,7 +767,7 @@ function giveDrop(o){
   const base = o.cryIsle || ((shipIsle>=1&&shipIsle<=12)?shipIsle:4);
   const bonusN = o.cryBonus ? 1+Math.floor(Math.random()*open) : 0;
   const give = []; if(cryOk>=1) give.push(base); if(cryOk>=2) give.push(bonusN||base);
-  if(candyOk>0) OLMSave.patch(TEST,function(t){t.jar=Math.min(JAR_MAX,(t.jar==null?9:(t.jar|0))+candyOk);});
+  if(candyOk>0) OLMSave.patch(TEST,function(t){t.jar=Math.min(JAR_MAX,(t.jar|0)+candyOk);});
   if(give.length){
     OLMSave.patch(SHIP,function(s){s.el=s.el||{};give.forEach(function(n){const id=ELEM[n-1][0];s.el[id]=(s.el[id]|0)+1;});});
     const A0=OLMSave.read(ARC); if(A0.day!==dayStr()){A0.day=dayStr();A0.n=0;A0.coin=0;} A0.n=(A0.n|0)+give.length; OLMSave.write(ARC,A0);

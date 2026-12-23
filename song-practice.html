@@ -69,7 +69,7 @@ ul.errs li b{font-weight:800}
 </style>
 <script src="save-core.js?v=2"></script>
 <script src="sfx.js"></script>
-<script src="wk-core.js?v=2"></script>
+<script src="wk-core.js?v=3"></script>
 <script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#stopBtn)','tap');}</script>
 </head>
 <body>
@@ -625,6 +625,7 @@ async function startRun(){
   for(let k=useAcc?ci-cd:0;k<ci+(useAcc?0:Math.ceil(TB));k++){const t=T0+k*beat;clicks.push(t);nodes.push(click(t,k%bpb===0));}
   run={bpm,beat,tol,T0,S,TB,clicks,nodes,frames:[],amps:[],hist:[],lastBeat:-1,lastHl:-2,outLat:(ctx.outputLatency||0)+(ctx.baseLatency||0),done:false,R,useAcc,mode,listen,ci,cd};
   if(useAcc)run.acc=OLM_ACC.play(ctx,ctx.destination,{notes:R.events,total:TB,bpb,beat,S,intro:true,id:R.song.id,inst:OLM_SET.inst,vol:OLM_SET.vol,melody:listen?'real':mode==='follow'?'low':''});
+  keepAwake(true);
   resetPaint();
   r0Gauge(tol);
   $('resCard').hidden=true;$('liveBox').hidden=false;
@@ -637,7 +638,13 @@ async function startRun(){
 function segLock(b){$('segs').querySelectorAll('button').forEach(x=>{x.disabled=b;});}
 function unlockCtl(){segLock(false);['tol','song','preset','from','to'].forEach(id=>$(id).disabled=false);OLM_SET.lock(false);}
 function killClicks(r){if(!r||!r.nodes)return;if(r.acc){r.acc.stop();r.acc=null;}r.nodes.forEach(x=>{try{x.o.onended=null;x.o.stop();}catch(e){}try{x.o.disconnect();x.g.disconnect();}catch(e){}});r.nodes=[];}
-function doneUi(){$('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;unlockCtl();}
+/* 吹奏時手不碰螢幕，手機會自己關螢幕、把這次練習中斷：練習中請螢幕保持亮著（不支援的手機略過） */
+let awake=null;
+function keepAwake(on){
+  if(!on){if(awake)awake.release().catch(()=>{});awake=null;return;}
+  if(!awake&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(run)awake=w;else w.release();}).catch(()=>{});
+}
+function doneUi(){keepAwake(false);$('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;unlockCtl();}
 function stopRun(){
   window.Sfx&&Sfx.mic(false);
   if(run){run.done=true;killClicks(run);run=null;}

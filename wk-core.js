@@ -108,7 +108,7 @@ function recordPart(taskId){try{
   P.pday[taskId].n++;P.part[taskId]=was+1;
   const delta=earned(P)-P.given;
   if(delta>0){
-    const o=OLMSave.read(OLMSave.K.TEST);if(o.jar==null)o.jar=9;
+    const o=OLMSave.read(OLMSave.K.TEST);if(o.jar==null)o.jar=0;
     P.given+=delta;o.jar=Math.min(NEED_STAR*2-1,(o.jar|0)+delta);
     OLMSave.patch(OLMSave.K.TEST,function(d){d.jar=o.jar;});
   }
@@ -140,7 +140,7 @@ function recordFree(id){
   if(TRY){try{sessionStorage.setItem(TRYKEY,JSON.stringify(o));}catch(e){}}
   else{
     P.played=(P.played|0)+1;
-    if(candy)OLMSave.patch(OLMSave.K.TEST,function(d){d.jar=Math.min(NEED_STAR*2-1,(d.jar==null?9:d.jar|0)+candy);});
+    if(candy)OLMSave.patch(OLMSave.K.TEST,function(d){d.jar=Math.min(NEED_STAR*2-1,(d.jar|0)+candy);});
     save();
   }
   return {n:o.fs[id],candy,on:i.on,left:freeInfo().left};
@@ -150,7 +150,7 @@ function recordPerfect(taskId){try{
   const TASK=taskById(taskId);if(!TASK)return '';
   P.tasks[taskId]=(P.tasks[taskId]|0)+1;P.total=(P.total|0)+1;
   const delta=earned(P)-P.given;
-  const o=OLMSave.read(OLMSave.K.TEST);if(o.succ==null)o.succ=12;if(o.jar==null)o.jar=9;
+  const o=OLMSave.read(OLMSave.K.TEST);if(o.succ==null)o.succ=0;if(o.jar==null)o.jar=0;
   o.succ=(o.succ|0)+1;
   if(delta>0){P.given+=delta;o.jar=Math.min(NEED_STAR*2-1,(o.jar|0)+delta);   /* 上限放到 79：罐滿後多的星星糖留著，回遊戲頁開島時結算 */}
   const ed=elemEarned(P)-P.elem;

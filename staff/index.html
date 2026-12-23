@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>走進五線譜</title>
-<meta name="description" content="給國小一年級的五線譜啟蒙小遊戲。陶笛精靈走在畫著線的山坡上，越往上走聲音越高；從一條線、兩條線走到五條線，分辨線上和兩條線中間，最後自己放音符寫一首歌。A 3D music staff game for young children: walk up and down the lines and hear the pitch rise and fall.">
+<meta name="description" content="給國小低年級的五線譜啟蒙小遊戲。陶笛精靈在山坡上介紹五條線和四個間，教魔法口訣「線、間、線、間」，再聽聲音高低，最後自己放音符寫一首歌並看到唱名和簡譜。A 3D music staff game for young children: learn lines and spaces, hear pitch rise, and compose a short tune with solfège names.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--paper:#F4ECD8;--ink:#3B2F24;--soft:#6f614f;--red:#A63D2A;--gold:#B8925A}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#8d86cb;color:var(--ink);font:500 17px/1.6 "Noto Serif TC","Songti TC",serif;letter-spacing:.05em}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 button:disabled{opacity:.42;cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -35,8 +35,17 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 .rule{display:flex;align-items:center;gap:8px;width:170px;margin:12px auto 18px}.rule::before,.rule::after{content:"";width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex:none}.rule i{flex:1;height:1px;background:var(--gold)}
 .menu{display:grid;gap:10px}.menu .btn{width:100%;height:56px;justify-content:flex-start;padding:0 18px}.menu small{margin-left:auto;font-size:14px;color:var(--soft)}.menu .main small{color:#e3d6bd}
 #start{align-content:end;padding-bottom:18px}@media(min-aspect-ratio:11/10){#start{place-items:center end;align-content:center;padding-right:5vw}}
-#help p{margin:4px 0 14px;font-size:18px}.demo svg{width:100%;height:auto;display:block}.demo .ln{stroke:#8a6a3c;stroke-width:3}.demo .hd{fill:#e6a63c;stroke:var(--ink);stroke-width:1.6}.demo .up{stroke:var(--red);stroke-width:4}.demo .kid{fill:#f3d3b3;stroke:var(--ink)}.demo .top{fill:#7fa3a8;stroke:var(--ink)}.demo .arm{stroke:#f0b78c;stroke-width:8}.demo .hair{fill:#6b4431;stroke:none}
-#again{gap:12px}#again img{height:44px;display:none}#again.bird{height:64px;padding:0 22px 0 14px}#again.bird img{display:block}#again.sing img{animation:sing .9s}@keyframes sing{0%,100%{transform:none}25%,75%{transform:translateY(-6px) scale(1.12)}50%{transform:none}}@media(prefers-reduced-motion:reduce){#again.sing img{animation:none}}
+#help p{margin:4px 0 14px;font-size:18px}.demo svg{width:100%;height:auto;display:block}.demo .ln{stroke:#8a6a3c;stroke-width:3}.demo .hd{fill:#e6a63c;stroke:var(--ink);stroke-width:1.6}.demo .up{stroke:var(--red);stroke-width:4}.demo text{font:500 17px "Noto Serif TC",serif;text-anchor:middle;fill:var(--ink);stroke:var(--paper);stroke-width:4;paint-order:stroke}
+#again{gap:12px}
+/* 譜旁邊的名字、口訣、唱名與簡譜 */
+#labs span,#chips div{position:fixed;left:0;top:0;pointer-events:none;background:var(--paper);border:1px solid var(--gold);border-radius:4px;line-height:1.35;will-change:transform}
+#labs span{padding:2px 7px;font-size:16px;letter-spacing:.02em;white-space:nowrap}#labs .on{background:#e6bb6b;border-color:var(--ink)}
+#chips div{width:46px;padding:4px 0 5px;text-align:center;letter-spacing:0;display:grid;gap:1px}#chips i{font-style:normal;font-size:16px}#chips b{font-weight:500;font-size:23px;line-height:1.25}#chips .on{background:#e6bb6b;border-color:var(--ink)}
+.hi{position:relative;display:inline-block;justify-self:center}.hi::before{content:"";position:absolute;left:50%;top:-.04em;width:.18em;height:.18em;margin-left:-.09em;border-radius:50%;background:currentColor}
+#hint b{font-weight:500;font-size:1.35em;color:var(--ink);line-height:1.2}
+#chant{display:flex;gap:3px;width:100%;max-width:400px}#chant span{flex:1 1 0;height:38px;display:grid;place-items:center;letter-spacing:0;font-size:19px;border:1px solid var(--gold);border-radius:4px;color:var(--soft)}#chant .on{background:#e6bb6b;border-color:var(--ink);color:var(--ink)}
+@media(min-aspect-ratio:11/10) and (min-height:431px){#labs span{font-size:clamp(17px,1.7vw,25px);padding:3px 10px}#chips div{width:clamp(54px,5.4vw,80px)}#chips i{font-size:clamp(18px,1.7vw,25px)}#chips b{font-size:clamp(26px,2.6vw,38px)}#chant span{height:clamp(40px,4.2vw,56px);font-size:clamp(17px,1.6vw,24px)}}
+@media(max-height:430px){#labs span{font-size:12px;padding:0 5px}#chips div{padding:1px 0;width:38px}#chips i{font-size:12px}#chips b{font-size:16px}#chant span{height:28px;font-size:14px}#chant{gap:1px}}
 .ch.off{opacity:0}
 .teller{position:relative;width:min(400px,100%);padding:16px 0 0 14px}.teller::before{content:"";position:absolute;left:58px;top:-11px;width:22px;height:22px;transform:rotate(45deg);background:var(--paper);border-right:1px solid var(--gold);border-bottom:1px solid var(--gold)}
 .teller img{height:132px;display:block;transform-origin:50% 100%;animation:nod 2.6s ease-in-out infinite;filter:drop-shadow(0 5px 7px #1b1f4a66)}.teller.talk img{animation-duration:.62s}
@@ -54,9 +63,12 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
   <div id="stars" class="plate" role="img" aria-label="答對的題數" hidden></div>
   <button id="guide" class="plate" aria-label="怎麼玩"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.6a2.8 2.8 0 115 1.7c-.9.9-2.3 1.2-2.3 2.8M12 17v.1"/></svg></button>
 </div>
+<div id="labs" aria-hidden="true"></div>
+<div id="chips"></div>
 <section id="tray" class="plate" hidden>
   <div id="say" aria-live="polite"><div id="q"></div><div id="hint"></div></div>
-  <button id="again" class="btn"><img src="img/bird.webp" alt=""><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg><span>再聽一次</span></button>
+  <div id="chant" aria-label="線、間、線、間" hidden></div>
+  <button id="again" class="btn"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg><span>再聽一次</span></button>
   <div class="acts" id="b2">
     <button id="wipe" class="btn sq" aria-label="全部擦掉"><svg viewBox="0 0 24 24"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13"/></svg></button>
     <button id="ok2" class="btn main">唱出來</button>
@@ -64,15 +76,15 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 </section>
 <div id="start" class="cover"><a id="back" class="plate" href="../ocarina-playground.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>遊樂場</a><div class="plate">
   <h1>走進五線譜</h1><p class="sub">越往上走，聲音越高</p><div class="rule"><i></i></div>
-  <div class="menu"><button class="btn main" data-m="1" disabled>一條線<small>變高，變低</small></button><button class="btn" data-m="2" disabled>兩條線<small>線上，中間</small></button><button class="btn" data-m="3" disabled>五條線<small>走進五線譜</small></button><button class="btn" data-m="free" disabled>寫一首歌<small>自己放音符</small></button></div>
+  <div class="menu"><button class="btn main" data-m="know" disabled>認識五線譜<small>魔法口訣</small></button><button class="btn" data-m="five" disabled>走進五線譜<small>聽高低</small></button><button class="btn" data-m="free" disabled>寫一首歌<small>自己放音符</small></button></div>
 </div></div>
 <div id="end" class="cover" hidden><div class="plate">
   <h1>你發現了</h1><p class="sub" id="endT"></p><div class="rule"><i></i></div>
   <div class="row"><button id="endA" class="btn">再玩一次</button><button id="endN" class="btn main"></button></div>
 </div></div>
 <div id="help" class="cover" role="dialog" aria-label="怎麼玩" hidden><div class="plate">
+  <div class="demo"><svg viewBox="0 -4 280 122" aria-hidden="true"><ellipse class="hd" cx="80" cy="100" rx="17" ry="10.500" transform="rotate(-14 80 100)"/><ellipse class="hd" cx="120" cy="89" rx="17" ry="10.500" transform="rotate(-14 120 89)"/><ellipse class="hd" cx="160" cy="78" rx="17" ry="10.500" transform="rotate(-14 160 78)"/><ellipse class="hd" cx="200" cy="67" rx="17" ry="10.500" transform="rotate(-14 200 67)"/><path class="ln" d="M8 100h264M8 78h264M8 56h264M8 34h264M8 12h264"/><text x="80" y="86">線</text><text x="120" y="75">間</text><text x="160" y="64">線</text><text x="200" y="53">間</text></svg></div><p>魔法口訣：線、間、線、間</p>
   <div class="demo"><svg viewBox="0 -10 280 134" aria-hidden="true"><ellipse class="hd" cx="66" cy="98" rx="19" ry="13" transform="rotate(-14 66 98)"/><ellipse class="hd" cx="196" cy="54" rx="19" ry="13" transform="rotate(-14 196 54)"/><path class="ln" d="M8 98h264M8 54h264"/><image href="img/elf.webp" x="41" y="36" width="50" height="62"/><image href="img/elf.webp" x="171" y="-6" width="50" height="60"/><path class="up" d="M102 84q30-4 48-32M150 52l-13 3M150 52l1 13"/></svg></div><p>越往上走，聲音越高</p>
-  <div class="demo"><svg viewBox="0 0 280 96" aria-hidden="true"><path class="top" d="M29 92q0-26 19-26t19 26z"/><path class="arm" d="M61 76L81 90"/><circle class="kid" cx="48" cy="50" r="16"/><path class="hair" d="M31 50a17 17 0 0134 0q-8-9-17-9t-17 9z"/><path class="top" d="M117 92q0-26 19-26t19 26z"/><path class="arm" d="M149 76L169 60"/><circle class="kid" cx="136" cy="50" r="16"/><path class="hair" d="M119 50a17 17 0 0134 0q-8-9-17-9t-17 9z"/><path class="top" d="M205 92q0-26 19-26t19 26z"/><path class="arm" d="M237 76L257 20"/><circle class="kid" cx="224" cy="50" r="16"/><path class="hair" d="M207 50a17 17 0 0134 0q-8-9-17-9t-17 9z"/></svg></div><p>坐著的人，用手比高低</p>
   <button id="ok" class="btn main">知道了</button>
 </div><div id="teller" class="teller"><img src="img/elf.webp" alt="陶笛精靈"></div></div>
 <div id="fail" class="cover" hidden><div class="plate"><p>這台裝置開不了 3D 畫面，請換一個瀏覽器試試。</p></div></div>

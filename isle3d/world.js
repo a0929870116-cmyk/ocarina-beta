@@ -10,7 +10,7 @@ window.World = (() => {
 
   // 三座島的位置（沿著 -z 往前走）
   const ISLES = [
-    { name: '星光草原', x: 0, z: 0, R: 9.5, star: [0, -3.2] },
+    { name: '星光草原', x: 0, z: 0, R: 14, star: [0, -3.2] },
     { name: '月光湖', x: 3, z: -29, R: 10, star: [1.6, -2.6] },
     { name: '彩虹雲島', x: -2, z: -58, R: 9.5, star: [0, -2.4] }
   ];
@@ -301,13 +301,13 @@ void main(){vec2 p=vec2(u.x*3.*${wide.toFixed(1)},u.y-wt*.9);float r=n(p*vec2(1.
     const near = (x, z, a, b, r) => (x - a) ** 2 + (z - b) ** 2 < r * r;
 
     { // 1 星光草原：有小屋、溪流、立石的林間空地
-      const g = out.isles[0].g, i = 0, SM = [[-9.4, -2.6], [-6.4, -2.2], [-5.2, 0], [-5.4, 3], [-3.9, 5.6], [-3.6, 9.2]];
-      ground(i, g, (c, S, u) => { c.fillStyle = '#a9c266'; c.fillRect(0, 0, S, S); strokes(c, S, ['#8bab50', '#c3d67c', '#9aba5a', '#7f9f4c'], 9000); path(c, SM.map(p => [u(p[0]), u(p[1])]), 66); path(c, [[u(.4), u(1.4)], [u(2.4), u(.6)], [u(4.6), u(-1.2)]], 46); path(c, [[u(0), u(6.5)], [u(.8), u(3)], [u(-.4), u(0)], [u(0), u(-3)], [u(.6), u(-11)]], 74); strokes(c, S, ['#b9cd70'], 900, 14); });
+      const g = out.isles[0].g, i = 0, SM = [[-14.2, -3.4], [-9.4, -2.6], [-6.4, -2.2], [-5.2, 0], [-6, 2.4], [-9, 3.9], [-13.9, 4.4]];
+      ground(i, g, (c, S, u) => { c.fillStyle = '#a9c266'; c.fillRect(0, 0, S, S); strokes(c, S, ['#8bab50', '#c3d67c', '#9aba5a', '#7f9f4c'], 9000); path(c, SM.map(p => [u(p[0]), u(p[1])]), 45); path(c, [[u(.4), u(1.4)], [u(2.4), u(.6)], [u(4.6), u(-1.2)]], 32); path(c, [[u(.2), u(8.6)], [u(4), u(8.4)], [u(7.4), u(6.6)]], 34); path(c, [[u(0), u(9)], [u(-3.4), u(9.6)], [u(-6.2), u(9)]], 34); path(c, [[u(0), u(14.6)], [u(.3), u(10)], [u(0), u(6.5)], [u(.8), u(3)], [u(-.4), u(0)], [u(0), u(-3)], [u(.6), u(-15)]], 50); strokes(c, S, ['#b9cd70'], 900, 14); });
       const G = ['#4f8f63', '#5fa06c', '#3f7d5c', '#76b077'];
       [[-6.7, -4.6, 1.3], [-7.5, .2, 1.05], [-3.9, -7.4, 1.1], [3.7, -7.7, 1.05], [7.9, .9, .85]].forEach((t, k) => { kit(g, i, ['CommonTree_1', 'CommonTree_5', 'CommonTree_2', 'CommonTree_1', 'CommonTree_5'][k], [at(t[0], t[1], t[2] * .78, undefined, -.12)], ['#cfe0a8', '#bfe0b0'][k % 2]); wall(i, t[0], t[1], .6 * t[2]); });
       kit(g, i, 'Pine_1', [at(-8.2, -3.1, .62), at(6.9, -6, .7)]); kit(g, i, 'Pine_5', [at(-6, -7.2, .55), at(8.4, -2.6, .5)]);
       out.maps[0] = { path: [[0, 9], [.6, 3], [-.3, 0], [0, -3], [.6, -9]], water: SM, w: 1.15, home: [5.7, -3.5] }; const sc = out.stream = stream(g, SM, 1.15), sp = sc.getSpacedPoints(50), wet = (x, z, r) => sp.some(p => near(x, z, p.x, p.z, r)), home = [5.7, -3.5];
-      const lane = (x, z) => Math.abs(x) < 1.0 + .25 * Math.sin(z * 2.3) && z > -3 || (x > 0 && x < 4.8 && Math.abs(z - 1.3 + x * .5) < .5), av = (x, z) => lane(x, z) || Math.abs(x) < 1.35 || near(x, z, 0, -3.2, 1.7) || near(x, z, ...home, 2.7) || wet(x, z, .95);
+      const lane = (x, z) => Math.abs(x) < 1.0 + .25 * Math.sin(z * 2.3) && z > -3 || (x > 0 && x < 4.8 && Math.abs(z - 1.3 + x * .5) < .5) || (x > 0 && x < 7.4 && Math.abs(z - 8.7 + x * x * .038) < .5) || (x < 0 && x > -6.2 && Math.abs(z - 9.3) < .5), av = (x, z) => lane(x, z) || Math.abs(x) < 1.35 || near(x, z, 0, -3.2, 1.7) || near(x, z, ...home, 2.7) || wet(x, z, .95);
       const ho = cottage(g, i, ...home, -.62); wall(i, ...home, 2.2); out.home = ho.pl;
       [[-2.5, -6.1, 1.9, .35], [-.9, -7.2, 2.3, .1], [1.2, -7.3, 2.1, -.12], [2.7, -5.9, 1.7, -.4]].forEach(q => { const o = stone(g, i, ...q); wall(i, q[0], q[1], .5); (out.slabs = out.slabs || []).push({ o, y: o.position.y, h: q[2], w: out.obstacles[out.obstacles.length - 1] }); });
       const f0 = g.children.length; out.poles = [];
@@ -317,11 +317,11 @@ void main(){vec2 p=vec2(u.x*3.*${wide.toFixed(1)},u.y-wt*.9);float r=n(p*vec2(1.
       const bk = sp.filter((_, k) => k % 3 === 1 && k > 3 && k < 47).map((p, k) => [p.x + (k % 2 ? .78 : -.78) + rnd(-.1, .1), p.z + rnd(-.2, .2), rnd(.35, .75)]); [0, 1, 2].forEach(k => kit(g, i, 'Rock_Medium_' + (k + 1), bk.filter((_, q) => q % 3 === k).map(p => at(p[0], p[1], p[2] * .34, undefined, -.06))));
       kit(g, i, 'Bush_Common_Flowers', [at(-8.1, -1.6, .95), at(7.6, -4.4, 1), at(-5.7, 7, .85), at(5.6, 6.6, .9)]); kit(g, i, 'Bush_Common', [at(8.4, 2.6, .9), at(-7.7, 3.4, .85), at(4.9, 6.9, .6), at(-3, 8, .5), at(3.2, 6.1, .45), at(-8.6, 1.5, .7)]);
       kit(g, i, 'Plant_1_Big', [at(-3.1, 6.6, .22), at(6.9, 4.6, .24), at(-7.1, -6, .24)]); kit(g, i, 'Rock_Medium_1', [at(-6.9, 5.9, .5), at(8.1, -1, .42)]); kit(g, i, 'Rock_Medium_3', [at(4.6, 5.6, .3), at(-8.5, -.6, .45)]); shafts(g, [[-3.6, 4, -3.8, 1.5, .2], [-.8, 4.6, -5, 2, .16], [2.9, 4.3, -4.4, 1.3, .2], [6, 4.6, -6, 2.2, .14]]);
-      kit(g, i, 'Grass_Common_Short', scatter(i, 420, (x, z) => lane(x, z) || near(x, z, 0, -3.2, 1.2) || near(x, z, ...home, 2.4) || wet(x, z, .9)).map(p => at(p.x, p.z, rnd(.3, .46))));
-      kit(g, i, 'Grass_Wispy_Tall', scatter(i, 26, (x, z) => av(x, z) || Math.hypot(x, z) < 5.5).map(p => at(p.x, p.z, rnd(.34, .5))));
-      turf(g, i, 6000, (x, z) => lane(x, z) || near(x, z, 0, -3.2, 1.05) || near(x, z, ...home, 2.1) || wet(x, z, .68), ['#6f9a45', '#a9c465']);
-      { const F = [[-1.6, 5.2], [1.7, 6.6], [2.2, 4.3], [-1.9, 7.6], [1.9, 2.6], [-1.6, .8], [2.6, 8], [-2.4, 3.2], [-1.5, 8.6]].map(p => ({ x: p[0], z: p[1] })).concat(scatter(i, 60, av)); kit(g, i, 'Flower_3_Group', F.filter((_, k) => k % 3 === 0).map(p => at(p.x, p.z, rnd(.36, .5)))); kit(g, i, 'Flower_4_Group', F.filter((_, k) => k % 3 === 1).map(p => at(p.x, p.z, rnd(.32, .44)))); kit(g, i, 'Clover_1', F.filter((_, k) => k % 3 === 2).map(p => at(p.x, p.z, rnd(.42, .6)))); }
-      { const P = scatter(i, 16, (x, z) => !lane(x, z) || Math.abs(x) < .5); kit(g, i, 'Pebble_Round_1', P.filter((_, k) => k % 2).map(p => at(p.x, p.z, rnd(.3, .6)))); kit(g, i, 'Pebble_Round_3', P.filter((_, k) => !(k % 2)).map(p => at(p.x, p.z, rnd(.3, .6)))); } falls(g, i, 1.944, 1.3); falls(g, i, .95, .5);
+      kit(g, i, 'Grass_Common_Short', scatter(i, 560, (x, z) => lane(x, z) || near(x, z, 0, -3.2, 1.2) || near(x, z, ...home, 2.4) || wet(x, z, .9)).map(p => at(p.x, p.z, rnd(.3, .46))));
+      kit(g, i, 'Grass_Wispy_Tall', scatter(i, 36, (x, z) => av(x, z) || Math.hypot(x, z) < 5.5).map(p => at(p.x, p.z, rnd(.34, .5))));
+      turf(g, i, 10000, (x, z) => lane(x, z) || near(x, z, 0, -3.2, 1.05) || near(x, z, ...home, 2.1) || wet(x, z, .68), ['#6f9a45', '#a9c465']);
+      { const F = [[-1.6, 5.2], [1.7, 6.6], [2.2, 4.3], [-1.9, 7.6], [1.9, 2.6], [-1.6, .8], [2.6, 8], [-2.4, 3.2], [-1.5, 8.6]].map(p => ({ x: p[0], z: p[1] })).concat(scatter(i, 90, av)); kit(g, i, 'Flower_3_Group', F.filter((_, k) => k % 3 === 0).map(p => at(p.x, p.z, rnd(.36, .5)))); kit(g, i, 'Flower_4_Group', F.filter((_, k) => k % 3 === 1).map(p => at(p.x, p.z, rnd(.32, .44)))); kit(g, i, 'Clover_1', F.filter((_, k) => k % 3 === 2).map(p => at(p.x, p.z, rnd(.42, .6)))); }
+      { const P = scatter(i, 16, (x, z) => !lane(x, z) || Math.abs(x) < .5); kit(g, i, 'Pebble_Round_1', P.filter((_, k) => k % 2).map(p => at(p.x, p.z, rnd(.3, .6)))); kit(g, i, 'Pebble_Round_3', P.filter((_, k) => !(k % 2)).map(p => at(p.x, p.z, rnd(.3, .6)))); } falls(g, i, 2.835, 1.3); falls(g, i, .95, .5);
       out.glowgrass = [[-3.2, 1.6], [3.5, 1.2], [-3.9, -3.4], [4.6, -6.6], [5.4, 3.9]].map(p => { const h = new T.Group(); h.position.set(p[0], 0, p[1]); g.add(h); [-.28, 0, .25].forEach((x, k) => { const st = mesh(new T.CylinderGeometry(.025, .04, .9 + k * .2, 5), mat('#4c8a55', i), h, x, .45, k * .08, null); st.rotation.z = -x * .5; const s = mesh(starGeo(.17, .05), mat('#ffe27a', i, { emissive: '#b27a10' }), h, x * 1.6, .95 + k * .2, k * .08); s.rotation.y = x; }); const gl = glow('#ffd76a', 2.2, .35); gl.position.y = 1; h.add(gl); h.userData.gl = gl; return h; });
       wall(i, 3.1, 2.6, .55); const a = furball(i); a.position.set(3.1, 0, 2.6); g.add(a); out.isles[0].pet = a;
       out.labels.push({ i, x: 3.1, z: 2.6, h: 2, n: '毛球精靈', f: 2, pet: a, id: 'fur' }, { i, x: -3.2, z: 1.6, h: 1.9, n: '星光草', f: 1, id: 'grass' });

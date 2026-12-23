@@ -1,6 +1,6 @@
 /* isle3d/spots.js：島上的小關卡入口（手寫檔，不會被同步蓋掉）。
    小關卡本體只有一份，放在各自的資料夾；這裡只在島上擺入口，走近按按鈕就在上面開一層，關掉回到原地。
-   要加新的小關卡：在 SPOTS 加一筆，model 畫它的樣子，at 是「關卡」傳送時站的位置，pic 是圖卡。每座島最多 2～3 個，第 1 島（石陣、小火車、五線譜）已滿。 */
+   要加新的小關卡：在 SPOTS 加一筆，model 畫它的樣子，at 是選關卡後帶路的終點（站的位置），pic 是圖卡。每座島最多 2～3 個，第 1 島（石陣、小火車、五線譜）已滿。 */
 (function () {
   'use strict';
   var T = window.THREE, W = window.World, busy = false; if (!W || !T) return;
@@ -24,12 +24,19 @@
       W.mesh(new T.CylinderGeometry(.022, .022, .5, 8), W.mat(n[2], i), g, n[0] + .13, n[1] + .27, .05);
     });
   }
-  var SPOTS = [{ isle: 1, x: 3, z: 5.3, turn: -.35, r: 2.2, h: 1.9, wall: 1.15, name: '音符小火車', sub: '坐幾格，唱幾拍', pic: 'spot-train.jpg', at: [1.5, 6.4], act: '上車', url: '../train/index.html', hide: '#back', model: train },
-    { isle: 1, x: -2.45, z: 6.1, turn: .45, r: 2.1, h: 1.9, wall: .9, name: '走進五線譜', sub: '越往上走，聲音越高', pic: 'spot-staff.jpg', at: [-1.1, 7.2], act: '走進去', url: '../staff/index.html', hide: '#back', model: staff }];
+  var SPOTS = [{ isle: 1, x: 8.6, z: 5.2, turn: -.35, r: 2.2, h: 1.9, wall: 1.15, name: '音符小火車', pic: 'spot-train.jpg', at: [7.2, 6.5], act: '上車', url: '../train/index.html', hide: '#back', model: train },
+    { isle: 1, x: -7.6, z: 7.9, turn: .45, r: 2.1, h: 1.9, wall: .9, name: '走進五線譜', pic: 'spot-staff.jpg', at: [-6.3, 9], act: '走進去', url: '../staff/index.html', hide: '#back', model: staff }];
 
   var build = W.build;
   W.build = function (scene) {
     var out = build.apply(this, arguments);
+    if (ISLE3D.max < 2) out.isles[2].g.visible = false;   /* 還去不了的第 3 島先不畫，省手機效能 */
+    /* 第 1 島放大後，外圈補上樹和花叢 */
+    var g0 = out.isles[0].g, put = function (n, L, tint) { W.kit(g0, 0, n, L.map(function (p) { return W.at(p[0], p[1], p[2], p[0], -.1); }), tint); };
+    var TR = [[-11.4, -5.6, .95], [11.2, -5.2, 1], [-11.8, 1, .8], [12, 2, .85], [-6.6, -11, .95], [6.4, -11.2, 1], [11.6, 7, .62], [-11.6, 7, .62]];
+    put('CommonTree_1', TR.filter(function (_, k) { return k % 2; }), '#cfe0a8'); put('CommonTree_5', TR.filter(function (_, k) { return !(k % 2); }), '#bfe0b0');
+    TR.forEach(function (p) { out.obstacles.push({ x: p[0], z: p[1], r: .7 * p[2] }); });
+    put('Pine_1', [[-9.6, -8.4, .7], [9.4, -8.6, .66], [-2.6, -12.4, .6], [2.8, -12.2, .66]]); put('Bush_Common_Flowers', [[-10.4, 9.2, .8], [10.6, 9, .8], [4.4, 12, .7], [-12.4, -1.6, .9]]); put('Bush_Common', [[-4.6, 12.2, .7], [12.6, -1.4, .9], [9, 10.6, .6], [-9.6, 10.6, .6]]);
     SPOTS.forEach(function (s, k) {
       var i = s.isle - 1, I = W.ISLES[i], g = new T.Group(); if (s.isle > ISLE3D.max) return;
       g.position.set(I.x + s.x, W.bump(s.x, s.z), I.z + s.z); g.rotation.y = s.turn; s.model(g, i); scene.add(g);
@@ -55,42 +62,75 @@
     document.body.appendChild(d);
   };
 
-  /* ----- 「關卡」：平常收成一顆按鈕，點開選圖卡，直接站到那個關卡旁邊 ----- */
+  /* ----- 「關卡」：平常收成一顆按鈕，點開從下面滑出一排圖；選了以後精靈帶路，路上浮著一排星星，自己走過去，碰到就唱一個音 ----- */
   var css2 = document.createElement('style');
-  css2.textContent = '#gob{position:fixed;right:16px;top:74px;height:44px;padding:0 13px;font-size:16px;z-index:1}.guiding #gob{visibility:hidden}'
-    + '#gom{z-index:6}#gom .plate{width:min(400px,100%);padding:20px 20px 22px}#gom h2{margin:0;font-size:22px;font-weight:500;line-height:1.4}#gom .how{margin:2px 0 14px;font-size:16px;color:var(--soft)}'
-    + '#gol{display:grid;gap:10px;margin-bottom:12px}#gol button{display:flex;align-items:center;gap:14px;width:100%;padding:7px;text-align:left;background:var(--paper);border:1.5px solid var(--ink);border-radius:3px}#gol button:active{transform:translateY(2px)}'
-    + '#gol img{flex:none;width:112px;height:72px;object-fit:cover;border-radius:2px;display:block}#gol b{display:block;font-weight:500;font-size:19px;line-height:1.5}#gol small{display:block;white-space:normal;font-size:15px;line-height:1.5;color:var(--soft)}#gom .btn{width:100%}'
-    + '#veil{position:fixed;inset:0;z-index:3;background:#2b306a;pointer-events:none;opacity:0;transition:opacity .22s}#veil.on{opacity:1}'
-    + '@media(max-width:360px){#gol button{gap:10px}#gol img{width:84px;height:60px}#gol small{font-size:14px;letter-spacing:0}}'
-    + '@media(max-height:480px){#gom .plate{width:min(640px,100%);padding:12px 16px}#gom .how{margin-bottom:8px}#gol{grid-template-columns:repeat(3,1fr)}#gol button{flex-direction:column;gap:4px;text-align:center}#gol img{width:100%;height:84px}#gol b{font-size:17px}#gol small{font-size:13px}#gom .btn{height:44px}}';
+  css2.textContent = '#gob{pointer-events:auto;height:44px;min-width:0;padding:0 14px;font-size:16px;margin-left:auto}.guiding #gob{visibility:hidden}'
+    /* 上方只留「回地圖」「關卡」，羅盤排在中間；音樂和「？」收進關卡面板 */
+    + '#place{display:none}#compass{top:15px;transform:scale(.74);transform-origin:50% 0}#tip{top:88px}'
+    + '#gom{z-index:6;display:block;padding:0;background:#2b306a33;overflow:hidden}#gom .plate{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:14px 14px 0 0;border-width:1px 0 0;outline:0;text-align:left;animation:gomup .22s ease-out}'
+    + '@keyframes gomup{from{transform:translate(-50%,40px);opacity:0}}@media(prefers-reduced-motion:reduce){#gom .plate{animation:none}}'
+    + '#gom .gtop{display:flex;align-items:center;gap:2px;margin-bottom:10px}#gom h2{margin:0 auto 0 0;font-size:20px;font-weight:500;line-height:44px}'
+    + '#gom .gtop button{position:static;width:44px;height:44px;margin:0;padding:10px;border:0;outline-width:0;background:none;box-shadow:none}#gom .gtop button:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}#gom .gtop svg{width:24px;height:24px;display:block}'
+    + '#gol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#gol button{padding:0;border:0;background:none;text-align:center;font-size:17px;line-height:1.4;letter-spacing:.02em}#gol button:active{transform:translateY(2px)}'
+    + '#gol img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;margin-bottom:7px}'
+    + '@media(max-width:360px){#compass{transform:scale(.56)}#gol{gap:8px}#gol button{font-size:15px;letter-spacing:0}}'
+    + '@media(max-height:480px){#gol img{aspect-ratio:auto;height:110px}}';
   document.head.appendChild(css2);
   var el = function (tag, id, cls, html) { var e = document.createElement(tag); e.id = id; e.className = cls; e.innerHTML = html; e.hidden = true; document.body.appendChild(e); return e; };
-  var gob = el('button', 'gob', 'plate', '關卡'), veil = el('div', 'veil', '', ''),
-    gom = el('div', 'gom', 'cover', '<div class="plate"><h2>想去哪裡？</h2><p class="how">點圖片，直接到關卡旁邊</p><div id="gol"></div><button type="button" class="btn">關閉</button></div>');
-  gob.type = 'button'; veil.hidden = false; gom.setAttribute('role', 'dialog'); gom.setAttribute('aria-label', '選關卡');
+  var gob = el('button', 'gob', 'btn', '關卡'),
+    gom = el('div', 'gom', 'cover', '<div class="plate"><div class="gtop"><h2>想去哪裡？</h2><button type="button" class="gx" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div id="gol"></div></div>');
+  var gx = gom.querySelector('.gx'); gx.before(document.getElementById('mute'), document.getElementById('guide')); document.getElementById('hud').append(gob);
+  gob.type = 'button'; gom.setAttribute('role', 'dialog'); gom.setAttribute('aria-label', '選關卡');
 
   function places() {   /* 主線一張（星星→石陣→再玩一次，看進度帶到對的地方），再加這座島的小關卡 */
     var S = game.S, p = game.pos, n = 0; W.ISLES.forEach(function (I, i) { if (i < ISLE3D.max && Math.hypot(p.x - I.x, p.z - I.z) < Math.hypot(p.x - W.ISLES[n].x, p.z - W.ISLES[n].z)) n = i; });
     var I = W.ISLES[n], done = S.done > n, ring = !n && !done && S.heard, star = [I.star[0], I.star[1] + 2.3];
-    return [{ name: n ? '點亮星星' : '點亮石陣', sub: done ? '再玩一次' : ring ? '換你吹給石頭聽' : '先聽星星唱歌', pic: 'spot-star' + (n + 1) + '.jpg', at: ring ? [2.1, -5] : star, star: 1 }]
+    return [{ name: n ? '點亮星星' : '點亮石陣', pic: 'spot-star' + (n + 1) + '.jpg', at: ring ? [2.1, -5] : star, star: 1 }]
       .concat(SPOTS.filter(function (s) { return s.isle === n + 1; })).map(function (s) { return { s: s, x: I.x + s.at[0], z: I.z + s.at[1] }; });
   }
-  function close() { gom.hidden = true; gob.focus({ preventScroll: true }); gob.blur(); }
-  function goTo(q) {
-    close(); veil.classList.add('on');
-    setTimeout(function () { game.pos.set(q.x, 0, q.z); if (q.s.star) game.S.armed = true; document.getElementById('tip').hidden = true; }, 230);
-    setTimeout(function () { veil.classList.remove('on'); }, 620);   /* 等鏡頭跟上再亮回來 */
+  function close() { gom.hidden = true; }
+  /* 帶路：goal 是終點，trail 是路上的星星（繞開樹和石頭），碰到依序唱〈小星星〉 */
+  var goal = null, trail = [], pool = [], SONG = [1, 1, 5, 5, 6, 6, 5, 4, 4, 3, 3, 2, 2, 1], STEP = 1.35, clock = 0;
+  function star(k) {
+    if (!pool[k]) {
+      var g = new T.Group(), m = new T.Mesh(W.starGeo(.3, .08), new T.MeshBasicMaterial({ color: '#ffb327', fog: false })), h = W.glow('#ffc861', 1.5, .5);
+      g.add(m, h); game.world.isles[0].g.parent.add(g); pool[k] = g;
+    }
+    return pool[k];
   }
+  function clear() { goal = null; trail = []; pool.forEach(function (g) { g.visible = false; }); }
+  function goTo(q) {
+    close(); clear(); goal = new T.Vector3(q.x, 0, q.z); goal.spot = q.s.star ? null : { x: q.x - q.s.at[0] + q.s.x, z: q.z - q.s.at[1] + q.s.z, r: q.s.r }; if (q.s.star) game.S.armed = true;
+    var p = game.pos, d = Math.hypot(q.x - p.x, q.z - p.z), n = Math.floor(d / STEP); if (n < 1) return;
+    for (var k = 1; k <= n; k++) {
+      var c = { x: p.x + (q.x - p.x) * k / n, z: p.z + (q.z - p.z) * k / n };
+      game.world.obstacles.forEach(function (o) { var a = c.x - o.x, b = c.z - o.z, e = Math.hypot(a, b) || .01, r = o.r + .6; if (o.r > 0 && e < r) { c.x = o.x + a / e * r; c.z = o.z + b / e * r; } });
+      c.g = star(k - 1); c.g.visible = true; c.y = W.bump(c.x - W.ISLES[0].x, c.z - W.ISLES[0].z) + .72; c.g.position.set(c.x, c.y, c.z); c.n = SONG[(k - 1) % SONG.length]; trail.push(c);
+    }
+    game.tip('跟著星星走，碰碰看', 3200);
+  }
+  ISLE3D.goal = function () { return goal; };
+  ISLE3D.next = function () { return trail[0] || goal; };
+  ISLE3D.lead = function (dt) {   /* 每格呼叫一次：收星星、判斷到了沒，回傳精靈該站的位置 */
+    if (!goal) return null; clock += dt; var p = game.pos, S = game.S;
+    if (S.quiz || S.talk || Math.hypot(goal.x - p.x, goal.z - p.z) < .5 || goal.spot && Math.hypot(goal.spot.x - p.x, goal.spot.z - p.z) < goal.spot.r) { clear(); return null; }
+    for (var k = trail.length - 1; k >= 0; k--) if (Math.hypot(trail[k].x - p.x, trail[k].z - p.z) < .95) {   /* 抄近路時，前面跳過的一起收掉 */
+      var c = trail[k]; game.bell(c.n, 0, .12); game.burst(new T.Vector3(c.x, .5, c.z), 7); trail.splice(0, k + 1).forEach(function (q) { q.g.visible = false; }); break;
+    }
+    trail.forEach(function (q, j) { q.g.scale.setScalar(1 + .16 * Math.sin(clock * 4 - j * .7)); q.g.rotation.y = Math.sin(clock * 1.5 - j) * .5; q.g.position.y = q.y + .08 * Math.sin(clock * 3 - j * .7); });
+    var t = trail[1] || goal, a = t.x - p.x, b = t.z - p.z, d = Math.hypot(a, b); if (d < .3) return null;
+    var s = a < 0 ? -1 : 1;   /* 精靈走在靠裡面那一側，不擋住主角和星星 */
+    return { x: p.x + a / d * 1.2 + b / d * s, z: p.z + b / d * 1.2 - a / d * s };
+  };
   gob.onclick = function () {
     var L = document.getElementById('gol'); L.textContent = '';
     places().forEach(function (q) {
-      var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<img alt=""><span><b></b><small></small></span>';
-      b.querySelector('img').src = q.s.pic; b.querySelector('b').textContent = q.s.name; b.querySelector('small').textContent = q.s.sub; b.onclick = function () { goTo(q); }; L.appendChild(b);
+      var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<img alt=""><span></span>';
+      b.querySelector('img').src = q.s.pic; b.querySelector('span').textContent = q.s.name; b.onclick = function () { goTo(q); }; L.appendChild(b);
     });
     gom.hidden = false;
   };
-  gom.onclick = function (e) { if (e.target === gom) close(); }; gom.querySelector('.btn').onclick = close;
+  gom.onclick = function (e) { if (e.target === gom) close(); }; gx.onclick = close; document.getElementById('guide').addEventListener('click', close);
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && !gom.hidden) { e.stopImmediatePropagation(); close(); } }, true);
   /* 能走動時才出現：跟左上角「？」同進退 */
   var guide = document.getElementById('guide'), pre = 0, sync = function () { gob.hidden = guide.hidden; if (!guide.hidden && !pre) pre = places().map(function (q) { var i = new Image(); i.src = q.s.pic; return i; });   /* 圖卡先載好，點開就看得到 */

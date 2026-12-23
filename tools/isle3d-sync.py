@@ -2,7 +2,7 @@
 """把 3D 版（石陣版）同步進測試站的 isle3d/。
 用法：python3 tools/isle3d-sync.py /mnt/project-files/3d/石陣版
 只讀來源、不改來源。每個替換都要剛好找到指定次數，找不到就停下來、什麼都不寫。
-link.js、spots.js、cover*.jpg、three.min.js 是測試站自己的檔，不會被覆蓋。"""
+link.js、spots.js、cover*.jpg、spot-*.jpg、three.min.js 是測試站自己的檔，不會被覆蓋。"""
 import hashlib, pathlib, shutil, sys
 
 src = pathlib.Path(sys.argv[1])
@@ -31,7 +31,30 @@ game = sub(game, 'function talk(l, key) {', 'function talk(l, key) { if (l.spot)
 game = sub(game, "tag ? (tag.pet ? '說話'", "tag ? (tag.act ? tag.act : tag.pet ? '說話'")
 game = sub(game, 'if (stop) return; requestAnimationFrame(frame);', 'if (stop) return; requestAnimationFrame(frame); if (ISLE3D.isBusy()) { last = ts; return; }')
 
+# 選關卡後帶路：羅盤指向選的地方、精靈走在前面（見 spots.js）
+game = sub(game, "if (S.done < ISLE3D.max) T_.push(['cs',", "const go_ = ISLE3D.goal(); if (go_ || S.done < ISLE3D.max) T_.push(['cs', go_ ? go_ :")
+game = sub(game, "const rg = S.talk && S.talk.ring, tx = rg ? S.elfAt[0] :", "const rg = S.talk && S.talk.ring, ld = !rg && ISLE3D.lead(dt), tx = rg ? S.elfAt[0] : ld ? ld.x :")
+game = sub(game, 'tz = rg ? S.elfAt[1] :', 'tz = rg ? S.elfAt[1] : ld ? ld.z :')
+game = sub(game, 'window.game = { ride,', 'window.game = { bell, burst, tip, ride,')
+# 第 1 島放大，出發點往後退
+game = sub(game, 'pos = new T.Vector3(0, 0, 6.4)', 'pos = new T.Vector3(0, 0, 10.4)')
+game = sub(game, 'ePos = new T.Vector3(1.2, 0, 7.2)', 'ePos = new T.Vector3(1.2, 0, 11.2)')
+game = sub(game, 's.z + 6.4); ePos.copy(pos)', 's.z + (i ? 6.4 : 10.4)); ePos.copy(pos)')
+
 world, kit = (src / 'world.js').read_text('utf-8'), (src / 'kit.js').read_text('utf-8')
+# 第 1 島半徑 9.5 → 14：原本的東西留在中間，外圈是新的空地（小關卡放這裡，樹在 spots.js 補）
+world = sub(world, "name: '星光草原', x: 0, z: 0, R: 9.5", "name: '星光草原', x: 0, z: 0, R: 14")
+world = sub(world, 'SM = [[-9.4, -2.6], [-6.4, -2.2], [-5.2, 0], [-5.4, 3], [-3.9, 5.6], [-3.6, 9.2]]',
+            'SM = [[-14.2, -3.4], [-9.4, -2.6], [-6.4, -2.2], [-5.2, 0], [-6, 2.4], [-9, 3.9], [-13.9, 4.4]]')
+world = sub(world, 'u(p[1])]), 66); path(c, [[u(.4), u(1.4)], [u(2.4), u(.6)], [u(4.6), u(-1.2)]], 46); path(c, [[u(0), u(6.5)],',
+            'u(p[1])]), 45); path(c, [[u(.4), u(1.4)], [u(2.4), u(.6)], [u(4.6), u(-1.2)]], 32); path(c, [[u(.2), u(8.6)], [u(4), u(8.4)], [u(7.4), u(6.6)]], 34); path(c, [[u(0), u(9)], [u(-3.4), u(9.6)], [u(-6.2), u(9)]], 34); path(c, [[u(0), u(14.6)], [u(.3), u(10)], [u(0), u(6.5)],')
+world = sub(world, '[u(0), u(-3)], [u(.6), u(-11)]], 74); strokes(c, S, [\'#b9cd70\'], 900, 14)', '[u(0), u(-3)], [u(.6), u(-15)]], 50); strokes(c, S, [\'#b9cd70\'], 900, 14)')
+world = sub(world, 'Math.abs(z - 1.3 + x * .5) < .5), av =', 'Math.abs(z - 1.3 + x * .5) < .5) || (x > 0 && x < 7.4 && Math.abs(z - 8.7 + x * x * .038) < .5) || (x < 0 && x > -6.2 && Math.abs(z - 9.3) < .5), av =')
+world = sub(world, "'Grass_Common_Short', scatter(i, 420,", "'Grass_Common_Short', scatter(i, 560,")
+world = sub(world, "'Grass_Wispy_Tall', scatter(i, 26,", "'Grass_Wispy_Tall', scatter(i, 36,")
+world = sub(world, 'turf(g, i, 6000,', 'turf(g, i, 10000,')
+world = sub(world, 'concat(scatter(i, 60, av))', 'concat(scatter(i, 90, av))')
+world = sub(world, 'falls(g, i, 1.944, 1.3);', 'falls(g, i, 2.835, 1.3);')
 for name, t in (('world.js', world), ('kit.js', kit)):
     if 'localStorage' in t:
         sys.exit(f'停止：{name} 直接用了 localStorage。')

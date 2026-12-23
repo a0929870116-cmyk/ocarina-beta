@@ -25,6 +25,7 @@
 - `isle3d/`：3D 島。手寫檔只有 `link.js`（存檔、回地圖、封面）、`spots.js`（島上小關卡入口）、`cover1.jpg`；其他由同步產生，不要直接改。
 - 3D 版更新後同步：`python3 tools/isle3d-sync.py /mnt/project-files/3d/石陣版`，看到「已同步」再推；出現「停止」表示原始檔改過對接的那幾行，要先更新腳本。
 - 接第 2、3 島：`isle3d/link.js` 的 `MAX`、`isle3d-link.js` 的 `LINKED` 一起改，並補 `cover2.jpg`、`cover3.jpg`。
-- 島上「關卡」鈕：點圖卡直接傳送，清單自動取 `SPOTS`（`at` 站的位置、`pic` 圖卡、`sub` 小字）。
+- 島上「關卡」鈕：選了以後精靈帶路、路上的星星碰到會唱歌，自己走過去，清單自動取 `SPOTS`（`at` 帶路的終點、`pic` 圖卡）；音樂和「？」也收在這個面板裡。
+- 第 1 島在測試站放大成半徑 14（原版 9.5），改在 `tools/isle3d-sync.py`；外圈的樹在 `spots.js` 補。還去不了的第 3 島先不畫。
 - 加小關卡：`isle3d/spots.js` 的 `SPOTS` 加一筆。小火車直接開 `train/`、走進五線譜直接開 `staff/`，都只有一份。
 - 3D 進度存在 `olm_elf_v1.i3d`（走 save-core、會上雲）；預覽網址（`?open=`、`?b2=`、`?dev=1`）不存。

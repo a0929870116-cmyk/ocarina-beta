@@ -71,10 +71,10 @@
     + '@keyframes gomup{from{transform:translate(-50%,40px);opacity:0}}@media(prefers-reduced-motion:reduce){#gom .plate{animation:none}}'
     + '#gom .gtop{display:flex;align-items:center;gap:2px;margin-bottom:10px}#gom h2{margin:0 auto 0 0;font-size:20px;font-weight:500;line-height:44px}'
     + '#gom .gtop button{position:static;width:44px;height:44px;margin:0;padding:10px;border:0;outline-width:0;background:none;box-shadow:none}#gom .gtop button:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}#gom .gtop svg{width:24px;height:24px;display:block}'
-    + '#gol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#gol button{padding:0;border:0;background:none;text-align:center;font-size:17px;line-height:1.4;letter-spacing:.02em}#gol button:active{transform:translateY(2px)}'
-    + '#gol img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;margin-bottom:7px}'
+    + '#gol{display:grid;grid-template-columns:1fr 1fr;gap:12px}#gol button{padding:0;border:0;background:none;text-align:center;font-size:17px;line-height:1.4;letter-spacing:.02em}#gol button:active{transform:translateY(2px)}'
+    + '#gol img{display:block;width:100%;aspect-ratio:14/9;object-fit:cover;border-radius:10px;margin-bottom:5px}'
     + '@media(max-width:360px){#compass{transform:scale(.56)}#gol{gap:8px}#gol button{font-size:15px;letter-spacing:0}}'
-    + '@media(max-height:480px){#gol img{aspect-ratio:auto;height:110px}}';
+    + '@media(max-height:480px),(min-width:560px){#gol{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-height:480px){#gol img{aspect-ratio:auto;height:110px}}';
   document.head.appendChild(css2);
   var el = function (tag, id, cls, html) { var e = document.createElement(tag); e.id = id; e.className = cls; e.innerHTML = html; e.hidden = true; document.body.appendChild(e); return e; };
   var gob = el('button', 'gob', 'btn', '關卡'),
@@ -100,6 +100,7 @@
   }
   function clear() { goal = null; trail = []; pool.forEach(function (g) { g.visible = false; }); }
   function goTo(q) {
+    ISLE3D.hideStop();
     close(); clear(); goal = new T.Vector3(q.x, 0, q.z); goal.spot = q.s.star ? null : { x: q.x - q.s.at[0] + q.s.x, z: q.z - q.s.at[1] + q.s.z, r: q.s.r }; if (q.s.star) game.S.armed = true;
     var p = game.pos, d = Math.hypot(q.x - p.x, q.z - p.z), n = Math.floor(d / STEP); if (n < 1) return;
     for (var k = 1; k <= n; k++) {
@@ -111,7 +112,7 @@
   }
   ISLE3D.goal = function () { return goal; };
   ISLE3D.next = function () { return trail[0] || goal; };
-  ISLE3D.lead = function (dt) {   /* 每格呼叫一次：收星星、判斷到了沒，回傳精靈該站的位置 */
+  ISLE3D.lead = function (dt) { var h = ISLE3D.hideTick(dt); if (h) return h;   /* 每格呼叫一次：收星星、判斷到了沒，回傳精靈該站的位置 */
     if (!goal) return null; clock += dt; var p = game.pos, S = game.S;
     if (S.quiz || S.talk || Math.hypot(goal.x - p.x, goal.z - p.z) < .5 || goal.spot && Math.hypot(goal.spot.x - p.x, goal.spot.z - p.z) < goal.spot.r) { clear(); return null; }
     for (var k = trail.length - 1; k >= 0; k--) if (Math.hypot(trail[k].x - p.x, trail[k].z - p.z) < .95) {   /* 抄近路時，前面跳過的一起收掉 */
@@ -128,6 +129,10 @@
       var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<img alt=""><span></span>';
       b.querySelector('img').src = q.s.pic; b.querySelector('span').textContent = q.s.name; b.onclick = function () { goTo(q); }; L.appendChild(b);
     });
+    if (places()[1] && places()[1].s.isle === 1) {   /* 捉迷藏只在第 1 島 */
+      var h = document.createElement('button'), playing = ISLE3D.hiding(); h.type = 'button'; h.innerHTML = '<img src="spot-hide.jpg" alt=""><span></span>'; h.querySelector('span').textContent = playing ? '不找了' : '精靈捉迷藏';
+      h.onclick = function () { close(); clear(); if (playing) ISLE3D.hideStop(); else ISLE3D.hideAsk(); }; L.appendChild(h);
+    }
     gom.hidden = false;
   };
   gom.onclick = function (e) { if (e.target === gom) close(); }; gx.onclick = close; document.getElementById('guide').addEventListener('click', close);

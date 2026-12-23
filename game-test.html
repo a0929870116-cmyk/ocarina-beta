@@ -323,7 +323,7 @@ a.btn{text-decoration:none}
 </style>
 <script src="save-core.js"></script>
 <script src="sfx.js"></script>
-<script src="wk-core.js"></script>
+<script src="wk-core.js?v=2"></script>
 <script>if(window.Sfx){
 Sfx.auto('.nav button','nav');
 Sfx.auto('.btn,button.back,.bk-back,#q-lock,#q-dex,#q-story,.kp-close,#elf-i','tap');
@@ -451,9 +451,10 @@ Sfx.probe=function(){
         <p class="big2 num" id="wk-n">0%</p>
       </div>
       <ul class="wk-tasks" id="wk-tasks" aria-label="本週任務清單"></ul>
+      <button class="btn alt" id="free-go" type="button">自己選歌吹</button>
       <div class="meter"><div class="row"><span>星星罐</span><span class="num" id="wk-jar-t">9 / 40</span></div><div class="track"><i id="wk-jar-bar" style="width:60%"></i></div></div>
-      <p class="hint">點一個任務，進入該任務的樂譜頁面練習。</p>
-      <p class="hint">照樂譜吹完一遍就算 1 次，每個任務吹完 3 次就完成，拿到星星糖；音準與節拍全對還有加碼，每週最多 20 顆。星星罐集滿 40 顆就能開一座島。</p>
+      <p class="hint wk-tip">點一個任務，進入該任務的樂譜頁面練習。</p>
+      <p class="hint wk-tip">照樂譜吹完一遍就算 1 次，每個任務吹完 3 次就完成，拿到星星糖；音準與節拍全對還有加碼，每週最多 20 顆。星星罐集滿 40 顆就能開一座島。</p>
       <p class="hint" id="wk-day"></p>
     </section>
 
@@ -1013,7 +1014,7 @@ function renderWeekly(){
   const ul=$('wk-tasks');
   if(ul){
     ul.innerHTML='';
-    if(!TK.length){const li=document.createElement('li');li.className='wk-wait';li.textContent='待老師指派任務';li.style.cssText='padding:14px 10px;text-align:center;font-weight:700;opacity:.8';ul.appendChild(li);}
+    if(!TK.length){const li=document.createElement('li');li.className='wk-wait';li.textContent='這週還沒任務，選首歌吹吹看！';li.style.cssText='padding:14px 10px;text-align:center;font-weight:700;opacity:.8';ul.appendChild(li);}
     TK.forEach(t=>{
       const n=W.tasks[t.id]|0,d=Math.min(n,t.T),pt=OLM_WK.partT(t),pn=Math.min(W.part[t.id]|0,pt),done=OLM_WK.taskDone(OLM_WK.P,t),li=document.createElement('li'),b=document.createElement('button');
       b.type='button';b.className='wk-item'+(done?' done':'');b.dataset.task=t.id;
@@ -1027,9 +1028,13 @@ function renderWeekly(){
       li.appendChild(b);ul.appendChild(li);
     });
   }
+  const fg=$('free-go'),none=!TK.length;   /* 沒有任務（寒假）：選歌按鈕變主按鈕，任務說明先收起來 */
+  if(fg){fg.classList.toggle('alt',!none);fg.onclick=()=>{stopBlow();location.href='pick-song.html';};}
+  if(k)k.closest('.live').style.display=none?'none':'';
+  document.querySelectorAll('#v-practice .wk-tip').forEach(p=>{p.hidden=none;});
   const t=$('wk-jar-t');if(t)t.textContent=JAR+' / '+NEED;
   const b=$('wk-jar-bar');if(b)b.style.width=(JAR/NEED*100)+'%';
-  const dd=$('wk-day');if(dd)dd.textContent='第 '+(W.week+1)+' 週星星糖 '+W.given+' ／ 20，本週水晶碎片 '+W.elem+' ／ 10（背包 '+W.bag+'）。';
+  const dd=$('wk-day');if(dd)dd.textContent='第 '+(W.week+1)+' 週星星糖 '+Math.min(20,W.given+(OLM_WK.P.fc|0))+' ／ 20，本週水晶碎片 '+W.elem+' ／ 10（背包 '+W.bag+'）。';
 }
 function renderProgress(){
   renderWeekly();

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>陶笛失落地圖｜自己選歌吹</title>
+<!-- 自己選歌吹（寒假直接練習）：練習頁的按鈕 → 這頁選一首 → song-practice.html?song=<id>&free=1
+     歌單＝OLM_SONGS.catalog()（沒有時用 SONGS）；星星與星星糖在 wk-core.js（freeInfo／recordFree）。?try=1＝預覽，只看不存。 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{--vellum:#EFE1BF;--vellum-2:#F9F0D6;--edge:#D9C494;--ink:#3A2A1A;--ink-2:#6E5337;--line:#BFA470;--green:#2E5B46;--green-fg:#F6E7B4;--gold:#C8963A;--gold-hi:#E8BC58;--shadow:rgba(58,42,26,.28);
+  --head:'Iansui','Noto Sans TC',system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--vellum);color:var(--ink);font-family:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;font-weight:500;font-size:16px;line-height:1.55;padding:12px 12px calc(40px + env(safe-area-inset-bottom))}
+.wrap{max-width:480px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.lnk{background:none;border:0;color:var(--ink-2);font-size:15px;min-height:44px;padding:0 4px}
+h1{font-family:var(--head);font-weight:400;font-size:28px;line-height:1.25;margin:2px 0 10px}
+.candy{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;color:var(--ink-2)}
+.candy i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink-2);background:transparent}
+.candy i.on{background:var(--gold-hi);border-color:var(--ink)}
+.dice{width:100%;min-height:56px;font-family:var(--head);font-size:21px;border:2.5px solid var(--ink);border-radius:14px;background:var(--gold-hi);box-shadow:0 3px 0 var(--shadow)}
+.dice:active,.song:active{transform:translateY(2px)}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:16px 0 10px;border:2.5px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--vellum-2)}
+.tabs button{border:0;background:none;min-height:46px;font-size:17px}
+.tabs button+button{border-left:2px solid var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--green);color:var(--green-fg)}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.song{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:8px 14px;border:2px solid var(--ink-2);border-radius:12px;background:var(--vellum-2);box-shadow:0 2px 0 var(--shadow)}
+.song .n{font-family:var(--head);font-size:19px;line-height:1.3;min-width:0}
+.song .n small{display:block;font-family:'Noto Sans TC',sans-serif;font-size:12px;color:var(--ink-2)}
+.song .s{flex:none;letter-spacing:2px;font-size:16px;color:var(--line)}
+.song .s b{font-weight:400;color:var(--gold)}
+.song.last{border-color:var(--ink);background:#fff8}
+.more{width:100%;min-height:46px;margin-top:10px;border:2px dashed var(--ink-2);border-radius:12px;background:none;color:var(--ink-2);font-size:16px}
+.empty{text-align:center;padding:28px 10px;border:2px dashed var(--line);border-radius:12px}
+.how{border:2.5px solid var(--ink);border-radius:16px;background:var(--vellum-2);padding:14px;margin:0 0 14px;box-shadow:0 3px 0 var(--shadow)}
+.how svg{display:block;width:100%;height:auto}
+.how p{margin:8px 0 0;text-align:center;font-size:16px}
+.how button{display:block;margin:12px auto 0;min-height:44px;padding:0 26px;border:2px solid var(--ink);border-radius:12px;background:var(--green);color:var(--green-fg)}
+[hidden]{display:none!important}
+</style>
+<script src="save-core.js?v=2"></script>
+<script src="sfx.js"></script>
+<script src="wk-core.js?v=2"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><button class="lnk" id="back" type="button">← 返回</button><button class="lnk" id="howBtn" type="button" aria-expanded="false" aria-controls="how">？ 怎麼用</button></div>
+  <h1>自己選歌吹</h1>
+
+  <section class="how" id="how" hidden aria-label="怎麼用">
+    <svg viewBox="0 0 320 104" role="img" aria-label="選一首歌，吹一遍，得到星星" fill="none" stroke="#3A2A1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <g><rect x="12" y="14" width="68" height="76" rx="9" fill="#EFE1BF"/><path d="M22 32h34M22 70h34" stroke="#BFA470"/><rect x="18" y="42" width="56" height="18" rx="6" fill="#2E5B46"/><path d="M26 51h28" stroke="#F6E7B4"/>
+        <path d="M66 62v17l5-4 4 9 5-2-4-9 7-1z" fill="#F9F0D6"/></g>
+      <path d="M94 52h20m-7-7 7 7-7 7" stroke="#C8963A" stroke-width="3"/>
+      <g><path d="M128 60c0-14 14-22 32-22 10 0 15-3 21-10l9 7c-4 6-4 10-4 18 0 18-14 27-30 27s-28-7-28-20z" fill="#E8BC58"/><circle cx="146" cy="56" r="3.2" fill="#3A2A1A"/><circle cx="159" cy="52" r="3.2" fill="#3A2A1A"/><circle cx="152" cy="68" r="3.2" fill="#3A2A1A"/><circle cx="167" cy="65" r="3.2" fill="#3A2A1A"/>
+        <path d="M140 26v-14l12-3v13"/><ellipse cx="136.500" cy="26.500" rx="4" ry="3" fill="#3A2A1A"/><ellipse cx="148.500" cy="23" rx="4" ry="3" fill="#3A2A1A"/></g>
+      <path d="M204 52h20m-7-7 7 7-7 7" stroke="#C8963A" stroke-width="3"/>
+      <g fill="#E8BC58"><path d="M272 20l7.600 15.500 17 2.500-12.300 12 2.900 17-15.200-8-15.200 8 2.900-17-12.300-12 17-2.500z"/><path d="M250 74l3 6 6.600 1-4.800 4.700 1.100 6.600-5.900-3.100-5.900 3.100 1.100-6.600-4.800-4.700 6.600-1zM294 74l3 6 6.600 1-4.800 4.700 1.100 6.600-5.900-3.100-5.900 3.100 1.100-6.600-4.800-4.700 6.600-1z"/></g>
+    </svg>
+    <p id="howTxt"></p>
+    <button type="button" id="howOk">知道了</button>
+  </section>
+
+  <div class="candy" id="candy" hidden></div>
+  <button class="dice" id="dice" type="button">幫我選一首</button>
+  <div class="tabs" id="tabs" role="group" aria-label="難度"></div>
+  <ul id="list"></ul>
+  <button class="more" id="more" type="button">看更多歌</button>
+</div>
+<script src="songs.js?v=2"></script>
+<script src="songs-sk.js?v=1"></script>
+<script src="songdb.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),Core=OLM_WK,TRY=Core.TRY,PAGE=10,SS='olm_pick';
+const LV=['簡單','中等','挑戰'];
+let lv=0,all=false,songs=[[],[],[]];
+try{const o=JSON.parse(sessionStorage.getItem(SS)||'{}');if(LV[o.lv])lv=o.lv;all=!!o.all;}catch(e){}
+
+/* 難度表（由易到難排好）：高音、16 分音符、升降記號、短音比例、長度各加分，0～1 簡單、2～3 中等、4 以上挑戰。
+   登入後才下載樂譜，選歌時手機上沒有音符資料，所以先算好寫在這裡；表上沒有的歌（老師後來上傳的）放「中等」最後。 */
+const LEVEL=[
+  's1u01 s1u03 s1u04 s1u06 s1d06 s2u02 s2u03 s2d03 s2d05 s2d09 s3u05 s1d07 s1u05 s1d08 s1d05 s4d03 s3u01 s1u02 s3u03 s2d08 s2d10 s1d02 s4u08 s4u09 s1d09 s3d03 s5u09 s2u01',
+  's1u07 s3d06 s2d06 s3u04 s2u07 s1d10 s3d01 s1d04 s4u07 s6u09 s6d02 s4d10 s1d01 s2d02 s2d01 s4d01 s6d01 s4u10 s3u02 s1d03 s2d04 s2d07 s3d08 s3d11 s6u02 s5d06 s6u08 s3d09 s5d01 s3d05 s3d07 s3u06 s3d04 s4u03 s4d07 s4d08 s5d04 s4u05 s6d05',
+  's3d10 s4d02 s3u07 s3u10 s3d02 s4u02 s5d08 s3u09 s6u01 s5u03 s5u06 s3u08 s5u01 pig s4u01 s4u06 s3u11 s2u09 s6d07 s4d05 s5d07 s4d09 s5d09 s5u07 s6u03 s6d08 s5u04 s5d02 s5u02 s2u06 s5u05 s5u10 s6u10 s4u04 s5d05 s6u04 s6d04 s6u06 s4d04 s5d10 s6d06 s6u07 s5d03 s6d09 s5u08 s6u05 s4d06 s6d03 star'];
+const RANK={};LEVEL.forEach((t,i)=>t.split(' ').forEach((id,k)=>{RANK[id]=[i,k];}));
+const CAT={};
+function catalog(){return OLM_SONGS.catalog?OLM_SONGS.catalog():Object.values(OLM_SONGS.SONGS);}   /* catalog()：能吹的曲目（登入＝全部，訪客＝訪客曲） */
+function sortSongs(){
+  songs=[[],[],[]];Object.keys(CAT).forEach(k=>delete CAT[k]);
+  catalog().forEach(s=>{CAT[s.id]=s;songs[(RANK[s.id]||[1])[0]].push(s);});
+  const r=s=>RANK[s.id]?RANK[s.id][1]:999;
+  songs.forEach(a=>a.sort((x,y)=>r(x)-r(y)));
+  if(!songs[lv].length)lv=Math.max(0,songs.findIndex(a=>a.length));
+}
+function open(id){location.href='song-practice.html?song='+encodeURIComponent(id)+'&free=1'+(TRY?'&try=1':'');}
+function row(s,last){
+  const li=document.createElement('li'),b=document.createElement('button'),k=Core.freeStars(s.id);
+  b.type='button';b.className='song'+(last?' last':'');b.dataset.id=s.id;
+  b.innerHTML='<span class="n"></span><span class="s" role="img"><b></b></span>';
+  const n=b.querySelector('.n');n.textContent=s.title;
+  if(last){const t=document.createElement('small');t.textContent='上次吹的';n.prepend(t);}
+  const st=b.querySelector('.s');st.setAttribute('aria-label',k+' 顆星');st.firstChild.textContent='★'.repeat(k);st.append('☆'.repeat(Core.FREE_STAR-k));
+  b.addEventListener('click',()=>open(s.id));li.appendChild(b);return li;
+}
+function render(){
+  sortSongs();draw();
+}
+function draw(){
+  const any=songs.some(a=>a.length),f=Core.freeInfo(),ul=$('list');
+  try{sessionStorage.setItem(SS,JSON.stringify({lv,all}));}catch(e){}
+  $('dice').hidden=$('tabs').hidden=!any;
+  $('candy').hidden=!f.on||!any;
+  if(f.on){const c=$('candy');c.textContent='今天的星星糖';for(let i=0;i<f.day;i++){const d=document.createElement('i');if(i<f.today)d.className='on';c.appendChild(d);}
+    c.setAttribute('role','img');c.setAttribute('aria-label','今天的星星糖 '+f.today+'／'+f.day);}
+  $('howTxt').textContent=f.on?'吹完一首歌，就有星星糖。':'吹完一首歌，歌名會亮星星。';
+  $('tabs').innerHTML='';
+  LV.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',String(i===lv));b.hidden=!songs[i].length;b.addEventListener('click',()=>{lv=i;all=false;draw();});$('tabs').appendChild(b);});
+  ul.innerHTML='';
+  if(!any){const li=document.createElement('li');li.className='empty';li.textContent='先登入，就能選歌來吹。';ul.appendChild(li);$('more').hidden=true;return;}
+  const last=CAT[f.last];if(last)ul.appendChild(row(last,true));
+  const a=songs[lv].filter(s=>s!==last);
+  (all?a:a.slice(0,PAGE)).forEach(s=>ul.appendChild(row(s)));
+  $('more').hidden=all||a.length<=PAGE;
+}
+$('more').addEventListener('click',()=>{all=true;draw();});
+/* 幫我選一首：在目前的難度裡，優先挑還沒吹過的 */
+$('dice').addEventListener('click',()=>{const a=songs[lv];if(!a.length)return;const f=a.filter(s=>!Core.freeStars(s.id)),p=f.length?f:a;open(p[Math.floor(Math.random()*p.length)].id);});
+$('back').addEventListener('click',()=>{if(history.length>1)history.back();else location.href='game-test.html#practice';});
+
+/* 使用解說：第一次自動展開（記在 olm_elf_v1.tips.free，預覽只記這個分頁） */
+function how(b){$('how').hidden=!b;$('howBtn').setAttribute('aria-expanded',String(b));}
+function seen(){if(TRY)return sessionStorage.getItem('olm_free_how')==='1';const t=OLMSave.read('olm_elf_v1').tips;return !!(t&&t.free);}
+$('howBtn').addEventListener('click',()=>how($('how').hidden));
+$('howOk').addEventListener('click',()=>{how(false);if(TRY)sessionStorage.setItem('olm_free_how','1');else OLMSave.patch('olm_elf_v1',o=>{o.tips=o.tips||{};o.tips.free=1;});});
+
+function hello(){try{if(window.parent!==window)window.parent.postMessage({type:'practice',on:false},'*');}catch(e){}}   /* 從樂譜頁回來：請外殼恢復背景音樂 */
+render();how(!seen());hello();
+window.addEventListener('pageshow',e=>{if(e.persisted){Core.reload();draw();hello();}});   /* 手機按返回可能拿到暫存的舊畫面 */
+window.OLMPick={render};   /* 歌曲晚一點才載入時，載完呼叫這個重畫 */
+if(window.Sfx){Sfx.auto('#back','nav');Sfx.auto('.song,.dice,.tabs button,.more','tap');}
+})();
+</script>
+</body>
+</html>

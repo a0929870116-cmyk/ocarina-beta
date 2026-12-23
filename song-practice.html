@@ -57,11 +57,21 @@ ul.errs li b{font-weight:800}
 .gtext{text-align:center;font-size:20px;font-weight:800;min-height:30px}
 .vol{height:8px;border-radius:5px;background:#fff8;border:1.5px solid var(--ink-2);overflow:hidden;margin-top:6px}
 .vol i{display:block;height:100%;width:0;background:var(--green)}
+.segs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.segs button{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:6px 14px;border:2px solid var(--ink-2);border-radius:12px;background:#fff8;color:var(--ink);cursor:pointer}
+.segs button[aria-pressed=true]{background:var(--green);border-color:var(--ink);color:var(--green-fg)}
+.segs button:disabled{opacity:.5}
+.setfold{margin-top:10px;border-top:1.5px solid var(--line)}
+.setfold summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700}
+.setfold summary::-webkit-details-marker{display:none}
+.setfold summary::after{content:'▾';color:var(--ink-2)}
+.setfold[open] summary::after{content:'▴'}
+.setfold summary b{font-weight:500;color:var(--ink-2);margin:0 8px 0 auto}
 [hidden]{display:none!important}
 </style>
 <script src="save-core.js?v=2"></script>
 <script src="sfx.js"></script>
-<script src="wk-core.js"></script>
+<script src="wk-core.js?v=2"></script>
 <script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#stopBtn)','tap');}</script>
 </head>
 <body>
@@ -81,6 +91,7 @@ ul.errs li b{font-weight:800}
   </section>
 
   <section class="card">
+    <div class="segs" id="segs" role="group" aria-label="選一段來吹" hidden></div>
     <h2 id="scoreTitle">—　<span id="scoreSub" style="font-size:13px;font-weight:500;color:var(--ink-2)"></span></h2>
     <svg class="score" id="score" viewBox="0 0 340 330" role="img" aria-label="樂譜"></svg>
     <div class="legend" id="legend" hidden>
@@ -144,6 +155,10 @@ const COUNT_IN=4,MAX_BARS=16,STORE='olm_song_proto_v1';
 const Core=window.OLM_WK;
 const TASK=(function(){const id=new URLSearchParams(location.search).get('task');const t=id&&Core.taskById(id);return t&&t.type==='song'&&SONGS[t.song]?t:null;})();
 const GOAL=TASK?TASK.T:20;
+/* 自己選歌吹：?song=<id>&free=1（由 pick-song.html 點進來）。只選段落、設定收起來；次數與星星糖走 wk-core.js 的 recordFree。 */
+const FREE=!TASK&&new URLSearchParams(location.search).get('free')==='1'&&!!SONGS[new URLSearchParams(location.search).get('song')];
+/* 段落名稱：「m1–4（第一句）」→「第一句」；沒有名字的 →「第 5–8 小節」 */
+function segName(p){const m=/（(.+)）/.exec(p[0]);return m?m[1].split('，')[0]:'第 '+p[1]+'–'+p[2]+' 小節';}
 
 /* ========== 名稱與簡譜 ========== */
 const PCN={0:'1',1:'♯1',2:'2',3:'♯2',4:'3',5:'4',6:'♯4',7:'5',8:'♯5',9:'6',10:'♭7',11:'7'};
@@ -543,6 +558,12 @@ function renderP(){
     $('doneTxt').textContent='吹完 '+pn+'／'+pt+' 次　全對加碼 '+d+'／'+GOAL+' 次'+(n>GOAL?'（共 '+n+'）':'');
     $('perfTxt').textContent='總共吹了 '+W.played+' 次　第 '+(W.week+1)+' 週星星糖 '+W.given+'／'+Core.BUDGET;
     $('doneMsg').hidden=!Core.taskDone(W,TASK);$('doneMsg').textContent='🎉 本週任務完成！';
+  }else if(FREE){
+    const s=Core.freeStars(cfg.song),f=Core.freeInfo();
+    $('taskName').textContent=R.song.title;
+    $('barFill').style.width=(s/Core.FREE_STAR*100)+'%';
+    $('doneTxt').textContent='這首歌 '+'★'.repeat(s)+'☆'.repeat(Core.FREE_STAR-s);
+    $('perfTxt').textContent=f.on?'今天的星星糖 '+f.today+'／'+f.day:'';
   }else{
     const n=P.tasks[k]|0,d=Math.min(n,GOAL);
     $('taskName').textContent=R.song.title+'　第 '+cfg.from+'–'+cfg.to+' 小節';
@@ -550,7 +571,7 @@ function renderP(){
     $('doneTxt').textContent='正確 '+d+'／'+GOAL+' 次'+(n>GOAL?'（共 '+n+'）':'');
     $('perfTxt').textContent='這段總共吹了 '+(P.played[k]|0)+' 次';
   }
-  $('scoreTitle').firstChild.textContent=R.song.title+'　';
+  $('scoreTitle').firstChild.textContent=(FREE?'樂譜':R.song.title)+'　';
   $('scoreSub').textContent=R.song.ts[0]+'/'+R.song.ts[1]+' 拍・1=C・第 '+cfg.from+'–'+cfg.to+' 小節';
 }
 function applyRange(){
@@ -569,6 +590,12 @@ function fillSongUi(){
   const ps=$('preset');ps.innerHTML='';
   const c=document.createElement('option');c.value='';c.textContent='自訂';ps.appendChild(c);
   SONGS[cfg.song].presets.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p[0];ps.appendChild(o);});
+  if(FREE){
+    const g=$('segs');g.innerHTML='';g.hidden=SONGS[cfg.song].presets.length<2;
+    SONGS[cfg.song].presets.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent=segName(p);
+      b.setAttribute('aria-pressed',String(p[1]===cfg.from&&p[2]===cfg.to));
+      b.addEventListener('click',()=>{if(run)return;cfg.from=p[1];cfg.to=p[2];applyRange();fillSongUi();});g.appendChild(b);});
+  }
   const idx=SONGS[cfg.song].presets.findIndex(p=>p[1]===cfg.from&&p[2]===cfg.to);ps.value=idx>=0?String(idx):'';
 }
 let lastRes=null;
@@ -602,12 +629,13 @@ async function startRun(){
   r0Gauge(tol);
   $('resCard').hidden=true;$('liveBox').hidden=false;
   $('goBtn').hidden=true;$('stopBtn').hidden=false;$('goBtn').disabled=false;
-  ['tol','song','preset','from','to'].forEach(id=>$(id).disabled=true);OLM_SET.lock(true);
+  ['tol','song','preset','from','to'].forEach(id=>$(id).disabled=true);segLock(true);OLM_SET.lock(true);
   setLive(useAcc?'前奏':'預備',listen?'':useAcc?'先聽前奏，倒數完再吹':'聽 4 拍，第 5 拍開始吹');['gauge','gText'].forEach(id=>$(id).hidden=listen);$('volBar').parentNode.hidden=listen;$('stopBtn').textContent=listen?'⏹ 停止':'⏹ 中途停止（這次不算）';
   notifyParent(true);
   loop();
 }
-function unlockCtl(){['tol','song','preset','from','to'].forEach(id=>$(id).disabled=false);OLM_SET.lock(false);}
+function segLock(b){$('segs').querySelectorAll('button').forEach(x=>{x.disabled=b;});}
+function unlockCtl(){segLock(false);['tol','song','preset','from','to'].forEach(id=>$(id).disabled=false);OLM_SET.lock(false);}
 function killClicks(r){if(!r||!r.nodes)return;if(r.acc){r.acc.stop();r.acc=null;}r.nodes.forEach(x=>{try{x.o.onended=null;x.o.stop();}catch(e){}try{x.o.disconnect();x.g.disconnect();}catch(e){}});r.nodes=[];}
 function doneUi(){$('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;unlockCtl();}
 function stopRun(){
@@ -694,7 +722,7 @@ function showResult(res){
   if(!s.counted){
     v.textContent='好像沒吹完，這次不算次數。請確認有收到聲音再試一次。';v.style.color='var(--ruby)';
   }else{
-    try{window.Sfx&&(s.perfect||TASK?Sfx.ok():Sfx.bad());}catch(e){}
+    try{window.Sfx&&(s.perfect||TASK||FREE?Sfx.ok():Sfx.bad());}catch(e){}
     if(TASK){
       Core.recordPlayed();
       Core.recordLog(TASK.id,s.perfect,Core.errsFrom(res,r=>r.e.bar));
@@ -704,6 +732,11 @@ function showResult(res){
         v.textContent='全部都對！本週全對 '+n+' 次 🌟 '+part.msg+msg;v.style.color='var(--green)';
       }else{v.textContent=part.msg;v.style.color='var(--green)';}
       renderP();
+    }else if(FREE){
+      Core.recordLog('song-'+cfg.song+'-99',s.perfect,Core.errsFrom(res,r=>r.e.bar));   /* -99＝自己選的歌：後台認得歌名，又不會和指派的任務混算 */
+      const f=Core.recordFree(cfg.song);
+      v.textContent=(s.perfect?'全部都對！🌟 ':'吹完一遍囉！')+(f.candy?'+1 星星糖':f.on?'今天星星糖拿滿了，明天再來':f.n<=Core.FREE_STAR?'這首歌多一顆星':'多練一次，好棒');
+      v.style.color='var(--green)';renderP();
     }else{
     P.played[k]=(P.played[k]|0)+1;
     if(s.perfect){P.tasks[k]=(P.tasks[k]|0)+1;v.textContent='全部都對！這段正確 '+P.tasks[k]+' 次 🌟';v.style.color='var(--green)';}
@@ -718,15 +751,18 @@ function showResult(res){
   if(s.counted&&hs.length)off.textContent=(off.textContent?off.textContent+' ':'')+'小提醒（不扣分）：'+hs.map(r=>'第 '+r.e.bar+' 小節 '+beatLabel(r.e.beatInBar)).join('、')+' 是同音連吹，沒聽出斷開，可以用舌頭輕輕「tu」一下。';
   const ul=$('errList');ul.innerHTML='';
   if(!s.bad.length){const li=document.createElement('li');li.textContent='沒有要改的地方，繼續保持！';ul.appendChild(li);}
-  s.bad.forEach(r=>{
+  s.bad.forEach((r,bi)=>{
     const e=r.e,li=document.createElement('li');li.dataset.i=e.i;
     const head=document.createElement('b');
     head.textContent='第 '+e.bar+' 小節 '+beatLabel(e.beatInBar)+'（'+jpName(e.midi)+'）';
     li.appendChild(head);li.appendChild(document.createElement('br'));
     describe(r).forEach(t=>{const sp=document.createElement('span');sp.className='tag '+t.c;sp.textContent=t.t;li.appendChild(sp);});
     li.addEventListener('click',()=>selectEvent(e.i));
+    if(FREE&&bi>=3)li.hidden=true;   /* 自己選歌：先看 3 個就好，其餘點了再展開 */
     ul.appendChild(li);
   });
+  if(FREE&&s.bad.length>3){const b=document.createElement('button');b.type='button';b.className='btn alt';b.textContent='看全部 '+s.bad.length+' 個';
+    b.addEventListener('click',()=>{ul.querySelectorAll('li').forEach(x=>{x.hidden=false;});b.parentNode.remove();});const li=document.createElement('li');li.style.cssText='border:0;background:none;padding:0';li.appendChild(b);ul.appendChild(li);}
   $('resCard').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function selectEvent(i){
@@ -734,6 +770,7 @@ function selectEvent(i){
   const e=R.events[i];R.notes.forEach(n=>n.hl.setAttribute('opacity',e&&e.notes.includes(n)?.55:0));
   document.querySelectorAll('#errList li').forEach(li=>li.classList.toggle('sel',li.dataset.i==String(i)));
   const li=document.querySelector('#errList li[data-i="'+i+'"]');
+  if(li)li.hidden=false;
   if(li)li.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function selectNote(i){
@@ -747,10 +784,15 @@ notifyParent(true);
 function leave(){
   notifyParent(false);
   stopRun();closeMic();
-  if(history.length>1)history.back();else location.href='game-test.html';
+  if(history.length>1)history.back();else location.href=FREE?'pick-song.html'+(Core.TRY?'?try=1':''):'game-test.html';
 }
 $('back').addEventListener('click',leave);
-OLM_SET.mount($('setBox'),m=>{$('goBtn').textContent=RUNLBL[m];});
+if(FREE){   /* 設定收成一行，要改再點開 */
+  const d=document.createElement('details');d.className='setfold';d.innerHTML='<summary>吹法和速度<b id="setNow"></b></summary>';
+  $('setBox').before(d);d.append($('setBox'),document.querySelector('#ctlCard .adv'));
+}
+const MODELBL={follow:'跟著吹',listen:'聆聽',solo:'單獨吹奏',acc:'跟著伴奏吹'};
+OLM_SET.mount($('setBox'),m=>{$('goBtn').textContent=RUNLBL[m];if(FREE)$('setNow').textContent=MODELBL[m];});
 $('goBtn').addEventListener('click',startRun);
 $('stopBtn').addEventListener('click',()=>{stopRun();notifyParent(true);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){stopRun();}});
@@ -769,6 +811,13 @@ if(TASK){   /* 任務模式：曲子與範圍由任務指定，不給改；標�
   $('protoNote').hidden=true;$('mockNote').hidden=!TASK.mock;
   $('pageTitle').textContent='本週任務';
   document.title='陶笛失落地圖｜本週任務：'+TASK.name;
+}
+
+if(FREE){
+  ['rowSong','rowPreset','rowRange','protoNote'].forEach(id=>$(id).hidden=true);
+  $('pageTitle').textContent=SONGS[cfg.song].title;$('taskName').hidden=document.querySelector('#taskCard .bar').hidden=true;$('back').textContent='← 換一首';
+  document.title='陶笛失落地圖｜自己選歌吹：'+SONGS[cfg.song].title;
+  document.querySelector('#ctlCard > .hint').textContent='聽完前奏，倒數完再吹。戴耳機會判得更準。';
 }
 
 /* 測試掛鉤（僅供除錯，不影響使用） */

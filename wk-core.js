@@ -70,7 +70,7 @@ function load(){
     prev=o.week|0;
   }
   const idx=weekIdx(o.start);
-  if(prev!==idx){o.tasks={};o.part={};o.given=0;o.elem=0;}
+  if(prev!==idx){o.tasks={};o.part={};o.given=0;o.elem=0;o.fc=0;}
   o.week=idx;
   if(!o.tasks||typeof o.tasks!=='object')o.tasks={};
   if(!o.part||typeof o.part!=='object')o.part={};
@@ -117,6 +117,34 @@ function recordPart(taskId){try{
   const msg=(n<need?'吹完 '+n+'／'+need+' 次，再吹 '+(need-n)+' 次就完成任務！':n===need?'🎉 任務完成！你吹完 '+need+' 次了':'又多練一次，很棒！')+candy;
   return {n,capped:false,delta,msg,done:n===need};
 }catch(e){return {n:0,capped:false,delta:0,msg:''};}}
+/* 自己選歌吹（12/23，寒假直接練習：pick-song.html → song-practice.html?song=<id>&free=1）
+   每首歌累計吹完幾次 P.fs[歌曲id]（跨週保留，畫面最多 3 顆星）。
+   星星糖：只有「已登入、這週沒有指派任務」才給，吹完一遍 +1，每天 FREE_DAY 顆、每週 BUDGET 顆（P.fc）；有任務的週維持原本的任務獎勵。
+   ?try=1：預覽，當成沒有任務的學生，只記在這個分頁、不寫存檔。 */
+const FREE_DAY=3,FREE_STAR=3,TRYKEY='olm_free_try';
+const TRY=(function(){try{return new URLSearchParams(location.search).get('try')==='1';}catch(e){return false;}})();
+function freeBox(){
+  let o=P;
+  if(TRY){try{o=JSON.parse(sessionStorage.getItem(TRYKEY)||'{}')||{};}catch(e){o={};}}
+  if(!o.fs||typeof o.fs!=='object')o.fs={};
+  const day=todayKey();if(!o.fday||o.fday.d!==day)o.fday={d:day,n:0};
+  o.fc=o.fc|0;return o;
+}
+function freeInfo(){const o=freeBox();return {on:TRY||waiting(),today:o.fday.n|0,day:FREE_DAY,week:o.fc,left:Math.max(0,Math.min(FREE_DAY-(o.fday.n|0),BUDGET-o.fc)),songs:o.fs,last:o.fl||''};}
+function freeStars(id){return Math.min(FREE_STAR,freeBox().fs[id]|0);}
+/* 吹完一遍。回傳 {n 這首累計, candy 這次拿到幾顆, on 這週是否有星星糖, left 今天還能拿幾顆} */
+function recordFree(id){
+  const o=freeBox(),i=freeInfo(),candy=i.on&&i.left>0?1:0;
+  o.fs[id]=(o.fs[id]|0)+1;o.fl=id;
+  if(candy){o.fday.n++;o.fc++;}
+  if(TRY){try{sessionStorage.setItem(TRYKEY,JSON.stringify(o));}catch(e){}}
+  else{
+    P.played=(P.played|0)+1;
+    if(candy)OLMSave.patch(OLMSave.K.TEST,function(d){d.jar=Math.min(NEED_STAR*2-1,(d.jar==null?9:d.jar|0)+candy);});
+    save();
+  }
+  return {n:o.fs[id],candy,on:i.on,left:freeInfo().left};
+}
 /* 全對一次：記該任務次數、算本週該拿幾顆、把新增的加進遊戲頁存檔（olm_test_v1 的 jar，上限 NEED_STAR）。回傳畫面提示 */
 function recordPerfect(taskId){try{
   const TASK=taskById(taskId);if(!TASK)return '';
@@ -170,6 +198,7 @@ function recordLog(taskId,perfect,errs){
 }
 
 g.OLM_WK={TASKS,BUDGET,BASE_SHARE,PART_T,PART_DAY,partT,taskProg,taskDone,taskBar,recordPart,NEED_STAR,WK,ELEM_EVERY,ELEM_CAP,weightOf,weights,qList,qOf,taskById,taskUrl,taskLabel,
+  freeInfo,freeStars,recordFree,FREE_STAR,TRY,
   todayKey,weekIdx,earned,overflow,elemEarned,load,save,reload,recordPlayed,recordPerfect,addTypedElem,recordLog,errsFrom,applyTasks,waiting,
   get P(){return P;}};
 })(window);

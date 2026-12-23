@@ -60,6 +60,14 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 #pick .btn{height:50px;font-size:21px;letter-spacing:0}#pick .btn.on{opacity:1}
 @media(min-aspect-ratio:11/10){#pick{flex-direction:row;gap:6px}#pick .btn{flex:1 1 0;width:auto;padding:0}}@media(max-height:430px){#pick .btn{height:42px;font-size:18px}#pick.two .btn{font-size:14px}#bub{font-size:15px;padding:3px 8px 1px}}
 @media(prefers-reduced-motion:reduce){#climber{transition:none}.bar.go,.band.go{animation:none}.bar.go{stroke:#e0a032}.band.go{fill:#cfe7f0}}
+/* 通過 */
+#end{overflow:hidden;background:#2b306a55}#end .plate{position:relative;padding-top:64px;margin-top:60px}#endE{position:absolute;left:50%;top:-74px;height:128px;margin-left:-52px;width:104px;object-fit:contain;animation:cheer .62s ease-in-out infinite alternate}
+#endS{display:flex;justify-content:center;gap:10px;margin-bottom:6px}#endS svg{width:52px;height:52px;fill:#eebb5c;stroke:var(--ink);stroke-width:1.2;animation:pop .5s cubic-bezier(.3,1.7,.5,1) both}#endS svg:nth-child(2){animation-delay:.51s;width:64px;height:64px;margin-top:-10px}#endS svg:nth-child(3){animation-delay:1.2s}
+#rain svg{position:absolute;top:-40px;fill:currentColor;stroke:#3b2f2455;stroke-width:1;animation:rain 3s linear both;pointer-events:none}
+@keyframes cheer{from{transform:translateY(3px) rotate(-5deg)}to{transform:translateY(-15px) rotate(5deg)}}@keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}@keyframes rain{to{transform:translateY(calc(100vh + 80px)) rotate(400deg)}}
+.menu .won::after{content:"";width:24px;height:24px;flex:none;background:#eebb5c;clip-path:polygon(50% 2%,62% 36%,98% 37%,69% 58%,80% 94%,50% 73%,20% 94%,31% 58%,2% 37%,38% 36%)}
+@media(max-height:430px){#end .plate{padding-top:44px;margin-top:44px}#endE{height:88px;top:-50px}#endS svg{width:36px;height:36px}#endS svg:nth-child(2){width:44px;height:44px;margin-top:-6px}#end .rule{display:none}#end .row{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){#endE,#endS svg{animation:none!important}#rain{display:none}}
 .ch.off{opacity:0}
 .teller{position:relative;width:min(400px,100%);padding:16px 0 0 14px}.teller::before{content:"";position:absolute;left:58px;top:-11px;width:22px;height:22px;transform:rotate(45deg);background:var(--paper);border-right:1px solid var(--gold);border-bottom:1px solid var(--gold)}
 .teller img{height:132px;display:block;transform-origin:50% 100%;animation:nod 2.6s ease-in-out infinite;filter:drop-shadow(0 5px 7px #1b1f4a66)}.teller.talk img{animation-duration:.62s}
@@ -92,11 +100,11 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
   </div>
 </section>
 <div id="start" class="cover"><a id="back" class="plate" href="../ocarina-playground.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>遊樂場</a><div class="plate">
-  <h1>走進五線譜</h1><p class="sub">越往上走，聲音越高</p><div class="rule"><i></i></div>
+  <h1>走進五線譜</h1><p class="sub" id="sub">越往上走，聲音越高</p><div class="rule"><i></i></div>
   <div class="menu"><button class="btn main" data-m="know" disabled>認識五線譜<small>魔法口訣</small></button><button class="btn" data-m="five" disabled>走進五線譜<small>聽高低</small></button><button class="btn" data-m="free" disabled>寫一首歌<small>自己放音符</small></button></div>
 </div></div>
-<div id="end" class="cover" hidden><div class="plate">
-  <h1>你發現了</h1><p class="sub" id="endT"></p><div class="rule"><i></i></div>
+<div id="end" class="cover" role="dialog" aria-label="通過了" hidden><div id="rain" aria-hidden="true"></div><div class="plate">
+  <img id="endE" src="img/elf.webp" alt=""><div id="endS" aria-hidden="true"></div><h1 id="endH"></h1><p class="sub" id="endT"></p><div class="rule"><i></i></div>
   <div class="row"><button id="endA" class="btn">再玩一次</button><button id="endN" class="btn main"></button></div>
 </div></div>
 <div id="help" class="cover" role="dialog" aria-label="怎麼玩" hidden><div class="plate">
@@ -107,10 +115,10 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 <div id="fail" class="cover" hidden><div class="plate"><p>這台裝置開不了 3D 畫面，請換一個瀏覽器試試。</p></div></div>
 <script src="../save-core.js"></script>
 <script src="../train/three.min.js"></script>
-<script src="kit.js"></script>
-<script src="world.js"></script>
-<script src="sound.js"></script>
-<script src="stairs.js"></script>
-<script src="game.js"></script>
+<script src="kit.js?v=a8b0b8"></script>
+<script src="world.js?v=cc0e4e"></script>
+<script src="sound.js?v=9e2f29"></script>
+<script src="stairs.js?v=b0a557"></script>
+<script src="game.js?v=7fb361"></script>
 </body>
 </html>

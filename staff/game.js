@@ -60,7 +60,7 @@
     const MODE = {
       know: { name: '認識五線譜', lo: 0, hi: 8, w: 3.1, s: [-1.1, 6.1], end: '從下面往上數，線、間、線、間', next: 'five' },
       five: { name: '走進五線譜', lo: -1, hi: 9, w: 3.3, s: [-1.1, 6.3], end: '五線譜越上面，聲音越高', next: 'free' },
-      free: { name: '寫一首歌', lo: -2, hi: 10, w: 3.6, s: [-1.7, 6.8] }
+      free: { name: '寫一首歌', lo: -2, hi: 10, w: 3.6, s: [-1.7, 6.8], end: '你寫了一首自己的歌' }
     }, NC = 6, NQ = 3, SAMPLE = [0, 0, 1, 2, 2, 1];
     const title = p => ({ '-2': '下加一線', '-1': '下加一間', 9: '上加一間', 10: '上加一線' })[p] || `第${'一二三四五'[p >> 1]}${p % 2 ? '間' : '線'}`, zig = p => p % 2 ? 1 : -1, solfa = p => SOL[(p + 2) % 7], number = p => (p + 2) % 7 + 1, high = p => p >= 5, num = p => `<b${high(p) ? ' class="hi"' : ''}>${number(p)}</b>`;
     const S = { mode: null, phase: '', q: 0, qs: [], cur: null, lock: false, n: 5, next: 0, labs: new Set(), mark: null, song: Array(NC).fill(null), opts: [], after: null, col: 0, play: null }; let clock = 0, colW = 1, viewW = 3;
@@ -84,7 +84,7 @@
     function start(m) {
       wake(); cancel(); hush(); S.play = null; S.mode = m; S.q = 0; S.lock = true; S.opts = []; S.n = 5; S.mark = null; label(); chant(null); heads.forEach(h => { h.g.visible = false; h.pop = 0; }); friends.forEach(gone); myHead.g.visible = false; elf.g.visible = true;
       ['start', 'end'].forEach(k => $(k).hidden = true); ['hud', 'tray'].forEach(k => $(k).hidden = false);
-      if (m === 'free') { S.phase = 'free'; S.song = SAMPLE.slice(); S.col = 0; say('先聽精靈寫的歌', '等一下換你改'); layout(); S.song.forEach((p, k) => { hollow(heads[k], false); place(heads[k], colX(k), p); }); stand(elf, -(NC / 2) * colW, 0); }
+      if (m === 'free') { S.phase = 'free'; S.sung = false; S.song = SAMPLE.slice(); S.col = 0; say('先聽精靈寫的歌', '等一下換你改'); layout(); S.song.forEach((p, k) => { hollow(heads[k], false); place(heads[k], colX(k), p); }); stand(elf, -(NC / 2) * colW, 0); }
       stairs.stop();
       if (m === 'five') { S.phase = 'ask'; label(...ALL); S.cur = null; stand(elf, 0, 4); say('走進五線譜', '越往上走，聲音越高'); S.qs = [{ k: pick(['line', 'gap']) }, { k: pick(['high', 'low']) }, { k: 'who' }]; }
       chips(); measure(); ui(); const go = { know: stairs.start, five: () => later(ask, 900), free: () => later(() => { S.lock = false; song(); }, 700) }[m]; if (m === 'know' || store.get('ocarina-staff')) { store.set('ocarina-staff', 1); go(); } else help(go);
@@ -116,7 +116,15 @@
         later(() => { S.opts.forEach((q, k) => { if (!q.f) heads[k].g.visible = true; }); rest(); listen(); }, 1500); later(() => { S.lock = false; ui(); }, 1500 + (c.t ? 1900 : 0));
       }, 1000);
     }
-    function finish() { S.phase = 'end'; elf.g.visible = true; $('end').hidden = false; $('tray').hidden = true; label(); chant(null); $('endT').textContent = M().end; $('endN').textContent = MODE[M().next].name; [1, 3, 5, 8, 'b'].forEach((n, k) => tone(n, k * .13, .3, .12)); layout(); }
+    /* ----- 通過：星星一顆一顆跳出來、灑星星、放過關音樂，選單留下記號 ----- */
+    const KEY = 'ocarina-staff-done', KEYS = Object.keys(MODE), won = () => (store.get(KEY) || '').split(',').filter(k => MODE[k]);
+    function medals() { const w = won(); document.querySelectorAll('#start [data-m]').forEach(b => { b.classList.toggle('won', w.includes(b.dataset.m)); b.setAttribute('aria-label', MODE[b.dataset.m].name + (w.includes(b.dataset.m) ? '，已通過' : '')); }); $('sub').textContent = w.length === KEYS.length ? '全部通過了，你會看五線譜了' : '越往上走，聲音越高'; }
+    function finish() {
+      const f = S.mode === 'free', w = won(), fresh = !w.includes(S.mode); if (fresh) { w.push(S.mode); store.set(KEY, w.join(',')); } medals(); const all = w.length === KEYS.length, first = all && fresh;
+      S.phase = 'end'; elf.g.visible = true; $('tray').hidden = true; label(); chant(null); $('endH').textContent = first ? '全部通過了！' : '通過了！'; $('endT').textContent = first ? '你會看五線譜了' : M().end; $('endA').textContent = f ? '繼續寫' : '再玩一次'; $('endN').textContent = f ? '回選單' : MODE[M().next].name;
+      $('endS').innerHTML = `<svg viewBox="0 0 24 24"><path d="${STAR}"/></svg>`.repeat(3); $('rain').innerHTML = Array.from({ length: first ? 44 : 26 }, (_, k) => `<svg viewBox="0 0 24 24" style="left:${rnd(1, 97).toFixed(1)}%;width:${rnd(14, 30) | 0}px;color:${['#eebb5c', '#a9d3e4', '#f0a18c'][k % 3]};animation-delay:${rnd(0, 1.5).toFixed(2)}s;animation-duration:${rnd(2.2, 3.6).toFixed(2)}s"><path d="${STAR}"/></svg>`).join('');
+      $('end').hidden = false; hush(); [[1, 0, .16], [1, .17, .16], [1, .34, .16], [3, .51, .34], [1, .86, .16], [3, 1.03, .16], [5, 1.2, .3], [8, 1.55, .9]].forEach(([n, t, l]) => tone(n, t, l, .2)); [0, .51, 1.2].forEach((t, k) => bell([5, 8, 'b'][k], t, .12)); [3, 5].forEach(n => tone(n, 1.55, .9, .1)); layout();
+    }
     function home() { cancel(); hush(); stairs.stop(); S.after = null; shut(); S.play = null; S.mode = null; S.n = 5; S.mark = null; label(); chant(null); chips(); elf.g.visible = true; S.phase = ''; S.lock = false; heads.forEach(h => h.g.visible = false); friends.forEach(gone); $('hud').hidden = $('tray').hidden = $('end').hidden = true; myHead.g.visible = false; $('start').hidden = false; intro(); layout(); }
     function intro() { stand(elf, -.2, 4); place(myHead, -.2, 4); come(bird, 1.5, 6); come(fur, -1.7, 1); [bird, fur].forEach(f => f.in = 1); }
 
@@ -125,7 +133,7 @@
     function chips() { const f = S.mode === 'free'; chipE.forEach((e, k) => { const p = S.song[k]; e.hidden = !f || p === null; if (f && p !== null) e.innerHTML = `<i>${solfa(p)}</i>${num(p)}`; }); }
     function note(k, p) { S.song[k] = p; S.col = k; hollow(heads[k], false); place(heads[k], colX(k), p); heads[k].pop = 1; myHead.g.visible = false; walk(p, colX(k)); myHead.g.visible = false; chips(); say(`${high(p) ? '高音 ' : ''}${solfa(p)}`, `${title(p)}，簡譜 ${num(p)}`); ui(); }
     function stopSong() { if (!S.play) return; S.play = null; chipE.forEach(e => e.className = ''); cancel(); hush(); ui(); }
-    function song() { wake(); if (S.play) return stopSong(); if (S.song.every(p => p === null)) return say('先放一個音符'); hush(); cancel(); S.play = { k: -1 }; say('從左邊唱到右邊'); ui(); const beat = 620; S.song.forEach((p, k) => later(() => { S.col = k; chipE.forEach((e, i) => e.className = i === k ? 'on' : ''); if (p === null) return drum(0, false, .06); walk(p, colX(k), true); myHead.g.visible = false; heads[k].pop = 1; elf.sing = 1; tone(freq(p), 0, .55, .2); }, 350 + k * beat)); later(() => { S.play = null; chipE.forEach(e => e.className = ''); const own = S.song.some((p, i) => p !== SAMPLE[i]); if (own) say('這是你寫的歌', '換個音符，再唱一次'); else say('換你，點山坡換音符', '按住往上拉，聲音變高'); ui(); }, 500 + NC * beat); }
+    function song() { wake(); if (S.play) return stopSong(); if (S.song.every(p => p === null)) return say('先放一個音符'); hush(); cancel(); S.play = { k: -1 }; say('從左邊唱到右邊'); ui(); const beat = 620; S.song.forEach((p, k) => later(() => { S.col = k; chipE.forEach((e, i) => e.className = i === k ? 'on' : ''); if (p === null) return drum(0, false, .06); walk(p, colX(k), true); myHead.g.visible = false; heads[k].pop = 1; elf.sing = 1; tone(freq(p), 0, .55, .2); }, 350 + k * beat)); later(() => { S.play = null; chipE.forEach(e => e.className = ''); const own = S.song.some((p, i) => p !== SAMPLE[i]); if (own) { say('這是你寫的歌', '換個音符，再唱一次'); if (!S.sung) { S.sung = true; later(finish, 900); } } else say('換你，點山坡換音符', '按住往上拉，聲音變高'); ui(); }, 500 + NC * beat); }
     function wipe() { wake(); stopSong(); S.song.fill(null); chips(); heads.forEach(h => h.g.visible = false); S.col = 0; stand(elf, -(NC / 2) * colW, 0); say('點山坡，放下音符', '再點一次就拿走'); ui(); }
 
     /* ----- 按鈕 ----- */
@@ -136,7 +144,7 @@
       layout();
     }
     $('ok2').onclick = song; $('again').onclick = () => { wake(); listen(); }; $('wipe').onclick = wipe;
-    $('homeB').onclick = home; document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => start(b.dataset.m)); $('endA').onclick = () => start(S.mode); $('endN').onclick = () => start(M().next);
+    $('homeB').onclick = home; document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => start(b.dataset.m)); $('endA').onclick = () => { if (S.mode !== 'free') return start(S.mode); $('end').hidden = true; $('tray').hidden = false; S.phase = 'free'; ui(); }; $('endN').onclick = () => M().next ? start(M().next) : home();
     addEventListener('keydown', e => {
       if (!$('help').hidden) { if (e.key === 'Escape') shut(); return; } if (!S.mode || S.phase === 'end') return; if (e.key === 'Escape') return home();
       const d = { ArrowUp: 1, ArrowDown: -1 }[e.key], c = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) e.preventDefault(); if (S.lock) return; if (S.mode === 'know' && d === 1) stairs.up();
@@ -209,7 +217,7 @@
       const w = bird.g.children[0].userData.wings; if (w) w.forEach(([a, s]) => a.rotation.z = s * (.15 + (bird.sing + (bird.in < 1 ? 1 : 0)) * .5 * Math.abs(Math.sin(clock * 14))));
       sparks.forEach(s => { const d = s.userData; if (d.l <= 0) { s.material.opacity = 0; return; } d.l -= dt * .8; d.v[1] -= dt * 3; s.position.x += d.v[0] * dt; s.position.y += d.v[1] * dt; s.position.z += d.v[2] * dt; s.material.opacity = Math.max(0, d.l) * .9; });
     }
-    intro(); lines.forEach(l => l.show = 1); chant(null); chips(); layout(); let raf, last = 0; const loop = q => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (q - last) / 1000 || 0); last = q; update(dt); draw(); }; raf = requestAnimationFrame(loop);
+    medals(); intro(); lines.forEach(l => l.show = 1); chant(null); chips(); layout(); let raf, last = 0; const loop = q => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (q - last) / 1000 || 0); last = q; update(dt); draw(); }; raf = requestAnimationFrame(loop);
     document.addEventListener('visibilitychange', () => { if (document.hidden) { stopSong(); sleep(); } });
     document.querySelectorAll('#start [data-m]').forEach(b => b.disabled = false); if (document.fonts) document.fonts.ready.then(() => { if (S.mode) measure(); layout(); });
     window.staff = { S, stairs, colX, elf, friends, start, update, view, goal, MODE, cam, draw, halt: () => cancelAnimationFrame(raf), info: renderer.info, xy: (x, p) => { const v = new T.Vector3(x, p / 2 * SIN, -p / 2 * COS).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };

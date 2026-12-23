@@ -19,8 +19,11 @@
   function enter(n){
     const p=new URLSearchParams({isle:n,back:location.search});
     if(OPEN_Q||B2Q>=0)p.set('pv','1');   /* 預覽網址只看畫面，3D 進度也不存 */
+    if(B2&&window.IslandGrow)p.set('lv',n<=FIX?1+IslandGrow.stage(n):0);   /* 第二冊：0 還壞著、1 剛修好、2 長草、3 開花、4 亮燈（見 isle3d/grow.js） */
     location.href='isle3d/index.html?'+p;
   }
+
+  window.isle3dGo=n=>can(n)&&B2?()=>enter(n):null;   /* 給 book2.js「修好了」彈窗用；沒有 3D 的島回傳 null */
 
   /* 其他彈窗共用同一個面板：每次先收起來，只有點到有 3D 的島才打開 */
   const _sheet=window.sheet;

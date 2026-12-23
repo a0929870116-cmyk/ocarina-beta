@@ -678,7 +678,8 @@
   if(B2Q>=0)toast('第二冊預覽：已修好 '+FIX+' 座，不存檔');
   if(FPEND.length){
     const a=FPEND[0],b=FPEND[FPEND.length-1];
-    setTimeout(()=>sheet(IMG['s04'],a===b?'第 '+a+' 島':'第 '+a+'～'+b+' 島',(a===b?nm(a):'這幾座島')+'修好了！',
-      (a===b?DATA[a].done+' ':'')+'島民把自己的歌寫進了《歌之書》，還送上謝禮金幣 '+(30*FPEND.length)+'。','看歌之書',()=>{PG=0;go('songs');}),500);
+    setTimeout(()=>{const book=()=>{PG=0;go('songs');},see=window.isle3dGo&&isle3dGo(a);   /* 有 3D 的島：先去看修好的那一刻 */
+      sheet(IMG['s04'],a===b?'第 '+a+' 島':'第 '+a+'～'+b+' 島',(a===b?nm(a):'這幾座島')+'修好了！',
+      (a===b?DATA[a].done+' ':'')+'島民把自己的歌寫進了《歌之書》，還送上謝禮金幣 '+(30*FPEND.length)+'。',...(see?['去看它亮起來',see]:[]),'看歌之書',book);},500);
   }
 })();

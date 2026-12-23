@@ -36,7 +36,7 @@
     var TR = [[-11.4, -5.6, .95], [11.2, -5.2, 1], [-11.8, 1, .8], [12, 2, .85], [-6.6, -11, .95], [6.4, -11.2, 1], [11.6, 7, .62], [-11.6, 7, .62]];
     put('CommonTree_1', TR.filter(function (_, k) { return k % 2; }), '#cfe0a8'); put('CommonTree_5', TR.filter(function (_, k) { return !(k % 2); }), '#bfe0b0');
     TR.forEach(function (p) { out.obstacles.push({ x: p[0], z: p[1], r: .7 * p[2] }); });
-    put('Pine_1', [[-9.6, -8.4, .7], [9.4, -8.6, .66], [-2.6, -12.4, .6], [2.8, -12.2, .66]]); put('Bush_Common_Flowers', [[-10.4, 9.2, .8], [10.6, 9, .8], [4.4, 12, .7], [-12.4, -1.6, .9]]); put('Bush_Common', [[-4.6, 12.2, .7], [12.6, -1.4, .9], [9, 10.6, .6], [-9.6, 10.6, .6]]);
+    put('Pine_1', [[-9.6, -8.4, .7], [9.4, -8.6, .66], [-4.5, -12.4, .6], [4.7, -12.2, .66]]); put('Bush_Common_Flowers', [[-10.4, 9.2, .8], [10.6, 9, .8], [4.4, 12, .7], [-12.4, -1.6, .9]]); put('Bush_Common', [[-4.6, 12.2, .7], [12.6, -1.4, .9], [9, 10.6, .6], [-9.6, 10.6, .6]]);
     SPOTS.forEach(function (s, k) {
       var i = s.isle - 1, I = W.ISLES[i], g = new T.Group(); if (s.isle > ISLE3D.max) return;
       g.position.set(I.x + s.x, W.bump(s.x, s.z), I.z + s.z); g.rotation.y = s.turn; s.model(g, i); scene.add(g);
@@ -52,6 +52,7 @@
   document.head.appendChild(css);
   ISLE3D.isBusy = function () { return busy; };   /* 開著小關卡時，3D 島停止計算和繪圖，手機才不會同時跑兩個 3D */
   ISLE3D.open = function (s) {
+    if (s.run) return s.run();   /* 不開小關卡、直接在島上演的（grow.js 的水晶夜燈） */
     if (busy) return; busy = true;
     var d = document.createElement('div'); d.id = 'spot'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', s.name);
     d.innerHTML = '<div class="bar"><span></span><button type="button" class="btn">回島上</button></div><iframe allow="autoplay"></iframe>';

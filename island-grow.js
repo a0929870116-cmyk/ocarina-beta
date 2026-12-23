@@ -13,6 +13,7 @@
     let m=0;try{const b=((OLMSave.read(SVK)||{}).sg||{})[n];m=(b&&MED[b.r])||0;}catch(e){}
     return Math.min(3,Math.max(m,FIX-n));
   }
+  window.IslandGrow={stage};   /* isle3d-link.js 把階段帶進 3D 島 */
   function status(n){   /* 點島時的說明：現在長到哪、下一階怎麼來 */
     const s=stage(n);if(s===3)return '這座島變得最漂亮了！';
     const need=s+1-(FIX-n);

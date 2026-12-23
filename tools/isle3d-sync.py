@@ -2,7 +2,7 @@
 """把 3D 版（石陣版）同步進測試站的 isle3d/。
 用法：python3 tools/isle3d-sync.py /mnt/project-files/3d/石陣版
 只讀來源、不改來源。每個替換都要剛好找到指定次數，找不到就停下來、什麼都不寫。
-link.js、spots.js、hide.js、cover*.jpg、spot-*.jpg、three.min.js 是測試站自己的檔，不會被覆蓋。"""
+link.js、spots.js、hide.js、grow.js、cover*.jpg、spot-*.jpg、three.min.js 是測試站自己的檔，不會被覆蓋。"""
 import hashlib, pathlib, shutil, sys
 
 src = pathlib.Path(sys.argv[1])
@@ -40,6 +40,10 @@ game = sub(game, 'window.game = { ride,', 'window.game = { bell, tone, burst, ti
 game = sub(game, 'S.armed && at === S.done) openStar', '!ISLE3D.hiding() && S.armed && at === S.done) openStar')
 game = sub(game, 'if (!m.told) {', 'if (!m.told && !ISLE3D.hiding()) {')
 game = sub(game, 'quiet = S.quiz || S.talk || cross;', 'quiet = S.quiz || S.talk || cross || ISLE3D.hiding();')
+# 第二冊：修好的那一刻、長草開花亮燈（見 grow.js）
+game = sub(game, 'lit[i] += ((on ? 1 : base) - lit[i])', 'lit[i] += (ISLE3D.lit(i, on ? 1 : base) - lit[i])')
+game = sub(game, 'advTick(dt); cam.lookAt(look);', 'advTick(dt); ISLE3D.growTick(dt, cam, look); cam.lookAt(look);')
+game = sub(game, 'window.game = { bell,', 'window.game = { quietUi, caption, bell,')
 # 第 1 島放大，出發點往後退
 game = sub(game, 'pos = new T.Vector3(0, 0, 6.4)', 'pos = new T.Vector3(0, 0, 10.4)')
 game = sub(game, 'ePos = new T.Vector3(1.2, 0, 7.2)', 'ePos = new T.Vector3(1.2, 0, 11.2)')
@@ -59,12 +63,14 @@ world = sub(world, "'Grass_Wispy_Tall', scatter(i, 26,", "'Grass_Wispy_Tall', sc
 world = sub(world, 'turf(g, i, 6000,', 'turf(g, i, 10000,')
 world = sub(world, 'concat(scatter(i, 60, av))', 'concat(scatter(i, 90, av))')
 world = sub(world, 'falls(g, i, 1.944, 1.3);', 'falls(g, i, 2.835, 1.3);')
+# 花草模型留下名字，grow.js 才分得出草和花
+world = sub(world, "im.castShadow = !name.startsWith('Grass');", "im.name = name; im.isFlower = m === 'Flowers'; im.castShadow = !name.startsWith('Grass');")
 for name, t in (('world.js', world), ('kit.js', kit)):
     if 'localStorage' in t:
         sys.exit(f'停止：{name} 直接用了 localStorage。')
 
 tag = lambda t: hashlib.sha1(t.encode()).hexdigest()[:8]
-link, spots, hide = ((dst / n).read_text('utf-8') for n in ('link.js', 'spots.js', 'hide.js'))
+link, spots, hide, grow = ((dst / n).read_text('utf-8') for n in ('link.js', 'spots.js', 'hide.js', 'grow.js'))
 html = (src / 'index.html').read_text('utf-8')
 if 'localStorage' in html:
     sys.exit('停止：index.html 直接用了 localStorage。')
@@ -73,7 +79,7 @@ html = sub(html, '<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/
 for name, t in (('kit.js', kit), ('world.js', world), ('game.js', game)):
     html = sub(html, f'<script src="{name}"></script>', f'<script src="{name}?v={tag(t)}"></script>')
 
-html = sub(html, '<script src="game.js?', f'<script src="spots.js?v={tag(spots)}"></script>\n<script src="hide.js?v={tag(hide)}"></script>\n<script src="game.js?')
+html = sub(html, '<script src="game.js?', f'<script src="spots.js?v={tag(spots)}"></script>\n<script src="hide.js?v={tag(hide)}"></script>\n<script src="grow.js?v={tag(grow)}"></script>\n<script src="game.js?')
 
 for name, t in (('game.js', game), ('world.js', world), ('kit.js', kit), ('index.html', html)):
     (dst / name).write_text(t, 'utf-8')

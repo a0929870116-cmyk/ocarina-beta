@@ -205,7 +205,7 @@ vL=aL;vF=uv*vec2(${rep.toFixed(1)},${(rep / 2).toFixed(1)});transformed+=normali
   function kit(parent, i, name, list, tint, grey) {
     if (!list.length) return [];
     return kitGeo(name).map(({ g, m }) => { const [map, cut, col, w] = KMAT[m], o = { map: kitTex(grey && map === 'Leaves_NormalTree_C' ? 'Leaves_NormalTree' : map), vertexColors: true, side: cut ? T.DoubleSide : T.FrontSide }; if (cut) o.alphaTest = .45; let q = mat(tint && cut ? tint : col, i, o);
-      if (cut) hook(q, 'flat', x => x.fragmentShader = x.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.;vec3 normal = normalize( vNormal );vec3 geometryNormal = normal;')); if (w) sway(q, w, name.startsWith('Grass') || name.startsWith('Flower') || name.startsWith('Plant') || name.startsWith('Clover')); const im = inst(g, q, list, parent, null); if (/^(Grass|Flower|Clover|Pebble|Mushroom)/.test(name)) { im.castShadow = !name.startsWith('Grass'); (parent.userData.turf = parent.userData.turf || []).push(im); } return im; }); // 小花草離遠了就不畫
+      if (cut) hook(q, 'flat', x => x.fragmentShader = x.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.;vec3 normal = normalize( vNormal );vec3 geometryNormal = normal;')); if (w) sway(q, w, name.startsWith('Grass') || name.startsWith('Flower') || name.startsWith('Plant') || name.startsWith('Clover')); const im = inst(g, q, list, parent, null); if (/^(Grass|Flower|Clover|Pebble|Mushroom)/.test(name)) { im.name = name; im.isFlower = m === 'Flowers'; im.castShadow = !name.startsWith('Grass'); (parent.userData.turf = parent.userData.turf || []).push(im); } return im; }); // 小花草離遠了就不畫
   }
   const at = (x, z, s, ry = rnd(6.283), dy = 0) => ({ x, z, y: bump(x, z) + dy, s, ry });
 

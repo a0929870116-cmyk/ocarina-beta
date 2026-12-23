@@ -871,11 +871,19 @@ function renderHub(){
     box.appendChild(el);
     box.appendChild(el);gi++;
   }
+  /* 獨立頁面的小關卡：不進 GAMES，才不會影響練習代碼與通關數 */
+  function linkCard(){
+    const el=document.createElement('article');el.className='card';el.style.setProperty('--cc','#e6bb6b');
+    el.innerHTML='<h2>音符小火車<span class="tag">低年級 · 認識拍子</span></h2><p>坐幾個位子，就唱幾拍。請乘客上車，再聽火車唱歌。</p><p class="why">不用吹，先看懂簡譜的長音和短音。</p>'+
+      '<div class="acts"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="train/index.html">玩</a></div>';
+    box.appendChild(el);
+  }
   GROUPS.forEach(gr=>{
     const list=gr[2].map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
     if(!list.length)return;
     const h=document.createElement('h3');h.className='grp';
     h.innerHTML='<span>'+gr[0]+'</span><small>'+gr[1]+'</small>';box.appendChild(h);
+    if(gr[0]==='節奏與旋律')linkCard();
     list.forEach(g=>{used[g.id]=1;card(g);});
   });
   const rest=GAMES.filter(g=>!used[g.id]);

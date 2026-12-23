@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音符小火車</title>
+<meta name="description" content="給國小低年級的節拍小遊戲。火車的一個座位就是一拍，請啾啾鳥、陶笛精靈、毛球精靈、小飛龍上車，坐幾個位子就唱幾拍，火車的快慢就是音樂的速度，最後學會看簡譜的拍子。A 3D rhythm game for young children: one train seat is one beat, and bigger passengers take more seats.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#F4ECD8;--ink:#3B2F24;--soft:#6f614f;--red:#A63D2A;--gold:#B8925A}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#8d86cb;color:var(--ink);font:500 17px/1.6 "Noto Serif TC","Songti TC",serif;letter-spacing:.05em}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.plate{background:var(--paper);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px;border-radius:3px;box-shadow:0 10px 30px #1b1f4a55}
+.btn{height:54px;min-width:104px;padding:0 20px;background:var(--paper);border:1.5px solid var(--ink);border-radius:3px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn svg{width:23px;height:23px;flex:none}.btn.main{background:var(--ink);color:var(--paper)}.btn:not(:disabled):active{transform:translateY(2px)}
+#hud{position:fixed;left:16px;right:16px;top:14px;display:flex;align-items:center;gap:10px}
+#hud button{width:46px;height:46px;display:grid;place-items:center;padding:0}#hud button svg{width:25px;height:25px}
+#mode{padding:7px 18px;margin-right:auto}#stars{padding:9px 14px;display:flex;gap:5px}#stars svg{width:22px;height:22px;stroke:var(--soft)}#stars svg.on{fill:var(--gold);stroke:var(--ink)}
+/* 座位格：寬度就是拍子長度 */
+#strip{position:fixed;height:88px;display:flex;gap:0}
+.blk{position:relative;height:100%;padding:0;display:flex;align-items:stretch;overflow:hidden;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;margin:0 1.5px;font-size:46px;line-height:1;letter-spacing:0}
+.blk>i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e6bb6b}
+.blk>span{position:relative;flex:1 1 0;display:grid;place-items:center}.blk b{font-weight:500}
+.blk>span+span{border-left:1px dashed #b8925a99}
+.half{grid-template-columns:1fr 1fr}.half::after{content:"";position:absolute;left:18%;right:18%;top:50%;margin-top:27px;height:3px;background:var(--ink)}
+.blk.none{border-style:dashed;background:#f4ecd8a6;color:var(--soft)}
+.blk.plain{border-color:transparent;border-radius:0;margin:0;border-width:1.5px 0}.blk.plain>span+span{border-color:transparent}
+.blk.bad{border-color:var(--red);box-shadow:0 0 0 2.5px var(--red)}
+#cards{position:fixed;display:flex;pointer-events:none}#cards div{display:flex;align-items:center;height:100%}#cards span{display:grid;place-items:center;height:100%;flex:none}#cards svg{height:88%;width:auto;display:block;stroke:var(--ink);stroke-width:2.4}#cards .full{fill:var(--ink)}#cards .open{stroke-width:2.8}#cards .beam{stroke-width:5.5;stroke-linecap:butt}#cards .rest{stroke-width:3}#cards i{flex:1;height:0;border-top:3px dotted #8a6a3c;margin-right:12px}
+.blk.sel{border-color:var(--red);border-width:2.5px}b.hi{position:relative}b.hi::before{content:"";position:absolute;left:50%;top:-.22em;width:.17em;height:.17em;margin-left:-.085em;border-radius:50%;background:currentColor}
+#keys{display:flex;gap:4px;width:100%;max-width:440px}#keys button{flex:1 1 0;height:46px;padding:0;font-size:21px;line-height:1;letter-spacing:0;background:#fffaf0;border:1.5px solid var(--ink);border-radius:4px}#keys b{font-weight:500}#keys button[aria-pressed=true]{background:#e6bb6b}
+#eye[aria-pressed=false]{opacity:.6}
+#tray{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(940px,calc(100% - 24px));padding:14px 16px 16px;display:grid;gap:12px;justify-items:center}
+#q{font-size:18px;line-height:1.5;min-height:27px;text-align:center}
+#who{display:flex;gap:8px;width:100%;max-width:440px}
+#who button{flex:1 1 0;height:92px;padding:6px 2px 7px;background:#fffaf0;border:1.5px solid var(--gold);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+#who button:not(:disabled):active{transform:translateY(2px)}
+#who img{height:56px;max-width:100%;object-fit:contain;display:block;pointer-events:none}
+#who span{display:flex;gap:2px}#who span i{width:13px;height:12px;border:1.3px solid var(--ink);background:#e6bb6b;border-radius:2px}#who .hf{gap:0}#who .hf i{width:7px}#who .hf i+i{border-left:0}
+.acts{display:flex;gap:10px;align-items:center;justify-content:center;width:100%}
+#spd{display:flex;border:1.5px solid var(--ink);border-radius:3px;overflow:hidden;height:54px}#spd button{width:44px;border:0;background:none;padding:0}#spd button+button{border-left:1px solid var(--gold)}#spd button[aria-pressed=true]{background:#e6bb6b}
+#again{min-width:54px;padding:0 13px}
+@media(min-aspect-ratio:11/10){#tray{grid-template-columns:minmax(300px,440px) auto;justify-content:center;align-items:center;column-gap:28px;padding:10px 20px 14px}#q{grid-column:1/3}.acts{width:auto}#who{grid-row:2/4}#keys{width:auto;min-width:330px}#keys[hidden]+.acts{grid-row:2/4}}
+@media(max-width:374px){.acts .btn{min-width:0;padding:0 13px}#spd button{width:38px}}
+/* 編一首歌：上方四節小車廂＝四小節的譜 */
+#cars{position:fixed;left:16px;right:16px;top:70px;height:46px;display:flex;gap:5px}#cars button{flex:1 1 0;display:flex;padding:0 2px;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;font-size:16px;line-height:1;letter-spacing:0;overflow:hidden}#cars button[aria-pressed=true]{background:#e6bb6b;box-shadow:0 0 0 2px var(--red);border-color:var(--red)}#cars span{display:flex;align-items:center;justify-content:space-around;height:100%}#cars span.no::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold)}#cars .hf{font-size:12px;position:relative}#cars .hf::after{content:"";position:absolute;left:12%;right:12%;top:50%;margin-top:9px;height:1.5px;background:var(--ink)}#cars b{font-weight:500}
+@media(min-aspect-ratio:11/10){#cars{left:240px;right:240px;top:14px;max-width:560px;margin:0 auto}}
+#sig{width:auto!important;padding:0 14px 0 10px!important;margin-right:auto;display:flex!important;align-items:center;gap:8px}#sig[hidden]{display:none!important}#hud #sig svg{width:16px;height:16px}#sigT{display:flex;align-items:center;gap:10px}
+.fr{display:inline-grid;line-height:1;font-size:15px;letter-spacing:0;text-align:center}.fr b{font-weight:500;padding:1px 4px}.fr b+b{border-top:1.5px solid currentColor}
+#sigs{position:fixed;left:72px;top:68px;z-index:3;padding:12px;display:grid;gap:6px}#sigs button{height:50px;padding:0 20px 0 12px;display:flex;align-items:center;gap:14px;background:#fffaf0;border:1.5px solid var(--ink);border-radius:4px}#sigs button[aria-pressed=true]{background:#e6bb6b}
+#start #back{width:auto;position:fixed;left:16px;top:14px;height:46px;padding:0 16px 0 10px;display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none;z-index:2}#back svg{width:22px;height:22px}
+#help .key{display:grid;place-items:center;width:46px;height:46px;border:1.5px solid var(--ink);border-radius:4px;background:#e6bb6b;font-size:24px;line-height:1}#help .demo .cars{gap:4px}#help .demo .cars i{width:52px;height:32px;margin:0;border-radius:5px;background:#fffaf0;display:grid;place-items:center;font-style:normal;font-size:18px;line-height:1;letter-spacing:0}
+.cover{position:fixed;inset:0;display:grid;place-items:center;align-content:center;padding:16px;overflow:auto}
+.cover .plate{width:min(400px,100%);padding:26px 26px 28px;text-align:center}#help{background:#2b306a55;z-index:4}
+h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub{margin:4px 0 0;color:var(--soft)}
+.rule{display:flex;align-items:center;gap:8px;width:170px;margin:12px auto 18px}.rule::before,.rule::after{content:"";width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex:none}.rule i{flex:1;height:1px;background:var(--gold)}
+.menu{display:grid;gap:10px}.menu .btn{width:100%;height:52px;justify-content:flex-start;padding:0 18px}.menu small{margin-left:auto;font-size:14px;color:var(--soft)}.menu .main small{color:#e3d6bd}
+#start{align-content:end;padding-bottom:18px}@media(min-aspect-ratio:11/10){#start{place-items:center end;align-content:center;padding-right:5vw}}
+#help p{margin:4px 0 16px;font-size:18px}.demo{display:flex;align-items:flex-end;justify-content:center;gap:16px}.demo div{display:grid;justify-items:center;gap:5px}.demo img{height:78px}.demo span{display:flex}.demo i{width:34px;height:24px;border:1.5px solid var(--ink);background:#e6bb6b;margin-left:-1.5px}
+.ch.off{opacity:0}
+.teller{position:relative;width:min(400px,100%);padding:16px 0 0 14px}.teller::before{content:"";position:absolute;left:58px;top:-11px;width:22px;height:22px;transform:rotate(45deg);background:var(--paper);border-right:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.teller img{height:132px;display:block;transform-origin:50% 100%;animation:nod 2.6s ease-in-out infinite;filter:drop-shadow(0 5px 7px #1b1f4a66)}.teller.talk img{animation-duration:.62s}
+@keyframes nod{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) translateY(-4px)}}@media(prefers-reduced-motion:reduce){.teller img{animation:none}}
+.row{display:flex;gap:12px;justify-content:center;margin-top:20px}
+@media(max-height:430px){.menu{grid-template-columns:1fr 1fr}.menu .main{grid-column:1/3}#start .plate{width:min(470px,100%)}.menu .btn{padding:0 14px}#cars{top:8px}#strip{height:54px}.blk{font-size:30px}.half::after{margin-top:17px}#tray{padding:8px 16px 10px;gap:4px}#q{font-size:16px;line-height:1.3;min-height:21px}#who button{height:60px;padding:4px 2px 5px}#who img{height:34px}.acts .btn,#spd{height:46px}#hud{top:8px}#start{align-content:center}.cover .plate{padding:14px 22px 16px}.rule{margin:6px auto 10px}h1{font-size:26px}.menu .btn{height:42px}#keys button{height:36px;font-size:18px}#who button{height:84px}#who img{height:52px}#help .plate{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:auto auto auto;width:min(560px,100%)}#help .btn{grid-column:1/3;grid-row:3;height:44px;justify-self:center}#help p{margin:2px 0 8px;font-size:16px}.demo img{height:58px}.teller img{height:72px}.teller{padding-top:12px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="載著乘客的小火車"></canvas>
+<div id="hud" hidden>
+  <button id="homeB" class="plate" aria-label="回選單"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="mode" class="plate"></div>
+  <button id="sig" class="plate" aria-haspopup="true" aria-expanded="false" hidden><span id="sigT"></span><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+  <div id="stars" class="plate" role="img" aria-label="答對的題數" hidden></div>
+  <button id="eye" class="plate" aria-label="音符卡" hidden><svg viewBox="0 0 24 24"><path d="M14.5 17V4"/><ellipse cx="10" cy="17.5" rx="4.6" ry="3.4" fill="currentColor"/></svg></button>
+  <button id="guide" class="plate" aria-label="怎麼玩"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.6a2.8 2.8 0 115 1.7c-.9.9-2.3 1.2-2.3 2.8M12 17v.1"/></svg></button>
+</div>
+<div id="cards" aria-hidden="true" hidden></div>
+<div id="sigs" class="plate" role="group" aria-label="一節幾拍" hidden></div>
+<div id="strip" hidden></div>
+<div id="cars" role="group" aria-label="四節車廂" hidden></div>
+<section id="tray" class="plate" hidden>
+  <div id="q" aria-live="polite"></div>
+  <div id="who"></div>
+  <div id="keys" role="group" aria-label="選音"></div>
+  <div class="acts">
+    <div id="spd" role="group" aria-label="火車速度"><button data-s="0">慢</button><button data-s="1">中</button><button data-s="2">快</button></div>
+    <button id="again" class="btn" aria-label="再聽一次" hidden><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
+    <button id="drive" class="btn main"><svg viewBox="0 0 24 24"><path id="goI" d="M7 4l13 8-13 8z"/></svg><span id="goT">開車</span></button>
+  </div>
+</section>
+<div id="start" class="cover"><a id="back" class="plate" href="../ocarina-playground.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>遊樂場</a><div class="plate">
+  <h1>音符小火車</h1><p class="sub">坐幾個位子，就唱幾拍</p><div class="rule"><i></i></div>
+  <div class="menu"><button class="btn main" data-m="free" disabled>自由坐<small>先玩玩看</small></button><button class="btn" data-m="listen" disabled>聽一聽<small>誰坐了火車</small></button><button class="btn" data-m="read" disabled>看簡譜<small>請乘客上車</small></button><button class="btn" data-m="notes" disabled>看音符<small>認識音符家族</small></button><button class="btn" data-m="make" disabled>編一首歌<small>自己選音</small></button></div>
+</div></div>
+<div id="end" class="cover" hidden><div class="plate">
+  <h1>到站了</h1><p class="sub" id="endT"></p><div class="rule"><i></i></div>
+  <div class="row"><button id="endA" class="btn">再玩一次</button><button id="endN" class="btn main"></button></div>
+</div></div>
+<div id="help" class="cover" role="dialog" aria-label="怎麼玩" hidden><div class="plate">
+  <div class="demo" data-h="free"><div><img src="img/p1.webp" alt=""><span><i></i></span></div></div><p data-h="free">一個座位，就是一拍</p>
+  <div class="demo" data-h="free"><div><img src="img/p2.webp" alt=""><span><i></i><i></i></span></div></div><p data-h="free">大乘客坐兩格，唱兩拍</p>
+  <div class="demo" data-h="make" hidden><div><span class="key">3</span></div><div><img src="img/p1.webp" alt=""></div></div><p data-h="make" hidden>選一個音，再請乘客上車</p>
+  <div class="demo" data-h="make" hidden><div><span class="cars"><i>1</i><i>2</i><i>3</i><i>1</i></span></div></div><p data-h="make" hidden>四節車廂，連成一首歌</p>
+  <button id="ok" class="btn main">知道了</button>
+</div><div id="teller" class="teller"><img src="img/elf.webp" alt="陶笛精靈"></div></div>
+<div id="fail" class="cover" hidden><div class="plate"><p>這台裝置開不了 3D 畫面，請換一個瀏覽器試試。</p></div></div>
+<script src="../save-core.js"></script>
+<script src="three.min.js"></script>
+<script src="kit.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

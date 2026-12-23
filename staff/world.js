@@ -44,7 +44,7 @@ window.World = (() => {
     return m;
   }
   const wind = { value: 0 };                 // 花草隨風擺動
-  const sway = (m, k, tip) => hook(m, 'sway' + k + tip, s => { s.uniforms.wt = wind; s.vertexShader = 'uniform float wt;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  const sway = m => m, swayOld = (m, k, tip) => hook(m, 'sway' + k + tip, s => { s.uniforms.wt = wind; s.vertexShader = 'uniform float wt;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
 #ifdef USE_INSTANCING
 float gust=sin(wt*1.5+instanceMatrix[3].x*.55+instanceMatrix[3].z*.35)+.4*sin(wt*3.7+instanceMatrix[3].x);transformed.x+=gust*${k}*${tip ? 'max(transformed.y,0.)' : '1.'};
 #endif`); });

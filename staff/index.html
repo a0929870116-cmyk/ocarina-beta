@@ -11,7 +11,7 @@
 :root{color-scheme:light;--paper:#F4ECD8;--ink:#3B2F24;--soft:#6f614f;--red:#A63D2A;--gold:#B8925A}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#8d86cb;color:var(--ink);font:500 17px/1.6 "Noto Serif TC","Songti TC",serif;letter-spacing:.05em}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#bg,#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 button:disabled{opacity:.42;cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -56,6 +56,7 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 </style>
 </head>
 <body>
+<canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="c" aria-label="山坡上的五線譜"></canvas>
 <div id="hud" hidden>
   <button id="homeB" class="plate" aria-label="回選單"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -90,7 +91,7 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 <div id="fail" class="cover" hidden><div class="plate"><p>這台裝置開不了 3D 畫面，請換一個瀏覽器試試。</p></div></div>
 <script src="../save-core.js"></script>
 <script src="../train/three.min.js"></script>
-<script src="../train/kit.js"></script>
+<script src="kit.js"></script>
 <script src="world.js"></script>
 <script src="sound.js"></script>
 <script src="game.js"></script>

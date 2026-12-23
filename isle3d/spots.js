@@ -25,7 +25,7 @@
     });
   }
   var SPOTS = [{ isle: 1, x: 8.6, z: 5.2, turn: -.35, r: 2.2, h: 1.9, wall: 1.15, name: '音符小火車', pic: 'spot-train.jpg', at: [7.2, 6.5], act: '上車', url: '../train/index.html', hide: '#back', model: train },
-    { isle: 1, x: -7.6, z: 7.9, turn: .45, r: 2.1, h: 1.9, wall: .9, name: '走進五線譜', pic: 'spot-staff.jpg', at: [-6.3, 9], act: '走進去', url: '../staff/index.html', hide: '#back', model: staff }].filter(function (s) { return !ISLE3D.live || s.model !== staff; });
+    { isle: 1, x: -7.6, z: 7.9, turn: .45, r: 2.1, h: 1.9, wall: .9, name: '走進五線譜', pic: 'spot-staff.jpg', at: [-6.3, 9], act: '走進去', url: '../staff/index.html', hide: '#back', model: staff }];
 
   var build = W.build;
   W.build = function (scene) {

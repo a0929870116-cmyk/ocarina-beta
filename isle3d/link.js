@@ -23,8 +23,7 @@
       else OLMSave.patch(KEY, function (o) { o.i3d = Object.assign({}, o.i3d); o.i3d[k] = v; });
     }
   };
-  window.ISLE3D = { live: /\/ocarina-test\//.test(location.pathname),   /* 正式站：走進五線譜還沒開放，先不擺入口（spots.js） */
-    max: reach, built: MAX, isle: isle, store: store, bridgeTip: function () { return reach < MAX ? '先在地圖開第 ' + (reach + 1) + ' 島，橋就會亮' : '第 ' + (reach + 1) + ' 島的橋還在蓋'; } };
+  window.ISLE3D = { max: reach, built: MAX, isle: isle, store: store, bridgeTip: function () { return reach < MAX ? '先在地圖開第 ' + (reach + 1) + ' 島，橋就會亮' : '第 ' + (reach + 1) + ' 島的橋還在蓋'; } };
 
   function home() { location.href = '../game-test.html' + (back.charAt(0) === '?' ? back.split('#')[0] : '') + '#map'; }
   try { if (parent !== window) parent.postMessage({ type: 'practice', on: true }, location.origin); } catch (e) { }   /* 3D 島有自己的音樂，外層背景音樂先停；回地圖時由地圖頁恢復 */

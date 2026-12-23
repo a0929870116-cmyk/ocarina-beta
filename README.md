@@ -19,3 +19,11 @@
 - `song-practice.html`、`weekly-practice.html`：每次有效吹奏記一筆彙總（sid、ts、task、perfect、errs）；後台指定速度 BPM 時預設選該速度（仍可自己改）。
 - `save-core.js`：`olm_tasks*`、`olm_logq*` 視為內部鍵（不動 `olm_sync_ts`、不上雲）。
 - 規則不用改（第三版已有 `tasks` 讀、`logs` 建立）。
+
+## 登島逛逛：2D 地圖 → 3D 島（12/23 新增，只在測試站）
+- `isle3d-link.js`（game-test.html 只加一行載入）：開了的島若有 3D 版，島的面板多一顆「登島逛逛」。目前只接第 1 島。
+- `isle3d/`：3D 島。手寫檔只有 `link.js`（存檔、回地圖、封面）、`spots.js`（島上小關卡入口）、`cover1.jpg`；其他由同步產生，不要直接改。
+- 3D 版更新後同步：`python3 tools/isle3d-sync.py /mnt/project-files/3d/石陣版`，看到「已同步」再推；出現「停止」表示原始檔改過對接的那幾行，要先更新腳本。
+- 接第 2、3 島：`isle3d/link.js` 的 `MAX`、`isle3d-link.js` 的 `LINKED` 一起改，並補 `cover2.jpg`、`cover3.jpg`。
+- 加小關卡：`isle3d/spots.js` 的 `SPOTS` 加一筆。小火車直接開 `train/`、走進五線譜直接開 `staff/`，都只有一份。
+- 3D 進度存在 `olm_elf_v1.i3d`（走 save-core、會上雲）；預覽網址（`?open=`、`?b2=`、`?dev=1`）不存。

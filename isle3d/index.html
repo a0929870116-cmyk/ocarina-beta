@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>陶笛失落地圖 3D 石陣版</title>
+<meta name="claude:search" content="陶笛失落地圖的 3D 網頁試玩遊戲。小男孩和陶笛精靈在星空浮島上走動，走到星星旁聽音、認簡譜、跟著節拍合奏，也能和毛球精靈、月亮魚、彩色小鳥說話、玩節奏遊戲並邀請牠們加入合奏，把星光草原、月光湖、彩虹雲島依序點亮，並踩著星星橋前往下一座島。電影感柔光 3D 場景，有林間小屋、溪流、立石、絨毛精靈與羅盤，溪流會把人沖走，第二座島要聽旋律踩音石過河，還能吹長音孵蛋養龍、用音符果餵龍，加古典圖鑑紙卡介面，手機拖曳或鍵盤操作。A 3D music ear-training adventure game.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500&display=swap" rel="stylesheet">
+<style>
+/* 介面：古典圖鑑紙卡，只用五色；場景：沿用星空地圖原圖的配色 */
+:root{color-scheme:light;--paper:#F4ECD8;--ink:#3B2F24;--soft:#6f614f;--red:#A63D2A;--gold:#B8925A}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#4d58a8;color:var(--ink);font:500 17px/1.7 "Noto Serif TC","Songti TC",serif;letter-spacing:.05em}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+.plate{background:var(--paper);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px;border-radius:3px;box-shadow:0 10px 30px #1b1f4a66}
+.btn{height:56px;min-width:112px;padding:0 22px;background:var(--paper);border:1.5px solid var(--ink);border-radius:3px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn svg{width:24px;height:24px;flex:none}
+.btn.main{background:var(--ink);color:var(--paper)}
+.btn:active{transform:translateY(2px)}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rule{display:flex;align-items:center;gap:8px;width:170px;margin:10px auto 0}
+.rule::before,.rule::after{content:"";width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex:none}
+.rule i{flex:1;height:1px;background:var(--gold)}
+#hud{position:fixed;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
+#place{padding:6px 18px;font-size:16px}
+#place small{font-size:13px;color:var(--soft);margin-right:8px}
+#prog{padding:8px 14px;display:flex;gap:6px;align-items:center}
+#prog svg{width:22px;height:22px;stroke:var(--soft)}
+#prog svg.on{fill:var(--gold);stroke:var(--ink)}
+#compass{position:fixed;left:50%;top:74px;width:240px;margin-left:-120px;height:46px;pointer-events:none;color:var(--paper);filter:drop-shadow(0 1px 3px #1b1f4a)}
+#compass::before{content:"";position:absolute;left:0;right:0;top:15px;height:1.5px;background:linear-gradient(90deg,transparent,var(--paper) 18%,var(--paper) 82%,transparent)}
+#compass::after{content:"";position:absolute;left:0;right:0;top:11px;height:9px;background:repeating-linear-gradient(90deg,var(--paper) 0 1px,transparent 1px 20px);background-position:-.5px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
+#compass div{position:absolute;left:50%;top:3px;width:60px;margin-left:-30px;text-align:center;font-size:13px;line-height:18px;z-index:1}
+#compass svg{display:block;width:24px;height:24px;margin:0 auto;fill:var(--gold);stroke:var(--ink);stroke-width:1.4}
+#help2 p{margin:0 0 16px;font-size:17px}
+#help2 .plate{width:min(360px,100%);padding:28px 24px 26px}
+.pads{gap:12px}.demo b{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);font-weight:500;font-size:20px;line-height:39px;background:#fff6}
+.demo b.on{background:var(--gold)}.demo b.wet{border-style:dashed;opacity:.45}
+.demo svg.big{width:38px;height:38px;stroke:var(--ink)}
+#drake{position:fixed;left:22px;bottom:150px;width:72px;height:72px;padding:0;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink)}
+#drake svg{width:42px;height:42px;display:block;margin:auto}
+#drake b{position:absolute;right:-6px;top:-6px;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:#f2a0b5;border:1.5px solid var(--ink);font-weight:500;font-size:15px;line-height:25px;letter-spacing:0}
+#care{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));padding:16px 24px 22px;text-align:center}
+#care .top{display:flex;align-items:center;gap:14px;font-size:17px}
+#cbar{flex:1;height:10px;border:1px solid var(--ink);border-radius:5px;overflow:hidden}
+#cbar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+#cx{width:44px;height:44px;margin:-6px -10px -6px 0;border:0;background:none;padding:10px}
+#cq{font-size:20px;margin:8px 0 10px}
+#beats{display:flex;gap:6px;height:26px;margin-bottom:14px}
+#beats i{flex:1;border:1.5px solid var(--ink);border-radius:3px;overflow:hidden}
+#beats b{display:block;height:100%;width:0;background:var(--gold)}
+.duo{display:flex;gap:10px}
+#hold{flex:1;height:72px;font-size:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hold.down{background:var(--gold);color:var(--ink)}
+#feed{height:72px;min-width:104px;padding:0 12px;gap:6px}
+#feed:disabled{opacity:.45;cursor:default}
+#feed svg,#h3c svg,#rewIcons svg{width:30px;height:30px;stroke:var(--soft);display:block}
+#feed svg.on,#h3c svg.on,#rewIcons svg.on{fill:#f2a0b5;stroke:var(--ink)}
+#reward{position:fixed;left:50%;top:130px;transform:translateX(-50%);width:min(340px,calc(100% - 32px));padding:18px 18px 16px;text-align:center;pointer-events:none}
+#rewIcons{display:flex;margin-bottom:8px}#rewIcons div{flex:1}#rewIcons svg{width:42px;height:42px;margin:0 auto}#rewIcons small{font-size:13px;color:var(--soft)}
+#rewIcons .new svg{animation:pop .5s .5s both}@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.3)}}@media(prefers-reduced-motion:reduce){#rewIcons .new svg{animation:none}}
+#ring{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));padding:8px 14px 14px;text-align:center}
+#ring .top{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--soft)}
+#ring .top button{width:44px;height:44px;margin:-6px -6px -6px 0;border:0;background:none;padding:10px;color:var(--ink)}
+#ring .top svg{width:24px;height:24px}
+#rstep{display:flex;gap:3px}#ring #rstep svg{width:19px;height:27px;stroke:var(--soft)}#ring #rstep svg.on{fill:var(--gold);stroke:var(--ink)}#ring #rstep svg.now{stroke:var(--ink);stroke-width:2.6}
+#rq{position:absolute;left:112px;right:100px;top:15px;font-size:17px;line-height:28px;white-space:nowrap}
+.rrow{display:flex;justify-content:center;align-items:center;gap:14px;margin:6px 0 10px}
+#rslots{display:flex;gap:10px;justify-content:center}
+#rslots b{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);font-weight:500;font-size:21px;line-height:43px}
+#rslots b.on{background:var(--gold)}#rslots b.now{box-shadow:0 0 0 3px #B8925A66}
+#rplay{height:46px;min-width:46px;padding:0 10px;gap:4px;border-radius:23px}#rplay span:empty{display:none}#rplay:disabled{opacity:.45;cursor:default}
+#rkeys{display:flex;gap:6px}#rkeys .btn{flex:1;min-width:0;padding:0;height:60px;font-size:22px;touch-action:none}
+#rkeys .btn.hint{background:var(--gold)}#rkeys .btn:disabled{opacity:.5;cursor:default}
+#help4 .plate{width:min(360px,100%);padding:28px 24px 26px}#help4 p{margin:0 0 16px;font-size:17px}
+.demo svg.rock{width:34px;height:48px;stroke:var(--ink)}.demo svg.rock.on{fill:var(--gold)}
+#guide{position:fixed;left:16px;top:74px;width:44px;height:44px;padding:9px}#guide svg{width:24px;height:24px;display:block}
+/* 陶笛精靈說明：紙卡就是對話框，精靈站在下面說 */
+#help,#help2,#help3,#help4,#tour{align-content:center}
+.teller{position:relative;width:min(360px,100%);display:flex;align-items:center;gap:14px;padding:16px 0 0 14px}
+.teller::before{content:"";position:absolute;left:64px;top:-11px;width:22px;height:22px;transform:rotate(45deg);background:#F4ECD8;border-right:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.teller img{height:138px;width:auto;transform-origin:50% 100%;animation:nod 2.6s ease-in-out infinite;filter:drop-shadow(0 5px 7px #1b1f4a66)}
+.teller.talk img{animation-duration:.62s}
+@keyframes nod{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.teller img{animation:none}}
+#voice{margin-left:0;width:52px;height:52px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:50%;background:#F4ECD8;padding:0}#voice[hidden]{display:none}
+.ch.off{opacity:0}.puff{position:absolute;top:26px;width:26px;height:26px;pointer-events:none;animation:puff 1.1s ease-out forwards}.puff svg{width:100%;height:100%;stroke:#F4ECD8;stroke-width:2.2}.puff .f{fill:#F4ECD8}@keyframes puff{0%{opacity:0;transform:translate(0,14px) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translate(26px,-34px) rotate(16deg)}}
+#voice svg{width:26px;height:26px;stroke:var(--ink)}
+#fing{position:absolute;left:0;bottom:calc(100% + 10px);min-height:44px;padding:8px 14px;display:flex;flex-direction:column;align-items:center;font-size:16px;line-height:1.5;color:var(--ink)}#fing svg{display:block;width:66px;height:77px;fill:none;stroke:var(--ink);stroke-width:1.4}#fing svg .f{fill:var(--ink)}#fing[aria-pressed=true]{font-size:20px;padding:12px 14px 6px}
+#cap{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);padding:12px 28px;font-size:20px;white-space:nowrap;pointer-events:none;min-height:58px}#capX{position:fixed;right:18px;bottom:22px;height:48px;min-width:88px}
+#ride .rtop{position:fixed;left:50%;top:16px;transform:translateX(-50%);width:min(460px,calc(100% - 24px));padding:6px 10px 6px 16px;display:grid;grid-template-columns:1fr auto;align-items:center}#rideP{display:flex;gap:4px}#rideP svg{width:24px;height:24px;stroke:var(--soft)}#rideP svg.on{fill:var(--gold);stroke:var(--ink)}#rideQ{grid-column:1/3;text-align:center;font-size:20px;padding-bottom:6px}#ride .rtop div{display:flex;grid-row:1;grid-column:2}#ride .rtop button{width:44px;height:44px;border:0;background:none;padding:10px;color:var(--ink)}#ride .rtop svg{display:block}#ride .rtop button svg{width:24px;height:24px}
+#rideK{position:fixed;right:14px;bottom:20px;padding:11px;display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none;touch-action:none}#rideK .btn{min-width:0;width:72px;height:54px;padding:0;font-size:24px}#rideK .on{background:var(--gold)}#rideK .hint{border-color:var(--red);border-width:3px}
+#help5 .plate{width:min(340px,100%);padding:22px 22px 24px}#help5 p{margin:12px 0 0;font-size:19px}#help5 .btn{margin-top:18px}#help5 .pic{width:100%;display:block;stroke:var(--ink)}#help5 rect{fill:#cdd3ee}#help5 .dash{stroke-dasharray:6 7;fill:none}#help5 .red{stroke:var(--red);stroke-width:2.6;fill:none}#help5 .gold circle{fill:#f4ecd8;stroke:var(--gold);stroke-width:4}#help5 .num{fill:var(--ink);stroke:none;font-size:20px;text-anchor:middle}#help5 .drg{fill:#b9a2f2}
+#end .plate>p:last-child{gap:10px!important}#end .plate>p:last-child .btn{min-width:0;flex:1;padding:0 8px}#ride:not([hidden])~#tbtn{top:134px}
+#mapE{display:block;width:min(300px,100%);height:auto;margin:18px auto 0;border-radius:3px}
+@media(max-height:480px){#rideK .btn{height:36px;font-size:19px}#rideK{gap:4px;padding:8px;bottom:10px}#cap{bottom:20px}#mapE{width:170px;margin-top:8px}}
+#tour{z-index:4}#tour .plate{width:min(340px,100%);padding:22px 22px 24px}#tour .pic{width:100%;display:block;stroke:var(--ink)}#tour .pic[hidden]{display:none}
+#tour rect:first-child{fill:#cdd3ee}#tour .hill{fill:#b9c98a}#tour .gold{fill:var(--gold)}#tour .ink{fill:#66758c}#tour .stone{fill:#c9c3cc}#tour .btnr{fill:var(--paper)!important}#tour .dash{stroke-dasharray:6 7}#tour .red{stroke:var(--red);stroke-width:2.6}#tour .hand{fill:#fff}#tour .ring{fill:#F4ECD899}#tour text{font-size:19px;fill:var(--ink);stroke:none;text-anchor:middle}
+#tour .drag{transform:translate(96px,92px);animation:tdrag 2.4s ease-in-out infinite}@keyframes tdrag{0%,15%{transform:translate(70px,98px)}75%,100%{transform:translate(196px,84px)}}
+#tour .tap{transform:translate(158px,112px);animation:ttap 1.4s ease-in-out infinite}@keyframes ttap{0%,100%{transform:translate(164px,120px)}50%{transform:translate(156px,108px)}}@media(prefers-reduced-motion:reduce){#tour .drag,#tour .tap{animation:none}}
+#tourT{font-size:20px;margin:16px 0 10px}#tourD{display:flex;gap:8px;justify-content:center;margin-bottom:16px}#tourD i{width:9px;height:9px;transform:rotate(45deg);border:1px solid var(--gold)}#tourD i.on{background:var(--gold)}#tour .btn{flex:1;min-width:0}
+#tbtn{position:fixed;right:16px;top:74px;height:44px;min-width:0;padding:0 14px;font-size:15px;z-index:5}
+#tmenu{z-index:6}.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 10px}.tgrid .btn,#tfast{min-width:0;padding:0 8px;font-size:16px;width:100%}#tfast[aria-pressed=true]{background:var(--gold)}
+#help3 .plate{width:min(360px,100%);padding:28px 24px 26px}#help3 p{margin:0 0 16px;font-size:17px}
+.demo .cell{display:block;width:44px;height:26px;border:1.5px solid var(--ink);border-radius:3px;background:var(--gold)}
+#tip{position:fixed;left:50%;top:130px;transform:translateX(-50%);padding:9px 24px;white-space:nowrap;pointer-events:none}
+#jump{position:fixed;right:22px;bottom:150px;width:72px;height:72px;min-width:0;padding:0;border-radius:50%}
+#jump svg{width:30px;height:30px}
+#stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border:1.5px solid #F4ECD8cc;border-radius:50%;background:#F4ECD822;pointer-events:none}
+#stick i{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink)}
+#note{position:fixed;left:0;top:0;padding:3px 14px;font-size:15px;pointer-events:none;white-space:nowrap}
+#note small{font-size:13px;color:var(--soft);margin-right:6px}
+#quiz{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));padding:20px 24px 24px;text-align:center}
+#quiz .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft)}
+#x{width:44px;height:44px;margin:-8px -10px -8px 0;border:0;background:none;padding:10px}
+#x svg{width:24px;height:24px}
+#q{font-size:21px;margin:2px 0 12px}
+#play{border-radius:28px;margin-bottom:16px}
+#play:disabled{opacity:.5;cursor:default}
+#run{display:flex;gap:8px;justify-content:center;margin:0 0 6px}
+#run svg,.demo svg{width:30px;height:30px;stroke:var(--soft)}
+#run svg.on,.demo svg.on{fill:var(--gold);stroke:var(--ink)}
+#quiz .top div{display:flex;align-items:center;gap:10px}
+#how{width:44px;height:44px;margin:-8px 0;border:0;background:none;padding:10px}
+#how svg{width:24px;height:24px}
+#help .plate{width:min(360px,100%);padding:28px 24px 26px}
+.demo{display:flex;gap:8px;justify-content:center;align-items:center;margin:0 0 6px}
+.demo svg.go{width:26px;height:26px;stroke:var(--red)}
+#help p{margin:0 0 22px;font-size:18px}
+#opts{display:flex;gap:10px;justify-content:center}
+#opts .btn{flex:1;min-width:0;padding:0 6px;font-size:21px}
+#opts .btn.no{opacity:.35;text-decoration:line-through}
+#opts .btn.hit{background:var(--gold)}
+#slots{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
+#slots b{width:36px;height:40px;border-bottom:1.5px solid var(--ink);font-weight:500;font-size:22px;line-height:40px}
+.cover{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#2b306a55;overflow:auto}
+.cover .plate{width:min(520px,100%);padding:26px 26px 30px;text-align:center}
+.head{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+h1{font-size:28px;font-weight:500;letter-spacing:.15em;margin:22px 0 0;padding-left:.15em;line-height:1.4}
+.sub{margin:0;font-size:15px;color:var(--soft)}
+.map{width:100%;display:block;margin:24px 0 8px;border-radius:2px}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);font-size:14px;margin-bottom:24px}
+.figs small{display:block;font-size:13px;color:var(--soft)}
+#err{max-width:20em}
+.lv{display:flex;gap:8px;justify-content:center;margin:0 0 18px}
+.lv button{height:44px;flex:1;max-width:104px;background:none;border:1px solid var(--gold);border-radius:3px;font-size:16px}
+.lv button[aria-pressed=true]{background:var(--gold);border-color:var(--ink)}
+#act{position:fixed;left:50%;bottom:26px;transform:translateX(-50%)}
+#act:active{transform:translate(-50%,2px)}
+#talk{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));padding:18px 24px 22px}
+#talk .top{font-size:13px;color:var(--soft)}
+#who{font-size:20px;color:var(--ink);margin-left:8px}
+#say{min-height:3.4em;margin:8px 0 12px;font-size:18px}
+#say+div{display:flex;gap:10px;justify-content:flex-end}
+#lane{display:block;width:100%;height:210px;margin:0 0 10px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+#opts.pads .btn{height:64px;touch-action:none}
+#opts .btn .line{width:100%;max-width:84px;height:40px}
+#tap{width:100%;height:72px;touch-action:none}
+#mute{pointer-events:auto;width:44px;height:44px;padding:9px;margin-left:auto}
+#mute svg{width:24px;height:24px;display:block}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D 星空浮島場景"></canvas>
+<div id="hud" hidden>
+  <div id="place" class="plate"></div>
+  <button id="mute" class="plate" aria-label="背景音樂" aria-pressed="true"></button>
+  <div id="prog" class="plate" role="img" aria-label="已點亮的島"></div>
+</div>
+<div id="compass" aria-hidden="true" hidden>
+  <div id="cs"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg><span></span></div>
+  <div id="cp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 12h.1"/></svg><span></span></div>
+</div>
+<div id="note" class="plate" hidden></div>
+<div id="tip" class="plate" hidden></div>
+<div id="stick" hidden><i></i></div>
+<button id="guide" class="plate" aria-label="使用導覽" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.6a2.8 2.8 0 115 1.7c-.9.9-2.3 1.2-2.3 2.8M12 17v.1"/></svg></button>
+<button id="jump" class="btn" aria-label="跳" hidden><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button>
+<button id="act" class="btn" hidden></button>
+<button id="drake" hidden></button>
+<div id="reward" class="plate" role="status" hidden><div id="rewIcons"></div><div id="rewText"></div></div>
+<div id="cap" class="plate" aria-live="polite" hidden><span id="capT"></span></div>
+<button id="capX" class="btn" hidden>跳過</button>
+<section id="ride" hidden>
+  <div class="plate rtop"><span id="rideP" role="img"></span><span id="rideQ" aria-live="polite"></span><div><button id="rideH" aria-label="怎麼玩"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.6a2.8 2.8 0 115 1.7c-.9.9-2.3 1.2-2.3 2.8M12 17v.1"/></svg></button><button id="rideX" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></div>
+  <div id="rideK" class="plate" role="group" aria-label="音鍵，上面高、下面低"></div>
+</section>
+<section id="care" class="plate" hidden>
+  <div class="top"><span id="cname"></span><div id="cbar" role="img"><i></i></div><button id="cx" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <div id="cq" aria-live="polite"></div>
+  <div id="beats" aria-hidden="true"></div>
+  <div class="duo"><button id="hold" class="btn main"></button><button id="feed" class="btn" aria-label="餵音符果"><span id="feedI"></span><span id="feedN"></span></button></div>
+</section>
+<section id="ring" class="plate" aria-live="polite" hidden>
+  <div class="top"><span id="rstep" role="img"></span><div><button id="rhow" aria-label="怎麼玩"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.6a2.8 2.8 0 115 1.7c-.9.9-2.3 1.2-2.3 2.8M12 17v.1"/></svg></button><button id="rx" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></div>
+  <button id="fing" class="plate" aria-label="看指法" aria-pressed="false"><span id="fingI"></span><span id="fingN"></span></button>
+  <div id="rq"></div>
+  <div class="rrow"><div id="rslots"></div><button id="rplay" class="btn"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg><span></span></button></div>
+  <div id="rkeys"></div>
+</section>
+<section id="talk" class="plate" aria-live="polite" hidden>
+  <div class="top"><span id="fig"></span><span id="who"></span></div>
+  <div id="say"></div>
+  <div><button id="bye" class="btn">掰掰</button><button id="next" class="btn main">繼續</button></div>
+</section>
+<section id="quiz" class="plate" aria-live="polite" hidden>
+  <div class="top"><span id="step"></span><div><button id="how" aria-label="怎麼玩"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.6a2.8 2.8 0 115 1.7c-.9.9-2.3 1.2-2.3 2.8M12 17v.1"/></svg></button><button id="x" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></div>
+  <div id="run" role="img"></div>
+  <div id="q"></div>
+  <button id="play" class="btn"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg><span>聽音</span></button>
+  <div id="slots"></div>
+  <canvas id="lane" hidden></canvas>
+  <div id="opts"></div>
+</section>
+<div id="start" class="cover"><div class="plate">
+  <div class="head"><span>圖鑑 No.01</span><span>3D 石陣版</span></div>
+  <h1>陶笛失落地圖</h1>
+  <p class="sub">把星星的歌找回來</p>
+  <div class="rule"><i></i></div>
+  <img class="map" src="img/map.jpg" alt="星空地圖上排的三座浮島：星光草原、月光湖、彩虹雲島">
+  <div class="figs"><span><small>圖 1</small>星光草原</span><span><small>圖 2</small>月光湖</span><span><small>圖 3</small>彩虹雲島</span></div>
+  <div class="lv" role="group" aria-label="難度"><button data-lv="0">簡單</button><button data-lv="1">中間</button><button data-lv="2">困難</button></div>
+  <button id="go" class="btn main" disabled><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span>準備中</span></button>
+</div></div>
+<div id="teller" class="teller" hidden><img src="img/elf.webp" alt="陶笛精靈" width="99" height="138"><button id="voice" aria-label="精靈的音符聲"></button></div>
+<div id="help" class="cover" role="dialog" aria-label="怎麼玩" hidden><div class="plate">
+  <div class="demo" id="helpStars"></div>
+  <p>連對 <span id="helpN">3</span> 題就過關</p>
+  <div class="demo"><svg class="on" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg><svg class="on" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg><svg class="go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><svg class="on" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg><svg class="" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg></div>
+  <p>沒關係，退一顆，換題再聽</p>
+  <button id="ok" class="btn main">知道了</button>
+</div></div>
+<div id="help2" class="cover" role="dialog" aria-label="怎麼過河" hidden><div class="plate">
+  <div class="demo"><svg class="big" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg><svg class="go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><b class="on">1</b><b class="on">3</b><b class="on">5</b></div>
+  <p>聽旋律，依序點河上的音石</p>
+  <div class="demo"><b class="on">1</b><b class="wet">2</b><svg class="big" viewBox="0 0 24 24"><path d="M2 9c3-3 5-3 7 0s5 3 7 0 4-2 6-1M2 15c3-3 5-3 7 0s5 3 7 0 4-2 6-1"/></svg></div>
+  <p>踩錯會被沖走，再聽一次就好</p>
+  <button id="ok2" class="btn main">知道了</button>
+</div></div>
+<div id="help3" class="cover" role="dialog" aria-label="怎麼養龍" hidden><div class="plate">
+  <div class="demo"><i class="cell"></i><i class="cell"></i><i class="cell"></i></div>
+  <p>按住音鍵，吹到最後一拍</p>
+  <div class="demo"><span id="h3c"></span><svg class="go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><svg class="big" viewBox="0 0 32 32"><path d="M9 12L7 5l6 4M20 9l5-5-1 8M7 14c0-3 4-6 9-6s10 3 10 8-4 10-10 10S7 24 5.500 21c-.7-1.500.5-2.500 1.500-3z"/><circle cx="14" cy="15" r="1.300" fill="currentColor"/></svg></div>
+  <p>破關拿音符果，餵給龍吃</p>
+  <button id="ok3" class="btn main">知道了</button>
+</div></div>
+<div id="help4" class="cover" role="dialog" aria-label="怎麼點亮石陣" hidden><div class="plate">
+  <div class="demo"><svg class="big" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg><svg class="go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><b class="on">1</b><b class="on">1</b><b class="on">5</b></div>
+  <p>聽石頭唱一句，照著吹回去</p>
+  <div class="demo"><svg class="rock on" viewBox="0 0 24 34"><path d="M4 32L6 6l7-4 6 5 1 25z"/><path d="M12 17c0-3 4-3 4 0s-5 4-7 1 1-8 5-7"/></svg><svg class="rock on" viewBox="0 0 24 34"><path d="M4 32L6 6l7-4 6 5 1 25z"/><path d="M12 17c0-3 4-3 4 0s-5 4-7 1 1-8 5-7"/></svg><svg class="rock" viewBox="0 0 24 34"><path d="M4 32L6 6l7-4 6 5 1 25z"/><path d="M12 17c0-3 4-3 4 0s-5 4-7 1 1-8 5-7"/></svg><svg class="rock" viewBox="0 0 24 34"><path d="M4 32L6 6l7-4 6 5 1 25z"/><path d="M12 17c0-3 4-3 4 0s-5 4-7 1 1-8 5-7"/></svg></div>
+  <p>吹對一句，就亮一塊石頭</p>
+  <button id="ok4" class="btn main">知道了</button>
+</div></div>
+<div id="help5" class="cover" role="dialog" aria-label="怎麼騎龍" hidden><div class="plate">
+  <svg class="pic" viewBox="0 0 260 150"><rect x="4" y="4" width="252" height="142" rx="6"/><path class="dash" d="M52 108C92 108 96 44 140 44S196 88 226 88"/><g class="gold"><circle cx="140" cy="44" r="17"/><circle cx="226" cy="88" r="17"/></g><g class="num"><text x="140" y="51">5</text><text x="226" y="95">2</text></g><path class="drg" d="M34 104L30 92l12 8M58 98l10-10-2 16M30 108c0-6 8-12 18-12s20 6 20 16-8 20-20 20-20-6-23-12c-1-3 1-5 3-6z"/><path class="red" d="M96 84V40M88 50l8-10 8 10M176 40v44M168 74l8 10 8-10"/></svg>
+  <p>高的音往上，低的音往下</p>
+  <p>穿過光圈，追上地圖碎片</p>
+  <button id="ok5" class="btn main">知道了</button>
+</div></div>
+<div id="tour" class="cover" role="dialog" aria-label="使用導覽" hidden><div class="plate">
+  <svg class="pic" viewBox="0 0 260 150"><rect x="4" y="4" width="252" height="142" rx="6"/><path class="hill" d="M4 112q60-34 126-8t126-14v50a6 6 0 01-6 6H10a6 6 0 01-6-6z"/><path class="dash" d="M70 96C110 70 140 118 196 78"/><path class="red" d="M184 74l13 3-6 12"/><g transform="translate(62 58)"><circle class="gold" cx="8" cy="8" r="9"/><path class="ink" d="M1 18h14l3 20H-2z"/></g><g class="drag"><circle class="ring" cx="0" cy="0" r="17"/><path class="hand" d="M0 0c-3 0-4 2-4 4v16l-5-4c-3-2-6 1-4 4l9 13c2 3 4 4 8 4h6c6 0 9-4 9-9V15c0-5-6-5-7-2 0-4-6-4-7-1 0-3-5-3-6 0V4c0-2-1-4-3-4z"/></g></svg>
+  <svg class="pic" viewBox="0 0 260 150"><rect x="4" y="4" width="252" height="142" rx="6"/><path class="hill" d="M4 118q60-20 126-8t126-10v40a6 6 0 01-6 6H10a6 6 0 01-6-6z"/><path d="M40 34h180M60 28v12M90 28v12M120 28v12M150 28v12M180 28v12"/><g class="cstar" transform="translate(130 34)"><path class="gold" d="M0-13l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z"/></g><path class="dash" d="M130 136V108"/><path class="red" d="M122 116l8-9 8 9"/><g transform="translate(130 80) scale(1.8)"><path class="gold" d="M0-13l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z"/></g></svg>
+  <svg class="pic" viewBox="0 0 260 150"><rect x="4" y="4" width="252" height="142" rx="6"/><path class="hill" d="M4 92q60-30 126-8t126-14v70a6 6 0 01-6 6H10a6 6 0 01-6-6z"/><path class="stone" d="M108 74l3-40 18-12 16 12 4 40z"/><path d="M128 50c0-6 9-6 9 0s-11 9-16 2 2-17 11-15"/><g class="press"><rect class="btnr" x="86" y="92" width="88" height="36" rx="3"/><text x="130" y="116">吹奏</text></g><g class="tap"><path class="hand" d="M0 0c-3 0-4 2-4 4v16l-5-4c-3-2-6 1-4 4l9 13c2 3 4 4 8 4h6c6 0 9-4 9-9V15c0-5-6-5-7-2 0-4-6-4-7-1 0-3-5-3-6 0V4c0-2-1-4-3-4z"/></g></svg>
+  <p id="tourT"></p><div id="tourD" aria-hidden="true"></div>
+  <div class="duo"><button id="tourS" class="btn">跳過</button><button id="tourN" class="btn main"></button></div>
+</div></div>
+<div id="end" class="cover" hidden><div class="plate">
+  <div class="head"><span>圖鑑 No.01</span><span>第 3 島</span></div>
+  <h1>三座島都亮了</h1>
+  <p class="sub">星星想起自己的歌了</p>
+  <img id="mapE" alt="拼好的星空地圖" width="1000" height="680">
+  <div class="rule"><i></i></div>
+  <p style="display:flex;gap:14px;justify-content:center;margin:28px 0 0">
+    <button id="roam" class="btn main">散步</button><button id="refly" class="btn">騎龍</button><button id="again" class="btn">重玩</button></p>
+</div></div>
+<button id="tbtn" class="btn" hidden>測試</button>
+<div id="tmenu" class="cover" role="dialog" aria-label="快速測試" hidden><div class="plate">
+  <div class="head"><span>快速測試</span><span>學生版看不到</span></div>
+  <div class="tgrid"><button class="btn" data-go="story">開場</button><button class="btn" data-go="star1">第 1 島 聽音</button><button class="btn" data-go="ring">石陣</button><button class="btn" data-go="river">過河</button><button class="btn" data-go="egg">撿龍蛋</button><button class="btn" data-go="fly">飛天龍</button><button class="btn" data-go="star2">第 2 島 星星</button><button class="btn" data-go="isle3">第 3 島</button><button id="ttour" class="btn">使用導覽</button><button id="tclose" class="btn">關閉</button><button class="btn" data-go="ride">騎龍</button><button class="btn" data-go="fin">結尾</button></div>
+  <button id="tfast" class="btn" aria-pressed="true"></button>
+</div></div>
+<div id="fail" class="cover" hidden><div class="plate"><p id="err">這台裝置開不了 3D 畫面，請換一個瀏覽器試試。</p></div></div>
+
+<script src="../save-core.js"></script>
+<script src="link.js?v=29f034db"></script>
+<script src="three.min.js"></script>
+<script src="kit.js?v=32f8eb9c"></script>
+<script src="world.js?v=dc7a252c"></script>
+<script src="spots.js?v=aca22c80"></script>
+<script src="game.js?v=4aacb0ef"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+/* isle3d/link.js：把 3D 島接進 2D 遊戲（12/23）。只有這個檔是手寫的；同資料夾其他檔由 tools/isle3d-sync.py 從 3D 原始檔產生，不要直接改。
+   網址：index.html?isle=島號&back=地圖頁的查詢字串&pv=1（預覽：進度只留在這個分頁）
+   存檔：走 save-core.js，放在 olm_elf_v1.i3d（已會上雲，換人登入會一起清掉），鍵名沿用 3D 版原本的 ocarina3d-*。 */
+(function () {
+  'use strict';
+  var MAX = 1;   /* 已接進 2D 的 3D 島數；接第 2、3 島時改這裡，並在 ../isle3d-link.js 的 LINKED 加島號 */
+  var NAMES = ['星光草原', '月光湖', '彩虹雲島'];
+  var q = new URLSearchParams(location.search), pv = q.get('pv') === '1', back = q.get('back') || '', KEY = 'olm_elf_v1', PV = 'olm_isle3d_pv';
+  var isle = Math.max(1, Math.min(MAX, parseInt(q.get('isle'), 10) || 1));
+
+  function all() {
+    try { return (pv ? JSON.parse(sessionStorage.getItem(PV) || '{}') : OLMSave.read(KEY).i3d) || {}; } catch (e) { return {}; }
+  }
+  var store = {
+    getItem: function (k) {
+      if (k === 'ocarina3d-story') return '1';   /* 開場「去三座島找碎片」和 2D 的序章重複，從地圖登島時不播 */
+      var v = all()[k]; return v === undefined ? null : v;
+    },
+    setItem: function (k, v) {
+      v = String(v); if (all()[k] === v) return;   /* 沒變就不寫，免得一直觸發上雲 */
+      if (pv) { var o = all(); o[k] = v; sessionStorage.setItem(PV, JSON.stringify(o)); }
+      else OLMSave.patch(KEY, function (o) { o.i3d = Object.assign({}, o.i3d); o.i3d[k] = v; });
+    }
+  };
+  window.ISLE3D = { max: MAX, isle: isle, store: store };
+
+  function home() { location.href = '../game-test.html' + (back.charAt(0) === '?' ? back.split('#')[0] : '') + '#map'; }
+  try { if (parent !== window) parent.postMessage({ type: 'practice', on: true }, location.origin); } catch (e) { }   /* 3D 島有自己的音樂，外層背景音樂先停；回地圖時由地圖頁恢復 */
+
+  /* 畫面：封面換成這座島＋兩句解說；右上三顆島的星星換成「回地圖」 */
+  var css = document.createElement('style');
+  css.textContent = '#prog,#start .figs{display:none}'
+    + '#start .map{width:100%;aspect-ratio:3/2;object-fit:cover;margin:18px 0 10px}'
+    + '#start .how{margin:0 0 16px;font-size:17px;line-height:1.8}'
+    + '#start .duo .btn{flex:1;min-width:0;padding:0 10px}'
+    + '.home3{pointer-events:auto;height:44px;min-width:0;padding:0 12px;font-size:16px;gap:6px}.home3 svg{width:20px;height:20px}'
+    + '@media(max-height:560px){#start .plate{padding:12px 24px 14px;width:min(560px,100%)}#start .sub,#start .rule,#start .head{display:none}#start h1{margin:0;font-size:24px}#start .map{aspect-ratio:auto;height:112px;margin:8px 0 6px}#start .how{margin:0 0 8px;line-height:1.5}#start .how br{display:none}#start .lv{margin:0 0 10px}#start .btn{height:48px}}';
+  document.head.appendChild(css);
+  function btn(cls) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls;
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>回地圖</span>'; b.onclick = home; return b;
+  }
+  var $ = function (s) { return document.querySelector(s); }, st = $('#start'), h = st.querySelectorAll('.head span'), go = $('#go');
+  document.title = '登島逛逛｜' + NAMES[isle - 1];
+  h[0].textContent = '第 ' + isle + ' 島'; h[1].textContent = '登島逛逛';
+  st.querySelector('h1').textContent = NAMES[isle - 1];
+  var im = st.querySelector('.map'); im.src = 'cover' + isle + '.jpg'; im.alt = '走在 3D 的' + NAMES[isle - 1] + '上';
+  var how = document.createElement('p'); how.className = 'how'; how.innerHTML = '走一走，找到發光的星星。<br>右上角可以回地圖。'; im.after(how);
+  var duo = document.createElement('div'); duo.className = 'duo'; go.before(duo); duo.append(btn(''), go);
+  $('#hud').append(btn('home3'));
+  $('#fail .plate').append(btn('main'));
+})();

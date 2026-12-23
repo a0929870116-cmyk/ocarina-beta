@@ -17,7 +17,7 @@
   /* 「登島逛逛」和「關閉」排同一排；沒有 3D 的島只剩「關閉」，照舊佔滿整排 */
   const cl=document.getElementById('sh-close'),row=document.createElement('div');row.className='i3-row';cl.before(row);row.append(b,cl);
   function enter(n){
-    const p=new URLSearchParams({isle:n,open:OPEN,back:location.search});
+    const p=new URLSearchParams({v:9,isle:n,open:OPEN,back:location.search});
     if(OPEN_Q||B2Q>=0)p.set('pv','1');   /* 預覽網址只看畫面，3D 進度也不存 */
     if(B2&&window.IslandGrow)p.set('lv',n<=FIX?1+IslandGrow.stage(n):0);   /* 第二冊：0 還壞著、1 剛修好、2 長草、3 開花、4 亮燈（見 isle3d/grow.js） */
     location.href='isle3d/index.html?'+p;

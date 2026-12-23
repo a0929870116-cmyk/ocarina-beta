@@ -504,9 +504,11 @@
       G.pops.push({l:lane(q),r,t:0});
       $('gm-s').textContent=G.score;$('gm-c').textContent=G.combo>1?G.combo+' 連擊':'';
     }
+    let prev=ctx.currentTime;
     function frame(){
       if(GAME!==G)return;G.raf=requestAnimationFrame(frame);
-      const now=ctx.currentTime,W=G.W,H=G.H,lw=Math.min(64,(W-24)/7),x0=(W-lw*7)/2,lineY=H-118;
+      const now=ctx.currentTime,dtf=Math.min(.1,Math.max(0,now-prev));prev=now;   /* 用實際經過的時間累計：省電模式（30fps）和 120Hz 手機判分才會一樣 */
+      const W=G.W,H=G.H,lw=Math.min(64,(W-24)/7),x0=(W-lw*7)/2,lineY=H-118;
       /* 收音 */
       an.getFloatTimeDomainData(buf);let rms=0;for(let i=0;i<buf.length;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/buf.length);
       G.live=null;
@@ -514,7 +516,7 @@
       const ft=now-1024/ctx.sampleRate-lat;
       if(G.hist.length>=3){const m=G.hist.slice().sort((a,b)=>a-b)[1];G.live=m;
         const q=A.notes.find(x=>!x.done&&ft>=x.t-beat*.25&&ft<x.t+x.d);
-        if(q&&Math.abs(m-q.midi)<.6){q.hitT+=1/60;if(q.first===null)q.first=Math.max(ft,q.t);}}
+        if(q&&Math.abs(m-q.midi)<.6){q.hitT+=dtf;if(q.first===null)q.first=Math.max(ft,q.t);}}
       A.notes.forEach(q=>{if(!q.done&&ft>=q.t+q.d+.05)judge(q);});
       /* 畫面：夜空 */
       const bg=c2.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#211a13');bg.addColorStop(1,'#3B2F24');c2.fillStyle=bg;c2.fillRect(0,0,W,H);
@@ -544,7 +546,6 @@
         c2.fillStyle=col;c2.font='500 '+Math.round(r*.95)+'px "Noto Serif TC",serif';c2.fillText(String(q.deg),x,y+1);
         if(q.oct){c2.beginPath();c2.arc(x,y+(q.oct>0?-r*.62:r*.62),2.2,0,6.283);c2.fill();}});
       /* 星光粒子與判定字 */
-      const dtf=1/60;
       G.fx=G.fx.filter(p=>(p.t+=dtf)<p.life);G.fx.forEach(p=>{const x=x0+p.l*lw+lw/2+p.vx*p.t,y=lineY+p.vy*p.t+90*p.t*p.t;c2.globalAlpha=1-p.t/p.life;c2.fillStyle='#E9C98A';c2.beginPath();c2.arc(x,y,2,0,6.283);c2.fill();});c2.globalAlpha=1;
       G.pops=G.pops.filter(p=>(p.t+=dtf)<.8);G.pops.forEach(p=>{const x=x0+p.l*lw+lw/2;c2.globalAlpha=1-p.t/.8;c2.font='500 15px "Noto Serif TC",serif';c2.fillStyle=p.r==='m'?'#d98c7a':p.r==='p'?'#E9C98A':'#F4ECD8';c2.fillText(p.r==='p'?'精準':p.r==='g'?'可以':'錯過',x,lineY-lw*.6-p.t*30);});c2.globalAlpha=1;
       /* 預備拍倒數 */
@@ -646,6 +647,7 @@
   /* 第一次進第二冊（看完禁書按「回地圖」後） */
   window.B2Enter=function(){
     sheet(IMG['s04'],'新的一冊','《歌之書》','禁書最後幾頁還留白。紫星星說：「這裡要寫下每座島的歌，大合唱才唱得起。可是星星停了好久，水晶設備全壞了，大家忙著修，哪有心情唱歌？」快去幫島民修好吧！','出發',()=>location.reload());
+    $('scrim').addEventListener('click',()=>location.reload());$('sh-close').addEventListener('click',()=>location.reload());   /* 按關閉也要換成第二冊的地圖 */
   };
 
   /* 包住 show：切到修理頁、歌之書時才畫內容 */
@@ -654,6 +656,14 @@
 
   if(!B2){   /* 第一冊：修理頁、歌之書不開放 */
     const h=location.hash.slice(1);if(h==='fix'||h==='songs')go('map');
+    /* 12 島都開了、但禁書按了略過沒看完：星星罐旁直接給入口，不用自己去第 12 島日記裡找 */
+    if(!OPEN_Q&&OPEN>=MAXOPEN&&!PEND.length&&rdSave().book!==2&&window.__playBook){
+      const j=$('jar-hint'),b=document.createElement('button');b.type='button';b.className='btn';b.id='b2-resume';b.style.marginTop='12px';b.textContent='翻開禁書';
+      b.onclick=()=>window.__playBook();
+      const say=()=>{j.textContent='看完禁書，就能進入第二冊《歌之書》。';};say();
+      const rp=window.renderProgress;if(typeof rp==='function')window.renderProgress=function(){const r=rp.apply(this,arguments);say();return r;};
+      j.after(b);
+    }
     return;
   }
   decorateMap();

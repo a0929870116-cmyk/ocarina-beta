@@ -94,7 +94,7 @@ h2,h3,.disp{font-family:'Iansui','Noto Sans TC',serif;font-weight:400;margin:0}
 .toast{background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:8px 16px;text-align:center}
 .toast[hidden],.gift[hidden]{display:none}
 .gift-in{max-width:360px;margin:0 auto;background:var(--card);border:3px double var(--gold);border-radius:18px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
-.gift-in img{width:56%;animation:drop 1s ease}
+.gift-in img{width:56%;max-height:190px;object-fit:contain;animation:drop 1s ease}
 @keyframes drop{0%{transform:translateY(-40px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.flash.go,.gift-in img,.pulse,.mc.cast *{animation:none!important}.scene img.bg{transition:none}}
 .nextfur{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,248,230,.06)}
@@ -122,7 +122,7 @@ h2,h3,.disp{font-family:'Iansui','Noto Sans TC',serif;font-weight:400;margin:0}
     <button class="room" data-r="3" style="left:9%;top:41.9%;width:34%;height:28.5%"><span>生物研究室<i id="t3"></i></span></button>
     <button class="room" data-r="4" style="left:63.5%;top:44.2%;width:29%;height:22.7%"><span>紀念長廊<i id="t4"></i></span></button>
   </div>
-  <p class="hint" style="text-align:center">點房間進去看看。每個房間可以用水晶碎片升級 2 次。</p>
+  <p class="hint" style="text-align:center">點房間進去看看，每一間都可以慢慢變漂亮。</p>
   <section class="sec" aria-labelledby="hk-h">
     <div class="sec-h"><h3 id="hk-h">島民送的擺飾</h3><span class="pill"><b id="hk-n">0</b> / 12</span></div>
     <p class="hint">每修好一座島，島民就把設備做成小擺飾送你，掛在紀念長廊。</p>
@@ -275,7 +275,7 @@ function extra(r){const x=$('extra');let h='';
   if(r===4)h=`<p class="hint">${FIX<12?'修好下一座島，就會多一個。':fin(4)?'十二座島的謝禮都到齊，長廊已經是華麗完成版了！':'十二座島的謝禮都到齊了！上面的魔法陣可以把長廊升級成華麗完成版。'}</p>`;
   x.innerHTML=h;
   x.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(!toParent({type:'cabin-go',v:b.dataset.go}))location.href='game-test.html'+location.search+'#'+b.dataset.go;});
-  const gl=$('goLab');if(gl)gl.onclick=()=>{try{(window.top||window).location.href='bio-lab.html';}catch(e){location.href='bio-lab.html';}};
+  const gl=$('goLab');if(gl)gl.onclick=()=>{try{const w=window.parent,g=/game-test/.test(w.location.pathname);w.location.href='bio-lab.html'+(g?'?back='+encodeURIComponent(w.location.search):'');}catch(e){location.href='bio-lab.html';}   /* 12/23：留在遊戲框裡，不跳出外殼，存檔才會繼續上雲 */};
   const bn=$('buyNext');if(bn)bn.onclick=()=>buy(ORDER.find(id=>!C.fur.includes(id)));
 }
 $('mcbox').onclick=e=>{const g=e.target.closest('[data-clear]');if(g&&!busy){pick[+g.dataset.clear]=null;sfx('tap');drawRoom();}};

@@ -13,12 +13,13 @@
   /* 訪客模式：sessionStorage.olm_guest==='1' 時，遊戲資料改存「這個分頁的暫時空間」（鍵加 g: 前綴），
      不碰手機上學生的存檔、不記 olm_sync_ts（不會上雲）；關掉分頁或重新按「訪客」就是全新空白。
      裝置設定（音效開關、PIN、麥克風）不屬於進度，仍照舊存手機。 */
-  var DEVICE=/^(olm_sfx_off|ocarina_pin|ocarina_mic_off)$/;
+  var DEVICE=/^(olm_sfx_off|olm_intro_seen|ocarina_pin|ocarina_mic_off)$/;
   function guest(){try{return sessionStorage.getItem('olm_guest')==='1';}catch(e){return false;}}
   function useSess(k){return guest()&&!DEVICE.test(k);}
   function rawGet(k){try{return useSess(k)?sessionStorage.getItem('g:'+k):localStorage.getItem(k);}catch(e){return null;}}
   /* 每次寫入（非內部鍵）都記下「最後修改時間」olm_sync_ts，給 cloud-sync.js 判斷要不要上傳、哪邊比較新 */
-  var META=/^(olm_save_ver|olm_backup|olm_sync|olm_owner|olm_tasks|olm_logq|olm_songs|olm_set)/;
+  /* 12/23：看過開場影片、開關音效都不是進度，不能算「最後修改」，否則登入前先寫一次，舊手機就會被當成比較新、蓋掉雲端進度 */
+  var META=/^(olm_save_ver|olm_backup|olm_sync|olm_owner|olm_tasks|olm_logq|olm_songs|olm_set|olm_intro|olm_sfx_off)/;
   function stamp(k){if(useSess(k))return;if(!META.test(k)){try{var p=parseInt(localStorage.getItem('olm_sync_ts'),10)||0;localStorage.setItem('olm_sync_ts',String(Math.max(Date.now(),p+1)));}catch(e){}}}   /* 單調遞增：同一毫秒內連寫也會變 */
   function rawSet(k,v){try{if(useSess(k))sessionStorage.setItem('g:'+k,v);else{localStorage.setItem(k,v);stamp(k);}return true;}catch(e){return false;}}
   function rawDel(k){try{if(useSess(k))sessionStorage.removeItem('g:'+k);else{localStorage.removeItem(k);stamp(k);}return true;}catch(e){return false;}}

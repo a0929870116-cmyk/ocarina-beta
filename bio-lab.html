@@ -512,7 +512,7 @@ function feed(f){const d=document.createElement('div');d.className='food';d.inne
     save();drawPet();drawTop();burst(pet,['✦','♥'],4);},700);}
 $('bFeed').onclick=feedMenu;
 /* ===== 生態箱近景 ===== */
-$('goHome').onclick=()=>{const n=L.cur;if(L.home[n]||n>B2FIX||stageOf(grow('a'+n))<5)return;L.home[n]=today();save();sfx('ok');anim(pet,'love');burst(pet,['✦','♪'],5);say(pet,'謝謝你！我要回家了～');hint('牠回到'+ISL[n-1].isle+'了，還是可以常來看牠。');drawPet();drawDishes();};
+$('goHome').onclick=()=>{const n=L.cur;if(L.home[n]||n>B2FIX||stageOf(grow('a'+n))<5)return;L.home[n]=today();save();sfx('ok');anim(pet,'love');burst(pet,['✦','♪'],5);say(pet,'謝謝你！我要回家了～');hint('牠回到'+ISL[n-1].isle+'了，記得常來看牠。');drawPet();drawDishes();};
 function openCU(){if(!OPEN)return;$('cu').hidden=false;drawPet();idleHint();sfx('tap');if(stageOf(grow('a'+L.cur))===5&&bondLv(L.cur)>=5)setTimeout(()=>{anim(pet,'love');say(pet,'你來了！我等你好久了～');},400);setTimeout(()=>$('cuBack').focus(),50);}
 function closeCU(){if(playing)stopMic();$('guess').hidden=true;close();$('cu').hidden=true;draw();const j=document.querySelector(`.jar.aj[data-n="${L.cur}"]`);if(j)j.focus();}
 $('tankBtn').onclick=()=>{const hw=isles().find(k=>wantOf(k));if(hw&&!wantOf(L.cur)){L.cur=hw;save();}openCU();};$('bTank').onclick=openCU;$('cuBack').onclick=closeCU;

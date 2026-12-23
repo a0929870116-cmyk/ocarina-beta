@@ -94,7 +94,7 @@ h2,h3,.disp{font-family:'Iansui','Noto Sans TC',serif;font-weight:400;margin:0}
 .toast{background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:8px 16px;text-align:center}
 .toast[hidden],.gift[hidden]{display:none}
 .gift-in{max-width:360px;margin:0 auto;background:var(--card);border:3px double var(--gold);border-radius:18px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
-.gift-in img{width:56%;max-height:190px;object-fit:contain;animation:drop 1s ease}
+.gift-in img{width:56%;max-height:140px;object-fit:contain;animation:drop 1s ease}
 @keyframes drop{0%{transform:translateY(-40px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.flash.go,.gift-in img,.pulse,.mc.cast *{animation:none!important}.scene img.bg{transition:none}}
 .nextfur{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,248,230,.06)}
@@ -122,10 +122,10 @@ h2,h3,.disp{font-family:'Iansui','Noto Sans TC',serif;font-weight:400;margin:0}
     <button class="room" data-r="3" style="left:9%;top:41.9%;width:34%;height:28.5%"><span>生物研究室<i id="t3"></i></span></button>
     <button class="room" data-r="4" style="left:63.5%;top:44.2%;width:29%;height:22.7%"><span>紀念長廊<i id="t4"></i></span></button>
   </div>
-  <p class="hint" style="text-align:center">點房間進去看看，每一間都可以慢慢變漂亮。</p>
+  <p class="hint" style="text-align:center">點進房間看看，慢慢把它變漂亮吧。</p>
   <section class="sec" aria-labelledby="hk-h">
     <div class="sec-h"><h3 id="hk-h">島民送的擺飾</h3><span class="pill"><b id="hk-n">0</b> / 12</span></div>
-    <p class="hint">每修好一座島，島民就把設備做成小擺飾送你，掛在紀念長廊。</p>
+    <p class="hint">修好一座島，島民就會送你紀念小擺飾。</p>
     <div class="hooks" id="hooks"></div>
   </section>
 </div>
@@ -158,9 +158,9 @@ const RO=B2Q>=0||DEV;   /* 只看畫面：不寫存檔 */
 const CK=(OLMSave.K&&OLMSave.K.CAB)||'olm_cabin_v1';
 const COST=3, MAXLV=3;
 const ROOMS=[null,
-  {n:'駕駛艙',d:['舵輪和舊木桌，飛行船就從這裡出發。','多了星圖、望遠鏡和提燈。','整面書架和發光的星座儀，歌之書就放在這裡。']},
+  {n:'駕駛艙',d:['舵輪與舊木桌，飛行船從這裡出發。','多了星圖、望遠鏡與提燈。','大書架與星座儀，這裡放著歌之書。']},
   {n:'臥艙',d:['一張小床和一扇圓窗。','多了衣櫃、地毯和小吊燈。','帷幔和星星抱枕，最舒服的房間。']},
-  {n:'生物研究室',d:['一層木架和幾個空瓶子。','兩層木架，瓶子裡開始有綠意。','三層木架，瓶子發出柔和的綠光。']},
+  {n:'生物研究室',d:['一層木架和幾個空瓶子。','兩層木架，瓶子裡冒出新綠。','三層木架，瓶子透出柔和綠光。']},
   {n:'紀念長廊',d:['木牆上有 12 個掛勾。','牆面加上凱爾特浮雕框。','天窗灑下星光，地上鋪了長毯。']}];
 /* 擺飾名稱：照 book2.js 每島的設備 */
 const ORN=['石圈教室的水晶夜燈','湖心的月光水晶燈','水晶織布機','雲朵旋轉木馬','水晶水車','小餐館的水晶爐灶','燈塔頂的大水晶燈','貝殼收音機的水晶電台','音符噴泉','極光水晶柱','星空階梯的水晶燈','流光圖書館的水晶書燈'];
@@ -259,7 +259,7 @@ function drawRoom(){const r=cur,lv=C.lv[r],R=ROOMS[r];
   const up=$('up'),full=pick.every(Boolean),n=pick.filter(Boolean).length;
   if(lv>=MAXLV&&!bedMC){$('mcbox').innerHTML='';$('chips').innerHTML='';up.disabled=true;up.textContent='已經升到最高階';}
   else{
-    $('mcbox').innerHTML=circleSvg(r)+`<p class="prev">${full?(bedMC?`${R.n} → 華麗完成版`:`${R.n} 第 ${lv} 階 → 第 ${lv+1} 階`):shardTotal()<COST?`還差 ${COST-shardTotal()} 顆水晶碎片。每週任務多練、星空試煉都會掉落。`:`點下面的水晶碎片，放進魔法陣（${n}／${COST}）`}</p>`;
+    $('mcbox').innerHTML=circleSvg(r)+`<p class="prev">${full?(bedMC?`${R.n} → 華麗完成版`:`${R.n} 第 ${lv} 階 → 第 ${lv+1} 階`):shardTotal()<COST?`還差 ${COST-shardTotal()} 顆水晶碎片。每週任務多練、星空試煉都會掉落。`:`點下方水晶碎片，放進魔法陣（${n}／${COST}）`}</p>`;
     up.disabled=!full;up.textContent='提煉水晶碎片能量';
     $('chips').innerHTML=EL.map(e=>{const a=avail(e.id);return `<button class="chip" data-put="${e.id}" ${a>0&&!full?'':'disabled'} aria-label="${e.n}，剩 ${a} 顆">${(ISLE_ART.crystalByColor(e.c,26)||'').replace('<svg ','<svg class="gem" ')}<span>${e.n}</span><small>×${a}</small></button>`;}).join('');}
   extra(r);report();
@@ -268,11 +268,11 @@ function extra(r){const x=$('extra');let h='';
   if(r===1)h=`<div class="row2"><button class="btn alt" data-go="songs">打開歌之書</button><button class="btn alt" data-go="map">看星空地圖</button></div>`;
   if(r===2){const cn=coins(),n=furN(),nx=ORDER.find(id=>!C.fur.includes(id));
     h=`<section class="sec"><div class="sec-h"><h3>布置臥艙</h3><span class="pill">金幣 <b>${cn}</b></span></div>
-    ${nx?`<div class="nextfur"><img src="assets/cabin/f${nx}.webp" alt=""><div><b>下一樣：${FUR[nx-1][0]}</b><small>${FUR[nx-1][1]} 金幣・買了就會擺進臥艙</small></div><button class="btn" id="buyNext">買</button></div>`:`<p class="hint">${fin(2)?'臥艙已經是華麗完成版了！':'8 樣家具都到齊了！上面的魔法陣可以把臥艙升級成華麗完成版。'}</p>`}
+    ${nx?`<div class="nextfur"><img src="assets/cabin/f${nx}.webp" alt=""><div><b>下一樣：${FUR[nx-1][0]}</b><small>${FUR[nx-1][1]} 金幣・買了就會擺進臥艙</small></div><button class="btn" id="buyNext">買</button></div>`:`<p class="hint">${fin(2)?'臥艙已經是華麗完成版了！':'8 樣家具都齊全囉，快用水晶碎片升級臥艙！'}</p>`}
     <div class="furline">${ORDER.map((id,k)=>`<span class="${k<n?'own':''}"><img src="assets/cabin/f${id}.webp" alt="${FUR[id-1][0]}${k<n?'，已布置':''}"></span>`).join('')}</div></section>
     <button class="btn" data-go="shop" style="margin-top:12px">打開衣櫃（幫精靈換裝）</button>`;}
-  if(r===3)h=`<button class="btn" id="goLab">進入生物研究室</button><p class="hint">修好的島，養到孵化完成的小動物可以在研究室「送牠回家」。</p>`;
-  if(r===4)h=`<p class="hint">${FIX<12?'修好下一座島，就會多一個。':fin(4)?'十二座島的謝禮都到齊，長廊已經是華麗完成版了！':'十二座島的謝禮都到齊了！上面的魔法陣可以把長廊升級成華麗完成版。'}</p>`;
+  if(r===3)h=`<button class="btn" id="goLab">進入生物研究室</button><p class="hint">島修好、動物孵化後，就能在研究室送牠回家。</p>`;
+  if(r===4)h=`<p class="hint">${FIX<12?'修好下一座島，就會多一個。':fin(4)?'十二座島的謝禮都到齊，長廊已經是華麗完成版了！':'12 座島的謝禮都齊全了，快來升級長廊吧！'}</p>`;
   x.innerHTML=h;
   x.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(!toParent({type:'cabin-go',v:b.dataset.go}))location.href='game-test.html'+location.search+'#'+b.dataset.go;});
   const gl=$('goLab');if(gl)gl.onclick=()=>{try{const w=window.parent,g=/game-test/.test(w.location.pathname);w.location.href='bio-lab.html'+(g?'?back='+encodeURIComponent(w.location.search):'');}catch(e){location.href='bio-lab.html';}   /* 12/23：留在遊戲框裡，不跳出外殼，存檔才會繼續上雲 */};
@@ -290,12 +290,12 @@ function doUp(r){const used=spendPick();pick=[null,null,null];if(!used){drawRoom
   toast(r===2||r===4?`用了 ${used.join('、')}，${ROOMS[r].n}變成華麗完成版了！`:`用了 ${used.join('、')}，${ROOMS[r].n}升到第 ${C.lv[r]} 階！`);drawRoom();}
 function buy(i){if(!i||C.fur.includes(i))return;
   const p=FUR[i-1][1];if(coins()<p){toast(`還差 ${p-coins()} 金幣`);sfx('bad');return;}
-  pay(p);C.fur.push(i);save();sfx('ok');toTop();swapImg();toast(furN()>=8?'8 樣家具都到齊了！用水晶碎片魔法陣，把臥艙升級成華麗完成版吧':`「${FUR[i-1][0]}」擺進臥艙了！`);drawRoom();}
+  pay(p);C.fur.push(i);save();sfx('ok');toTop();swapImg();toast(furN()>=8?'8 樣家具都齊全囉，快用水晶碎片升級臥艙！':`「${FUR[i-1][0]}」擺進臥艙了！`);drawRoom();}
 
 /* ===== 新擺飾：修好島後第一次進船艙，一個一個掛上去 ===== */
 function nextGift(){if(C.seen>=FIX){$('gift').hidden=true;if($('rv').hidden)$('main').hidden=false;drawMain();return;}const n=C.seen+1;
   $('gift-h').textContent=`第 ${n} 島的謝禮`;$('gift-img').src=`assets/cabin/o${n}.webp`;$('gift-img').alt=ORN[n-1];
-  $('gift-t').textContent=`島民把「${ORN[n-1]}」做成小擺飾送給你。`;$('gift').hidden=false;$('main').hidden=true;$('rv').hidden=true;sfx('ok');report();toTop();setTimeout(()=>$('gift-ok').focus({preventScroll:true}),30);}
+  $('gift-t').textContent=`島民把「${ORN[n-1]}」做成小擺飾送你。`;$('gift').hidden=false;$('main').hidden=true;$('rv').hidden=true;sfx('ok');report();toTop();setTimeout(()=>$('gift-ok').focus({preventScroll:true}),30);}
 $('gift-ok').onclick=()=>{C.seen++;save();$('gift').hidden=true;$('main').hidden=false;nextGift();};
 if(RO)C.seen=FIX;
 

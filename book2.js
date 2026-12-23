@@ -660,7 +660,7 @@
     if(!OPEN_Q&&OPEN>=MAXOPEN&&!PEND.length&&rdSave().book!==2&&window.__playBook){
       const j=$('jar-hint'),b=document.createElement('button');b.type='button';b.className='btn';b.id='b2-resume';b.style.marginTop='12px';b.textContent='翻開禁書';
       b.onclick=()=>window.__playBook();
-      const say=()=>{j.textContent='看完禁書，就能進入第二冊《歌之書》。';};say();
+      const say=()=>{j.textContent='看完禁書，就能開啟第二冊《歌之書》。';};say();
       const rp=window.renderProgress;if(typeof rp==='function')window.renderProgress=function(){const r=rp.apply(this,arguments);say();return r;};
       j.after(b);
     }

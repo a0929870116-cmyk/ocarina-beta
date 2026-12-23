@@ -14,7 +14,7 @@
     return Math.min(3,Math.max(m,FIX-n));
   }
   function status(n){   /* 點島時的說明：現在長到哪、下一階怎麼來 */
-    const s=stage(n);if(s===3)return '這座島長到最漂亮了！';
+    const s=stage(n);if(s===3)return '這座島變得最漂亮了！';
     const need=s+1-(FIX-n);
     return (FIX+need<=12?'再修好 '+need+' 座島':'吹島之歌拿'+MEDAL[s+1])+'，就會'+NAME[s+1]+'。';
   }

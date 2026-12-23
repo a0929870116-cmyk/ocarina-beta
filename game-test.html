@@ -1483,7 +1483,7 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
     /* 最後一頁（12/15 使用者選 B「名字變成星座」）：在暗下來的 12 島星空地圖上用手指寫名字（發光金線）→ 收成十幾顆星、連成星座 → 星座飛到城堡上方、地圖亮起、蓋紫色印章。
        星座座標存在 SIG.stars（900×1594 圖座標），下一幕「十二島亮起」會再畫一次。 */
     {img:'e2_map',ar:'900/1594',vb:'0 0 900 1594',c0:[.5,.5,1],pre:'brightness(.22) saturate(.6)',hint:TX[3],
-     art:'<g id="cst"></g><g id="seal" style="transform-origin:450px 760px;transform:scale(3);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s"><circle cx="450" cy="760" r="78" fill="#8a4fc2" stroke="#e6c8ff" stroke-width="6"/><text x="450" y="748" text-anchor="middle" font-size="30" font-weight="800" fill="#f3e0ff">下學期</text><text x="450" y="790" text-anchor="middle" font-size="30" font-weight="800" fill="#f3e0ff">新的篇章</text></g>',
+     art:'<g id="cst"></g><g id="seal" style="transform-origin:450px 760px;transform:scale(3);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s"><circle cx="450" cy="760" r="78" fill="#8a4fc2" stroke="#e6c8ff" stroke-width="6"/><text x="450" y="748" text-anchor="middle" font-size="30" font-weight="800" fill="#f3e0ff">馬上出發</text><text x="450" y="790" text-anchor="middle" font-size="30" font-weight="800" fill="#f3e0ff">新的篇章</text></g>',
      play:(svg,img,done)=>{const cm=$('bk-cam'),cv=document.createElement('canvas');cv.id='sig';cm.appendChild(cv);
         const r0=cm.getBoundingClientRect();cv.width=Math.round(r0.width*2);cv.height=Math.round(r0.height*2);const x=cv.getContext('2d');
         x.lineCap='round';x.lineJoin='round';x.strokeStyle='#ffd66b';x.shadowColor='#ffb84a';x.shadowBlur=16;x.lineWidth=7;
@@ -1664,6 +1664,6 @@ window.addEventListener('storage',e=>{
 });
 show(location.hash.slice(1)||(CLASS_MODE&&new URLSearchParams(location.search).get('g')!=='1'?'class':''));   /* 訪客體驗課堂（g=1）預設開在地圖 */
 </script>
-<script src="book2.js?v=2"></script>
-<script src="island-grow.js?v=4"></script>   <!-- 第二冊：修好的島慢慢長大 -->
+<script src="book2.js?v=3"></script>
+<script src="island-grow.js?v=5"></script>   <!-- 第二冊：修好的島慢慢長大 -->
 </body></html>

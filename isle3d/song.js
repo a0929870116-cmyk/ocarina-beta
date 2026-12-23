@@ -22,13 +22,13 @@
   ISLE3D.session = function () { return stream || asking ? 'play-and-record' : 'playback'; };
 
   var css = document.createElement('style');
-  css.textContent = '.btn small{font-size:.62em;line-height:1;opacity:.6;letter-spacing:0}#rkeys .btn,#opts .btn[data-v]:has(small){flex-direction:column;gap:5px;letter-spacing:0}#rkeys .btn{font-size:19px}#opts .btn[data-v]:has(small){line-height:1.1;gap:3px;padding:0 6px}'
+  css.textContent = '.btn small{font-size:.62em;line-height:1;opacity:.6;letter-spacing:0}#rkeys .btn{flex-direction:column;gap:5px;letter-spacing:0}#opts .btn[data-v]:has(small){flex-direction:column;letter-spacing:0}#rkeys .btn{font-size:19px}#opts .btn[data-v]:has(small){line-height:1.1;gap:3px;padding:0 6px}'
     + '#rslots b{font-size:18px;letter-spacing:0}#slots b{width:46px;font-size:20px;letter-spacing:0}'
     + '#mode{position:absolute;right:0;bottom:calc(100% + 10px);display:flex;padding:4px;z-index:2}#mode button{height:44px;padding:0 12px;border:0;background:none;color:var(--ink);font-size:16px;border-radius:2px;white-space:nowrap}#mode button[aria-pressed=true]{background:var(--ink);color:var(--paper)}#mode .blow{min-width:82px}#mode .blow.on{background:var(--gold)!important;color:var(--ink)!important}'
     + '#mode.free{position:fixed;right:auto;left:50%;bottom:auto;top:140px;transform:translateX(-50%)}'
     + '#mc{z-index:7;align-content:center}#mc .plate{width:min(340px,100%);padding:22px 20px}#mc svg{display:block;width:100%;height:auto}#mc p{margin:14px 0 16px;font-size:19px;line-height:1.6}#mc .row{display:flex;gap:10px}#mc .btn{flex:1;min-width:0;padding:0 8px}'
     + '@media(max-width:360px){#mode button{padding:0 8px;font-size:15px}#mode .blow{min-width:68px}#rkeys .btn{font-size:17px}#rq{font-size:15px}#mc p{font-size:17px}}'
-    + '@media(max-height:480px){#mode button{height:36px}#mode.free{top:66px}#quiz #mode{right:calc(100% + 10px);bottom:0;flex-direction:column}#rkeys .btn,#opts .btn[data-v]:has(small){flex-direction:row;gap:6px}#mc .plate{width:min(560px,100%);display:grid;grid-template-columns:200px 1fr;column-gap:18px;align-items:center}#mc svg{grid-row:1/3}#mc p{margin:0 0 12px}}';
+    + '@media(max-height:480px){#mode button{height:36px}#mode.free{top:66px}#quiz #mode{right:calc(100% + 10px);bottom:0;flex-direction:column}#rkeys .btn{flex-direction:row;gap:6px}#opts .btn[data-v]:has(small){flex-direction:row;gap:6px}#mc .plate{width:min(560px,100%);display:grid;grid-template-columns:200px 1fr;column-gap:18px;align-items:center}#mc svg{grid-row:1/3}#mc p{margin:0 0 12px}}';
   document.head.appendChild(css);
 
   /* ----- 切換鈕：跟著目前開著的面板走 ----- */

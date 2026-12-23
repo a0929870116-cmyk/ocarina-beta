@@ -3,10 +3,11 @@
    存檔：走 save-core.js，放在 olm_elf_v1.i3d（已會上雲，換人登入會一起清掉），鍵名沿用 3D 版原本的 ocarina3d-*。 */
 (function () {
   'use strict';
-  var MAX = 1;   /* 已接進 2D 的 3D 島數；接第 2、3 島時改這裡，並在 ../isle3d-link.js 的 LINKED 加島號 */
+  var MAX = 2;   /* 已接進 2D 的 3D 島數；接第 2、3 島時改這裡，並在 ../isle3d-link.js 的 LINKED 加島號 */
   var NAMES = ['星光草原', '月光湖', '彩虹雲島'];
   var q = new URLSearchParams(location.search), pv = q.get('pv') === '1', back = q.get('back') || '', KEY = 'olm_elf_v1', PV = 'olm_isle3d_pv';
   var isle = Math.max(1, Math.min(MAX, parseInt(q.get('isle'), 10) || 1));
+  var reach = Math.max(isle, Math.min(MAX, parseInt(q.get('open'), 10) || isle));   /* 2D 地圖開到第幾島，3D 的星星橋才通到第幾島 */
 
   function all() {
     try { return (pv ? JSON.parse(sessionStorage.getItem(PV) || '{}') : OLMSave.read(KEY).i3d) || {}; } catch (e) { return {}; }
@@ -22,7 +23,7 @@
       else OLMSave.patch(KEY, function (o) { o.i3d = Object.assign({}, o.i3d); o.i3d[k] = v; });
     }
   };
-  window.ISLE3D = { max: MAX, isle: isle, store: store };
+  window.ISLE3D = { max: reach, built: MAX, isle: isle, store: store, bridgeTip: function () { return reach < MAX ? '先在地圖開第 ' + (reach + 1) + ' 島，橋就會亮' : '第 ' + (reach + 1) + ' 島的橋還在蓋'; } };
 
   function home() { location.href = '../game-test.html' + (back.charAt(0) === '?' ? back.split('#')[0] : '') + '#map'; }
   try { if (parent !== window) parent.postMessage({ type: 'practice', on: true }, location.origin); } catch (e) { }   /* 3D 島有自己的音樂，外層背景音樂先停；回地圖時由地圖頁恢復 */

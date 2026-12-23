@@ -30,7 +30,7 @@
   var build = W.build;
   W.build = function (scene) {
     var out = build.apply(this, arguments);
-    if (ISLE3D.max < 2) out.isles[2].g.visible = false;   /* 還去不了的第 3 島先不畫，省手機效能 */
+    if (ISLE3D.built < 3) out.isles[2].g.visible = false;   /* 還去不了的第 3 島先不畫，省手機效能 */
     /* 第 1 島放大後，外圈補上樹和花叢 */
     var g0 = out.isles[0].g, put = function (n, L, tint) { W.kit(g0, 0, n, L.map(function (p) { return W.at(p[0], p[1], p[2], p[0], -.1); }), tint); };
     var TR = [[-11.4, -5.6, .95], [11.2, -5.2, 1], [-11.8, 1, .8], [12, 2, .85], [-6.6, -11, .95], [6.4, -11.2, 1], [11.6, 7, .62], [-11.6, 7, .62]];
@@ -85,8 +85,9 @@
 
   function places() {   /* 主線一張（星星→石陣→再玩一次，看進度帶到對的地方），再加這座島的小關卡 */
     var S = game.S, p = game.pos, n = 0; W.ISLES.forEach(function (I, i) { if (i < ISLE3D.max && Math.hypot(p.x - I.x, p.z - I.z) < Math.hypot(p.x - W.ISLES[n].x, p.z - W.ISLES[n].z)) n = i; });
-    var I = W.ISLES[n], done = S.done > n, ring = !n && !done && S.heard, star = [I.star[0], I.star[1] + 2.3];
-    return [{ name: n ? '點亮星星' : '點亮石陣', pic: 'spot-star' + (n + 1) + '.jpg', at: ring ? [2.1, -5] : star, star: 1 }]
+    var I = W.ISLES[n], done = S.done > n, ring = !n && !done && S.heard, star = n === 1 ? [3.4, -1.9] : [I.star[0], I.star[1] + 2.3];   /* 第 2 島星星前面是湖，站右邊 */
+    var bank = n === 1 && !S.crossed;   /* 第 2 島要先踩音石過河，才到得了星星 */
+    return [{ name: bank ? '踩音石過河' : n ? '點亮星星' : '點亮石陣', pic: bank ? 'spot-river.jpg' : 'spot-star' + (n + 1) + '.jpg', at: ring ? [2.1, -5] : bank ? [3.9, 5.5] : star, star: 1 }]
       .concat(SPOTS.filter(function (s) { return s.isle === n + 1; })).map(function (s) { return { s: s, x: I.x + s.at[0], z: I.z + s.at[1] }; });
   }
   function close() { gom.hidden = true; }
@@ -107,13 +108,19 @@
     for (var k = 1; k <= n; k++) {
       var c = { x: p.x + (q.x - p.x) * k / n, z: p.z + (q.z - p.z) * k / n };
       game.world.obstacles.forEach(function (o) { var a = c.x - o.x, b = c.z - o.z, e = Math.hypot(a, b) || .01, r = o.r + .6; if (o.r > 0 && e < r) { c.x = o.x + a / e * r; c.z = o.z + b / e * r; } });
-      c.g = star(k - 1); c.g.visible = true; c.y = W.bump(c.x - W.ISLES[0].x, c.z - W.ISLES[0].z) + .72; c.g.position.set(c.x, c.y, c.z); c.n = SONG[(k - 1) % SONG.length]; trail.push(c);
+      c.g = star(k - 1); c.g.visible = true; var I = W.ISLES[c.z < -16 ? 1 : 0]; c.y = W.bump(c.x - I.x, c.z - I.z) + .72; c.g.position.set(c.x, c.y, c.z); c.n = SONG[(k - 1) % SONG.length]; trail.push(c);
     }
     game.tip('跟著星星走，碰碰看', 3200);
   }
   ISLE3D.goal = function () { return goal; };
   ISLE3D.next = function () { return trail[0] || goal; };
-  ISLE3D.lead = function (dt) { var h = ISLE3D.hideTick(dt); if (h) return h;   /* 每格呼叫一次：收星星、判斷到了沒，回傳精靈該站的位置 */
+  var told = false;
+  function edgeTip() {   /* 走到星星橋的位置，橋卻還沒通：說清楚為什麼 */
+    var p = game.pos, i = ISLE3D.max - 1, I = W.ISLES[i], end = I && Math.hypot(p.x - I.x, p.z - I.z) > I.R - 3 && p.z < I.z - I.R * .7;
+    if (end && !told && game.S.playing) game.tip(game.S.done > i ? ISLE3D.bridgeTip() : '點亮這座島，橋就會出現', 3600); told = end;
+    game.world.isles[0].g.visible = p.z > -23;   /* 走到第 2 島後，背後的第 1 島看不到，先不畫 */
+  }
+  ISLE3D.lead = function (dt) { edgeTip(); var h = ISLE3D.hideTick(dt); if (h) return h;   /* 每格呼叫一次：收星星、判斷到了沒，回傳精靈該站的位置 */
     if (!goal) return null; clock += dt; var p = game.pos, S = game.S;
     if (S.quiz || S.talk || Math.hypot(goal.x - p.x, goal.z - p.z) < .5 || goal.spot && Math.hypot(goal.spot.x - p.x, goal.spot.z - p.z) < goal.spot.r) { clear(); return null; }
     for (var k = trail.length - 1; k >= 0; k--) if (Math.hypot(trail[k].x - p.x, trail[k].z - p.z) < .95) {   /* 抄近路時，前面跳過的一起收掉 */

@@ -2,7 +2,7 @@
 """把 3D 版（石陣版）同步進測試站的 isle3d/。
 用法：python3 tools/isle3d-sync.py /mnt/project-files/3d/石陣版
 只讀來源、不改來源。每個替換都要剛好找到指定次數，找不到就停下來、什麼都不寫。
-link.js、spots.js、hide.js、grow.js、cover*.jpg、spot-*.jpg、three.min.js 是測試站自己的檔，不會被覆蓋。"""
+link.js、spots.js、hide.js、song.js、grow.js、cover*.jpg、spot-*.jpg、three.min.js 是測試站自己的檔，不會被覆蓋。"""
 import hashlib, pathlib, shutil, sys
 
 src = pathlib.Path(sys.argv[1])
@@ -21,9 +21,11 @@ if 'localStorage.' not in game:
 game = game.replace('localStorage.', 'ISLE3D.store.')
 # 只開放已接進 2D 的島：橋不開、羅盤不指向下一座、重進時站在已接的島上
 game = sub(game, 'if (world.bridges[i]) world.bridges[i].open = true; } if (S.done) spawn(S.done);',
-           'if (world.bridges[i]) world.bridges[i].open = i + 1 < ISLE3D.max; } if (S.done) spawn(Math.min(S.done, ISLE3D.max - 1));')
+           'if (world.bridges[i]) world.bridges[i].open = i + 1 < ISLE3D.max; } if (S.done) spawn(ISLE3D.isle - 1);')
+# 從地圖直接進第 2 島時，前一座當作走過（只在這次有效，沒過關不會存）
+game = sub(game, 'if (S.done === 3) S.done = 0;', 'if (S.done === 3) S.done = 0; S.done = Math.max(S.done, ISLE3D.isle - 1);')
 game = sub(game, 'world.bridges[i].open = true; gotShard(i);', 'world.bridges[i].open = i + 1 < ISLE3D.max; gotShard(i);')
-game = sub(game, "tip('星星橋亮了', 4000)", "tip(S.done < ISLE3D.max ? '星星橋亮了' : '這座島亮了，再逛逛吧', 4000)")
+game = sub(game, "tip('星星橋亮了', 4000)", "tip(S.done < ISLE3D.max ? '星星橋亮了' : ISLE3D.bridgeTip(), 4000)")
 game = sub(game, "if (S.done < 3) T_.push(['cs',", "if (S.done < ISLE3D.max) T_.push(['cs',")
 
 # 島上的小關卡入口（見 spots.js）
@@ -40,10 +42,17 @@ game = sub(game, 'window.game = { ride,', 'window.game = { bell, tone, burst, ti
 game = sub(game, 'S.armed && at === S.done) openStar', '!ISLE3D.hiding() && S.armed && at === S.done) openStar')
 game = sub(game, 'if (!m.told) {', 'if (!m.told && !ISLE3D.hiding()) {')
 game = sub(game, 'quiet = S.quiz || S.talk || cross;', 'quiet = S.quiz || S.talk || cross || ISLE3D.hiding();')
+# 吹歌謠：數字、唱名、用聽的（見 song.js）
+game = sub(game, 'RKEY.map(n => `<button class="btn" data-v="${n}">${n}</button>`)', 'RKEY.map(n => `<button class="btn" data-v="${n}">${ISLE3D.nm(n)}</button>`)')
+game = sub(game, 'see = done || lv === 0 || lv === 1 && ring.demo >= k || lv === 2 && k === 0;', 'see = done || !ISLE3D.ear() && (lv === 0 || lv === 1 && ring.demo >= k || lv === 2 && k === 0);')
+game = sub(game, "${see ? n : ''}</b>`; }).join('');", "${see ? ISLE3D.nm(n) : ''}</b>`; }).join('');")
+game = sub(game, "b.classList.toggle('hint', !lv && !ring.wait &&", "b.classList.toggle('hint', !lv && !ISLE3D.ear() && !ring.wait &&")
+game = sub(game, 'd = ring.demo, see = d >= 0 ?', 'd = ring.demo, see = ISLE3D.ear() ? false : d >= 0 ?')
+game = sub(game, 'window.game = { bell,', 'window.game = { ringUi, bell,')
 # 第二冊：修好的那一刻、長草開花亮燈（見 grow.js）
 game = sub(game, 'lit[i] += ((on ? 1 : base) - lit[i])', 'lit[i] += (ISLE3D.lit(i, on ? 1 : base) - lit[i])')
 game = sub(game, 'advTick(dt); cam.lookAt(look);', 'advTick(dt); ISLE3D.growTick(dt, cam, look); cam.lookAt(look);')
-game = sub(game, 'window.game = { bell,', 'window.game = { quietUi, caption, bell,')
+game = sub(game, 'window.game = { ringUi, bell,', 'window.game = { ringUi, quietUi, caption, bell,')
 # 第 1 島放大，出發點往後退
 game = sub(game, 'pos = new T.Vector3(0, 0, 6.4)', 'pos = new T.Vector3(0, 0, 10.4)')
 game = sub(game, 'ePos = new T.Vector3(1.2, 0, 7.2)', 'ePos = new T.Vector3(1.2, 0, 11.2)')
@@ -70,7 +79,7 @@ for name, t in (('world.js', world), ('kit.js', kit)):
         sys.exit(f'停止：{name} 直接用了 localStorage。')
 
 tag = lambda t: hashlib.sha1(t.encode()).hexdigest()[:8]
-link, spots, hide, grow = ((dst / n).read_text('utf-8') for n in ('link.js', 'spots.js', 'hide.js', 'grow.js'))
+link, spots, hide, song, grow = ((dst / n).read_text('utf-8') for n in ('link.js', 'spots.js', 'hide.js', 'song.js', 'grow.js'))
 html = (src / 'index.html').read_text('utf-8')
 if 'localStorage' in html:
     sys.exit('停止：index.html 直接用了 localStorage。')
@@ -79,7 +88,7 @@ html = sub(html, '<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/
 for name, t in (('kit.js', kit), ('world.js', world), ('game.js', game)):
     html = sub(html, f'<script src="{name}"></script>', f'<script src="{name}?v={tag(t)}"></script>')
 
-html = sub(html, '<script src="game.js?', f'<script src="spots.js?v={tag(spots)}"></script>\n<script src="hide.js?v={tag(hide)}"></script>\n<script src="grow.js?v={tag(grow)}"></script>\n<script src="game.js?')
+html = sub(html, '<script src="game.js?', f'<script src="spots.js?v={tag(spots)}"></script>\n<script src="hide.js?v={tag(hide)}"></script>\n<script src="song.js?v={tag(song)}"></script>\n<script src="grow.js?v={tag(grow)}"></script>\n<script src="game.js?')
 
 for name, t in (('game.js', game), ('world.js', world), ('kit.js', kit), ('index.html', html)):
     (dst / name).write_text(t, 'utf-8')

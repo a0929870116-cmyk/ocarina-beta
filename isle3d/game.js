@@ -60,7 +60,7 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*k;c=aces(c*.74);float l
     const pos = new T.Vector3(0, 0, 10.4), vel = new T.Vector3(), ePos = new T.Vector3(1.2, 0, 11.2); let face = Math.PI, eFace = Math.PI, jy = 0, jv = 0, clock = 0, walk = 0, here = -1;
     const lit = [0, 0, 0], look = new T.Vector3(0, 1.4, 2), input = { x: 0, y: 0 }, keys = {};
     const save = () => { try { ISLE3D.store.setItem('ocarina3d', S.done); ISLE3D.store.setItem('ocarina3d-friends', JSON.stringify(S.friends)); ISLE3D.store.setItem('ocarina3d-lv', S.lv); ISLE3D.store.setItem('ocarina3d-heard', S.heard | 0); } catch (e) { } };
-    const load = d => { let n = d && d.done; if (n === undefined) try { n = +ISLE3D.store.getItem('ocarina3d'); } catch (e) { } S.done = Math.min(3, Math.max(0, n | 0)); if (S.done === 3) S.done = 0; for (let i = 0; i < S.done; i++) { lit[i] = 1; if (world.bridges[i]) world.bridges[i].open = i + 1 < ISLE3D.max; } if (S.done) spawn(Math.min(S.done, ISLE3D.max - 1)); S.crossed = S.done >= 2; };
+    const load = d => { let n = d && d.done; if (n === undefined) try { n = +ISLE3D.store.getItem('ocarina3d'); } catch (e) { } S.done = Math.min(3, Math.max(0, n | 0)); if (S.done === 3) S.done = 0; S.done = Math.max(S.done, ISLE3D.isle - 1); for (let i = 0; i < S.done; i++) { lit[i] = 1; if (world.bridges[i]) world.bridges[i].open = i + 1 < ISLE3D.max; } if (S.done) spawn(ISLE3D.isle - 1); S.crossed = S.done >= 2; };
     function spawn(i) { const s = W.ISLES[i]; pos.set(s.x + (i === 1 ? .6 : i ? .8 : 0), 0, s.z + (i ? 6.4 : 10.4)); ePos.copy(pos).add(W.V(1.2, 0, .8)); here = -1; }
 
     /* ----- 能走的範圍：島、已開的橋 ----- */
@@ -352,7 +352,7 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*k;c=aces(c*.74);float l
       const b = new T.Mesh(new T.CylinderGeometry(.75, .5, 5, 20, 1, true), new T.MeshBasicMaterial({ color: '#ffd77a', transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, alphaMap: W.tex(W.canvas(8, 128, c => { const q = c.createLinearGradient(0, 0, 0, 128); q.addColorStop(0, '#000'); q.addColorStop(1, '#fff'); c.fillStyle = q; c.fillRect(0, 0, 8, 128); })) })); b.position.set(q.o.position.x, 2.4, q.o.position.z); scene.add(b); return { g, b, v: 0, p: 0 }; }), WARM = new T.Color('#ffd38a');
     function openRing(replay) {
       hush(); dropStick(); Object.assign(ring, { on: true, ph: 0, k: 0, last: 1, demo: -1, miss: false, replay: !!replay }); S.talk = { ring: 1, l: {}, at: RAT }; S.spot = [0, -1.45]; S.elfAt = [1.35, -1.1]; clearView(true); tag = null;
-      ['jump', 'tip', 'stick', 'act', 'note', 'drake'].forEach(k => $(k).hidden = true); $('ring').hidden = false; $('rkeys').innerHTML = RKEY.map(n => `<button class="btn" data-v="${n}">${n}</button>`).join(''); ringPhrase(!S.seenO); if (!S.seenO) ringHelp();
+      ['jump', 'tip', 'stick', 'act', 'note', 'drake'].forEach(k => $(k).hidden = true); $('ring').hidden = false; $('rkeys').innerHTML = RKEY.map(n => `<button class="btn" data-v="${n}">${ISLE3D.nm(n)}</button>`).join(''); ringPhrase(!S.seenO); if (!S.seenO) ringHelp();
     }
     // 吹奏時把星星、燈串收起來，四塊石頭才不會被擋住
     const wall0 = world.obstacles.find(o => Math.hypot(o.x, o.z + 3.2) < .1);
@@ -366,8 +366,8 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*k;c=aces(c*.74);float l
     // 簡單：看著數字吹；中間：示範時才看得到；困難：只給第一個音
     function ringUi() {
       fingUi();
-      const m = OLD[ring.ph], lv = S.lv; $('rslots').innerHTML = m.map((n, k) => { const done = !ring.wait && k < ring.k, see = done || lv === 0 || lv === 1 && ring.demo >= k || lv === 2 && k === 0; return `<b class="${done || ring.demo === k ? 'on' : !ring.wait && k === ring.k ? 'now' : ''}">${see ? n : ''}</b>`; }).join('');
-      [...$('rkeys').children].forEach(b => { b.disabled = ring.wait; b.classList.toggle('hint', !lv && !ring.wait && +b.dataset.v === m[ring.k]); });
+      const m = OLD[ring.ph], lv = S.lv; $('rslots').innerHTML = m.map((n, k) => { const done = !ring.wait && k < ring.k, see = done || !ISLE3D.ear() && (lv === 0 || lv === 1 && ring.demo >= k || lv === 2 && k === 0); return `<b class="${done || ring.demo === k ? 'on' : !ring.wait && k === ring.k ? 'now' : ''}">${see ? ISLE3D.nm(n) : ''}</b>`; }).join('');
+      [...$('rkeys').children].forEach(b => { b.disabled = ring.wait; b.classList.toggle('hint', !lv && !ISLE3D.ear() && !ring.wait && +b.dataset.v === m[ring.k]); });
       const lim = ring.left !== Infinity; $('rplay').disabled = ring.wait || lim && ring.left < 1; $('rplay').lastElementChild.textContent = lim ? ring.left : ''; $('rplay').setAttribute('aria-label', !lim ? '再聽一次' : `再聽，還有 ${ring.left} 次`);
     }
     function ringNote(v) {
@@ -429,7 +429,7 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*k;c=aces(c*.74);float l
 
     /* 找到一塊碎片：從星星飄下來，停在男孩頭上 */
     const got = { i: -1, t: 0 }; function gotShard(i) { got.i = i; got.t = 0; }
-    function gotTick(dt) { if (got.i < 0) return; const t = got.t += dt, g = shards[got.i], a = starPos(got.i), v = ease(clamp1(t / 1.6)), out = clamp1((t - 4) / .5); if (t - dt < 1.6 && t >= 1.6) { [3, 5, 8].forEach((n, k) => bell(n, k * .1, .09)); tip(`找到第 ${got.i + 1} 塊地圖`, 2600); later(() => tip(S.done < ISLE3D.max ? '星星橋亮了' : '這座島亮了，再逛逛吧', 4000), 2700); } g.visible = true; g.position.set(a.x + (pos.x - a.x) * v, a.y + (boy.position.y + 2.75 - a.y) * v + Math.sin(t * 2.4) * .07, a.z + (pos.z - a.z) * v); g.scale.setScalar(.42 * Math.min(1, t * 3) * (1 - out)); g.rotation.set(0, Math.sin(t * 1.5) * .35 + (1 - v) * 6, 0); if (out === 1) { got.i = -1; hideShards(); } }
+    function gotTick(dt) { if (got.i < 0) return; const t = got.t += dt, g = shards[got.i], a = starPos(got.i), v = ease(clamp1(t / 1.6)), out = clamp1((t - 4) / .5); if (t - dt < 1.6 && t >= 1.6) { [3, 5, 8].forEach((n, k) => bell(n, k * .1, .09)); tip(`找到第 ${got.i + 1} 塊地圖`, 2600); later(() => tip(S.done < ISLE3D.max ? '星星橋亮了' : ISLE3D.bridgeTip(), 4000), 2700); } g.visible = true; g.position.set(a.x + (pos.x - a.x) * v, a.y + (boy.position.y + 2.75 - a.y) * v + Math.sin(t * 2.4) * .07, a.z + (pos.z - a.z) * v); g.scale.setScalar(.42 * Math.min(1, t * 3) * (1 - out)); g.rotation.set(0, Math.sin(t * 1.5) * .35 + (1 - v) * 6, 0); if (out === 1) { got.i = -1; hideShards(); } }
 
     /* 走音怪：偷偷跟著，靠近就躲起來，只留下腳印（故事大綱：第 9 島才現身） */
     const MB = [[-2.35, 4.7, .62, '#ffffff'], [5.1, -4, .66, '#a8d4c4'], [2.7, 4.7, .62, '#ffb8d4']], mons = MB.map(([x, z, s, c], i) => {
@@ -494,7 +494,7 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*k;c=aces(c*.74);float l
     /* 石陣的指法圖（6 孔，依教材「基本指法 1-1」）：預設收起來；只在看得到數字時提示，否則顯示剛吹的音 */
     const FING6 = [[1, 1, 1, 1, 1, 1], [1, 0, 1, 1, 1, 1], [1, 1, 1, 0, 1, 1], [1, 0, 1, 0, 1, 1], [0, 0, 1, 1, 1, 1], [0, 0, 1, 0, 1, 1]], FH = [[10, 9], [20, 9], [10, 18], [20, 18], [5, 30], [25, 30]]; let fOn = false; try { fOn = ISLE3D.store.getItem('ocarina3d-fing') === '1'; } catch (e) { }
     const fingSvg = p => `<svg viewBox="0 0 30 35"><circle cx="15" cy="14" r="12.5"/>${FH.map((q, k) => `<circle cx="${q[0]}" cy="${q[1]}" r="${k < 4 ? 3.2 : 3.6}"${p[k] ? ' class="f"' : ''}/>`).join('')}</svg>`;
-    function fingUi() { const m = OLD[ring.ph] || [], d = ring.demo, see = d >= 0 ? S.lv < 2 || d === 0 : !ring.wait && (!S.lv || S.lv === 2 && !ring.k), n = see ? m[d >= 0 ? d : ring.k] : ring.last; $('fing').setAttribute('aria-pressed', fOn); $('fingI').innerHTML = fOn ? fingSvg(FING6[(n || 1) - 1]) : ''; $('fingN').textContent = fOn ? n || 1 : '看指法'; }
+    function fingUi() { const m = OLD[ring.ph] || [], d = ring.demo, see = ISLE3D.ear() ? false : d >= 0 ? S.lv < 2 || d === 0 : !ring.wait && (!S.lv || S.lv === 2 && !ring.k), n = see ? m[d >= 0 ? d : ring.k] : ring.last; $('fing').setAttribute('aria-pressed', fOn); $('fingI').innerHTML = fOn ? fingSvg(FING6[(n || 1) - 1]) : ''; $('fingN').textContent = fOn ? n || 1 : '看指法'; }
     $('fing').onclick = () => { wake(); fOn = !fOn; try { ISLE3D.store.setItem('ocarina3d-fing', fOn ? 1 : 0); } catch (e) { } fingUi(); };
 
     /* ----- 不擋視線：星星或燈柱擋在鏡頭和男孩中間時，先縮起來 ----- */
@@ -614,7 +614,7 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*k;c=aces(c*.74);float l
     function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * quality); renderer.setSize(w, h, false); { const p = renderer.getPixelRatio(), W2 = Math.round(w * p), H2 = Math.round(h * p); rtA.setSize(W2, H2); [rtB, rtC].forEach(q => q.setSize(Math.max(8, W2 >> 2), Math.max(8, H2 >> 2))); } cam.aspect = w / h; cam.fov = w < h ? 58 : 46; cam.updateProjectionMatrix(); }
     let quality = 1, last = 0, slow = 0, stop = false; addEventListener('resize', size);
     function frame(ts) { if (stop) return; requestAnimationFrame(frame); if (ISLE3D.isBusy()) { last = ts; return; } const raw = (ts - last) / 1000; last = ts; const dt = Math.min(.05, raw || .016); update(dt); draw(); if (raw < .5) { slow = raw > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 50 && quality > .55) { quality *= .8; slow = 0; size(); if (quality < .6) sun.castShadow = false; } } }
-    window.game = { quietUi, caption, bell, tone, burst, tip, elf, jump: () => hop = 1, audio: () => ({ ac, bus }), ride, rideNote, story, fin, mons, shards, openRide, ring, ringNote, openRing, OLD, D: DR, care, pickEgg, openCare, closeCare, press, letGo, feed, award, dPos, get stage() { return stg; }, get cross() { return cross; }, get sweep() { return sweep; }, get pads() { return pads; }, stepOn, tapAt, S, pos, update, win, openStar, talk, hit, world, songBeat, get song() { return song; }, keys, draw, cam, halt: () => stop = true, info: renderer.info };
+    window.game = { ringUi, quietUi, caption, bell, tone, burst, tip, elf, jump: () => hop = 1, audio: () => ({ ac, bus }), ride, rideNote, story, fin, mons, shards, openRide, ring, ringNote, openRing, OLD, D: DR, care, pickEgg, openCare, closeCare, press, letGo, feed, award, dPos, get stage() { return stg; }, get cross() { return cross; }, get sweep() { return sweep; }, get pads() { return pads; }, stepOn, tapAt, S, pos, update, win, openStar, talk, hit, world, songBeat, get song() { return song; }, keys, draw, cam, halt: () => stop = true, info: renderer.info };
     /* ----- 快速測試版：跳到指定地方（只有測試連結才有 window.OCARINA_TEST） ----- */
     if (window.OCARINA_TEST) {
       let fast = true; const full = NEED.slice(), setFast = v => { fast = v; full.forEach((n, k) => NEED[k] = v ? 1 : n); $('tfast').setAttribute('aria-pressed', v); $('tfast').textContent = v ? '聽音答對 1 題就過：開' : '聽音答對 1 題就過：關'; };

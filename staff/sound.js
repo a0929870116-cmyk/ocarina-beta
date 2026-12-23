@@ -2,9 +2,10 @@
 window.Sound = (() => {
     let ac, bus, music, rev; const FREQ = { 1: 523.25, 2: 587.33, 3: 659.25, 4: 698.46, 5: 783.99, 6: 880, 7: 987.77, 8: 1046.5, a: 1174.66, b: 1318.51 };
     // iPhone 側邊開靜音時，Web Audio 預設沒聲音：改成「播放」類別就聽得到。從 3D 島開進來時，外層那頁也要設
-    let quiet;
+    let quiet; const was = new Map(); // 記住原本的類別，離開時還原，外層頁的麥克風才不受影響
+    addEventListener('pagehide', () => { was.forEach((t, a) => { try { a.type = t; } catch (e) { } }); was.clear(); });
     function loud() {
-      let ok = false; for (const w of [window, window.parent]) try { if (w.navigator.audioSession) { w.navigator.audioSession.type = 'playback'; ok = true; } } catch (e) { }
+      let ok = false; for (const w of [window, window.parent]) try { const a = w.navigator.audioSession; if (a) { if (!was.has(a)) was.set(a, a.type); a.type = 'playback'; ok = true; } } catch (e) { }
       if (ok || !/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) || !navigator.maxTouchPoints) return;
       if (!quiet) { // 舊 iPhone 沒有這個設定：循環播一段無聲音檔，效果相同
         const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), t = (o, x) => [...x].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); t(0, 'RIFF'); b.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); t(36, 'data'); b.setUint32(40, n, true); for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);

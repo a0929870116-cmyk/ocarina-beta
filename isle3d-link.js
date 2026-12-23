@@ -8,13 +8,14 @@
   if(!go2||!cells)return;
 
   const st=document.createElement('style');
-  st.textContent='.i3-go{display:flex;align-items:center;justify-content:center;gap:12px}.i3-go img{width:66px;height:44px;object-fit:cover;border-radius:6px;border:2px solid var(--gold)}'
+  st.textContent='.sheet .btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.i3-row{display:flex;gap:10px}.i3-row .btn{flex:1 1 0;min-width:0;min-height:56px!important;padding:4px 8px;font-size:19px!important;white-space:nowrap}.i3-row .i3-go{flex-grow:1.7;display:flex;align-items:center;justify-content:center;gap:10px}.i3-go img{flex:none;width:54px;height:38px;object-fit:cover;border-radius:6px;border:2px solid var(--gold)}'
    +'.i3-tag{display:inline-block;margin-left:5px;padding:0 5px;border-radius:5px;background:var(--gold);color:#3A2A1A;font-size:.82em;line-height:1.35;text-shadow:none}';
   document.head.appendChild(st);
 
   const b=document.createElement('button');b.type='button';b.className='btn alt i3-go';b.id='sh-isle3d';b.hidden=true;
   b.innerHTML='<img src="isle3d/cover1.jpg" alt="" loading="lazy"><span>登島逛逛</span>';
-  go2.after(b);
+  /* 「登島逛逛」和「關閉」排同一排；沒有 3D 的島只剩「關閉」，照舊佔滿整排 */
+  const cl=document.getElementById('sh-close'),row=document.createElement('div');row.className='i3-row';cl.before(row);row.append(b,cl);
   function enter(n){
     const p=new URLSearchParams({isle:n,back:location.search});
     if(OPEN_Q||B2Q>=0)p.set('pv','1');   /* 預覽網址只看畫面，3D 進度也不存 */

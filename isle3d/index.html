@@ -14,7 +14,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#4d58a8;color:var(--ink);font:500 17px/1.7 "Noto Serif TC","Songti TC",serif;letter-spacing:.05em}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap}
-:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
 .plate{background:var(--paper);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px;border-radius:3px;box-shadow:0 10px 30px #1b1f4a66}
 .btn{height:56px;min-width:112px;padding:0 22px;background:var(--paper);border:1.5px solid var(--ink);border-radius:3px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
@@ -93,11 +93,11 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 #fing{position:absolute;left:0;bottom:calc(100% + 10px);min-height:44px;padding:8px 14px;display:flex;flex-direction:column;align-items:center;font-size:16px;line-height:1.5;color:var(--ink)}#fing svg{display:block;width:66px;height:77px;fill:none;stroke:var(--ink);stroke-width:1.4}#fing svg .f{fill:var(--ink)}#fing[aria-pressed=true]{font-size:20px;padding:12px 14px 6px}
 #cap{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);padding:12px 28px;font-size:20px;white-space:nowrap;pointer-events:none;min-height:58px}#capX{position:fixed;right:18px;bottom:22px;height:48px;min-width:88px}
 #ride .rtop{position:fixed;left:50%;top:16px;transform:translateX(-50%);width:min(460px,calc(100% - 24px));padding:6px 10px 6px 16px;display:grid;grid-template-columns:1fr auto;align-items:center}#rideP{display:flex;gap:4px}#rideP svg{width:24px;height:24px;stroke:var(--soft)}#rideP svg.on{fill:var(--gold);stroke:var(--ink)}#rideQ{grid-column:1/3;text-align:center;font-size:20px;padding-bottom:6px}#ride .rtop div{display:flex;grid-row:1;grid-column:2}#ride .rtop button{width:44px;height:44px;border:0;background:none;padding:10px;color:var(--ink)}#ride .rtop svg{display:block}#ride .rtop button svg{width:24px;height:24px}
-#rideK{position:fixed;right:14px;bottom:20px;padding:11px;display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none;touch-action:none}#rideK .btn{min-width:0;width:72px;height:54px;padding:0;font-size:24px}#rideK .on{background:var(--gold)}#rideK .hint{border-color:var(--red);border-width:3px}
+#rideK{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(480px,calc(100% - 24px));padding:12px;display:flex;align-items:flex-end;gap:6px;user-select:none;-webkit-user-select:none;touch-action:none}#rideK .btn{flex:1;min-width:0;height:60px;padding:0;font-size:24px}#rideK .on{background:var(--gold)}#rideK .hint{border-color:var(--gold);border-width:4px}
 #help5 .plate{width:min(340px,100%);padding:22px 22px 24px}#help5 p{margin:12px 0 0;font-size:19px}#help5 .btn{margin-top:18px}#help5 .pic{width:100%;display:block;stroke:var(--ink)}#help5 rect{fill:#cdd3ee}#help5 .dash{stroke-dasharray:6 7;fill:none}#help5 .red{stroke:var(--red);stroke-width:2.6;fill:none}#help5 .gold circle{fill:#f4ecd8;stroke:var(--gold);stroke-width:4}#help5 .num{fill:var(--ink);stroke:none;font-size:20px;text-anchor:middle}#help5 .drg{fill:#b9a2f2}
 #end .plate>p:last-child{gap:10px!important}#end .plate>p:last-child .btn{min-width:0;flex:1;padding:0 8px}#ride:not([hidden])~#tbtn{top:134px}
 #mapE{display:block;width:min(300px,100%);height:auto;margin:18px auto 0;border-radius:3px}
-@media(max-height:480px){#rideK .btn{height:36px;font-size:19px}#rideK{gap:4px;padding:8px;bottom:10px}#cap{bottom:20px}#mapE{width:170px;margin-top:8px}}
+@media(max-height:480px){#rideK .btn{height:40px;font-size:20px}#rideK{padding:7px;bottom:8px}#ride .rtop{top:8px;padding:2px 8px 2px 14px;grid-template-columns:auto 1fr auto}#rideQ{grid-row:1;grid-column:2;font-size:18px;padding:0}#ride .rtop div{grid-column:3}#cap{bottom:20px}#mapE{width:170px;margin-top:8px}}
 #tour{z-index:4}#tour .plate{width:min(340px,100%);padding:22px 22px 24px}#tour .pic{width:100%;display:block;stroke:var(--ink)}#tour .pic[hidden]{display:none}
 #tour rect:first-child{fill:#cdd3ee}#tour .hill{fill:#b9c98a}#tour .gold{fill:var(--gold)}#tour .ink{fill:#66758c}#tour .stone{fill:#c9c3cc}#tour .btnr{fill:var(--paper)!important}#tour .dash{stroke-dasharray:6 7}#tour .red{stroke:var(--red);stroke-width:2.6}#tour .hand{fill:#fff}#tour .ring{fill:#F4ECD899}#tour text{font-size:19px;fill:var(--ink);stroke:none;text-anchor:middle}
 #tour .drag{transform:translate(96px,92px);animation:tdrag 2.4s ease-in-out infinite}@keyframes tdrag{0%,15%{transform:translate(70px,98px)}75%,100%{transform:translate(196px,84px)}}
@@ -162,6 +162,19 @@ h1{font-size:28px;font-weight:500;letter-spacing:.15em;margin:22px 0 0;padding-l
 #tap{width:100%;height:72px;touch-action:none}
 #mute{pointer-events:auto;width:44px;height:44px;padding:9px;margin-left:auto}
 #mute svg{width:24px;height:24px;display:block}
+/* 說明卡：實景圖＋兩句話，精靈站在正中間 */
+#help,#help2,#help3,#help4,#help5,#tour{background:#20244ecc;align-content:center}#tourS[style*=hidden],#tourS[hidden]{display:none}
+.guiding :is(#hud,#compass,#jump,#guide,#ride,#ring,#care,#quiz,#tip,#act,#drake,#note){visibility:hidden}
+#help .plate,#help2 .plate,#help3 .plate,#help4 .plate,#help5 .plate,#tour .plate{width:min(360px,100%);padding:20px 20px 24px}
+#help p,#help2 p,#help3 p,#help4 p,#help5 p{margin:12px 0 0;font-size:18px;line-height:1.5}#help p+p,#help2 p+p,#help3 p+p,#help4 p+p,#help5 p+p{margin-top:4px}
+#help .btn.main,#help2 .btn.main,#help3 .btn.main,#help4 .btn.main,#help5 .btn.main{margin-top:18px;width:100%}
+div.pic{position:relative;border:1px solid var(--gold);border-radius:3px;overflow:hidden;aspect-ratio:26/15}div.pic[hidden]{display:none}div.pic img{display:block;width:100%;height:100%;object-fit:cover}div.pic>svg{position:absolute;inset:0;width:100%;height:100%}
+div.pic .chip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 14px;background:var(--paper);border:1px solid var(--gold);border-radius:3px}.chip svg{width:26px;height:26px;display:block;stroke:var(--ink)}.chip svg.on{fill:var(--gold)}.chip .cell{width:30px;height:18px;border:1.5px solid var(--ink);border-radius:3px;background:var(--gold)}
+div.pic .ln{stroke:#F4ECD8;stroke-width:2;fill:none}div.pic .st{fill:#e9c367;stroke:var(--ink);stroke-width:2}div.pic .ring{fill:#F4ECD866;stroke:#F4ECD8;stroke-width:2.5}#tour div.pic .hand{fill:#F4ECD8;stroke:var(--ink);stroke-width:2}
+.teller{justify-content:center;padding:18px 0 0}.teller::before{left:50%;margin-left:-11px}#voice{position:absolute;left:calc(50% + 72px);top:50%}
+@media(max-height:640px){.teller img{height:96px}}
+@media(max-height:480px){:is(#help,#help2,#help3,#help4,#help5,#tour){grid-template-columns:auto auto;justify-content:center;align-items:center;gap:14px;padding:8px}:is(#help,#help2,#help3,#help4,#help5,#tour) .plate{width:min(420px,70vw);padding:12px 14px}:is(#help,#help2,#help3,#help4,#help5,#tour) div.pic{height:150px;aspect-ratio:auto}:is(#help,#help2,#help3,#help4,#help5,#tour) p{margin-top:6px!important;font-size:16px!important}:is(#help,#help2,#help3,#help4,#help5,#tour) .btn{height:42px;margin-top:8px!important}.teller{width:130px}.teller::before{display:none}#voice{left:auto;right:0;top:auto;bottom:-52px;right:43px;width:44px;height:44px;margin:0}}
+.guiding #tbtn{top:12px!important}
 </style>
 </head>
 <body>
@@ -187,7 +200,7 @@ h1{font-size:28px;font-weight:500;letter-spacing:.15em;margin:22px 0 0;padding-l
 <button id="capX" class="btn" hidden>跳過</button>
 <section id="ride" hidden>
   <div class="plate rtop"><span id="rideP" role="img"></span><span id="rideQ" aria-live="polite"></span><div><button id="rideH" aria-label="怎麼玩"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.6a2.8 2.8 0 115 1.7c-.9.9-2.3 1.2-2.3 2.8M12 17v.1"/></svg></button><button id="rideX" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></div>
-  <div id="rideK" class="plate" role="group" aria-label="音鍵，上面高、下面低"></div>
+  <div id="rideK" class="plate" role="group" aria-label="音鍵，右邊高、左邊低"></div>
 </section>
 <section id="care" class="plate" hidden>
   <div class="top"><span id="cname"></span><div id="cbar" role="img"><i></i></div><button id="cx" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
@@ -228,43 +241,39 @@ h1{font-size:28px;font-weight:500;letter-spacing:.15em;margin:22px 0 0;padding-l
 </div></div>
 <div id="teller" class="teller" hidden><img src="img/elf.webp" alt="陶笛精靈" width="99" height="138"><button id="voice" aria-label="精靈的音符聲"></button></div>
 <div id="help" class="cover" role="dialog" aria-label="怎麼玩" hidden><div class="plate">
-  <div class="demo" id="helpStars"></div>
+  <div class="pic"><img src="img/g-quiz.webp" alt="" width="780" height="450"><div class="chip" id="helpStars"></div></div>
   <p>連對 <span id="helpN">3</span> 題就過關</p>
-  <div class="demo"><svg class="on" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg><svg class="on" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg><svg class="go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><svg class="on" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg><svg class="" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg></div>
   <p>沒關係，退一顆，換題再聽</p>
   <button id="ok" class="btn main">知道了</button>
 </div></div>
 <div id="help2" class="cover" role="dialog" aria-label="怎麼過河" hidden><div class="plate">
-  <div class="demo"><svg class="big" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg><svg class="go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><b class="on">1</b><b class="on">3</b><b class="on">5</b></div>
+  <div class="pic"><img src="img/g-river.webp" alt="" width="780" height="450"></div>
   <p>聽旋律，依序點河上的音石</p>
-  <div class="demo"><b class="on">1</b><b class="wet">2</b><svg class="big" viewBox="0 0 24 24"><path d="M2 9c3-3 5-3 7 0s5 3 7 0 4-2 6-1M2 15c3-3 5-3 7 0s5 3 7 0 4-2 6-1"/></svg></div>
   <p>踩錯會被沖走，再聽一次就好</p>
   <button id="ok2" class="btn main">知道了</button>
 </div></div>
 <div id="help3" class="cover" role="dialog" aria-label="怎麼養龍" hidden><div class="plate">
-  <div class="demo"><i class="cell"></i><i class="cell"></i><i class="cell"></i></div>
+  <div class="pic"><img src="img/g-dragon.webp" alt="" width="780" height="450"><div class="chip"><i class="cell"></i><i class="cell"></i><i class="cell"></i><span id="h3c"></span></div></div>
   <p>按住音鍵，吹到最後一拍</p>
-  <div class="demo"><span id="h3c"></span><svg class="go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><svg class="big" viewBox="0 0 32 32"><path d="M9 12L7 5l6 4M20 9l5-5-1 8M7 14c0-3 4-6 9-6s10 3 10 8-4 10-10 10S7 24 5.500 21c-.7-1.500.5-2.500 1.500-3z"/><circle cx="14" cy="15" r="1.300" fill="currentColor"/></svg></div>
   <p>破關拿音符果，餵給龍吃</p>
   <button id="ok3" class="btn main">知道了</button>
 </div></div>
 <div id="help4" class="cover" role="dialog" aria-label="怎麼點亮石陣" hidden><div class="plate">
-  <div class="demo"><svg class="big" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg><svg class="go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><b class="on">1</b><b class="on">1</b><b class="on">5</b></div>
+  <div class="pic"><img src="img/g-stone.webp" alt="" width="780" height="450"></div>
   <p>聽石頭唱一句，照著吹回去</p>
-  <div class="demo"><svg class="rock on" viewBox="0 0 24 34"><path d="M4 32L6 6l7-4 6 5 1 25z"/><path d="M12 17c0-3 4-3 4 0s-5 4-7 1 1-8 5-7"/></svg><svg class="rock on" viewBox="0 0 24 34"><path d="M4 32L6 6l7-4 6 5 1 25z"/><path d="M12 17c0-3 4-3 4 0s-5 4-7 1 1-8 5-7"/></svg><svg class="rock" viewBox="0 0 24 34"><path d="M4 32L6 6l7-4 6 5 1 25z"/><path d="M12 17c0-3 4-3 4 0s-5 4-7 1 1-8 5-7"/></svg><svg class="rock" viewBox="0 0 24 34"><path d="M4 32L6 6l7-4 6 5 1 25z"/><path d="M12 17c0-3 4-3 4 0s-5 4-7 1 1-8 5-7"/></svg></div>
   <p>吹對一句，就亮一塊石頭</p>
   <button id="ok4" class="btn main">知道了</button>
 </div></div>
 <div id="help5" class="cover" role="dialog" aria-label="怎麼騎龍" hidden><div class="plate">
-  <svg class="pic" viewBox="0 0 260 150"><rect x="4" y="4" width="252" height="142" rx="6"/><path class="dash" d="M52 108C92 108 96 44 140 44S196 88 226 88"/><g class="gold"><circle cx="140" cy="44" r="17"/><circle cx="226" cy="88" r="17"/></g><g class="num"><text x="140" y="51">5</text><text x="226" y="95">2</text></g><path class="drg" d="M34 104L30 92l12 8M58 98l10-10-2 16M30 108c0-6 8-12 18-12s20 6 20 16-8 20-20 20-20-6-23-12c-1-3 1-5 3-6z"/><path class="red" d="M96 84V40M88 50l8-10 8 10M176 40v44M168 74l8 10 8-10"/></svg>
+  <div class="pic"><img src="img/g-ride.webp" alt="" width="780" height="450"></div>
   <p>高的音往上，低的音往下</p>
   <p>穿過光圈，追上地圖碎片</p>
   <button id="ok5" class="btn main">知道了</button>
 </div></div>
 <div id="tour" class="cover" role="dialog" aria-label="使用導覽" hidden><div class="plate">
-  <svg class="pic" viewBox="0 0 260 150"><rect x="4" y="4" width="252" height="142" rx="6"/><path class="hill" d="M4 112q60-34 126-8t126-14v50a6 6 0 01-6 6H10a6 6 0 01-6-6z"/><path class="dash" d="M70 96C110 70 140 118 196 78"/><path class="red" d="M184 74l13 3-6 12"/><g transform="translate(62 58)"><circle class="gold" cx="8" cy="8" r="9"/><path class="ink" d="M1 18h14l3 20H-2z"/></g><g class="drag"><circle class="ring" cx="0" cy="0" r="17"/><path class="hand" d="M0 0c-3 0-4 2-4 4v16l-5-4c-3-2-6 1-4 4l9 13c2 3 4 4 8 4h6c6 0 9-4 9-9V15c0-5-6-5-7-2 0-4-6-4-7-1 0-3-5-3-6 0V4c0-2-1-4-3-4z"/></g></svg>
-  <svg class="pic" viewBox="0 0 260 150"><rect x="4" y="4" width="252" height="142" rx="6"/><path class="hill" d="M4 118q60-20 126-8t126-10v40a6 6 0 01-6 6H10a6 6 0 01-6-6z"/><path d="M40 34h180M60 28v12M90 28v12M120 28v12M150 28v12M180 28v12"/><g class="cstar" transform="translate(130 34)"><path class="gold" d="M0-13l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z"/></g><path class="dash" d="M130 136V108"/><path class="red" d="M122 116l8-9 8 9"/><g transform="translate(130 80) scale(1.8)"><path class="gold" d="M0-13l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z"/></g></svg>
-  <svg class="pic" viewBox="0 0 260 150"><rect x="4" y="4" width="252" height="142" rx="6"/><path class="hill" d="M4 92q60-30 126-8t126-14v70a6 6 0 01-6 6H10a6 6 0 01-6-6z"/><path class="stone" d="M108 74l3-40 18-12 16 12 4 40z"/><path d="M128 50c0-6 9-6 9 0s-11 9-16 2 2-17 11-15"/><g class="press"><rect class="btnr" x="86" y="92" width="88" height="36" rx="3"/><text x="130" y="116">吹奏</text></g><g class="tap"><path class="hand" d="M0 0c-3 0-4 2-4 4v16l-5-4c-3-2-6 1-4 4l9 13c2 3 4 4 8 4h6c6 0 9-4 9-9V15c0-5-6-5-7-2 0-4-6-4-7-1 0-3-5-3-6 0V4c0-2-1-4-3-4z"/></g></svg>
+  <div class="pic"><img src="img/g-walk.webp" alt="" width="780" height="450"><svg viewBox="0 0 260 150" aria-hidden="true"><g class="drag"><circle class="ring" r="17"/><path class="hand" d="M0 0c-3 0-4 2-4 4v16l-5-4c-3-2-6 1-4 4l9 13c2 3 4 4 8 4h6c6 0 9-4 9-10V15c0-4-5-4-6-1 0-4-6-4-6-1 0-4-6-4-6-1V4c0-2-1-4-1-4z"/></g></svg></div>
+  <div class="pic" hidden><img src="img/g-star.webp" alt="" width="780" height="450"><svg viewBox="0 0 260 150" aria-hidden="true"><path class="ln" d="M50 22h160M70 17v10M90 17v10M110 17v10M130 17v10M150 17v10M170 17v10M190 17v10"/><g transform="translate(148 22)"><path class="st" d="M0-13l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z"/></g></svg></div>
+  <div class="pic" hidden><img src="img/g-act.webp" alt="" width="780" height="450"><svg viewBox="0 0 260 150" aria-hidden="true"><g class="press"><rect class="btnr" x="84" y="100" width="92" height="36" rx="3"/><text x="130" y="124">吹奏</text></g><g class="tap"><path class="hand" d="M0 0c-3 0-4 2-4 4v16l-5-4c-3-2-6 1-4 4l9 13c2 3 4 4 8 4h6c6 0 9-4 9-10V15c0-4-5-4-6-1 0-4-6-4-6-1 0-4-6-4-6-1V4c0-2-1-4-1-4z"/></g></svg></div>
   <p id="tourT"></p><div id="tourD" aria-hidden="true"></div>
   <div class="duo"><button id="tourS" class="btn">跳過</button><button id="tourN" class="btn main"></button></div>
 </div></div>
@@ -291,6 +300,6 @@ h1{font-size:28px;font-weight:500;letter-spacing:.15em;margin:22px 0 0;padding-l
 <script src="kit.js?v=32f8eb9c"></script>
 <script src="world.js?v=dc7a252c"></script>
 <script src="spots.js?v=aca22c80"></script>
-<script src="game.js?v=4aacb0ef"></script>
+<script src="game.js?v=f0162a60"></script>
 </body>
 </html>

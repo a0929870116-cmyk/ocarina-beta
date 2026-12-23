@@ -1,18 +1,16 @@
-/* 陶笛失落地圖｜曲譜核心（songs-core.js，全域 OLM_SONGS）：學生各頁用這個取代 songs.js＋songs-sk.js
+/* 陶笛失落地圖｜曲譜核心（songs-core.js，全域 OLM_SONGS）：曲譜解析＋訪客曲（12/23 起教材樂譜不再放在網站檔案裡）
    為什麼：教材樂譜是公司資產，不能放在不用登入就能下載的檔案裡。這裡只有解析程式和 3 首傳統曲（訪客用，公有領域、自行編寫）。
    教材樂譜在 Firestore songs/<代號>，登入後由首頁的 cloud-tasks.js 一首一首讀，存在手機 olm_songs_v1，再由 songdb.js 登錄進 SONGS。
    載入順序：songs-core.js → songdb.js。記譜格式見《簡譜文字格式》（1＝C5；' 高八度、, 低八度；:拍數；~ 延音線）。
-   · OLM_SONGS.SONGS／build／parseTok：和 songs.js 相同。
+   · OLM_SONGS.SONGS／build(id,from,to)／parseTok。
    · catalog()：可以選的歌 [{id,title,book,no}]（登入＝全部教材，要先載 songs-index.js；訪客＝只有訪客曲）。沒有樂譜內容。
    · need(id)：拿一首樂譜，存進手機。resolve 'ok'｜'login'（沒登入）｜'none'（雲端沒有或未發布）｜'net'（連不上）。
    · gate()：練習頁開頭呼叫；網址指定的歌還沒有樂譜就先顯示「準備樂譜」畫面並回傳 true。
-   過渡期：雲端還沒匯入時（need 回 'none'），已登入的分頁會退回讀舊的 songs.js、songs-sk.js（sessionStorage olm_song_fb）。
-   舊檔從網站移除後，把 OLD_FILES 改成 []。 */
+   新增教材請用後台上傳，不要把樂譜寫進公開的檔案。 */
 (function(g){
 'use strict';
-const OLD_FILES=['songs.js?v=2','songs-sk.js?v=1'];
 const NOT_BUILT=['s2u04','s2u05','s2u08'];   /* 索引裡有、但還沒建檔的歌；老師上傳並派任務後仍可用 */
-const LIVE='olm_live_sid',FB='olm_song_fb';
+const LIVE='olm_live_sid';
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v);}catch(e){}return null;}
 function live(){return !!ss(LIVE);}
 
@@ -118,7 +116,6 @@ S.gate=function(){
     msg.textContent='正在準備樂譜…';row.textContent='';
     S.need(id).then(r=>{
       if(r==='ok'&&ss(tried)!=='1'){ss(tried,'1');location.reload();return;}
-      if(r==='none'&&OLD_FILES.length&&ss(FB)!=='1'){ss(FB,'1');location.reload();return;}
       if(r==='login')say('從首頁登入後，就能練這首歌。');
       else if(r==='net')say('連不上網路，樂譜還沒拿到。',true);
       else say('這首歌還沒準備好，請告訴老師。');
@@ -131,11 +128,5 @@ S.gate=function(){
 /* 後台（OLM_SONGDB_NOAUTO）：不列訪客曲，免得被派成任務 */
 if(g.OLM_SONGDB_NOAUTO)Object.keys(S.SONGS).forEach(k=>{if(S.SONGS[k].guest)delete S.SONGS[k];});
 
-/* 過渡期：改讀舊檔（只在已登入、雲端確定沒有時）。舊檔會換掉 OLM_SONGS，所以最後再載一次本檔補上功能 */
-if(OLD_FILES.length&&live()&&ss(FB)==='1'&&!g.OLM_SONG_FB&&g.document&&document.readyState==='loading'){
-  g.OLM_SONG_FB=1;const guest=S.SONGS;
-  document.write(OLD_FILES.concat('songs-core.js?v=1').map(f=>'<script src="'+f+'"><\/script>').join(''));
-  g.OLM_GUEST_SONGS=guest;
-}else if(g.OLM_GUEST_SONGS)Object.keys(g.OLM_GUEST_SONGS).forEach(k=>{if(!S.SONGS[k])S.SONGS[k]=g.OLM_GUEST_SONGS[k];});
 if(typeof module!=='undefined')module.exports=S;
 })(typeof window!=='undefined'?window:globalThis);

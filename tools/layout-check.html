@@ -5,7 +5,6 @@
 <h1>樂譜排版間距檢查</h1>
 <p>檢查 <code>song-practice.html</code> 內所有曲子：每首用 8、16 小節兩種範圍各排一遍，找出相鄰符號（數字、♭♯、附點、「－」、五線譜音符頭）距離小於 2 px 或重疊的位置。新增曲子後開這頁看結果。</p>
 <div id="sum">檢查中…</div><table id="tb" hidden><tr><th>曲子</th><th>小節</th><th>類型</th><th>距離(px)</th><th>範圍</th></tr></table>
-<script>/* 排版檢查要掃全部教材：用過渡期的舊檔 */sessionStorage.setItem('olm_live_sid','layout-check');sessionStorage.setItem('olm_song_fb','1');</script>
 <iframe id="f" src="../song-practice.html"></iframe>
 <script>
 const GAPMIN=2.0, WINDOWS=[16,8];

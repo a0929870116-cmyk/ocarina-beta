@@ -61,7 +61,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .cover .plate{width:min(400px,100%);padding:26px 26px 28px;text-align:center}#help{background:#2b306a55;z-index:4}
 h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub{margin:4px 0 0;color:var(--soft)}
 .rule{display:flex;align-items:center;gap:8px;width:170px;margin:12px auto 18px}.rule::before,.rule::after{content:"";width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex:none}.rule i{flex:1;height:1px;background:var(--gold)}
-.menu{display:grid;gap:10px}.menu .btn{width:100%;height:52px;justify-content:flex-start;padding:0 18px}.menu small{margin-left:auto;font-size:14px;color:var(--soft)}.menu .main small{color:#e3d6bd}
+.menu{display:grid;gap:10px}.menu .btn{width:100%;height:58px;justify-content:flex-start;padding:0 18px}.menu small{margin-left:auto;font-size:14px;color:var(--soft)}.menu .main small{color:#e3d6bd}
 #start{align-content:end;padding-bottom:18px}@media(min-aspect-ratio:11/10){#start{place-items:center end;align-content:center;padding-right:5vw}}
 #help p{margin:4px 0 16px;font-size:18px}.demo{display:flex;align-items:flex-end;justify-content:center;gap:16px}.demo div{display:grid;justify-items:center;gap:5px}.demo img{height:78px}.demo span{display:flex}.demo i{width:34px;height:24px;border:1.5px solid var(--ink);background:#e6bb6b;margin-left:-1.5px}
 .ch.off{opacity:0}
@@ -69,7 +69,7 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 .teller img{height:132px;display:block;transform-origin:50% 100%;animation:nod 2.6s ease-in-out infinite;filter:drop-shadow(0 5px 7px #1b1f4a66)}.teller.talk img{animation-duration:.62s}
 @keyframes nod{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) translateY(-4px)}}@media(prefers-reduced-motion:reduce){.teller img{animation:none}}
 .row{display:flex;gap:12px;justify-content:center;margin-top:20px}
-@media(max-height:430px){.menu{grid-template-columns:1fr 1fr}.menu .main{grid-column:1/3}#start .plate{width:min(470px,100%)}.menu .btn{padding:0 14px}#cars{top:8px}#strip{height:54px}.blk{font-size:30px}.half::after{margin-top:17px}#tray{padding:8px 16px 10px;gap:4px}#q{font-size:16px;line-height:1.3;min-height:21px}#who button{height:60px;padding:4px 2px 5px}#who img{height:34px}.acts .btn,#spd{height:46px}#hud{top:8px}#start{align-content:center}.cover .plate{padding:14px 22px 16px}.rule{margin:6px auto 10px}h1{font-size:26px}.menu .btn{height:42px}#keys button{height:36px;font-size:18px}#who button{height:84px}#who img{height:52px}#help .plate{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:auto auto auto;width:min(560px,100%)}#help .btn{grid-column:1/3;grid-row:3;height:44px;justify-self:center}#help p{margin:2px 0 8px;font-size:16px}.demo img{height:58px}.teller img{height:72px}.teller{padding-top:12px}}
+@media(max-height:430px){#cars{top:8px}#strip{height:54px}.blk{font-size:30px}.half::after{margin-top:17px}#tray{padding:8px 16px 10px;gap:4px}#q{font-size:16px;line-height:1.3;min-height:21px}#who button{height:60px;padding:4px 2px 5px}#who img{height:34px}.acts .btn,#spd{height:46px}#hud{top:8px}#start{align-content:center}.cover .plate{padding:14px 22px 16px}.rule{margin:6px auto 10px}h1{font-size:26px}.menu .btn{height:42px}#keys button{height:36px;font-size:18px}#who button{height:84px}#who img{height:52px}#help .plate{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:auto auto auto;width:min(560px,100%)}#help .btn{grid-column:1/3;grid-row:3;height:44px;justify-self:center}#help p{margin:2px 0 8px;font-size:16px}.demo img{height:58px}.teller img{height:72px}.teller{padding-top:12px}}
 </style>
 </head>
 <body>
@@ -98,10 +98,10 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 </section>
 <div id="start" class="cover"><a id="back" class="plate" href="../ocarina-playground.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>遊樂場</a><div class="plate">
   <h1>音符小火車</h1><p class="sub">坐幾個位子，就唱幾拍</p><div class="rule"><i></i></div>
-  <div class="menu"><button class="btn main" data-m="free" disabled>自由坐<small>先玩玩看</small></button><button class="btn" data-m="listen" disabled>聽一聽<small>誰坐了火車</small></button><button class="btn" data-m="read" disabled>看簡譜<small>請乘客上車</small></button><button class="btn" data-m="notes" disabled>看音符<small>認識音符家族</small></button><button class="btn" data-m="make" disabled>編一首歌<small>自己選音</small></button></div>
+  <div class="menu"><button class="btn main" data-m="free" disabled>自由坐<small>先玩玩看</small></button><button class="btn" data-m="quest" disabled>闖三關<small id="lvT"></small></button><button class="btn" data-m="make" disabled>編一首歌<small>自己選音</small></button></div>
 </div></div>
 <div id="end" class="cover" hidden><div class="plate">
-  <h1>到站了</h1><p class="sub" id="endT"></p><div class="rule"><i></i></div>
+  <h1 id="endH"></h1><p class="sub" id="endT"></p><div class="rule"><i></i></div>
   <div class="row"><button id="endA" class="btn">再玩一次</button><button id="endN" class="btn main"></button></div>
 </div></div>
 <div id="help" class="cover" role="dialog" aria-label="怎麼玩" hidden><div class="plate">

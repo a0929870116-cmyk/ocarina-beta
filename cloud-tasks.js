@@ -7,13 +7,13 @@
       換人登入前，把屬於目前學生的紀錄寫到 logs/<隨機 id>。寫入成功就從佇列移除；連不上就留著下次再試；
       被規則拒絕（denied）的視為永遠寫不進去，直接丟掉（也涵蓋「上次其實寫成功、只是回應沒收到」）。
    ①b 上傳的歌：任務用到的歌，到 songs/<id> 讀「已發布」的樂譜，存進手機 olm_songs_v1（格式見 songdb.js）；練習頁載入 songdb.js 就認得。
-      內建歌曲（songs.js）在雲端沒有文件，讀到「不存在」就略過。任務的歌變了或超過 30 分鐘才重讀，省讀取額度。
+      任務的歌變了或超過 30 分鐘才重讀，省讀取額度。學生自己選的歌用 getSong(id) 讀一首（標 pick，留最近 10 首）；換人登入時整包清掉。
    ③ detach：換人登入前先送完紀錄，再清掉任務快取與登入記號。
    紀錄格式與規則見 firestore.rules、admin-data.js：{sid, ts(ISO), task, perfect, errs:[{bar,k,c}]}（寫進雲端的文件不含佇列用的 id）。
    所有函式都不會讓登入流程失敗：attach／detach 一律 resolve。 */
 (function(g){
 'use strict';
-var CACHE='olm_tasks_v1',QUEUE='olm_logq_v1',LIVE='olm_live_sid',SONGC='olm_songs_v1',SONG_TTL=30*60000;
+var CACHE='olm_tasks_v1',QUEUE='olm_logq_v1',LIVE='olm_live_sid',SONGC='olm_songs_v1',SONG_TTL=30*60000,MAXPICK=10;
 var TICK=10000,REFRESH=60000,WAIT=4000,MAXQ=200;
 var ctx=null,timer=null,flushing=null,lastFetch=0;
 
@@ -60,25 +60,48 @@ function fetchTasks(force){
   },function(){lastFetch=0;return false;});   /* 連不上：保留舊快取，下次再試 */
 }
 
-/* 任務用到的上傳歌曲 → olm_songs_v1 = {t, ids:[…], docs:[…]}（只留任務用到的；讀失敗保留舊的） */
+/* 任務用到的上傳歌曲 → olm_songs_v1 = {t, ids:[…], docs:[…]}（留任務用到的＋最近自選的 10 首；讀失敗保留舊的） */
 var songsAt=0,songsKey='';
 function slimSong(id,d){return {id:id,title:String(d.title||''),book:d.book||'',no:d.no||'',tsNum:d.tsNum,tsDen:d.tsDen,barBeats:d.barBeats,tempo:d.tempo,bars:Array.isArray(d.bars)?d.bars.map(String):[],levels:Array.isArray(d.levels)?d.levels:[],published:true};}
+function readSongs(){try{var a=JSON.parse(get(SONGC)||'{}').docs;return Array.isArray(a)?a:[];}catch(e){return [];}}
+function writeSongs(ids,docs){   /* docs：任務的歌；自選的歌（pick）另外保留最近 MAXPICK 首 */
+  var picks=readSongs().filter(function(d){return d.pick&&!docs.some(function(x){return x.id===d.id;});}).slice(-MAXPICK);
+  return set(SONGC,JSON.stringify({t:Date.now(),ids:ids,docs:docs.concat(picks)}));
+}
+/* 讀一首（自己選的歌）→ 'ok'｜'none'（沒有或未發布）｜'net'｜'login' */
+function getSong(id){
+  var c=ctx;id=String(id||'');
+  if(!c)return Promise.resolve('login');
+  if(!/^[a-z0-9]{1,30}$/.test(id))return Promise.resolve('none');
+  var ask=c.sdk.getDoc(c.sdk.doc(c.db,'songs',id)).then(function(s){
+    if(ctx!==c)return 'login';
+    var d=s.exists()?s.data():null;
+    if(!d||d.published!==true||!Array.isArray(d.bars)||!d.bars.length)return 'none';
+    var old=readSongs(),was=old.filter(function(x){return x.id===id;})[0],doc=slimSong(id,d);
+    if(!was||was.pick)doc.pick=true;
+    var rest=old.filter(function(x){return x.id!==id;}),picks=rest.filter(function(x){return x.pick;});
+    if(doc.pick)picks=picks.slice(-(MAXPICK-1));
+    var o={};try{o=JSON.parse(get(SONGC)||'{}')||{};}catch(e){}
+    return set(SONGC,JSON.stringify({t:Date.now(),ids:o.ids||[],docs:rest.filter(function(x){return !x.pick;}).concat(picks,[doc])}))?'ok':'net';
+  },function(e){return isDenied(e)?'none':'net';});
+  return Promise.race([ask,timeout(8000).then(function(){return 'net';})]);
+}
 function fetchSongs(c,tasks){
   var ids=[];tasks.forEach(function(t){if(t.type==='song'&&ids.indexOf(t.song)<0)ids.push(t.song);});
   var key=ids.join(',');
   if(key===songsKey&&Date.now()-songsAt<SONG_TTL)return Promise.resolve();
-  var old={};try{(JSON.parse(get(SONGC)||'{}').docs||[]).forEach(function(d){old[d.id]=d;});}catch(e){}
+  var old={};readSongs().forEach(function(d){old[d.id]=d;});
   var docs=[],okAll=true;
   return Promise.all(ids.map(function(id){
     return c.sdk.getDoc(c.sdk.doc(c.db,'songs',id)).then(function(s){
       var d=s.exists()?s.data():null;
       if(d&&d.published===true&&Array.isArray(d.bars)&&d.bars.length)docs.push(slimSong(id,d));
     },function(e){
-      if(!isDenied(e)){okAll=false;if(old[id])docs.push(old[id]);}   /* denied＝內建歌曲（雲端沒有）或未發布：略過；連不上：用舊的 */
+      if(!isDenied(e)){okAll=false;if(old[id]){var o=Object.assign({},old[id]);delete o.pick;docs.push(o);}}   /* denied＝雲端沒有或未發布：略過；連不上：用舊的 */
     });
   })).then(function(){
     if(ctx!==c)return;
-    set(SONGC,JSON.stringify({t:Date.now(),ids:ids,docs:docs}));
+    writeSongs(ids,docs);
     if(okAll){songsKey=key;songsAt=Date.now();}
   });
 }
@@ -140,12 +163,13 @@ g.OLMTasks={
     var c=ctx;
     return (c?Promise.race([flush(),timeout(WAIT)]):Promise.resolve()).catch(function(){}).then(function(){
       stop();ctx=null;
-      del(CACHE);
+      del(CACHE);del(SONGC);   /* 樂譜只留給登入的人 */
       try{g.sessionStorage.removeItem(LIVE);}catch(e){}
       return true;
     });
   },
   flush:flush,
+  getSong:getSong,
   refresh:function(){return fetchTasks(true);}
 };
 })(window);

@@ -1,10 +1,10 @@
 /* 陶笛失落地圖｜上傳歌曲資料庫（songdb.js，全域 OLM_SONGDB；複製自樂團課後練習再改，兩邊各自維護）
-   歌曲分兩種：① 內建（songs.js，寫死在程式裡）② Firestore 的 songs 集合（老師在後台上傳 MusicXML）。
+   歌曲分兩種：① 寫在程式裡的（學生頁＝songs-core.js 的訪客曲；後台另載舊的 songs.js、songs-sk.js 當匯入來源）② Firestore 的 songs 集合（教材與老師上傳的歌，登入才讀得到）。
    songs/{id}：{ title, book, no, tsNum, tsDen, barBeats, tempo, bars:[每小節一個字串], levels:[{name,from,to}], published, source, part, fileName, created, updated }
      id 只用小寫英數（任務編號是 song-<id>、song-<id>-2）；對應曲目索引（songs-index.js）的歌就用索引的 id（例 s3u03），新歌用 u 開頭。
      book／no：冊別與冊內編號（同 songs-index.js）；levels：常用段落（Firestore 不能陣列裡放陣列，所以用物件；載入後轉成 presets：[名稱, 從, 到]）
-   學生端：首頁登入後把「已發布」的歌存到手機 localStorage（olm_songs_v1），練習頁載入 songs.js 後再載這個檔就會登錄。
-   載入順序：songs.js → songdb.js */
+   學生端：首頁登入後把「已發布」的歌存到手機 localStorage（olm_songs_v1），練習頁載入 songs-core.js 後再載這個檔就會登錄。
+   載入順序：songs-core.js → songdb.js */
 (function (g) {
 'use strict';
 var KEY = 'olm_songs_v1', MAXBARS = 16;

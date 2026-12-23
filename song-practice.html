@@ -138,14 +138,14 @@ ul.errs li b{font-weight:800}
     <ul class="errs" id="errList"></ul>
   </section>
 </div>
-<script src="songs.js?v=2"></script>
-<script src="songs-sk.js?v=1"></script>   <!-- 深耕教材內建曲目 -->
+<script src="songs-core.js?v=1"></script>   <!-- 解析程式＋訪客曲；教材樂譜登入後才從雲端讀 -->
 <script src="acc.js?v=3"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="practice-set.js?v=1"></script>   <!-- 模式、速度、樂器、音量 -->
 <script src="songdb.js?v=1"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
 <script>
 (function(){
 'use strict';
+if(OLM_SONGS.gate())return;   /* 還沒有樂譜：先去拿，拿到會重新載入 */
 const $=id=>document.getElementById(id);
 const {SONGS,build}=window.OLM_SONGS;
 const SVGNS='http://www.w3.org/2000/svg';
@@ -543,7 +543,7 @@ function showGauge(diff,nr){
 function setLive(c,l){$('count').textContent=c;$('live').textContent=l||' ';}
 
 /* ========== 曲目、範圍與進度（原型：只存手機，不計星星糖與水晶碎片） ========== */
-let cfg=TASK?{song:TASK.song,from:TASK.from,to:TASK.to}:{song:'star',from:1,to:8};
+let cfg=TASK?{song:TASK.song,from:TASK.from,to:TASK.to}:{song:'gstar',from:1,to:8};
 function taskKey(){return cfg.song+':'+cfg.from+'-'+cfg.to;}
 function loadP(){let o=OLMSave.read(STORE);o.tasks=o.tasks||{};o.played=o.played||{};return o;}
 let P=loadP();

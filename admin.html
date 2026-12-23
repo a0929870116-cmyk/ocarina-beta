@@ -219,13 +219,14 @@ header .hbtn button{font:inherit;font-size:13px;border:1px solid rgba(255,255,25
 
 <div class="modal" id="modal"><div class="box" id="modal-box"></div></div>
 
-<script>window.OLM_SONGDB_NOAUTO=1;</script>
+<script>window.OLM_SONGDB_NOAUTO=1;</script>   <!-- 後台自己從 songs 集合登錄；也不列訪客曲 -->
 <script src="songs.js?v=2"></script>
-<script src="songs-sk.js?v=1"></script>
+<script src="songs-sk.js?v=1"></script>   <!-- 這兩個舊檔只當「存到雲端」的匯入來源；從網站移除後後台照常運作 -->
+<script src="songs-core.js?v=1"></script>
 <script src="songs-index.js?v=2"></script>
 <script src="musicxml.js?v=1"></script>
 <script src="songdb.js?v=1"></script>
-<script src="song-admin.js?v=2"></script>
+<script src="song-admin.js?v=3"></script>
 <script src="firebase-config.js"></script>
 <script src="student-auth.js"></script>
 <script src="admin-data.js?v=2"></script>
@@ -619,7 +620,7 @@ $('dm-clear').onclick=$('dm-clear').onclick=function(){A.clearDemo().then(functi
 $('dm-all').onclick=function(){confirmBox('清除全部後台資料','<p>會刪除<b>所有學生、任務、練習紀錄</b>，無法復原。</p><p class="muted">建議先下載備份。</p>','全部清除',function(){A.clearAll().then(function(){msg('dm-msg','已全部清除','ok');selAssign={};curDetail=null;return reload();});},true);};
 
 /* ===== 🎼 新增樂譜（song-admin.js）===== */
-window.OLMSongAdmin.init({AD:function(){return A;},esc:esc,tasksAll:tasksAll,toast:toast,confirm:function(t,b,ok,fn){confirmBox(t,b,ok,fn,true);},onSongs:syncUploaded},$('sg-root'));
+window.OLMSongAdmin.init({AD:function(){return A;},esc:esc,tasksAll:tasksAll,toast:toast,confirm:function(t,b,ok,fn,danger){confirmBox(t,b,ok,fn,danger!==false);},onSongs:syncUploaded},$('sg-root'));
 function loadSongs(){return window.OLMSongAdmin.reload().then(function(){window.OLMSongAdmin.render();});}
 
 /* ===== 啟動：雲端模式要先登入；網址加 ?local=1 走本機模式（看畫面、模擬資料） ===== */

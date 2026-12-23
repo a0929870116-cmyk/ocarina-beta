@@ -9,7 +9,7 @@
    順序＝優先順序（任務一最優先）；mock:true＝內容是模擬假資料，畫面會標示。 */
 const DEFAULT_TASKS=[
   {id:'basic-1-1',type:'drill',name:'基本指法 1-1',T:20},
-  {id:'song-pig',type:'song',name:'豬之歌',song:'pig',from:1,to:4,T:20,mock:true}
+  {id:'song-gstar',type:'song',name:'小星星',song:'gstar',from:1,to:4,T:20,mock:true}   /* 訪客沒登入，只能用 songs-core.js 的訪客曲 */
 ];
 /* 後台任務（11/12）：已登入且老師有指派時，改用 cloud-tasks.js 存在手機的 olm_tasks_v1（任務內的 song／from／to／speed 決定內容，不從 id 推）；
    沒登入（訪客）→ 用上面的預設任務；已登入但老師還沒指派（或讀不到、快取不是自己的）→ 空清單，畫面顯示「待老師指派任務」（11/12 使用者決定）。TASKS 是同一個陣列物件，原地換內容（各頁手上的參照不會失效）。 */

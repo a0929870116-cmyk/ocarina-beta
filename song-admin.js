@@ -1,14 +1,15 @@
 /* 陶笛失落地圖｜後台「🎼 新增樂譜」分頁（song-admin.js，全域 OLMSongAdmin；複製自樂團課後練習 song-admin.js 再改，兩邊各自維護）
    流程：上傳 MusicXML → 選聲部 → 選冊別／對應曲目索引 → 自動切常用段落（可改）→ 預覽（簡譜＋試聽）→ 存草稿或發布。
-   歌曲存在 songs 集合（雲端）或 localStorage olm_admin_songs_v1（本機模式），格式見 songdb.js。內建歌曲（songs.js）照舊可用。
+   歌曲存在 songs 集合（雲端）或 localStorage olm_admin_songs_v1（本機模式），格式見 songdb.js。
+   教材樂譜（舊的 songs.js、songs-sk.js）用「存到雲端」一次匯入並發布；匯入後學生登入才讀得到。
    依賴：musicxml.js（OLM_MXL）、songdb.js（OLM_SONGDB）、songs.js、songs-index.js；admin.html 用 init() 傳入 { AD, esc, tasksAll, toast, confirm, onSongs }。 */
 (function (g) {
 'use strict';
 var X = null, root = null;
-var BUILTIN = Object.keys((g.OLM_SONGS || {}).SONGS || {});
+var BUILTIN = Object.keys((g.OLM_SONGS || {}).SONGS || {}).map(function (id) { return g.OLM_SONGS.SONGS[id]; });   // 舊檔裡的教材（檔案移除後是空的）
 var MAXB = 16;
-var S = { docs: null, err: '', wiz: null, loading: false, imp: null };
-var audio = null, stopTimer = 0;
+var S = { docs: null, err: '', wiz: null, loading: false, imp: null, up: null };
+var audio = null, stopTimer = 0, OPEN = {};   // OPEN：清單裡展開的冊別（重畫後保持展開）
 
 function esc(s) { return X.esc(s); }
 function num(v, d) { var n = parseFloat(v); return isNaN(n) ? d : n; }
@@ -23,6 +24,46 @@ function reload() {
     .then(function () { var bad = OLM_SONGDB.register(S.docs, { drafts: false }); if (bad.length) S.err = (S.err ? S.err + '；' : '') + '有歌曲資料有問題：' + bad.join('、'); if (X.onSongs) X.onSongs(S.docs); });
 }
 function render() { if (root) root.innerHTML = html(); }
+
+/* ---------- 教材樂譜存到雲端 ---------- */
+function builtinDoc(s) {
+  var ix = IDX().SONGS.filter(function (x) { return x.id === s.id; })[0] || {};
+  /* 超過 16 小節的段落學生本來就吹不到底，也過不了雲端檢查，不帶上去；沒寫速度的歌，學生頁一直用 75 */
+  return { id: s.id, title: s.title, book: s.book || ix.book || 'f', no: s.no || ix.no || '', tsNum: s.ts[0], tsDen: s.ts[1], barBeats: s.barBeats || s.ts[0], tempo: s.tempo || 75, bars: s.bars.slice(),
+    levels: (s.presets || []).filter(function (p) { return p[2] - p[1] < MAXB; }).map(function (p) { return { name: p[0], from: p[1], to: p[2] }; }), published: true, source: 'builtin' };
+}
+function upState() {
+  var have = {}, r = { todo: [], ok: 0, draft: [], diff: [] };
+  (S.docs || []).forEach(function (d) { have[d.id] = d; });
+  BUILTIN.forEach(function (s) {
+    var d = have[s.id];
+    if (!d) r.todo.push(s);
+    else if (d.published === false) r.draft.push(s);
+    else { r.ok++; if (d.bars.join('|') !== s.bars.join('|')) r.diff.push(s); }
+  });
+  return r;
+}
+function titles(a) { return a.map(function (s) { return '「' + esc(s.title) + '」'; }).join('、'); }
+function upHtml() {
+  if (!BUILTIN.length) return '';
+  var u = upState(), n = BUILTIN.length, h = '<div class="card"><h2>🔒 教材樂譜存到雲端</h2>';
+  if (S.up) return h + '<p role="status">正在存第 ' + Math.min(S.up.done + 1, S.up.all) + '／' + S.up.all + ' 首，請不要關掉這一頁。</p><progress max="' + S.up.all + '" value="' + S.up.done + '" style="width:100%"></progress></div>';
+  if (S.err) return h + '<p class="muted" style="margin:0">先排除下面的讀取問題，才能存到雲端。</p></div>';
+  h += u.todo.length
+    ? '<p class="muted" style="margin-top:0">存好後，學生登入才讀得到樂譜。已經在雲端的歌不會被改動。</p><div class="row"><button class="b" data-act="sgUp">把 ' + u.todo.length + ' 首存到雲端</button><span class="muted">雲端已有 ' + (n - u.todo.length) + '／' + n + ' 首</span></div>'
+    : '<p style="margin:0">✅ ' + n + ' 首都在雲端' + (u.draft.length ? '' : '，學生登入就能練') + '。</p>';
+  if (u.draft.length) h += '<div class="sgwarn">這 ' + u.draft.length + ' 首在雲端還是草稿，學生讀不到，請在下面按「發布」：' + titles(u.draft) + '</div>';
+  if (u.diff.length) h += '<p class="muted">你改過、和原本不同的歌（保留你的版本）：' + titles(u.diff) + '</p>';
+  return h + '</div>';
+}
+function upGo() {
+  var todo = upState().todo, err = '';
+  S.up = { done: 0, all: todo.length }; render();
+  var chain = Promise.resolve();
+  todo.forEach(function (s) { chain = chain.then(function () { return X.AD().saveSong(builtinDoc(s)); }).then(function () { S.up.done++; render(); }); });
+  return chain.catch(function (e) { err = '存到第 ' + (S.up.done + 1) + ' 首時停住：' + (e.message || e) + '。前面的已經存好，再按一次會從這裡接著存。'; })
+    .then(reload).then(function () { S.up = null; if (err) X.toast(err, 'err'); else if (!S.err) X.toast('教材樂譜都存到雲端了 ✅', 'ok'); render(); });
+}
 
 /* ---------- 簡譜預覽 ---------- */
 var LVCOL = ['#e6f2e6', '#e8eefb', '#fbeee0', '#f3e6f6', '#e3f4f4', '#f8f0d4'];
@@ -64,24 +105,24 @@ function html() {
 }
 function fileBtn(text, cls) { return '<label class="b ' + (cls || '') + ' sgfile" style="display:inline-block;flex-direction:row;border:1px solid var(--green);border-radius:8px;padding:7px 14px;' + (cls === 'ghost' ? 'background:#fff;color:var(--green)' : 'background:var(--green);color:#fff') + '">' + text + '<input id="sgFile" type="file" accept=".musicxml,.xml,.mxl" style="display:none"></label>'; }
 function listHtml() {
-  var SONGS = (g.OLM_SONGS || {}).SONGS || {}, tasks = X.tasksAll();
-  var rows = S.docs.slice().sort(function (a, b) { return String(b.updated || '').localeCompare(String(a.updated || '')); }).map(function (d) {
+  var tasks = X.tasksAll(), books = {};
+  S.docs.slice().sort(function (a, b) { return String(b.updated || '').localeCompare(String(a.updated || '')); }).forEach(function (d) {
     var used = tasks.filter(function (t) { return t.song === d.id; }).length, pub = d.published !== false;
-    return '<div class="card"><div><b style="font-size:16px">' + esc(d.title) + '</b> <span class="chip ' + (pub ? 'g' : 'a') + '">' + (pub ? '已發布' : '草稿') + '</span> <span class="chip n">' + esc(bookName(d.book || 'f')) + (d.no ? ' ' + esc(d.no) : '') + '</span>'
+    var bk = d.book || 'f'; (books[bk] = books[bk] || []).push('<div class="card"><div><b style="font-size:16px">' + esc(d.title) + '</b> <span class="chip ' + (pub ? 'g' : 'a') + '">' + (pub ? '已發布' : '草稿') + '</span> <span class="chip n">' + esc(bookName(d.book || 'f')) + (d.no ? ' ' + esc(d.no) : '') + '</span>'
       + '<div class="muted">' + d.bars.length + ' 小節　·　' + (d.levels || []).length + ' 個常用段落　·　♩=' + esc(d.tempo || '—') + (d.part ? '　·　' + esc(d.part) : '') + (used ? '　·　<b>' + used + ' 個學生任務使用中</b>' : '') + '</div></div>'
       + '<div class="row" style="margin-top:8px"><button class="b sm" data-act="sgEdit" data-id="' + esc(d.id) + '">編輯段落／預覽</button>'
       + '<button class="b ghost sm" data-act="sgPub" data-id="' + esc(d.id) + '">' + (pub ? '取消發布' : '發布') + '</button>'
-      + '<button class="b ghost sm" style="color:var(--red);border-color:var(--red)" data-act="sgDel" data-id="' + esc(d.id) + '">刪除</button></div></div>';
+      + '<button class="b ghost sm" style="color:var(--red);border-color:var(--red)" data-act="sgDel" data-id="' + esc(d.id) + '">刪除</button></div></div>');
+  });
+  /* 依冊別收合，歌多了也不用一直捲 */
+  var rows = IDX().BOOKS.map(function (b) { return b.id; }).concat(Object.keys(books)).filter(function (b, i, a) { return books[b] && a.indexOf(b) === i; }).map(function (b) {
+    return '<details data-book="' + esc(b) + '"' + (S.docs.length <= 5 || OPEN[b] ? ' open' : '') + ' style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">' + esc(bookName(b)) + '（' + books[b].length + ' 首）</summary>' + books[b].join('') + '</details>';
   }).join('');
-  var builtin = BUILTIN.filter(function (id) { return SONGS[id] && !SONGS[id].custom; }).map(function (id) {
-    return '<span class="chip n" style="margin:2px">' + esc(SONGS[id].title) + '（' + SONGS[id].bars.length + ' 小節）</span>';
-  }).join(' ');
-  return '<div class="card"><h2>🎼 新增樂譜</h2><p class="muted" style="margin-top:0">用 Sibelius 等軟體匯出 MusicXML（.musicxml／.xml／.mxl）上傳，系統轉成簡譜並自動切常用段落；確認後按「發布」，到「指派每週任務」就能選這首歌。</p>'
+  return upHtml() + '<div class="card"><h2>🎼 新增樂譜</h2><p class="muted" style="margin-top:0">用 Sibelius 等軟體匯出 MusicXML（.musicxml／.xml／.mxl）上傳，系統轉成簡譜並自動切常用段落；確認後按「發布」，到「指派每週任務」就能選這首歌。</p>'
     + (S.err ? '<div class="sgerr">' + esc(S.err) + '</div>' : '')
     + '<div class="row">' + fileBtn('＋ 上傳 MusicXML') + '<label class="b ghost sgfile" style="display:inline-block;flex-direction:row;border:1px solid var(--green);border-radius:8px;padding:7px 14px;background:#fff;color:var(--green)">＋ 匯入簡譜資料檔（.json）<input id="sgImp" type="file" accept=".json,application/json" style="display:none"></label></div>'
     + '<p class="muted">簡譜資料檔：由 PDF 簡譜轉好的檔案（一個檔可以有好幾首）。匯入後先存成草稿，請逐首按「編輯段落／預覽」核對，再發布。</p></div>'
-    + '<h2 style="font-size:16px;color:var(--green)">已上傳的歌曲</h2><div class="sglist">' + (rows || '<div class="card muted">還沒有歌曲。按上面「上傳 MusicXML」開始。</div>') + '</div>'
-    + '<div class="card"><h2>內建歌曲（寫在程式裡，不能在這裡改）</h2>' + builtin + '</div>';
+    + '<h2 style="font-size:16px;color:var(--green)">雲端的歌曲</h2><div class="sglist">' + (rows || '<div class="card muted">還沒有歌曲。按上面「上傳 MusicXML」開始。</div>') + '</div>';
 }
 /* 對應索引：該冊「還沒建檔」的歌（目前這首自己對應的也列出），加「新歌」 */
 function mapOptions(w) {
@@ -256,6 +297,7 @@ function click(act, el) {
   function fail(e) { if (S.wiz) S.wiz.err = e.message || String(e); else S.err = e.message || String(e); render(); }
   switch (act) {
     case 'sgEdit': { var d = S.docs.filter(function (x) { return x.id === id; })[0]; if (!d) return; S.wiz = fromDoc(d); S.err = ''; return render(); }
+    case 'sgUp': return X.confirm('教材樂譜存到雲端', '<p>會把 ' + upState().todo.length + ' 首教材樂譜存到雲端並發布，大約 1 分鐘。</p><p class="muted">正式站和測試站共用同一個雲端，內容相同，學生的練習不受影響。</p>', '開始存', upGo, false);
     case 'sgCancel': stopAudio(); S.wiz = null; return render();
     case 'sgImpCancel': S.imp = null; return render();
     case 'sgImpGo': {
@@ -326,6 +368,7 @@ function init(ctx, el) {
   X = ctx; root = el;
   root.addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b && /^sg[A-Z]/.test(b.dataset.act)) click(b.dataset.act, b); });
   root.addEventListener('change', change);
+  root.addEventListener('toggle', function (e) { var b = e.target.dataset && e.target.dataset.book; if (b) OPEN[b] = e.target.open; }, true);
 }
 function show() { if (!S.docs && !S.loading) { S.loading = true; reload().then(function () { S.loading = false; render(); }); } render(); }
 

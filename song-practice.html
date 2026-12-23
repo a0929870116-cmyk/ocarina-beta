@@ -65,8 +65,7 @@ ul.errs li b{font-weight:800}
 .setfold summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700}
 .setfold summary::-webkit-details-marker{display:none}
 .setfold summary::after{content:'▾';color:var(--ink-2)}
-.setfold[open] summary::after{content:'▴'}
-.setfold summary b{font-weight:500;color:var(--ink-2);margin:0 8px 0 auto}
+.setfold[open]>summary::after{content:'▴'}
 [hidden]{display:none!important}
 </style>
 <script src="save-core.js?v=2"></script>
@@ -501,7 +500,7 @@ function micError(e){
   return (mp[name]||'無法開啟麥克風')+'［錯誤：'+(name||'未知')+(e&&e.message?'／'+e.message:'')+'］';
 }
 async function openMic(){
-  if(ctx&&ctx.state!=='closed'&&stream&&stream.active){if(ctx.state==='suspended')await ctx.resume();return;}
+  if(ctx&&ctx.state!=='closed'&&stream&&stream.active){if(ctx.state!=='running')await ctx.resume();return;}   /* iPhone 切出去再回來是 'interrupted'，也要喚醒 */
   closeMic();
   if(!window.isSecureContext||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))throw {name:'SecurityError',message:'需要 https 與支援收音的瀏覽器'};
   ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -787,15 +786,15 @@ function leave(){
   if(history.length>1)history.back();else location.href=FREE?'pick-song.html'+(Core.TRY?'?try=1':''):'game-test.html';
 }
 $('back').addEventListener('click',leave);
-if(FREE){   /* 設定收成一行，要改再點開 */
-  const d=document.createElement('details');d.className='setfold';d.innerHTML='<summary>吹法和速度<b id="setNow"></b></summary>';
-  $('setBox').before(d);d.append($('setBox'),document.querySelector('#ctlCard .adv'));
+OLM_SET.mount($('setBox'),m=>{$('goBtn').textContent=RUNLBL[m];});
+if(FREE){   /* 「吹法」（有沒有伴奏）直接看得到；速度、樂器、音量收成一行，要改再點開 */
+  const box=$('setBox'),d=document.createElement('details');d.className='setfold';d.innerHTML='<summary>速度、樂器、音量</summary>';
+  box.querySelector('label[for=psMode]').textContent='吹法';
+  box.append(d);d.append(...[...box.querySelectorAll('.ps-row')].slice(1),document.querySelector('#ctlCard .adv'));
 }
-const MODELBL={follow:'跟著吹',listen:'聆聽',solo:'單獨吹奏',acc:'跟著伴奏吹'};
-OLM_SET.mount($('setBox'),m=>{$('goBtn').textContent=RUNLBL[m];if(FREE)$('setNow').textContent=MODELBL[m];});
 $('goBtn').addEventListener('click',startRun);
 $('stopBtn').addEventListener('click',()=>{stopRun();notifyParent(true);});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){stopRun();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||$('goBtn').disabled)return;if(run)stopRun();closeMic();   /* 切到別的 App 就放掉麥克風，回來重新開，伴奏才不會沒聲音 */});
 window.addEventListener('pagehide',()=>{notifyParent(false);closeMic();});
 $('song').addEventListener('change',()=>{cfg.song=$('song').value;const p=SONGS[cfg.song].presets[0];cfg.from=p[1];cfg.to=p[2];fillSongUi();applyRange();});
 $('preset').addEventListener('change',()=>{const v=$('preset').value;if(v==='')return;const p=SONGS[cfg.song].presets[+v];cfg.from=p[1];cfg.to=p[2];applyRange();});

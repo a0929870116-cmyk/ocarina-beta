@@ -61,11 +61,10 @@ ul.errs li b{font-weight:800}
 .segs button{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:6px 14px;border:2px solid var(--ink-2);border-radius:12px;background:#fff8;color:var(--ink);cursor:pointer}
 .segs button[aria-pressed=true]{background:var(--green);border-color:var(--ink);color:var(--green-fg)}
 .segs button:disabled{opacity:.5}
-.setfold{margin-top:10px;border-top:1.5px solid var(--line)}
-.setfold summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700}
-.setfold summary::-webkit-details-marker{display:none}
-.setfold summary::after{content:'▾';color:var(--ink-2)}
-.setfold[open]>summary::after{content:'▴'}
+#ctlCard.free .ps-row{margin-top:6px}
+#ctlCard.free .ps-row:first-child{margin-top:12px}
+#ctlCard.free .ps-tip{margin:4px 0 2px 62px}
+#ctlCard.free>.hint{margin-top:8px;padding-top:8px;border-top:1.5px solid var(--line);text-align:center}
 [hidden]{display:none!important}
 </style>
 <script src="save-core.js?v=2"></script>
@@ -328,7 +327,7 @@ function drawScore(){
     }
   });
   R.notes.forEach(n=>{n.gEl=n.g;n.g.addEventListener('click',()=>selectNote(n.i));});
-  svg.setAttribute('viewBox',`0 0 ${W} ${rows.length*ROW_H+44}`);
+  svg.setAttribute('viewBox',`0 0 ${W} ${rows.length*ROW_H+22}`);
 }
 function paintNote(n,color,badgeTxt){
   if(n.head){n.head.setAttribute('stroke',color);n.head.setAttribute('fill',n.dur>=2?'var(--vellum-2)':color);}
@@ -786,11 +785,11 @@ function leave(){
   if(history.length>1)history.back();else location.href=FREE?'pick-song.html'+(Core.TRY?'?try=1':''):'game-test.html';
 }
 $('back').addEventListener('click',leave);
-OLM_SET.mount($('setBox'),m=>{$('goBtn').textContent=RUNLBL[m];});
-if(FREE){   /* 「吹法」（有沒有伴奏）直接看得到；速度、樂器、音量收成一行，要改再點開 */
-  const box=$('setBox'),d=document.createElement('details');d.className='setfold';d.innerHTML='<summary>速度、樂器、音量</summary>';
-  box.querySelector('label[for=psMode]').textContent='吹法';
-  box.append(d);d.append(...[...box.querySelectorAll('.ps-row')].slice(1),document.querySelector('#ctlCard .adv'));
+const HINT={follow:'聽完前奏，倒數完再吹。戴耳機會判得更準。',acc:'聽完前奏，倒數完再吹。戴耳機會判得更準。',solo:'先聽 4 拍，再開始吹。',listen:''};
+OLM_SET.mount($('setBox'),m=>{$('goBtn').textContent=RUNLBL[m];if(FREE){const h=document.querySelector('#ctlCard > .hint');h.textContent=HINT[m];h.hidden=!HINT[m];}});
+if(FREE){   /* 自己選歌：四項設定直接列出，不放「進階」（音準容許固定用預設 ±40） */
+  $('setBox').querySelector('label[for=psMode]').textContent='吹法';
+  document.querySelector('#ctlCard .adv').hidden=true;$('ctlCard').classList.add('free');
 }
 $('goBtn').addEventListener('click',startRun);
 $('stopBtn').addEventListener('click',()=>{stopRun();notifyParent(true);});
@@ -816,7 +815,6 @@ if(FREE){
   ['rowSong','rowPreset','rowRange','protoNote'].forEach(id=>$(id).hidden=true);
   $('pageTitle').textContent=SONGS[cfg.song].title;$('taskName').hidden=document.querySelector('#taskCard .bar').hidden=true;$('back').textContent='← 換一首';
   document.title='陶笛失落地圖｜自己選歌吹：'+SONGS[cfg.song].title;
-  document.querySelector('#ctlCard > .hint').textContent='聽完前奏，倒數完再吹。戴耳機會判得更準。';
 }
 
 /* 測試掛鉤（僅供除錯，不影響使用） */

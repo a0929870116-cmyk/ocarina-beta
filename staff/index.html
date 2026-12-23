@@ -46,6 +46,18 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 #chant{display:flex;gap:3px;width:100%;max-width:400px}#chant span{flex:1 1 0;height:38px;display:grid;place-items:center;letter-spacing:0;font-size:19px;border:1px solid var(--gold);border-radius:4px;color:var(--soft)}#chant .on{background:#e6bb6b;border-color:var(--ink);color:var(--ink)}
 @media(min-aspect-ratio:11/10) and (min-height:431px){#labs span{font-size:clamp(17px,1.7vw,25px);padding:3px 10px}#chips div{width:clamp(54px,5.4vw,80px)}#chips i{font-size:clamp(18px,1.7vw,25px)}#chips b{font-size:clamp(26px,2.6vw,38px)}#chant span{height:clamp(40px,4.2vw,56px);font-size:clamp(17px,1.6vw,24px)}}
 @media(max-height:430px){#labs span{font-size:12px;padding:0 5px}#chips div{padding:1px 0;width:38px}#chips i{font-size:12px}#chips b{font-size:16px}#chant span{height:28px;font-size:14px}#chant{gap:1px}}
+/* 平面爬樓梯：線是金色，間是藍色 */
+#stair{position:fixed;inset:0;background:#fbf6e9;touch-action:none;user-select:none;-webkit-user-select:none;--ln:#eebb5c;--gp:#a9d3e4}
+#stair svg{width:100%;height:100%;display:block;stroke:none}#stair text{text-anchor:middle;dominant-baseline:central;fill:var(--ink);letter-spacing:0}
+.bar{stroke:var(--ink);stroke-width:3}.bar.on{stroke:#e0a032;stroke-width:7}.band{fill:transparent}.band.on{fill:#cfe7f0}.bar.go,.band.go{animation:glow 1.1s ease-in-out infinite alternate}
+@keyframes glow{to{stroke:#e0a032;stroke-width:8;fill:#cfe7f0}}
+.band.go{stroke:none!important}
+.ln .tag,.ln .dot{fill:var(--ln)}.gp .tag,.gp .dot{fill:var(--gp)}.tag,.dot{stroke:var(--ink);stroke-width:1.2}.ring{fill:#fffdf6;stroke:var(--ink);stroke-width:3;stroke-dasharray:5 4}.note{fill:var(--ink)}
+#climber{position:absolute;left:0;top:0;pointer-events:none;transition:transform .32s ease-out}#climber img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block}
+#chant .ln.on,#pick.ln .on{background:#eebb5c}#chant .gp.on,#pick.gp .on{background:#a9d3e4}
+#pick .btn{height:50px;font-size:21px;letter-spacing:0}#pick .btn.on{opacity:1}
+@media(min-aspect-ratio:11/10){#pick{flex-direction:row;gap:6px}#pick .btn{flex:1 1 0;width:auto;padding:0}}@media(max-height:430px){#pick .btn{height:42px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){#climber{transition:none}.bar.go,.band.go{animation:none}.bar.go{stroke:#e0a032}.band.go{fill:#cfe7f0}}
 .ch.off{opacity:0}
 .teller{position:relative;width:min(400px,100%);padding:16px 0 0 14px}.teller::before{content:"";position:absolute;left:58px;top:-11px;width:22px;height:22px;transform:rotate(45deg);background:var(--paper);border-right:1px solid var(--gold);border-bottom:1px solid var(--gold)}
 .teller img{height:132px;display:block;transform-origin:50% 100%;animation:nod 2.6s ease-in-out infinite;filter:drop-shadow(0 5px 7px #1b1f4a66)}.teller.talk img{animation-duration:.62s}
@@ -58,6 +70,7 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="c" aria-label="山坡上的五線譜"></canvas>
+<div id="stair" hidden><svg aria-label="五線譜樓梯"></svg><div id="climber"><img src="img/elf.webp" alt="陶笛精靈"></div></div>
 <div id="hud" hidden>
   <button id="homeB" class="plate" aria-label="回選單"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div id="mode" class="plate"></div>
@@ -69,6 +82,7 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 <section id="tray" class="plate" hidden>
   <div id="say" aria-live="polite"><div id="q"></div><div id="hint"></div></div>
   <div id="chant" aria-label="線、間、線、間" hidden></div>
+  <div class="acts" id="pick" hidden></div>
   <button id="again" class="btn"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg><span>再聽一次</span></button>
   <div class="acts" id="b2">
     <button id="wipe" class="btn sq" aria-label="全部擦掉"><svg viewBox="0 0 24 24"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13"/></svg></button>
@@ -94,6 +108,7 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 <script src="kit.js"></script>
 <script src="world.js"></script>
 <script src="sound.js"></script>
+<script src="stairs.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

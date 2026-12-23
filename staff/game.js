@@ -58,7 +58,7 @@
     // 位置 p：0 是第一線，1 是第一間，2 是第二線……-2 是最低的 Do
     const FR = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5, 1174.66, 1318.51, 1396.91, 1567.98], SOL = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
     const MODE = {
-      know: { name: '認識五線譜', lo: 0, hi: 8, w: 3.1, s: [-1.1, 6.1], end: '魔法口訣：線、間、線、間', next: 'five' },
+      know: { name: '認識五線譜', lo: 0, hi: 8, w: 3.1, s: [-1.1, 6.1], end: '從下面往上數，線、間、線、間', next: 'five' },
       five: { name: '走進五線譜', lo: -1, hi: 9, w: 3.3, s: [-1.1, 6.3], end: '五線譜越上面，聲音越高', next: 'free' },
       free: { name: '寫一首歌', lo: -2, hi: 9, w: 3.6, s: [-1.7, 6.3] }
     }, NC = 6, NQ = 3, SAMPLE = [0, 0, 1, 2, 2, 1];
@@ -85,32 +85,13 @@
       wake(); cancel(); hush(); S.play = null; S.mode = m; S.q = 0; S.lock = true; S.opts = []; S.n = 5; S.mark = null; label(); chant(null); heads.forEach(h => { h.g.visible = false; h.pop = 0; }); friends.forEach(gone); myHead.g.visible = false; elf.g.visible = true;
       ['start', 'end'].forEach(k => $(k).hidden = true); ['hud', 'tray'].forEach(k => $(k).hidden = false);
       if (m === 'free') { S.phase = 'free'; S.song = SAMPLE.slice(); S.col = 0; say('先聽精靈寫的歌', '等一下換你改'); layout(); S.song.forEach((p, k) => { hollow(heads[k], false); place(heads[k], colX(k), p); }); stand(elf, -(NC / 2) * colW, 0); }
-      if (m === 'know') { S.phase = 'show'; S.n = 0; lines.forEach(l => l.show = 0); stand(elf, -1, -1); say('五線譜有五條線', '從下面往上數'); }
+      stairs.stop();
       if (m === 'five') { S.phase = 'ask'; label(...ALL); S.cur = null; stand(elf, 0, 4); say('走進五線譜', '越往上走，聲音越高'); S.qs = [{ k: pick(['line', 'gap']) }, { k: pick(['high', 'low']) }, { k: 'who' }]; }
-      chips(); measure(); ui(); const go = { know, five: () => later(ask, 900), free: () => later(() => { S.lock = false; song(); }, 700) }[m]; if (m === 'know' || store.get('ocarina-staff')) { store.set('ocarina-staff', 1); go(); } else help(go);
+      chips(); measure(); ui(); const go = { know: stairs.start, five: () => later(ask, 900), free: () => later(() => { S.lock = false; song(); }, 700) }[m]; if (m === 'know' || store.get('ocarina-staff')) { store.set('ocarina-staff', 1); go(); } else help(go);
     }
 
-    /* ----- 認識五線譜：數線、數間、唸口訣，換孩子走一次，再找三個地方 ----- */
-    function know() {
-      let t = 700; const at = (ms, f) => { later(f, t); t += ms; };
-      for (let i = 0; i < 5; i++) at(780, () => { S.n = i + 1; walk(i * 2, -1); S.labs.add(i * 2); });
-      at(700, () => { }); at(700, () => { say('線和線中間，叫做間', '也從下面往上數'); S.mark = null; });
-      for (let i = 0; i < 4; i++) at(780, () => { walk(i * 2 + 1, 1); S.labs.add(i * 2 + 1); });
-      at(700, () => { }); at(1300, () => { say('魔法口訣', '線、間、線、間，往上走'); chant(0); ui(); stand(elf, -1, 0); myHead.g.visible = false; S.mark = null; });
-      ALL.forEach(p => at(620, () => { walk(p, zig(p)); chant(p + 1); })); t += 700; at(0, climb);
-    }
-    function climb() { S.phase = 'climb'; S.lock = false; S.next = 0; S.mark = null; myHead.g.visible = false; stand(elf, 1.1, -1); chant(0); say('換你，邊唸邊往上走', '點一點亮亮的圈圈'); ring(0); ui(); }
-    function ring(p) { place(heads[p], zig(p), p); hollow(heads[p], true); }
-    function hop() {
-      const p = S.next++; walk(p, zig(p)); hollow(heads[p], false); heads[p].pop = 1; chant(S.next); if (S.next < 9) return ring(S.next);
-      S.lock = true; say('你會唸口訣了'); [1, 3, 5, 8].forEach((n, k) => bell(n, .7 + k * .1, .1)); later(burst, 700); later(() => { S.qs = [0, 1, pick([2, 3, 4, 5, 6, 7])]; find(); }, 2600);
-    }
-    function find() { S.phase = 'find'; S.lock = false; heads.forEach(h => h.g.visible = false); myHead.g.visible = false; S.mark = null; label(); chant(null); stand(elf, 0, -1); const p = S.qs[S.q]; say(`${title(p)}在哪裡？`, p % 2 ? '在兩條線的中間' : '從下面往上數'); ui(); }
-    function found(p, x) {
-      if (p < 0 || p > 8) { say(`${title(S.qs[S.q])}在哪裡？`, '點五線譜裡面'); drum(0, false, .15); return; }
-      S.lock = true; walk(p, x); label(p); if (p === S.qs[S.q]) { S.q++; ui(); say(`對了，這是${title(p)}`); [1, 3, 5, 8].forEach((n, k) => bell(n, .6 + k * .1, .1)); later(burst, 500); later(() => S.q >= NQ ? finish() : find(), 2500); return; }
-      drum(.5, false, .2); say(`這是${title(p)}，再找找看`, '從下面往上數'); later(() => { label(); S.mark = null; myHead.g.visible = false; S.lock = false; }, 1700);
-    }
+    /* ----- 認識五線譜：平面爬樓梯（stairs.js） ----- */
+    const stairs = makeStairs({ $, S, say, ui: () => ui(), later, cancel, freq, finish: () => finish() });
 
     /* ----- 走進五線譜：三題，直接點答案 ----- */
     const come = (f, x, p) => { stand(f, x, p); f.g.visible = true; f.in = 0; place(f.head, x, p); f.head.pop = 1; }, gone = f => { f.g.visible = false; f.head.g.visible = false; };
@@ -136,7 +117,7 @@
       }, 1000);
     }
     function finish() { S.phase = 'end'; elf.g.visible = true; $('end').hidden = false; $('tray').hidden = true; label(); chant(null); $('endT').textContent = M().end; $('endN').textContent = MODE[M().next].name; [1, 3, 5, 8, 'b'].forEach((n, k) => tone(n, k * .13, .3, .12)); layout(); }
-    function home() { cancel(); hush(); S.after = null; shut(); S.play = null; S.mode = null; S.n = 5; S.mark = null; label(); chant(null); chips(); elf.g.visible = true; S.phase = ''; S.lock = false; heads.forEach(h => h.g.visible = false); friends.forEach(gone); $('hud').hidden = $('tray').hidden = $('end').hidden = true; myHead.g.visible = false; $('start').hidden = false; intro(); layout(); }
+    function home() { cancel(); hush(); stairs.stop(); S.after = null; shut(); S.play = null; S.mode = null; S.n = 5; S.mark = null; label(); chant(null); chips(); elf.g.visible = true; S.phase = ''; S.lock = false; heads.forEach(h => h.g.visible = false); friends.forEach(gone); $('hud').hidden = $('tray').hidden = $('end').hidden = true; myHead.g.visible = false; $('start').hidden = false; intro(); layout(); }
     function intro() { stand(elf, -.2, 4); place(myHead, -.2, 4); come(bird, 1.5, 6); come(fur, -1.7, 1); [bird, fur].forEach(f => f.in = 1); }
 
     /* ----- 寫一首歌：六個位置，由左到右；放好就顯示唱名和簡譜 ----- */
@@ -158,7 +139,7 @@
     $('homeB').onclick = home; document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => start(b.dataset.m)); $('endA').onclick = () => start(S.mode); $('endN').onclick = () => start(M().next);
     addEventListener('keydown', e => {
       if (!$('help').hidden) { if (e.key === 'Escape') shut(); return; } if (!S.mode || S.phase === 'end') return; if (e.key === 'Escape') return home();
-      const d = { ArrowUp: 1, ArrowDown: -1 }[e.key], c = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) e.preventDefault(); if (S.lock) return; if (S.phase === 'climb' && d === 1) { wake(); hop(); }
+      const d = { ArrowUp: 1, ArrowDown: -1 }[e.key], c = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) e.preventDefault(); if (S.lock) return; if (S.mode === 'know' && d === 1) stairs.up();
       if (S.mode !== 'free') return; if (e.key === 'Enter' && e.target === document.body) return song(); if (S.play || !(d || c)) return; wake(); const k = clamp(S.col + (c || 0), 0, NC - 1), p = S.song[k]; if (d || p === null) note(k, clamp((p === null ? elf.p : p) + (d || 0), M().lo, M().hi)); else { S.col = k; walk(p, colX(k)); myHead.g.visible = false; }
     });
     const ray = new T.Raycaster(), hit = new T.Vector3();
@@ -166,8 +147,6 @@
     let drag = null;
     $('c').addEventListener('pointerdown', e => {
       if (!S.mode || S.lock || S.phase === 'end') return; wake(); const q = spot(e); if (!q) return;
-      if (S.phase === 'climb') { if (Math.hypot(q.x - zig(S.next), q.s - S.next / 2) < 1.1) hop(); else heads[S.next].pop = 1; return; }
-      if (S.phase === 'find') return found(q.p, clamp(q.x, -viewW + 1.7, viewW - 1.7));
       if (S.phase === 'ask') { let best = null, d = 1.5; S.opts.forEach(o => { const up = q.s - o.p / 2, l = Math.hypot(q.x - o.x, up > 0 ? Math.max(0, up - (o.f ? 1 : 0)) : up); if (l < d) { d = l; best = o; } }); if (best) answer(best); return; }
       if (q.p < M().lo - 1 || q.p > M().hi + 1) return; stopSong(); const k = clamp(Math.round(q.x / colW + (NC - 1) / 2), 0, NC - 1), p = clamp(q.p, M().lo, M().hi); drag = { k, p, same: S.song[k] === p }; if (!drag.same) note(k, p);
     });
@@ -193,13 +172,14 @@
       const tan = Math.tan(cam.fov * Math.PI / 360), aw = Math.max(120, r.r - r.l), ah = Math.max(90, r.b - r.t), upp = Math.max(2 * m.w / aw, (m.s[1] - m.s[0]) * Math.sin(TH + PHI) / ah);
       edge.l = r.l + 8; edge.r = r.r - 8; goal.d = upp * h / 2 / tan; goal.mid = (m.s[0] + m.s[1]) / 2; goal.cx = w / 2 - (r.l + r.r) / 2; goal.cy = h / 2 - (r.t + r.b) / 2; viewW = Math.min(5.5, upp * aw / 2);
       const cw = clamp((viewW - .95) / (NC / 2 - .5), .98, 1.45); if (cw !== colW) { colW = cw; if (S.mode === 'free') { heads.forEach((q, k) => q.g.position.x = colX(k)); stand(elf, S.song[S.col] === null ? -(NC / 2) * colW : colX(S.col), elf.p); } }
-      Object.assign(view, goal); aim(); moved = true;
+      Object.assign(view, goal); aim(); moved = true; if (S.mode === 'know') stairs.layout();
     }
     function aim() { const y = view.mid * SIN, z = -view.mid * COS; cam.position.set(0, y + Math.sin(PHI) * view.d, z + Math.cos(PHI) * view.d); cam.lookAt(0, y, z); cam.setViewOffset(innerWidth, innerHeight, view.cx, view.cy, innerWidth, innerHeight); cam.updateMatrixWorld(); scene.fog.near = view.d + 12; scene.fog.far = view.d + 80; }
     addEventListener('resize', () => { if (S.mode) measure(); layout(); });
     // 換題時按鈕會出現或收起：先量好最高的樣子，鏡頭就不用跟著動
-    function measure() { const a = [$('chant'), $('again'), $('b2')], was = a.map(e => e.hidden), use = { know: 0, five: 1, free: 2 }[S.mode]; a.forEach((e, k) => e.hidden = k !== use); S.trayH = $('tray').offsetHeight; a.forEach((e, k) => e.hidden = was[k]); }
+    function measure() { const a = [$('pick'), $('again'), $('b2')], was = a.map(e => e.hidden), use = { know: 0, five: 1, free: 2 }[S.mode]; a.forEach((e, k) => e.hidden = k !== use); S.trayH = $('tray').offsetHeight; a.forEach((e, k) => e.hidden = was[k]); }
     function draw() {
+      if (S.mode === 'know') return; // 平面關卡蓋住整個畫面，3D 不用畫
       const key = [size.w, size.h, size.dpr, view.d, view.mid, view.cx, view.cy].join(); if (key !== shot) {
         shot = key; const b = $('bg'), c = renderer.domElement; live.visible = false; still.visible = true; renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); b.width = c.width; b.height = c.height; b.getContext('2d').drawImage(c, 0, 0); live.visible = true; still.visible = false;
       }
@@ -232,6 +212,6 @@
     intro(); lines.forEach(l => l.show = 1); chant(null); chips(); layout(); let raf, last = 0; const loop = q => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (q - last) / 1000 || 0); last = q; update(dt); draw(); }; raf = requestAnimationFrame(loop);
     document.addEventListener('visibilitychange', () => { if (document.hidden) { stopSong(); sleep(); } });
     document.querySelectorAll('#start [data-m]').forEach(b => b.disabled = false); if (document.fonts) document.fonts.ready.then(() => { if (S.mode) measure(); layout(); });
-    window.staff = { S, colX, elf, friends, start, update, view, goal, MODE, cam, draw, halt: () => cancelAnimationFrame(raf), info: renderer.info, xy: (x, p) => { const v = new T.Vector3(x, p / 2 * SIN, -p / 2 * COS).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
+    window.staff = { S, stairs, colX, elf, friends, start, update, view, goal, MODE, cam, draw, halt: () => cancelAnimationFrame(raf), info: renderer.info, xy: (x, p) => { const v = new T.Vector3(x, p / 2 * SIN, -p / 2 * COS).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
   }
 }

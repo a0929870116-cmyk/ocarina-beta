@@ -28,8 +28,9 @@
     + '#rslots b{font-size:18px;letter-spacing:0}#slots b{width:46px;font-size:20px;letter-spacing:0}'
     + '#mode{position:absolute;right:0;bottom:calc(100% + 10px);display:flex;padding:4px;z-index:2}#mode button{height:44px;padding:0 12px;border:0;background:none;color:var(--ink);font-size:16px;border-radius:2px;white-space:nowrap}#mode button[aria-pressed=true]{background:var(--ink);color:var(--paper)}#mode .blow{min-width:82px;order:-1}#mode .blow.on{background:var(--gold)!important;color:var(--ink)!important}'
     + '#mode.free{position:fixed;right:auto;left:50%;bottom:auto;top:140px;transform:translateX(-50%)}'
+    + '#mn{z-index:7;align-content:center}#mn .plate{width:min(360px,100%);padding:24px 18px 18px;text-align:center}#mn h2{margin:0;font-size:24px;font-weight:500}#mn p{margin:14px 0 18px;font-size:18px;line-height:1.7}#mn .row{display:flex;gap:10px}#mn .btn{flex:1;min-width:0;padding:0 8px}'
     + '#mc{z-index:7;align-content:center}#mc .plate{width:min(360px,100%);padding:22px 18px 18px;text-align:center}#mc h2{margin:0 0 16px;font-size:24px;font-weight:500}#mc p{margin:14px 0 0;font-size:17px;line-height:1.6}#mc .row{display:flex;gap:12px}#mc .btn{flex:1;min-width:0;height:auto;padding:14px 8px 12px;display:flex;flex-direction:column;gap:8px;font-size:21px}#mc .btn b{font-weight:500}#mc .btn svg{width:100%;height:84px}#mc .gold{background:var(--gold);color:var(--ink)}'
-    + '@media(max-width:360px){#mode button{padding:0 8px;font-size:15px}#mode .blow{min-width:68px}#rkeys .btn{font-size:17px}#rq{font-size:15px}#mc .btn svg{height:70px}}'
+    + '@media(max-width:360px){#mode button{padding:0 8px;font-size:15px}#mode .blow{min-width:68px}#rkeys .btn{font-size:17px}#rq{font-size:15px}#mc .btn svg{height:70px}#mc p{font-size:15px}}'
     + '@media(max-height:480px){#mode button{height:36px}#mode.free{top:66px}#quiz #mode{right:calc(100% + 10px);bottom:0;flex-direction:column}#rkeys .btn{flex-direction:row;gap:6px}#opts .btn[data-v]:has(small){flex-direction:row;gap:6px}#mc .plate{padding:14px 18px}#mc h2{margin-bottom:10px;font-size:21px}#mc .btn svg{height:70px}#mc p{margin-top:8px;font-size:15px}#mc p br{display:none}}';
   document.head.appendChild(css);
 
@@ -51,30 +52,40 @@
 
   /* ----- 進關卡先問怎麼玩：兩張大圖卡，每次上島問一次 ----- */
   var chosen = false, card = document.createElement('div'); card.id = 'mc'; card.className = 'cover'; card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', '你想怎麼玩');
-  card.innerHTML = '<div class="plate"><h2>你想怎麼玩？</h2><div class="row"><button type="button" class="btn gold"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M8 50c3-20 26-18 37-32 6-6 14-2 12 6l8 5c12 8 9 29-6 35-20 8-54 6-51-14z" fill="#e08a60" stroke="#4a3026" stroke-width="2"/><g fill="#4a3026"><circle cx="30" cy="48" r="3"/><circle cx="42" cy="44" r="3"/><circle cx="34" cy="59" r="3"/><circle cx="48" cy="55" r="3"/></g><g fill="none" stroke="#4a3026" stroke-width="3.5" stroke-linecap="round"><path d="M80 36q7 9 0 18M91 28q12 17 0 34M102 20q17 25 0 50"/></g></svg><b>用吹的</b></button><button type="button" class="btn"><svg viewBox="0 0 120 84" aria-hidden="true"><rect x="26" y="8" width="58" height="42" rx="4" fill="#fffaf0" stroke="#4a3026" stroke-width="2"/><text x="55" y="37" text-anchor="middle" font-size="24" fill="#3b2f24">Mi</text><path d="M66 80V46c0-7 10-7 10 0v14l14 3c5 1 7 5 6 9l-2 8z" fill="#f6d7bd" stroke="#4a3026" stroke-width="2" stroke-linejoin="round"/></svg><b>按唱名</b></button></div><p>拿陶笛對著手機吹。<br>沒帶陶笛，就用按的。</p></div>';
+  card.innerHTML = '<div class="plate"><h2>你想怎麼玩？</h2><div class="row"><button type="button" class="btn gold"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M8 50c3-20 26-18 37-32 6-6 14-2 12 6l8 5c12 8 9 29-6 35-20 8-54 6-51-14z" fill="#e08a60" stroke="#4a3026" stroke-width="2"/><g fill="#4a3026"><circle cx="30" cy="48" r="3"/><circle cx="42" cy="44" r="3"/><circle cx="34" cy="59" r="3"/><circle cx="48" cy="55" r="3"/></g><g fill="none" stroke="#4a3026" stroke-width="3.5" stroke-linecap="round"><path d="M80 36q7 9 0 18M91 28q12 17 0 34M102 20q17 25 0 50"/></g></svg><b>用吹的</b></button><button type="button" class="btn"><svg viewBox="0 0 120 84" aria-hidden="true"><rect x="26" y="8" width="58" height="42" rx="4" fill="#fffaf0" stroke="#4a3026" stroke-width="2"/><text x="55" y="37" text-anchor="middle" font-size="24" fill="#3b2f24">Mi</text><path d="M66 80V46c0-7 10-7 10 0v14l14 3c5 1 7 5 6 9l-2 8z" fill="#f6d7bd" stroke="#4a3026" stroke-width="2" stroke-linejoin="round"/></svg><b>按唱名</b></button></div><p>用吹的要開麥克風，請按「允許」。<br>沒帶陶笛，就用按的。</p></div>';
   document.body.appendChild(card);
   var C = card.querySelectorAll('button'); C[0].onclick = function () { card.hidden = true; chosen = true; after = replay; micOn(); }; C[1].onclick = function () { card.hidden = true; chosen = true; game.wake(); set(PRESS); replay(); };
-  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !card.hidden) { e.stopImmediatePropagation(); C[1].click(); } }, true);
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !(card.hidden && no.hidden)) { e.stopImmediatePropagation(); (card.hidden ? N[0] : C[1]).click(); } }, true);
   var after = null;
   function done() { var f = after; after = null; if (f) f(); }
   function replay() { var g = game, z = g.S.quiz; if (!place()) return; if (g.ring.on) g.ringPlay(); else if (z) { if (!z.q.song) g.playSeq(); } else if (g.cross) { g.playTune(); g.tip(mode === BLOW ? '聽旋律，照順序吹出來' : '聽旋律，依序點河上的音石', 5000); } }   /* 問的時候先停下來，選好再從頭放一次 */
   function ask() {
-    if (chosen || asking || !card.hidden || ['help', 'help2', 'help3', 'help4'].some(function (k) { return $(k) && !$(k).hidden; }) || game.S.quiz && game.S.quiz.lock) return;
+    if (chosen || asking || !card.hidden || !no.hidden || ['help', 'help2', 'help3', 'help4'].some(function (k) { return $(k) && !$(k).hidden; }) || game.S.quiz && game.S.quiz.lock) return;
     game.hush(); card.hidden = false; C[0].focus({ preventScroll: true });
   }
 
+  /* 麥克風沒開成功：留在畫面上說清楚怎麼打開，不要一閃就不見 */
+  var no = document.createElement('div'); no.id = 'mn'; no.className = 'cover'; no.hidden = true; no.setAttribute('role', 'dialog'); no.setAttribute('aria-label', '麥克風沒有打開');
+  no.innerHTML = '<div class="plate"><h2>麥克風沒有打開</h2><p></p><div class="row"><button type="button" class="btn">先用按的</button><button type="button" class="btn main">再試一次</button></div></div>'; document.body.appendChild(no);
+  var N = no.querySelectorAll('button'), IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+  N[0].onclick = function () { no.hidden = true; done(); }; N[1].onclick = function () { no.hidden = true; micOn(); };
+  function noMic(name) {
+    var inApp = /Line\/|FBAN|FBAV|Instagram|Messenger|Threads/i.test(navigator.userAgent);
+    no.querySelector('p').innerHTML = inApp ? '這裡不能用麥克風。<br>請改用 Safari 或 Chrome 打開。' : name === 'NotAllowedError' ? (IOS ? '點網址列旁的選單，<br>把「麥克風」改成「允許」。' : '點網址列左邊的圖示，<br>把「麥克風」改成「允許」。') : '可能有別的 App 正在用麥克風，<br>關掉後再試一次。';
+    set(PRESS); no.hidden = false; N[1].focus({ preventScroll: true });
+  }
+
   /* ----- 麥克風 ----- */
-  function say(t) { game.tip(t, 3600); }
   function micOn() {
-    if (stream || asking) return; var md = navigator.mediaDevices; if (!window.isSecureContext || !md || !md.getUserMedia) { set(PRESS); say('這裡不能收音，先用按的'); return done(); }
+    if (stream || asking) return; var md = navigator.mediaDevices; if (!window.isSecureContext || !md || !md.getUserMedia) return noMic('');
     asking = true; B[BLOW].textContent = '等一下'; game.wake();   /* 先切成「邊播邊收」，再開麥克風 */
-    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
-    md.getUserMedia({ audio: { echoCancellation: ios, noiseSuppression: false, autoGainControl: false } }).then(function (s) {
+    
+    md.getUserMedia({ audio: { echoCancellation: IOS, noiseSuppression: false, autoGainControl: false } }).then(function (s) {
       asking = false; if (document.hidden || !place()) { s.getTracks().forEach(function (t) { t.stop(); }); B[BLOW].textContent = '用吹的'; after = null; return game.wake(); }
       var ac = game.audio().ac; stream = s; src = ac.createMediaStreamSource(s); an = ac.createAnalyser(); an.fftSize = 2048; src.connect(an); buf = new Float32Array(an.fftSize);
       s.getTracks()[0].onended = function () { if (stream === s) set(PRESS); };
       B[BLOW].textContent = '吹吹看'; game.wake(); reset(); set(BLOW); done();
-    }).catch(function (e) { asking = false; micOff(); set(PRESS); game.wake(); say(e && e.name === 'NotAllowedError' ? '麥克風沒打開，先用按的' : '麥克風打不開，先用按的'); done(); });
+    }).catch(function (e) { asking = false; micOff(); set(PRESS); game.wake(); noMic(e && e.name); });
   }
   function micOff() { if (stream) { stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); try { src.disconnect(); } catch (e) { } } var was = stream; stream = src = an = null; show(null); B[BLOW].textContent = '用吹的'; if (window.game) { if (held) { held = false; game.letGo(true); } if (was) game.wake(); } }
   addEventListener('pagehide', micOff); document.addEventListener('visibilitychange', function () { if (document.hidden && stream) set(PRESS); });

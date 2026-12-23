@@ -8,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--paper:#F4ECD8;--ink:#3B2F24;--soft:#6f614f;--red:#A63D2A;--gold:#B8925A}
+:root{color-scheme:light;--paper:#F4ECD8;--ink:#3B2F24;--soft:#6f614f;--gold:#B8925A}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#8d86cb;color:var(--ink);font:500 17px/1.6 "Noto Serif TC","Songti TC",serif;letter-spacing:.05em}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 button:disabled{opacity:.42;cursor:default}
-:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .plate{background:var(--paper);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px;border-radius:3px;box-shadow:0 10px 30px #1b1f4a55}
@@ -32,9 +32,9 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .half{grid-template-columns:1fr 1fr}.half::after{content:"";position:absolute;left:18%;right:18%;top:50%;margin-top:27px;height:3px;background:var(--ink)}
 .blk.none{border-style:dashed;background:#f4ecd8a6;color:var(--soft)}
 .blk.plain{border-color:transparent;border-radius:0;margin:0;border-width:1.5px 0}.blk.plain>span+span{border-color:transparent}
-.blk.bad{border-color:var(--red);box-shadow:0 0 0 2.5px var(--red)}
+.blk.bad{border-style:dashed;box-shadow:0 0 0 3px var(--ink)}
 #cards{position:fixed;display:flex;pointer-events:none}#cards div{display:flex;align-items:center;height:100%}#cards span{display:grid;place-items:center;height:100%;flex:none}#cards svg{height:88%;width:auto;display:block;stroke:var(--ink);stroke-width:2.4}#cards .full{fill:var(--ink)}#cards .open{stroke-width:2.8}#cards .beam{stroke-width:5.5;stroke-linecap:butt}#cards .rest{stroke-width:3}#cards i{flex:1;height:0;border-top:3px dotted #8a6a3c;margin-right:12px}
-.blk.sel{border-color:var(--red);border-width:2.5px}b.hi{position:relative}b.hi::before{content:"";position:absolute;left:50%;top:-.22em;width:.17em;height:.17em;margin-left:-.085em;border-radius:50%;background:currentColor}
+.blk.sel{box-shadow:0 0 0 3px var(--gold)}b.hi{position:relative}b.hi::before{content:"";position:absolute;left:50%;top:-.22em;width:.17em;height:.17em;margin-left:-.085em;border-radius:50%;background:currentColor}
 #keys{display:flex;gap:4px;width:100%;max-width:440px}#keys button{flex:1 1 0;height:46px;padding:0;font-size:21px;line-height:1;letter-spacing:0;background:#fffaf0;border:1.5px solid var(--ink);border-radius:4px}#keys b{font-weight:500}#keys button[aria-pressed=true]{background:#e6bb6b}
 #eye[aria-pressed=false]{opacity:.6}
 #tray{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(940px,calc(100% - 24px));padding:14px 16px 16px;display:grid;gap:12px;justify-items:center}
@@ -50,7 +50,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 @media(min-aspect-ratio:11/10){#tray{grid-template-columns:minmax(300px,440px) auto;justify-content:center;align-items:center;column-gap:28px;padding:10px 20px 14px}#q{grid-column:1/3}.acts{width:auto}#who{grid-row:2/4}#keys{width:auto;min-width:330px}#keys[hidden]+.acts{grid-row:2/4}}
 @media(max-width:374px){.acts .btn{min-width:0;padding:0 13px}#spd button{width:38px}}
 /* 編一首歌：上方四節小車廂＝四小節的譜 */
-#cars{position:fixed;left:16px;right:16px;top:70px;height:46px;display:flex;gap:5px}#cars button{flex:1 1 0;display:flex;padding:0 2px;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;font-size:16px;line-height:1;letter-spacing:0;overflow:hidden}#cars button[aria-pressed=true]{background:#e6bb6b;box-shadow:0 0 0 2px var(--red);border-color:var(--red)}#cars span{display:flex;align-items:center;justify-content:space-around;height:100%}#cars span.no::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold)}#cars .hf{font-size:12px;position:relative}#cars .hf::after{content:"";position:absolute;left:12%;right:12%;top:50%;margin-top:9px;height:1.5px;background:var(--ink)}#cars b{font-weight:500}
+#cars{position:fixed;left:16px;right:16px;top:70px;height:46px;display:flex;gap:5px}#cars button{flex:1 1 0;display:flex;padding:0 2px;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;font-size:16px;line-height:1;letter-spacing:0;overflow:hidden}#cars button[aria-pressed=true]{background:#e6bb6b;box-shadow:0 0 0 2px var(--gold)}#cars span{display:flex;align-items:center;justify-content:space-around;height:100%}#cars span.no::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold)}#cars .hf{font-size:12px;position:relative}#cars .hf::after{content:"";position:absolute;left:12%;right:12%;top:50%;margin-top:9px;height:1.5px;background:var(--ink)}#cars b{font-weight:500}
 @media(min-aspect-ratio:11/10){#cars{left:240px;right:240px;top:14px;max-width:560px;margin:0 auto}}
 #sig{width:auto!important;padding:0 14px 0 10px!important;margin-right:auto;display:flex!important;align-items:center;gap:8px}#sig[hidden]{display:none!important}#hud #sig svg{width:16px;height:16px}#sigT{display:flex;align-items:center;gap:10px}
 .fr{display:inline-grid;line-height:1;font-size:15px;letter-spacing:0;text-align:center}.fr b{font-weight:500;padding:1px 4px}.fr b+b{border-top:1.5px solid currentColor}

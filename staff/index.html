@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>走進五線譜</title>
+<meta name="description" content="給國小一年級的五線譜啟蒙小遊戲。陶笛精靈走在畫著線的山坡上，越往上走聲音越高；從一條線、兩條線走到五條線，分辨線上和兩條線中間，最後自己放音符寫一首歌。A 3D music staff game for young children: walk up and down the lines and hear the pitch rise and fall.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#F4ECD8;--ink:#3B2F24;--soft:#6f614f;--red:#A63D2A;--gold:#B8925A}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#8d86cb;color:var(--ink);font:500 17px/1.6 "Noto Serif TC","Songti TC",serif;letter-spacing:.05em}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.plate{background:var(--paper);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px;border-radius:3px;box-shadow:0 10px 30px #1b1f4a55}
+.btn{height:54px;min-width:104px;padding:0 20px;background:var(--paper);border:1.5px solid var(--ink);border-radius:3px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn svg{width:23px;height:23px;flex:none}.btn.main{background:var(--ink);color:var(--paper)}.btn:not(:disabled):active{transform:translateY(2px)}
+#hud{position:fixed;left:16px;right:16px;top:14px;display:flex;align-items:center;gap:10px}
+#hud button{width:46px;height:46px;display:grid;place-items:center;padding:0}#hud button svg{width:25px;height:25px}
+#mode{padding:7px 18px;margin-right:auto}#stars{padding:9px 14px;display:flex;gap:5px}#stars svg{width:22px;height:22px;stroke:var(--soft)}#stars svg.on{fill:var(--gold);stroke:var(--ink)}
+#tray{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));padding:14px 16px 16px;display:grid;gap:12px;justify-items:center}
+#say{text-align:center;min-height:58px;display:grid;align-content:center}
+#q{font-size:21px;line-height:1.4;text-wrap:balance}#q span{display:inline-block}#hint{font-size:15px;line-height:1.5;color:var(--soft)}
+.acts{display:flex;gap:10px;width:100%}.acts .btn{flex:1 1 0;min-width:0;padding:0 8px}
+.acts .sq{flex:0 0 54px;padding:0}
+@media(min-aspect-ratio:11/10){#tray{left:auto;right:18px;bottom:auto;top:calc(50% + 24px);transform:translateY(-50%);width:clamp(228px,25vw,360px);padding:22px 20px;gap:18px}#say{min-height:130px}#q{font-size:clamp(20px,2.3vw,32px)}#hint{font-size:clamp(15px,1.35vw,19px);margin-top:4px}.acts{flex-direction:column}.acts .btn{flex:none;width:100%;height:clamp(50px,9vh,68px);font-size:clamp(17px,1.6vw,22px)}#b2{flex-direction:row}#b2 .btn{flex:1 1 0}#b2 .sq{flex:0 0 58px}}
+.cover{position:fixed;inset:0;display:grid;place-items:center;align-content:center;padding:16px;overflow:auto}
+.cover .plate{width:min(400px,100%);padding:26px 26px 28px;text-align:center}#help{background:#2b306a55;z-index:4}
+h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub{margin:4px 0 0;color:var(--soft)}
+.rule{display:flex;align-items:center;gap:8px;width:170px;margin:12px auto 18px}.rule::before,.rule::after{content:"";width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex:none}.rule i{flex:1;height:1px;background:var(--gold)}
+.menu{display:grid;gap:10px}.menu .btn{width:100%;height:56px;justify-content:flex-start;padding:0 18px}.menu small{margin-left:auto;font-size:14px;color:var(--soft)}.menu .main small{color:#e3d6bd}
+#start{align-content:end;padding-bottom:18px}@media(min-aspect-ratio:11/10){#start{place-items:center end;align-content:center;padding-right:5vw}}
+#help p{margin:4px 0 14px;font-size:18px}.demo svg{width:100%;height:auto;display:block}.demo .ln{stroke:#8a6a3c;stroke-width:3}.demo .hd{fill:#e6a63c;stroke:var(--ink);stroke-width:1.6}.demo .up{stroke:var(--red);stroke-width:4}.demo .kid{fill:#f3d3b3;stroke:var(--ink)}.demo .top{fill:#7fa3a8;stroke:var(--ink)}.demo .arm{stroke:#f0b78c;stroke-width:8}.demo .hair{fill:#6b4431;stroke:none}
+.ch.off{opacity:0}
+.teller{position:relative;width:min(400px,100%);padding:16px 0 0 14px}.teller::before{content:"";position:absolute;left:58px;top:-11px;width:22px;height:22px;transform:rotate(45deg);background:var(--paper);border-right:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.teller img{height:132px;display:block;transform-origin:50% 100%;animation:nod 2.6s ease-in-out infinite;filter:drop-shadow(0 5px 7px #1b1f4a66)}.teller.talk img{animation-duration:.62s}
+@keyframes nod{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) translateY(-4px)}}@media(prefers-reduced-motion:reduce){.teller img{animation:none}}
+.row{display:flex;gap:12px;justify-content:center;margin-top:20px}
+@media(max-height:430px){#hud{top:8px}#tray{padding:12px 14px;gap:8px}#say{min-height:76px}#q{font-size:18px}.acts{gap:7px}.acts .btn{height:44px;font-size:16px}#start{align-content:center}.cover .plate{padding:14px 22px 16px}.rule{margin:6px auto 10px}h1{font-size:26px}.menu .btn{height:42px}#help .plate{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:auto auto auto;column-gap:18px;width:min(560px,100%)}#help .btn{grid-column:1/3;grid-row:3;height:44px;justify-self:center}#help p{margin:2px 0 8px;font-size:16px}.teller img{height:72px}.teller{padding-top:12px}}
+#start #back{width:auto;position:fixed;left:16px;top:14px;height:46px;padding:0 16px 0 10px;display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none;z-index:2}#back svg{width:22px;height:22px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="山坡上的五線譜"></canvas>
+<div id="hud" hidden>
+  <button id="homeB" class="plate" aria-label="回選單"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="mode" class="plate"></div>
+  <div id="stars" class="plate" role="img" aria-label="答對的題數" hidden></div>
+  <button id="guide" class="plate" aria-label="怎麼玩"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.6a2.8 2.8 0 115 1.7c-.9.9-2.3 1.2-2.3 2.8M12 17v.1"/></svg></button>
+</div>
+<section id="tray" class="plate" hidden>
+  <div id="say" aria-live="polite"><div id="q"></div><div id="hint"></div></div>
+  <div class="acts">
+    <button id="up" class="btn"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/></svg>往上</button>
+    <button id="down" class="btn"><svg viewBox="0 0 24 24"><path d="M12 4v15M5.500 12.500L12 19l6.500-6.500"/></svg>往下</button>
+  </div>
+  <div class="acts" id="b2">
+    <button id="again" class="btn sq" aria-label="再聽一次"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg></button>
+    <button id="wipe" class="btn sq" aria-label="全部擦掉" hidden><svg viewBox="0 0 24 24"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13"/></svg></button>
+    <button id="ok2" class="btn main">就是這裡</button>
+  </div>
+</section>
+<div id="start" class="cover"><a id="back" class="plate" href="../ocarina-playground.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>遊樂場</a><div class="plate">
+  <h1>走進五線譜</h1><p class="sub">越往上走，聲音越高</p><div class="rule"><i></i></div>
+  <div class="menu"><button class="btn main" data-m="1" disabled>一條線<small>變高，變低</small></button><button class="btn" data-m="2" disabled>兩條線<small>線上，中間</small></button><button class="btn" data-m="3" disabled>五條線<small>走進五線譜</small></button><button class="btn" data-m="free" disabled>寫一首歌<small>自己放音符</small></button></div>
+</div></div>
+<div id="end" class="cover" hidden><div class="plate">
+  <h1>你發現了</h1><p class="sub" id="endT"></p><div class="rule"><i></i></div>
+  <div class="row"><button id="endA" class="btn">再玩一次</button><button id="endN" class="btn main"></button></div>
+</div></div>
+<div id="help" class="cover" role="dialog" aria-label="怎麼玩" hidden><div class="plate">
+  <div class="demo"><svg viewBox="0 -10 280 134" aria-hidden="true"><ellipse class="hd" cx="66" cy="98" rx="19" ry="13" transform="rotate(-14 66 98)"/><ellipse class="hd" cx="196" cy="54" rx="19" ry="13" transform="rotate(-14 196 54)"/><path class="ln" d="M8 98h264M8 54h264"/><image href="img/elf.webp" x="41" y="36" width="50" height="62"/><image href="img/elf.webp" x="171" y="-6" width="50" height="60"/><path class="up" d="M102 84q30-4 48-32M150 52l-13 3M150 52l1 13"/></svg></div><p>越往上走，聲音越高</p>
+  <div class="demo"><svg viewBox="0 0 280 96" aria-hidden="true"><path class="top" d="M29 92q0-26 19-26t19 26z"/><path class="arm" d="M61 76L81 90"/><circle class="kid" cx="48" cy="50" r="16"/><path class="hair" d="M31 50a17 17 0 0134 0q-8-9-17-9t-17 9z"/><path class="top" d="M117 92q0-26 19-26t19 26z"/><path class="arm" d="M149 76L169 60"/><circle class="kid" cx="136" cy="50" r="16"/><path class="hair" d="M119 50a17 17 0 0134 0q-8-9-17-9t-17 9z"/><path class="top" d="M205 92q0-26 19-26t19 26z"/><path class="arm" d="M237 76L257 20"/><circle class="kid" cx="224" cy="50" r="16"/><path class="hair" d="M207 50a17 17 0 0134 0q-8-9-17-9t-17 9z"/></svg></div><p>坐著的人，用手比高低</p>
+  <button id="ok" class="btn main">知道了</button>
+</div><div id="teller" class="teller"><img src="img/elf.webp" alt="陶笛精靈"></div></div>
+<div id="fail" class="cover" hidden><div class="plate"><p>這台裝置開不了 3D 畫面，請換一個瀏覽器試試。</p></div></div>
+<script src="../save-core.js"></script>
+<script src="../train/three.min.js"></script>
+<script src="../train/kit.js"></script>
+<script src="world.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

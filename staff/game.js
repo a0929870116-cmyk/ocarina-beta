@@ -184,6 +184,7 @@
     /* ----- 鏡頭：正對山坡，線看起來和譜紙一樣平 ----- */
     const PHI = 8 * Math.PI / 180, view = { mid: 2.4, d: 20, cx: 0, cy: 0 }, goal = { ...view }, edge = { l: 8, r: 380, b: 700 };
     const size = {}; let shot = '', moved = true;
+    T.DefaultLoadingManager.onLoad = () => { shot = ''; }; // 圖片載完才有顏色，風景要重畫一次
     function layout() {
       const w = innerWidth, h = innerHeight, wide = w / h > 1.1, low = h < 430; const dpr = Math.min(devicePixelRatio || 1, 2); if (size.w !== w || size.h !== h || size.dpr !== dpr) { Object.assign(size, { w, h, dpr }); renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; }
       const m = S.mode ? M() : { w: 2.9, s: [-1, 5.4] }, r = { l: 0, r: w, t: S.mode ? low ? 52 : 70 : 14, b: h - 10 };

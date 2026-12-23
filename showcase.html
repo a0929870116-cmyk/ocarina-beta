@@ -13,7 +13,9 @@ h2{font-size:18px;margin:28px 0 10px;padding-bottom:6px;border-bottom:2px solid 
 .warn{background:#fbe3c8;border-color:var(--warn);font-size:14px;display:none}
 a.btn,button.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:2.5px solid var(--ink);border-radius:14px;background:var(--green);color:var(--green-fg);font:inherit;font-size:18px;font-weight:700;text-decoration:none;box-shadow:0 3px 0 var(--shadow);cursor:pointer}
 a.btn.sec,button.btn.sec{background:var(--vellum-2);color:var(--ink)}
-.mod{display:block;text-decoration:none;color:inherit}
+.mod{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit}
+.mod .pic{flex:none;width:96px;height:128px;object-fit:cover;border-radius:10px;border:2px solid var(--ink);background:var(--vellum-2)}
+.mod .bx{flex:1;min-width:0}
 .mod .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-weight:700;font-size:17px}
 .mod .d{font-size:14px;color:var(--ink-2);margin-top:4px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -39,12 +41,12 @@ th{color:var(--ink-2);font-weight:600}
 small{color:var(--ink-2)}
 </style></head><body>
 <h1>陶笛失落地圖</h1>
-<p class="sub">最終呈現（測試版）｜2026/11/14 更新｜所有頁面都在同一個網址下，可直接玩、可收音</p>
+<p class="sub">最終呈現（測試版）｜2026/12/23 更新｜所有頁面都在同一個網址下，可直接玩、可收音</p>
 
 <div class="card warn" id="inapp"><b>請改用 Safari／Chrome 開啟。</b><br>你現在可能在 LINE／Facebook／Instagram 內建瀏覽器，這類瀏覽器常常擋住麥克風。點右上角選單，選「用瀏覽器開啟」。</div>
 
 <a class="btn" href="index.html">▶ 進入遊戲（完整流程）</a>
-<p class="sub" style="margin-top:8px">首頁 → 登入（姓名＋自設密碼＋家長勾選，也可用訪客模式）→ 故事序章 → 地圖／練習／商店／飛行船（訪客另有課堂）</p>
+<p class="sub" style="margin-top:8px">首頁 → 登入（姓名＋自設密碼＋家長勾選，也可用訪客模式）→ 地圖／練習／商店／飛行船（訪客另有課堂）</p>
 
 <h2>① 先確認麥克風</h2>
 <div class="card">
@@ -59,29 +61,18 @@ small{color:var(--ink-2)}
 <h2>② 各個可玩的部分</h2>
 <div id="mods"></div>
 
-<h2>③ 目前版本（對照專案文件）</h2>
+<h2>③ 進度（☑ 已做　☐ 待做）</h2>
 <div class="card">
 <table>
-<tr><th>項目</th><th>版本</th></tr>
-<tr><td>交接摘要</td><td>11/13 23:4x（最新版）</td></tr>
-<tr><td>故事大綱</td><td>v2.14（11/13）</td></tr>
-<tr><td>遊戲設計書</td><td>第 29 版（11/13 23:3x）</td></tr>
-<tr><td>程式（正式站 main）</td><td>最新 commit 270f57c（11/14 14:18，訪客改用全新暫時存檔；地圖「去解任務」分流）</td></tr>
-</table>
-<p class="sub" style="margin:10px 0 0">分段練習（數星星、豬之歌）已併入每週任務；下方「分段練習」兩項為舊原型，只供展示。</p>
-</div>
-
-<h2>④ 進度（☑ 已做　☐ 待做）</h2>
-<div class="card">
-<table>
-<tr><td>☑</td><td>真實登入（姓名＋自設密碼＋家長勾選），正式站 11/13 上線</td></tr>
-<tr><td>☑</td><td>Firebase 後台：老師派每週任務、看練習進度、匯出</td></tr>
-<tr><td>☑</td><td>存檔上雲（換裝置登入進度一致）</td></tr>
-<tr><td>☑</td><td>課堂模式（訪客可用）、提煉工坊翻牌升級</td></tr>
-<tr><td>☐</td><td>手機真機整批實測（課堂、工坊翻牌、音效、觸控）</td></tr>
-<tr><td>☐</td><td>先 3～5 位學生試用 1～2 週</td></tr>
-<tr><td>☐</td><td>任務曲目資料庫（規劃中）、第 10～12 島隨歌上架</td></tr>
-<tr><td>☐</td><td>家長告知文字配合校名規則改寫</td></tr>
+<tr><td>☑</td><td>第一冊：12 座島、禁書結尾、生物研究室、提煉工坊</td></tr>
+<tr><td>☑</td><td>第二冊《歌之書》：修島、島之歌、魔法挑戰、船艙、島慢慢長大</td></tr>
+<tr><td>☑</td><td>每週任務：吹完 3 次就完成、自動伴奏、2 小節前奏</td></tr>
+<tr><td>☑</td><td>自己選歌吹、音符小火車、3D 島第 1～2 座</td></tr>
+<tr><td>☑</td><td>教材樂譜改成登入後才讀得到</td></tr>
+<tr><td>☑</td><td>後台：派任務、上傳曲目、全班卡點、每週 Email 回報</td></tr>
+<tr><td>☐</td><td>第二冊與 3D 島：用手機實測</td></tr>
+<tr><td>☐</td><td>走進五線譜、「修好時變 3D」：試玩後再決定要不要上正式站</td></tr>
+<tr><td>☐</td><td>3D 島與小火車：找 3～5 位低中年級學生試玩</td></tr>
 </table>
 </div>
 
@@ -93,63 +84,60 @@ if(/Line\/|FBAN|FBAV|Instagram|Messenger|Threads/i.test(navigator.userAgent)) do
 
 /* ---------- 模組清單 ---------- */
 var MODS=[
- {g:'最新（12 月，測試站）',items:[
-  {u:'game-test.html?b2=4&v=8#map',t:'第二冊・第 1 島修好時變 3D',d:'點星光草原，按「登島逛逛」→「出發」→「修好它」：碎掉的水晶飛回去、整座島亮起來，接著長草、開花、亮燈。走到夜燈旁可以「再看一次」。只看不存。',s:'proto'},
-  {u:'game-test.html?b2=1&v=4',t:'第二冊・檢查後修正',d:'魔法挑戰在省電模式也公平；彈窗不再疊在一起；研究室進出不會離開遊戲。只看不存。',mic:1,s:'wait'},
-  {u:'pick-song.html?try=1',t:'自己選歌吹・寒假直接練習',d:'沒有任務的週也能練：選一首、按開始吹奏。吹完亮星星，每天最多 3 顆星星糖。這個連結只看不存；正式入口在「練習」頁。',mic:1,s:'wait'},
-  {u:'staff/index.html',t:'走進五線譜・低年級認識五線譜',d:'先介紹五條線、四個間和魔法口訣「線、間、線、間」，再聽高低；最後自己放音符寫一首歌，會顯示唱名和簡譜。不用吹，也能從遊樂場「節奏與旋律」進去。',s:'proto'},
-  {u:'admin.html',t:'教材樂譜改成登入才讀得到',d:'後台「新增樂譜」最上面按一次「存到雲端」。訪客只看得到 3 首傳統曲；登入後練任務會自動拿樂譜。',s:'wait'},
-  {u:'game-test.html?open=2&v=i9#map',t:'登島逛逛・2D 地圖走進 3D 島',d:'點地圖上有「3D」小標的星光草原，按「登島逛逛」。找星星、點亮石陣，可以按唱名，也可以拿陶笛吹。按「關卡」，精靈帶你走到小火車、五線譜，還能玩精靈捉迷藏；左上角回地圖。只看不存。',s:'proto'},
-  {u:'train/index.html',t:'音符小火車・低年級認識拍子',d:'一個座位就是一拍，一節車廂就是一個小節（2、3、4 拍可換）。最下面的「編一首歌」可以自己選音。也能從遊樂場「節奏與旋律」進去。',s:'proto'},
-  {u:'index.html?intro=1',t:'開場影片・第一次自動播',d:'每支手機第一次打開網站會先播開場影片，可跳過；之後按首頁「故事序章」重看。這個連結每次打開都會播，方便測試。',s:'wait'},
-  {u:'game-test.html?b2=5&v=3',t:'第二冊・修好的島慢慢長大',d:'修好的島會長草、開花、亮燈，12 座島各 3 張圖。看完使用解說按「知道了」，島會在地圖上一階一階長大；點地圖下方「島怎麼長大的？」可重看。只看不存。',s:'proto'},
-  {u:'game-test.html?tour=1',t:'新手導覽（精靈帶路）',d:'第一次進遊戲的學生會看到：地圖→練習→點任務→開始吹奏→星星罐；商店、飛行船第一次進去才介紹。重新整理可再看一次。',mic:1,s:'wait'},
-  {u:'song-practice.html?task=song-gstar',t:'每週任務・四種模式與伴奏',d:'跟著吹、聆聽、單獨吹奏、跟著伴奏吹；前奏 2 小節就有伴奏；可調速度、樂器、音量。',mic:1,s:'wait'},
-  {u:'game-test.html#practice',t:'每週任務・吹完 3 次就完成',d:'不管對錯，吹完一遍算 1 次，3 次打勾拿星星糖；全對是加碼。',mic:1,s:'wait'},
-  {u:'game-test.html?b2=12',t:'第二冊《歌之書》',d:'修理島民設備、拼零件、水晶設備圖鑑、島之歌（五線譜／簡譜、各島伴奏、魔法挑戰判分）。只看不存。',s:'proto'},
-  {u:'cabin.html?b2=12',t:'飛行船船艙',d:'駕駛艙、臥艙（依序買家具）、研究室、紀念長廊。只看不存。',s:'proto'},
-  {u:'bio-lab.html',t:'生物研究室',d:'孵化動植物；第二冊修好島後可「送牠回家」。',s:'proto'},
-  {u:'game-test.html?dev=1',t:'第 10～12 島＋禁書結尾',d:'12 島全開，左下測試列可重播開島與禁書。只看不存。',s:'wait'},
-  {u:'ocarina-playground.html',t:'遊樂場・樂理終極挑戰',d:'樂理星空怪獸、修好走音的歌、旋律聽寫、五線譜認識、節奏工坊。',s:'wait'},
-  {u:'class-mode.html',t:'課堂模式・任務卡與休息卡',d:'新增休息卡與「老師幫幫我」。',s:'wait'},
-  {u:'admin.html',t:'管理後台・全班卡點',d:'練習進度頁最上方：上課先複習、最常錯的音、連續 2 週沒過的學生。也可指派任務、上傳曲目（需管理者登入）。',s:'wait'}
+ {g:'最新（12/22～12/23）',items:[
+  {u:'game-test.html?open=2&v=i9#map',p:'isle',t:'登島逛逛・2D 地圖走進 3D 島',d:'點有「3D」小標的星光草原，按「登島逛逛」。找星星、喚醒石陣，可以按唱名，也可以用陶笛吹；還有精靈捉迷藏和小火車。只看不存。',mic:1,s:'live'},
+  {u:'game-test.html?b2=4&v=8#map',p:'fix',t:'第二冊・第 1 島修好時變 3D',d:'點星光草原，按「登島逛逛」→「出發」→「修好它」：水晶飛回去、整座島亮起來，接著長草、開花、亮燈。只看不存。',s:'beta'},
+  {u:'staff/index.html',p:'staff',t:'走進五線譜・低年級認識五線譜',d:'由下往上爬樓梯，認識五條線和四個間，最後自己放音符寫一首歌。不用吹。',s:'beta'},
+  {u:'train/index.html',p:'train',t:'音符小火車・低年級認識拍子',d:'一個座位是一拍，一節車廂是一小節；可以闖關，也可以編一首歌。遊樂場「節奏與旋律」也能進去。',s:'live'},
+  {u:'pick-song.html?try=1',p:'pick',t:'自己選歌吹・寒假直接練習',d:'沒有任務的週也能練：選一首、按開始吹奏。這個連結只看不存；正式入口在「練習」頁。',mic:1,s:'live',ok:1},
+  {u:'index.html?intro=1',p:'intro',t:'開場影片・第一次自動播',d:'每支手機第一次打開會先播，可跳過；之後按首頁「故事序章」重看。這個連結每次都會播。',s:'live'},
+  {u:'game-test.html?tour=1',p:'tour',t:'新手導覽（精靈帶路）',d:'帶新同學走一遍：地圖→練習→點任務→開始吹奏→星星罐。重新整理可再看一次。',mic:1,s:'live'}
+ ]},
+ {g:'第二冊《歌之書》',items:[
+  {u:'game-test.html?b2=12',p:'book2',t:'第二冊《歌之書》',d:'修理島民設備、拼零件、水晶設備圖鑑、島之歌和魔法挑戰。只看不存。',mic:1,s:'live'},
+  {u:'game-test.html?b2=5&v=3',p:'grow',t:'修好的島慢慢長大',d:'長草、開花、亮燈，12 座島各 3 張圖；點地圖下方「島怎麼長大的？」可重看。只看不存。',s:'live'},
+  {u:'cabin.html?b2=12',p:'cabin',t:'飛行船船艙',d:'駕駛艙、臥艙、研究室、紀念長廊。只看不存。',s:'live'}
  ]},
  {g:'練習',items:[
-  {u:'weekly-practice.html',t:'每週練習：基本指法 1-1',d:'任務一：吹完 3 次就完成；音準＋節拍全對有加碼。',mic:1,s:'wait'},
-  {u:'song-practice.html?task=song-gstar',t:'每週練習：小星星（歌曲任務）',d:'任務二（模擬內容）：點開任務進樂譜頁，全對同樣計星星糖與水晶碎片。',mic:1,s:'wait'},
-  {u:'song-practice.html?song=gjoy&from=1&to=8',t:'分段練習：快樂頌',d:'選小節範圍練習，可選「聆聽」模式。',mic:1,s:'proto'},
-  {u:'song-practice.html?song=gmary',t:'分段練習：瑪莉有隻小綿羊',d:'同上，全曲 8 小節。',mic:1,s:'proto'},
-  {u:'pitch-test.html',t:'音準測試頁',d:'判音標準來源，可調容許誤差。',mic:1,s:'ok'}
+  {u:'game-test.html#practice',p:'week',t:'每週任務・吹完 3 次就完成',d:'不管對錯，吹完一遍算 1 次，3 次打勾拿星星糖；全對是加碼。',mic:1,s:'live'},
+  {u:'song-practice.html?task=song-gstar',p:'song',t:'樂譜頁・四種模式與伴奏',d:'跟著吹、聆聽、單獨吹奏、跟著伴奏吹；有 2 小節前奏，可調速度、樂器、音量。',mic:1,s:'live'},
+  {u:'weekly-practice.html',p:'finger',t:'基本指法 1-1',d:'每週練習的指法任務，判斷音準和節拍。',mic:1,s:'live'},
+  {u:'pitch-test.html',p:'pitch',t:'音準測試頁',d:'判音標準來源，可調容許誤差。',mic:1,s:'live',ok:1}
  ]},
- {g:'玩',items:[
-  {u:'ocarina-playground.html',t:'星空試煉（陶笛遊樂場）',d:'10 款小遊戲，結算會掉水晶碎片。整頁開啟收音最穩。',mic:1,s:'wait'},
-  {u:'observe-test.html',t:'圖鑑互動觀察',d:'螢光蕨、月光睡蓮（吹陶笛）、音符花（點一點）。',mic:1,s:'ok'}
+ {g:'玩與課堂',items:[
+  {u:'ocarina-playground.html',p:'play',t:'陶笛遊樂場・星空試煉',d:'吹奏小遊戲會掉水晶碎片；另有樂理怪獸、旋律聽寫、節奏工坊等樂理挑戰。',mic:1,s:'live'},
+  {u:'game-test.html?class=1&n=測試班',p:'class',t:'課堂模式・任務卡與休息卡',d:'老師抽任務卡，全班完成後按「通過」，不收音；另有休息卡和「老師幫幫我」。',s:'live'}
  ]},
- {g:'課堂',items:[
-  {u:'game-test.html?class=1&n=測試班',t:'課堂模式（訪客體驗）',d:'老師抽任務卡、全班完成後按「通過」，不收音。',s:'wait'}
+ {g:'收集與故事',items:[
+  {u:'game-test.html?dev=1',p:'isle12',t:'12 座島＋禁書結尾',d:'12 島全開，左下測試列可重播開島與禁書。只看不存。',s:'live'},
+  {u:'game-test.html?open=12',p:'dex',t:'12 島生態圖鑑',d:'圖鑑開到 12 島，點圖進書頁。只看不存。',s:'live'},
+  {u:'bio-lab.html',p:'lab',t:'生物研究室',d:'用水晶碎片調藥水，讓動植物長大；第二冊修好島後可「送牠回家」。',s:'live'},
+  {u:'ship-workshop.html',p:'ship',t:'飛行船・提煉工坊',d:'用水晶碎片升級 5 個部位、換配色。',s:'live'},
+  {u:'observe-test.html',p:'obs',t:'圖鑑互動觀察',d:'螢光蕨、月光睡蓮（吹陶笛）、音符花（點一點）。',mic:1,s:'live',ok:1}
  ]},
- {g:'收集與養成',items:[
-  {u:'ship-workshop.html',t:'飛行船・提煉工坊',d:'用水晶碎片升級 5 個部位、換配色。',s:'wait'},
-  {u:'game-test.html?open=12',t:'12 島圖鑑書頁',d:'圖鑑開到 12 島，點圖進書頁（只走「全部圖鑑」）。',s:'wait'},
-  {u:'isle-art-preview.html',t:'12 島動植物與水晶碎片預覽',d:'外型暫定。',s:'wait'}
+ {g:'後台',items:[
+  {u:'admin.html',p:'admin',t:'管理後台・全班卡點',d:'上課先複習什麼、最常錯的音、需要關心的學生；也能指派任務、上傳曲目。需管理者登入。',s:'live'}
  ]}
 ];
-var LBL={ok:['已手機實測','ok'],wait:['已上線・待手機實測','wait'],proto:['原型・待手機實測','proto']};
+var LBL={live:['正式站已上線','ok'],beta:['只在測試站','proto']};
 var root=document.getElementById('mods');
 MODS.forEach(function(grp){
   var h=document.createElement('div');h.className='sub';h.style.margin='14px 0 6px';h.style.fontWeight='700';h.textContent=grp.g;root.appendChild(h);
   grp.items.forEach(function(m){
     var a=document.createElement('a');a.className='card mod';a.href=m.u;
+    var im=document.createElement('img');im.className='pic';im.src='assets/showcase/'+m.p+'.webp';im.alt='';im.loading='lazy';im.width=96;im.height=128;a.appendChild(im);
+    var bx=document.createElement('div');bx.className='bx';a.appendChild(bx);
     var t=document.createElement('div');t.className='t';
     var s=document.createElement('span');s.textContent=m.t;
     var dot=document.createElement('span');dot.className='dot';dot.title='檢查中';
-    t.appendChild(s);t.appendChild(dot);a.appendChild(t);
-    var d=document.createElement('div');d.className='d';d.textContent=m.d;a.appendChild(d);
+    t.appendChild(s);t.appendChild(dot);bx.appendChild(t);
+    var d=document.createElement('div');d.className='d';d.textContent=m.d;bx.appendChild(d);
     var tg=document.createElement('div');tg.className='tags';
     function tag(txt,c){var x=document.createElement('span');x.className='tag '+c;x.textContent=txt;tg.appendChild(x);}
     if(m.mic)tag('需要麥克風','mic');
     tag(LBL[m.s][0],LBL[m.s][1]);
-    a.appendChild(tg);root.appendChild(a);
+    m.ok?tag('已手機實測','ok'):tag('待手機實測','wait');
+    bx.appendChild(tg);root.appendChild(a);
     /* 檢查頁面是否在線 */
     fetch(m.u.split('?')[0],{method:'HEAD',cache:'no-store'}).then(function(r){
       dot.className='dot '+(r.ok?'on':'off');dot.title=r.ok?'在線':'讀不到（'+r.status+'）';

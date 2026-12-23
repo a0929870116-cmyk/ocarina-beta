@@ -26,6 +26,9 @@ game = sub(game, 'world.bridges[i].open = true; gotShard(i);', 'world.bridges[i]
 game = sub(game, "tip('星星橋亮了', 4000)", "tip(S.done < ISLE3D.max ? '星星橋亮了' : '這座島亮了，再逛逛吧', 4000)")
 game = sub(game, "if (S.done < 3) T_.push(['cs',", "if (S.done < ISLE3D.max) T_.push(['cs',")
 
+# iPhone：側邊靜音開關開著也要有聲音；切出去再回來（interrupted）要能重開
+game = sub(game, 'function wake() {', "function wake() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }")
+game = sub(game, "if (ac.state === 'suspended') ac.resume();", "if (ac.state !== 'running') ac.resume();")
 # 島上的小關卡入口（見 spots.js）
 game = sub(game, 'function talk(l, key) {', 'function talk(l, key) { if (l.spot) return ISLE3D.open(l.spot);')
 game = sub(game, "tag ? (tag.pet ? '說話'", "tag ? (tag.act ? tag.act : tag.pet ? '說話'")

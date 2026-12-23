@@ -122,5 +122,12 @@ function guideFilter(ctx){
   fs.forEach((f,i)=>{if(i)fs[i-1].connect(f);});
   return {input:fs[0],output:fs[3],set(midi,t){fs.forEach(f=>f.frequency.setTargetAtTime(hz(midi)*.8,t,.01));}};
 }
-g.OLM_ACC={INTRO_BARS,introOf,harmonize,play,styleOf,isGuide,guideFilter,GUIDE_RMS,INST,MIN_MIDI,TOP};
+/* iPhone／iPad 的聲音出口（12/23 使用者手機沒聲音）：
+   ① 網頁合成的聲音預設會被「靜音開關」關掉 → 只播放時設 playback、收音時設 play-and-record（iOS 16.4+ 才有 audioSession，沒有就略過）。
+   ② 開麥克風又關掉回音消除時，iPhone 把聲音送到聽筒、小到聽不見（WebKit 326286、218012）→ 有伴奏時開回音消除，聲音才回到喇叭。
+      單獨吹奏不放伴奏，維持不處理的原音收音。非蘋果手機不變。 */
+const IOS=typeof navigator!=='undefined'&&(/iP(hone|ad|od)/.test(navigator.userAgent||'')||(/Macintosh/.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1));
+function session(type){try{if(navigator.audioSession&&navigator.audioSession.type!==type)navigator.audioSession.type=type;}catch(e){}}
+function micOpts(withAcc){return {audio:{echoCancellation:!!(IOS&&withAcc),noiseSuppression:false,autoGainControl:false}};}
+g.OLM_ACC={session,micOpts,INTRO_BARS,introOf,harmonize,play,styleOf,isGuide,guideFilter,GUIDE_RMS,INST,MIN_MIDI,TOP};
 })(typeof window!=='undefined'?window:globalThis);

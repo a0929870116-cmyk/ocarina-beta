@@ -62,7 +62,7 @@ ul.errs li b{font-weight:800}
 <script src="sfx.js"></script>
 <script src="wk-core.js?v=2"></script>
 <script src="feedback.js"></script>
-<script src="acc.js?v=3"></script>   <!-- 自動配和弦、合成伴奏 -->
+<script src="acc.js?v=4"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="practice-set.js?v=1"></script>   <!-- 模式、速度、樂器、音量 -->
 <script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#stopBtn)','tap');}</script>
 </head>
@@ -370,14 +370,16 @@ function micError(e){
     OverconstrainedError:'麥克風不支援要求的設定。'};
   return (mp[name]||'無法開啟麥克風')+'［錯誤：'+(name||'未知')+(e&&e.message?'／'+e.message:'')+'］';
 }
-async function openMic(){
-  if(ctx&&ctx.state!=='closed'&&stream&&stream.active){if(ctx.state==='suspended')await ctx.resume();return;}
+let micAcc=null;   /* 目前的麥克風是不是用「有伴奏」的設定開的 */
+async function openMic(withAcc){
+  if(micAcc===withAcc&&ctx&&ctx.state!=='closed'&&stream&&stream.active){if(ctx.state!=='running')await ctx.resume();return;}
   closeMic();
   if(!window.isSecureContext||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))throw {name:'SecurityError',message:'需要 https 與支援收音的瀏覽器'};
+  OLM_ACC.session('play-and-record');
   ctx=new (window.AudioContext||window.webkitAudioContext)();
   if(ctx.state==='suspended')await ctx.resume();
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  if(ctx.state==='suspended')await ctx.resume();
+  stream=await navigator.mediaDevices.getUserMedia(OLM_ACC.micOpts(withAcc));micAcc=withAcc;
+  if(ctx.state!=='running')await ctx.resume();
   const src=ctx.createMediaStreamSource(stream);
   an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(an.fftSize);
   gf=OLM_ACC.guideFilter(ctx);src.connect(gf.input);anG=ctx.createAnalyser();anG.fftSize=2048;gf.output.connect(anG);
@@ -415,7 +417,7 @@ function setLive(c,l){$('count').textContent=c;$('live').textContent=l||' ';}
 const RUNLBL={follow:'🎤 開始吹奏',listen:'🔊 開始聆聽',solo:'🎤 開始吹奏',acc:'🎤 開始吹奏'};
 /* 聆聽模式：只開喇叭、不開麥克風 */
 async function openOut(){
-  closeMic();ctx=new (window.AudioContext||window.webkitAudioContext)();
+  closeMic();OLM_ACC.session('playback');ctx=new (window.AudioContext||window.webkitAudioContext)();
   if(ctx.state==='suspended')await ctx.resume();
 }
 async function startRun(){
@@ -424,7 +426,7 @@ async function startRun(){
   showErr('');
   $('goBtn').disabled=true;
   if(listen){try{await openOut();}catch(e){showErr('無法播放聲音。請確認手機沒有開靜音，並用 Safari 或 Chrome 開啟。');closeMic();$('goBtn').disabled=false;return;}}
-  else{try{await openMic();}catch(e){showErr(micError(e));$('goBtn').disabled=false;return;}}
+  else{try{await openMic(useAcc);}catch(e){showErr(micError(e));$('goBtn').disabled=false;return;}}
   window.Sfx&&Sfx.mic(true);
   const bpm=OLM_SET.bpm(),beat=60/bpm,tol=parseFloat($('tol').value);
   const T0=ctx.currentTime+0.7;
@@ -575,7 +577,7 @@ OLM_SET.mount($('setBox'),m=>{$('goBtn').textContent=RUNLBL[m];});
 OLM_SET.song('basic-1-1',75,TASK.speed);   /* 100% ＝ ♩=75，80% ＝ ♩=60 */
 $('goBtn').addEventListener('click',startRun);
 $('stopBtn').addEventListener('click',()=>{stopRun();notifyParent(true);});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){stopRun();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||$('goBtn').disabled)return;if(run)stopRun();closeMic();   /* 切到別的 App 就放掉麥克風，回來重新開才有聲音 */});
 window.addEventListener('pagehide',()=>{notifyParent(false);closeMic();});
 
 /* 測試掛鉤（僅供除錯，不影響使用） */

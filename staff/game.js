@@ -45,7 +45,7 @@
     function makeHead() {
       const g = new T.Group(), m = new T.MeshStandardMaterial({ color: '#f0a92e', emissive: '#ff9a1e', emissiveIntensity: .35, roughness: .5, transparent: true }), r = new T.MeshBasicMaterial({ color: '#4a2f16', transparent: true }), a = new T.Mesh(headGeo, m), b = new T.Mesh(rimGeo, r); a.position.z = .024; b.position.z = .03; const l = new T.Mesh(new T.BoxGeometry(1.7, .075, .05), new T.MeshStandardMaterial({ color: '#fff3d2', emissive: '#ffd98c', emissiveIntensity: .32 })); l.position.z = .045; g.add(a, b, l); hill.add(g); g.visible = false; return { g, m, r, fill: a, short: l, pop: 0 };
     }
-    const place = (h, x, p) => { h.g.position.set(x, p / 2, 0); h.g.visible = true; h.short.visible = p === -2; }, hollow = (h, on) => { h.fill.visible = !on; h.r.color.set(on ? '#fff3d2' : '#4a2f16'); h.r.opacity = 1; };
+    const place = (h, x, p) => { h.g.position.set(x, p / 2, 0); h.g.visible = true; h.short.visible = p === -2 || p === 10; }, hollow = (h, on) => { h.fill.visible = !on; h.r.color.set(on ? '#fff3d2' : '#4a2f16'); h.r.opacity = 1; };
     const heads = Array.from({ length: 9 }, makeHead), myHead = makeHead();
 
     /* ----- 角色 ----- */
@@ -56,13 +56,13 @@
 
     /* ----- 狀態 ----- */
     // 位置 p：0 是第一線，1 是第一間，2 是第二線……-2 是最低的 Do
-    const FR = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5, 1174.66, 1318.51, 1396.91, 1567.98], SOL = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
+    const FR = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5, 1174.66, 1318.51, 1396.91, 1567.98, 1760], SOL = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
     const MODE = {
       know: { name: '認識五線譜', lo: 0, hi: 8, w: 3.1, s: [-1.1, 6.1], end: '從下面往上數，線、間、線、間', next: 'five' },
       five: { name: '走進五線譜', lo: -1, hi: 9, w: 3.3, s: [-1.1, 6.3], end: '五線譜越上面，聲音越高', next: 'free' },
-      free: { name: '寫一首歌', lo: -2, hi: 9, w: 3.6, s: [-1.7, 6.3] }
+      free: { name: '寫一首歌', lo: -2, hi: 10, w: 3.6, s: [-1.7, 6.8] }
     }, NC = 6, NQ = 3, SAMPLE = [0, 0, 1, 2, 2, 1];
-    const title = p => `第${'一二三四五'[p >> 1]}${p % 2 ? '間' : '線'}`, zig = p => p % 2 ? 1 : -1, solfa = p => SOL[(p + 2) % 7], number = p => (p + 2) % 7 + 1, high = p => p >= 5, num = p => `<b${high(p) ? ' class="hi"' : ''}>${number(p)}</b>`;
+    const title = p => ({ '-2': '下加一線', '-1': '下加一間', 9: '上加一間', 10: '上加一線' })[p] || `第${'一二三四五'[p >> 1]}${p % 2 ? '間' : '線'}`, zig = p => p % 2 ? 1 : -1, solfa = p => SOL[(p + 2) % 7], number = p => (p + 2) % 7 + 1, high = p => p >= 5, num = p => `<b${high(p) ? ' class="hi"' : ''}>${number(p)}</b>`;
     const S = { mode: null, phase: '', q: 0, qs: [], cur: null, lock: false, n: 5, next: 0, labs: new Set(), mark: null, song: Array(NC).fill(null), opts: [], after: null, col: 0, play: null }; let clock = 0, colW = 1, viewW = 3;
     const M = () => MODE[S.mode], freq = p => FR[p + 2], colX = k => (k - (NC - 1) / 2) * colW;
     const store = { get: k => { try { return window.OLMSave ? OLMSave.raw.get('olm_set_' + k) : localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { window.OLMSave ? OLMSave.raw.set('olm_set_' + k, String(v)) : localStorage.setItem(k, v); } catch (e) { } } };
@@ -91,7 +91,7 @@
     }
 
     /* ----- 認識五線譜：平面爬樓梯（stairs.js） ----- */
-    const stairs = makeStairs({ $, S, say, ui: () => ui(), later, cancel, freq, finish: () => finish() });
+    const stairs = makeStairs({ $, S, say, ui: () => ui(), later, freq, finish: () => finish(), title, solfa, num });
 
     /* ----- 走進五線譜：三題，直接點答案 ----- */
     const come = (f, x, p) => { stand(f, x, p); f.g.visible = true; f.in = 0; place(f.head, x, p); f.head.pop = 1; }, gone = f => { f.g.visible = false; f.head.g.visible = false; };
@@ -123,7 +123,7 @@
     /* ----- 寫一首歌：六個位置，由左到右；放好就顯示唱名和簡譜 ----- */
     $('chips').innerHTML = '<div></div>'.repeat(NC); const chipE = [...$('chips').children];
     function chips() { const f = S.mode === 'free'; chipE.forEach((e, k) => { const p = S.song[k]; e.hidden = !f || p === null; if (f && p !== null) e.innerHTML = `<i>${solfa(p)}</i>${num(p)}`; }); }
-    function note(k, p) { S.song[k] = p; S.col = k; hollow(heads[k], false); place(heads[k], colX(k), p); heads[k].pop = 1; myHead.g.visible = false; walk(p, colX(k)); myHead.g.visible = false; chips(); say(`${high(p) ? '高音 ' : ''}${solfa(p)}`, `簡譜 ${num(p)}`); ui(); }
+    function note(k, p) { S.song[k] = p; S.col = k; hollow(heads[k], false); place(heads[k], colX(k), p); heads[k].pop = 1; myHead.g.visible = false; walk(p, colX(k)); myHead.g.visible = false; chips(); say(`${high(p) ? '高音 ' : ''}${solfa(p)}`, `${title(p)}，簡譜 ${num(p)}`); ui(); }
     function stopSong() { if (!S.play) return; S.play = null; chipE.forEach(e => e.className = ''); cancel(); hush(); ui(); }
     function song() { wake(); if (S.play) return stopSong(); if (S.song.every(p => p === null)) return say('先放一個音符'); hush(); cancel(); S.play = { k: -1 }; say('從左邊唱到右邊'); ui(); const beat = 620; S.song.forEach((p, k) => later(() => { S.col = k; chipE.forEach((e, i) => e.className = i === k ? 'on' : ''); if (p === null) return drum(0, false, .06); walk(p, colX(k), true); myHead.g.visible = false; heads[k].pop = 1; elf.sing = 1; tone(freq(p), 0, .55, .2); }, 350 + k * beat)); later(() => { S.play = null; chipE.forEach(e => e.className = ''); const own = S.song.some((p, i) => p !== SAMPLE[i]); if (own) say('這是你寫的歌', '換個音符，再唱一次'); else say('換你，點山坡換音符', '按住往上拉，聲音變高'); ui(); }, 500 + NC * beat); }
     function wipe() { wake(); stopSong(); S.song.fill(null); chips(); heads.forEach(h => h.g.visible = false); S.col = 0; stand(elf, -(NC / 2) * colW, 0); say('點山坡，放下音符', '再點一次就拿走'); ui(); }

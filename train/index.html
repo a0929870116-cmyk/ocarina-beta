@@ -56,7 +56,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .fr{display:inline-grid;line-height:1;font-size:15px;letter-spacing:0;text-align:center}.fr b{font-weight:500;padding:1px 4px}.fr b+b{border-top:1.5px solid currentColor}
 #sigs{position:fixed;left:72px;top:68px;z-index:3;padding:12px;display:grid;gap:6px}#sigs button{height:50px;padding:0 20px 0 12px;display:flex;align-items:center;gap:14px;background:#fffaf0;border:1.5px solid var(--ink);border-radius:4px}#sigs button[aria-pressed=true]{background:#e6bb6b}
 #start #back{width:auto;position:fixed;left:16px;top:14px;height:46px;padding:0 16px 0 10px;display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none;z-index:2}#back svg{width:22px;height:22px}
-#help .key{display:grid;place-items:center;width:46px;height:46px;border:1.5px solid var(--ink);border-radius:4px;background:#e6bb6b;font-size:24px;line-height:1}#help .demo .cars{gap:4px}#help .demo .cars i{width:52px;height:32px;margin:0;border-radius:5px;background:#fffaf0;display:grid;place-items:center;font-style:normal;font-size:18px;line-height:1;letter-spacing:0}
+#help .go{align-items:center;gap:8px;height:46px;padding:0 18px;background:var(--ink);color:var(--paper);border-radius:3px}#help .go svg{width:20px;height:20px}#help .key{display:grid;place-items:center;width:46px;height:46px;border:1.5px solid var(--ink);border-radius:4px;background:#e6bb6b;font-size:24px;line-height:1}#help .demo .cars{gap:4px}#help .demo .cars i{width:52px;height:32px;margin:0;border-radius:5px;background:#fffaf0;display:grid;place-items:center;font-style:normal;font-size:18px;line-height:1;letter-spacing:0}
 .cover{position:fixed;inset:0;display:grid;place-items:center;align-content:center;padding:16px;overflow:auto}
 .cover .plate{width:min(400px,100%);padding:26px 26px 28px;text-align:center}#help{background:#2b306a55;z-index:4}
 h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub{margin:4px 0 0;color:var(--soft)}
@@ -98,7 +98,7 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 </section>
 <div id="start" class="cover"><a id="back" class="plate" href="../ocarina-playground.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>遊樂場</a><div class="plate">
   <h1>音符小火車</h1><p class="sub">坐幾個位子，就唱幾拍</p><div class="rule"><i></i></div>
-  <div class="menu"><button class="btn main" data-m="free" disabled>自由坐<small>先玩玩看</small></button><button class="btn" data-m="quest" disabled>闖三關<small id="lvT"></small></button><button class="btn" data-m="make" disabled>編一首歌<small>自己選音</small></button></div>
+  <div class="menu"><button class="btn main" data-m="free" disabled>自由坐<small>先玩玩看</small></button><button class="btn" data-m="quest" disabled>闖關<small id="lvT"></small></button><button class="btn" data-m="make" disabled>編一首歌<small>自己選音</small></button></div>
 </div></div>
 <div id="end" class="cover" hidden><div class="plate">
   <h1 id="endH"></h1><p class="sub" id="endT"></p><div class="rule"><i></i></div>
@@ -107,6 +107,8 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 <div id="help" class="cover" role="dialog" aria-label="怎麼玩" hidden><div class="plate">
   <div class="demo" data-h="free"><div><img src="img/p1.webp" alt=""><span><i></i></span></div></div><p data-h="free">一個座位，就是一拍</p>
   <div class="demo" data-h="free"><div><img src="img/p2.webp" alt=""><span><i></i><i></i></span></div></div><p data-h="free">大乘客坐兩格，唱兩拍</p>
+  <div class="demo" data-h="quest" hidden><div><span class="cars"><i>5</i><i>－</i></span></div><div><img src="img/p2.webp" alt=""></div></div><p data-h="quest" hidden>聽歌或看譜，請對的乘客上車</p>
+  <div class="demo" data-h="quest" hidden><div><span class="go"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>開車</span></div></div><p data-h="quest" hidden>坐滿了就開車，看看對不對</p>
   <div class="demo" data-h="make" hidden><div><span class="key">3</span></div><div><img src="img/p1.webp" alt=""></div></div><p data-h="make" hidden>選一個音，再請乘客上車</p>
   <div class="demo" data-h="make" hidden><div><span class="cars"><i>1</i><i>2</i><i>3</i><i>1</i></span></div></div><p data-h="make" hidden>四節車廂，連成一首歌</p>
   <button id="ok" class="btn main">知道了</button>
@@ -114,8 +116,8 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 <div id="fail" class="cover" hidden><div class="plate"><p>這台裝置開不了 3D 畫面，請換一個瀏覽器試試。</p></div></div>
 <script src="../save-core.js"></script>
 <script src="three.min.js"></script>
-<script src="kit.js"></script>
-<script src="world.js"></script>
-<script src="game.js"></script>
+<script src="kit.js?v=3d4abd69"></script>
+<script src="world.js?v=e15a234e"></script>
+<script src="game.js?v=f7a38787"></script>
 </body>
 </html>

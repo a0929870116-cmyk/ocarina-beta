@@ -54,13 +54,30 @@
     ['h', '1', '2', '4'].forEach(k => { const o = take(k); o.used = false; o.g.visible = false; });
 
     let ac, bus, music, rev; const FREQ = { 1: 523.25, 2: 587.33, 3: 659.25, 4: 698.46, 5: 783.99, 6: 880, 7: 987.77, 8: 1046.5, a: 1174.66, b: 1318.51 };
+    // iPhone 側邊開靜音時，Web Audio 預設沒聲音：改成「播放」類別就聽得到。外層頁也要設，離開時還原，才不會影響外層收音
+    let quiet, stuck = 0, before = null;
+    function loud() {
+      let ok = false; const ws = window.parent === window ? [window] : [window, window.parent], first = !before; if (first) before = [];
+      for (const w of ws) try { const a = w.navigator.audioSession; if (a) { if (first) before.push([a, a.type]); if (a.type !== 'playback') a.type = 'playback'; ok = true; } } catch (e) { }
+      if (ok || !/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) || !navigator.maxTouchPoints) return;
+      if (!quiet) { // 舊 iPhone 沒有這個設定：循環播一段無聲音檔，效果相同
+        const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), t = (o, x) => [...x].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); t(0, 'RIFF'); b.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); t(36, 'data'); b.setUint32(40, n, true); for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+        quiet = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' }))); quiet.loop = true; quiet.setAttribute('playsinline', '');
+      }
+      if (quiet.paused) { const p = quiet.play(); if (p) p.catch(() => { }); }
+    }
+    function sleep() { if (ac) { stuck = 0; ac.suspend(); } if (quiet) quiet.pause(); }
+    addEventListener('pagehide', () => { sleep(); (before || []).forEach(([a, t]) => { try { a.type = t; } catch (e) { } }); before = null; });
+    ['touchend', 'pointerup', 'click', 'keydown'].forEach(k => addEventListener(k, () => { if (ac && (ac.state !== 'running' || (quiet && quiet.paused))) wake(); }, true));
+    // iPhone 切出去、鎖屏後狀態會變成 'interrupted'；叫不醒就整組重建
     function wake() {
+      loud(); if (ac && ac.state !== 'running') { if (!stuck) stuck = Date.now(); else if (Date.now() - stuck > 600) { try { ac.close(); } catch (e) { } ac = null; stuck = 0; } } else stuck = 0;
       if (!ac) {
         ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); const wet = ac.createGain(), cv = ac.createConvolver(), n = ac.sampleRate * 1.6 | 0, ir = ac.createBuffer(2, n, ac.sampleRate);
         for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * .35; d[i] = y * Math.exp(-i / ac.sampleRate * 3.6); } }
         rev = cv; cv.buffer = ir; wet.gain.value = .32; bus.connect(ac.destination); bus.connect(cv); cv.connect(wet); wet.connect(ac.destination); music = ac.createGain(); music.gain.value = 1; music.connect(bus);
       }
-      if (ac.state === 'suspended') ac.resume();
+      if (ac.state !== 'running') { const c = ac, p = c.resume(); if (p) p.then(() => { if (c === ac) stuck = 0; }).catch(() => { }); }
     }
     function tone(n, at = 0, len = .55, vol = .2, out = bus) {
       if (!ac) return; const t = ac.currentTime + at + .02, g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .04); g.gain.setValueAtTime(vol, t + Math.max(.05, len - .09)); g.gain.linearRampToValueAtTime(0, t + len); g.connect(out);
@@ -77,7 +94,7 @@
     /* ----- 狀態 ----- */
     const S = { mode: null, q: 0, seats: [], target: null, solved: false, spd: 1, bad: -1, n: 5, sel: null, notes: true, cars: null, car: 0, nb: 4 }, BPM = [60, 84, 116], NQ = 3, FR = n => `<span class="fr"><b>${n}</b><b>4</b></span>`, NUM = n => n === 8 ? '<b class="hi">1</b>' : `<b>${n}</b>`;
     S.notes = store.get('ocarina-train-notes') !== '0'; const open = () => S.mode === 'free' || S.mode === 'make';
-    let run = null, clock = 0, vel = 0; const now = () => ac && ac.state === 'running' ? ac.currentTime : clock, ord = l => l.slice().sort((a, b) => a.at - b.at), sig = l => ord(l).map(p => p.k).join(''), total = l => l.reduce((n, p) => n + KIND[p.k].d, 0);
+    let run = null, clock = 0, vel = 0; const now = () => performance.now() / 1000, ord = l => l.slice().sort((a, b) => a.at - b.at), sig = l => ord(l).map(p => p.k).join(''), total = l => l.reduce((n, p) => n + KIND[p.k].d, 0);
     const toList = a => { let t = 0; return a.map(k => { const p = { k: String(k), at: t }; t += KIND[k].d; return p; }); };
     const BANK = [[[2, 1, 1], [1, 1, 2], [2, 2]], [['h', 1, 2], [1, 'h', 1, 1], [2, 'h', 1], [1, 1, 'h', 1]], [['h', 'h', 2], [2, 1, 'h'], ['h', 1, 'h', 1], [1, 'h', 2]]]; let lastQ = '';
 
@@ -117,8 +134,8 @@
     }
     function speed(k) { S.spd = k; if (run) { const b = (now() - run.t0) / run.beat; run.beat = 60 / BPM[k]; run.t0 = now() - b * run.beat; } if (S.mode === 'free') say('火車快或慢，座位都一樣'); ui(); }
 
-    /* ----- 玩法：自由坐、闖三關、編一首歌 ----- */
-    function start(m) { wake(); stop(); clear(); S.mode = m; S.q = 0; S.solved = false; $('start').hidden = $('end').hidden = $('sigs').hidden = true; seatsN(m === 'make' && [2, 3].includes(+store.get('ocarina-train-beats')) ? +store.get('ocarina-train-beats') : 4); $('hud').hidden = $('tray').hidden = $('strip').hidden = $('cards').hidden = false; S.n = 5; if (open()) { S.target = null; if (m === 'make') load(); else strip(); say(m === 'make' ? '選一個音，再請乘客上車' : '請乘客上車，坐幾格唱幾拍'); ui(); layout(); if (!store.get(SEEN[m])) help(); } else ask(); layout(); }
+    /* ----- 玩法：自由坐、闖關、編一首歌 ----- */
+    function start(m) { wake(); stop(); clear(); S.mode = m; S.q = 0; S.solved = false; $('start').hidden = $('end').hidden = $('sigs').hidden = true; seatsN(m === 'make' && [2, 3].includes(+store.get('ocarina-train-beats')) ? +store.get('ocarina-train-beats') : 4); $('hud').hidden = $('tray').hidden = $('strip').hidden = $('cards').hidden = false; S.n = 5; if (open()) { S.target = null; if (m === 'make') load(); else strip(); say(m === 'make' ? '選一個音，再請乘客上車' : '請乘客上車，坐幾格唱幾拍'); ui(); layout(); if (!store.get(SEEN[m])) help(); } else if (store.get(SEEN.quest)) ask(); else { strip(); ui(); say(''); after = ask; help(); } layout(); }
     function ask() { clear(); S.solved = false; let a; do a = pick(BANK[S.q]); while (a.join('') === lastQ); lastQ = a.join(''); S.target = toList(a); strip(); ui(); if (S.mode === 'listen') { say('仔細聽，誰搭了這班火車'); later(() => go('target', S.target), 500); } else say(S.mode === 'notes' ? '看音符，請乘客上車' : '看簡譜，請乘客上車'); }
     function listened() { say('換你請乘客上車'); }
     function judge() {
@@ -126,10 +143,11 @@
       let k = 0; while (a[k] && b[k] && a[k].k === b[k].k) k++; S.bad = a[k] ? a[k].at : -1; say(S.mode === 'listen' ? '這裡不太一樣，再聽一次' : '這裡不太一樣，再看看'); drum(0, false, .2); strip();
     }
     function finish() { S.solved = false; $('end').hidden = false; $('tray').hidden = $('strip').hidden = $('cards').hidden = true; $('endT').textContent = { listen: '你聽得出誰坐了火車', read: '你看得懂簡譜的拍子了', notes: '你認識音符家族了' }[S.mode]; const v = LV.indexOf(S.mode); store.set('ocarina-train-lv', (v + 1) % 3); $('endH').textContent = v < 2 ? `第 ${v + 1} 關到站了` : '三關都到站了'; $('endN').textContent = v < 2 ? `第 ${v + 2} 關` : '編一首歌'; whistle(); }
-    /* 闖三關：聽一聽 → 看簡譜 → 看音符，下次從還沒過的那關接著玩 */
+    /* 闖關：聽一聽 → 看簡譜 → 看音符，下次從還沒過的那關接著玩 */
     const LV = ['listen', 'read', 'notes'], LVN = ['聽一聽', '看簡譜', '看音符'], level = () => { const n = +store.get('ocarina-train-lv'); return n === 1 || n === 2 ? n : 0; }, menu = () => $('lvT').textContent = `第 ${level() + 1} 關 ${LVN[level()]}`;
-    const SEEN = { free: 'ocarina-train', make: 'ocarina-train-make' }; let timers = []; const later = (f, ms) => timers.push(setTimeout(f, ms)), cancel = () => { timers.forEach(clearTimeout); timers = []; };
-    function home() { cancel(); stop(); clear(); S.mode = null; S.solved = false; if (!$('help').hidden) shut(); ['hud', 'tray', 'strip', 'cards', 'cars', 'sigs', 'end'].forEach(k => $(k).hidden = true); $('start').hidden = false; menu(); seatsN(4); layout(); }
+    // 說明分三種：整個遊戲、闖關、編歌，各在第一次自動跳出
+    const SEEN = { free: 'ocarina-train-open', quest: 'ocarina-train-quest', make: 'ocarina-train-make' }, topic = () => S.mode === 'make' ? 'make' : LV.includes(S.mode) ? 'quest' : 'free'; let after = null; let timers = []; const later = (f, ms) => timers.push(setTimeout(f, ms)), cancel = () => { timers.forEach(clearTimeout); timers = []; };
+    function home() { after = null; cancel(); stop(); clear(); S.mode = null; S.solved = false; if (!$('help').hidden) shut(); ['hud', 'tray', 'strip', 'cards', 'cars', 'sigs', 'end'].forEach(k => $(k).hidden = true); $('start').hidden = false; menu(); seatsN(4); layout(); }
 
     /* ----- 畫面文字與座位格 ----- */
     const say = t => $('q').textContent = t, STAR = 'M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.300L12 17.2 6.4 20.300l1.2-6.300L3 9.600l6.3-.8z';
@@ -157,8 +175,8 @@
     $('homeB').onclick = home; document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => start(b.dataset.m === 'quest' ? LV[level()] : b.dataset.m)); $('endN').onclick = () => start({ listen: 'read', read: 'notes', notes: 'make' }[S.mode]); $('endA').onclick = () => start(S.mode);
 
     /* ----- 陶笛精靈說明：和毛球精靈一樣的輕短音 ----- */
-    let sayT = 0; function help() { stop(); $('help').hidden = false; clearTimeout(sayT); const mk = S.mode === 'make'; document.querySelectorAll('#help [data-h]').forEach(e => e.hidden = (e.dataset.h === 'make') !== mk); const q = [...document.querySelectorAll('#help p:not([hidden])')].flatMap(p => { const t = p.textContent; p.innerHTML = [...t].map(c => `<span class="ch off">${c}</span>`).join(''); return [...p.children]; }); let k = 0; $('teller').classList.add('talk'); const st = () => { if (k >= q.length) return $('teller').classList.remove('talk'); q[k++].classList.remove('off'); if (k % 3 === 1) tone(pick([5, 6, 8]), 0, .08, .035); sayT = setTimeout(st, 55); }; if (calm) q.forEach(e => e.classList.remove('off')); else st(); $('ok').focus({ preventScroll: true }); }
-    function shut() { clearTimeout(sayT); document.querySelectorAll('.ch.off').forEach(e => e.classList.remove('off')); $('help').hidden = true; store.set(SEEN[S.mode === 'make' ? 'make' : 'free'], 1); }
+    let sayT = 0; function help() { stop(); $('help').hidden = false; clearTimeout(sayT); const tp = topic(); document.querySelectorAll('#help [data-h]').forEach(e => e.hidden = e.dataset.h !== tp); const q = [...document.querySelectorAll('#help p:not([hidden])')].flatMap(p => { const t = p.textContent; p.innerHTML = [...t].map(c => `<span class="ch off">${c}</span>`).join(''); return [...p.children]; }); let k = 0; $('teller').classList.add('talk'); const st = () => { if (k >= q.length) return $('teller').classList.remove('talk'); q[k++].classList.remove('off'); if (k % 3 === 1) tone(pick([5, 6, 8]), 0, .08, .035); sayT = setTimeout(st, 55); }; if (calm) q.forEach(e => e.classList.remove('off')); else st(); $('ok').focus({ preventScroll: true }); }
+    function shut() { clearTimeout(sayT); document.querySelectorAll('.ch.off').forEach(e => e.classList.remove('off')); $('help').hidden = true; store.set(SEEN[topic()], 1); const f = after; after = null; if (f) f(); }
     $('guide').onclick = () => { wake(); help(); }; $('ok').onclick = () => { wake(); shut(); }; addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('help').hidden) shut(); else if (S.mode) home(); } });
 
     /* ----- 鏡頭：座位格永遠對齊在座位正下方 ----- */
@@ -181,7 +199,7 @@
       puffs.forEach(s => { const d = s.userData; d.t += dt; const u = d.t / 2.2; if (u >= 1) { s.material.opacity = 0; s.position.y = -20; return; } s.position.x += (vel * .9 + .2) * dt; s.position.y += (1.1 - u * .6) * dt; s.scale.setScalar(.5 + u * 1.7); s.material.opacity = .85 * (1 - u); });
       if (!S.mode && !calm && Math.floor(t * 1.3) !== Math.floor((t - dt) * 1.3)) puffAt();
     }
-    menu(); layout(); let raf, last = 0; const loop = q => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (q - last) / 1000 || 0); last = q; update(dt); renderer.render(scene, cam); }; raf = requestAnimationFrame(loop); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (run) stop(); if (ac) ac.suspend(); } });
+    menu(); layout(); if (!store.get(SEEN.free)) help(); let raf, last = 0; const loop = q => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (q - last) / 1000 || 0); last = q; update(dt); renderer.render(scene, cam); }; raf = requestAnimationFrame(loop); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (run) stop(); sleep(); } });
     [...document.querySelectorAll('#start [data-m]')].forEach(b => b.disabled = false); if (document.fonts) document.fonts.ready.then(layout);
     window.train = { S, start, home, board, update, layout, draw: () => renderer.render(scene, cam), halt: () => cancelAnimationFrame(raf), get run() { return run; }, info: renderer.info, build, scene, KIND };
   }

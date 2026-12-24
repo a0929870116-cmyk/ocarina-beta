@@ -146,7 +146,7 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
   </section>
 </div>
 <script src="songs-core.js?v=3"></script>
-<script src="drills.js?v=2"></script>
+<script src="drills.js?v=3"></script>
 <script src="ocarina-kit.js?v=1"></script>
 <script src="player-ui.js?v=1"></script>
 <script>
@@ -236,7 +236,7 @@ function draw(){
   $('stI').innerHTML=K.medal(27,27,22,'now',String(me));$('stT').textContent='第 '+me+' 站・'+s.name;
   $('pass').innerHTML='過關進度<i style="--p:'+has/all*100+'%"></i>'+has+'／'+all;
   $('up').hidden=!pr.done;
-  if(pr.done){const last=st>=D.STAGES.length;$('upT').textContent='第 '+me+' 站過關了！';$('upGo').textContent=last?'去挑戰更多歌':'前往下一站：'+D.STAGES[st].name;$('upGo').onclick=()=>{if(last){location.href='pick-song.html';return;}D.setStage(st+1);draw();window.scrollTo(0,0);};}
+  if(pr.done){const nst=D.after(st),last=!nst;$('upT').textContent='第 '+me+' 站過關了！';$('upGo').textContent=last?'去挑戰更多歌':'前往下一站：'+D.STAGES[nst-1].name;$('upGo').onclick=()=>{if(last){location.href='pick-song.html';return;}D.setStage(nst);draw();window.scrollTo(0,0);};}
   const l=$('len');l.innerHTML='';[5,15].forEach(n=>mk(l,'約 '+n+' 分鐘',()=>{D.setLen(n);draw();},o.len===n));
   const it=$('items');it.innerHTML='';
   pl.forEach(x=>{const ok=x.n>=x.need,b=mk(it,'<svg class="ic" viewBox="0 0 34 34" fill="none" stroke="#3A2A1A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[x.kind]+'</svg><span class="n"><small></small></span><span class="c"></span>',()=>{location.href=url(x);});

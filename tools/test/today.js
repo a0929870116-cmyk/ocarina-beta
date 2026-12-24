@@ -14,7 +14,7 @@ const blow=async(f,off,cents=0)=>{await f.evaluate(()=>{const s=document.querySe
 const setup=(f,hole,off,st)=>f.evaluate(([hole,off,st])=>{OLM_OCA.set({hole,off});OLM_DRILLS.setStage(st);},[hole,off,st]);
 return {
 '學習地圖：六站、現在的位置、準備中的站沒有開始鈕，換站會記住':async()=>{const p=await ph();await enter(p);let f=fr(p);await click(f,'#ph-road');f=await at(p,'map=1');assert.equal(await f.isVisible('#vMap'),true);assert.equal(await f.locator('.lm button').count(),6);assert.deepEqual(await f.evaluate(()=>[...document.querySelectorAll('.lm button,.lm .end')].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(b=>b.dataset.site||'終點')),['1','2','3','4','5','6','終點']);assert.match(await f.textContent('.lm button:has(.here)'),/吹穩/);
-  await click(f,'[data-site="3"]');assert.match(await f.textContent('#site'),/高音與音跳.*準備中/s);assert.equal(await f.locator('#site .main').count(),0);
+  await click(f,'[data-site="5"]');assert.match(await f.textContent('#site'),/全部半音.*準備中/s);assert.equal(await f.locator('#site .main').count(),0);
   await setup(f,12,0,2);f=await load(p,'today.html?map=1&b');assert.match(await f.textContent('.lm button:has(.here)'),/一個八度/);await click(f,'[data-site="4"]');await click(f,'#site .main');assert.equal(await f.isVisible('#vDay'),true);assert.match(await f.textContent('#stT'),/第 4 站・第一組升降音/);assert.equal(await f.evaluate(()=>OLM_DRILLS.load().st),3);assert.deepEqual(p.errs,[]);},
 '看譜小教室：列出這首歌的音長，第一次才自動打開，練習題只教沒看過的':async()=>{const p=await ph();await enter(p);let f=await load(p,'song-practice.html?song=pwind&free=1');assert.equal(await f.isVisible('.nl'),true);
   assert.deepEqual(await f.evaluate(()=>[...document.querySelectorAll('.nl li button')].map(b=>b.dataset.k)),['n3','n2','n1.5','n1','n0.5','r1']);assert.match(await f.textContent('.nl [data-k="n1.5"]'),/1 拍半/);
@@ -40,6 +40,11 @@ return {
 '每日練習：低音 C 只能單獨吹奏，也判得準；過關後可以進下一階段':async()=>{const p=await ph();await enter(p);let f=await load(p,'today.html');await setup(f,12,-12,1);await f.evaluate(()=>{const D=OLM_DRILLS;for(let i=0;i<3;i++){D.record('long',{});D.record('tongue',{});}D.record('scale',{pitch:1,beat:1});});
   f=await load(p,'song-practice.html?song=xs1b&free=1&day=scale');assert.deepEqual(await f.evaluate(()=>[...document.querySelector('#psMode').options].map(o=>o.value)),['listen','solo']);const s=await blow(f,-12);assert.match(s.p,/^(\d+)／\1$/);assert.match(s.next,/過關/);
   f=await load(p,'today.html?z=1');await click(f,'#upGo');assert.match(await f.textContent('#stT'),/第 2 站/);assert.deepEqual(p.errs,[]);},
+'每日練習：第 3 站的高音和音跳判得準，過關照地圖順序接到第 3、4 站':async()=>{const p=await ph();await enter(p);let f=await load(p,'today.html');await setup(f,6,0,2);
+  const done=n=>f.evaluate(n=>{const D=OLM_DRILLS;for(let i=0;i<3;i++){D.record('long',{});D.record('tongue',{});}for(let i=0;i<n;i++)D.record('scale',{pitch:1,beat:1});},n);
+  await done(2);f=await load(p,'today.html?z=1');assert.match(await f.textContent('#upGo'),/高音與音跳/);await click(f,'#upGo');assert.match(await f.textContent('#stT'),/第 3 站・高音與音跳/);
+  await done(1);f=await load(p,'song-practice.html?song=xs4b&free=1&day=scale');const s=await blow(f,0);assert.match(s.p,/^(\d+)／\1$/);assert.match(s.next,/第 3 站過關/);
+  f=await load(p,'today.html?z=2');assert.match(await f.textContent('#upGo'),/第一組升降音/);await click(f,'#upGo');assert.match(await f.textContent('#stT'),/第 4 站/);assert.deepEqual(p.errs,[]);},
 '每日練習：6 孔會標出吹不到的歌；學生打不開這頁':async()=>{const p=await ph();await enter(p);let f=await load(p,'today.html');await setup(f,6,0,1);f=await load(p,'pick-song.html');assert.match(await f.textContent('[data-id=pgreen]'),/需要 12 孔/);assert.doesNotMatch(await f.textContent('[data-id=pgrace]'),/需要/);
   await L.register(p,'學'+String(Date.now()).slice(-5));await p.evaluate(()=>{document.querySelector('#gamefr').contentWindow.location.href='today.html';});await at(p,'pick-song.html');assert.deepEqual(p.errs,[]);},
 };};

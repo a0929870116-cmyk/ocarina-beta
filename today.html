@@ -74,12 +74,13 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 .lm .open{border:3px solid var(--ink);border-radius:8px;background:var(--vellum-2);box-shadow:inset 0 0 0 4px var(--vellum-2),inset 0 0 0 5.5px var(--gold),0 3px 0 var(--shadow);padding:4px 16px 18px 68px}
 .site .goal{margin:0 0 14px;font-size:17px;text-wrap:balance}
 .site .pass{grid-template-columns:repeat(3,auto);justify-content:space-between;margin:0 0 16px;font-size:16px;color:var(--ink);text-align:left}
-.site .main{margin:0}.fl{letter-spacing:-.12em}
+.site .main{margin:0}.site .pass{grid-template-columns:repeat(4,minmax(0,1fr))}.site .pass span{text-align:center;font-size:15px}.site .pass b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.site .pass small{font-size:13px;color:var(--ink-2)}.site .pass .ok b{color:var(--green)}.tres .hd2{display:block;font-size:19px;margin:0 0 4px}.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.two2 button{min-height:52px;border:2.5px solid var(--ink);border-radius:8px;background:var(--vellum);font-weight:700;box-shadow:0 3px 0 var(--shadow)}#tsee{margin-top:14px}.fl{letter-spacing:-.12em}
 .tgo{width:100%;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:2.5px solid var(--ink);border-radius:8px;background:var(--vellum-2);box-shadow:0 3px 0 var(--shadow);padding:10px 16px;margin:4px 0 12px}.tgo b{display:block;font-size:18px;line-height:1.35}.tgo small{display:block;font-size:15px;color:var(--ink-2)}.tgo i{font-style:normal;font-size:24px}
 .tres p{margin:0 0 4px;font-size:17px}.tres .lb{margin:16px 0 4px;font-size:15px;font-weight:700;color:var(--green)}.tres ul{list-style:none;margin:0;padding:0;font-size:17px}.tres li{padding:3px 0 3px 26px;position:relative}.tres li::before{content:"";position:absolute;left:3px;top:10px;width:13px;height:7px;border:solid var(--green);border-width:0 0 3px 3px;transform:rotate(-45deg)}.tres .vs{margin-top:14px;color:var(--ink-2);font-size:15px}.tres .main{margin-top:18px}
 .tres .md{display:flex;align-items:center;gap:14px}.tres .md svg{width:60px;height:60px;flex:none}.tres .md b{font-size:20px;line-height:1.35}
 .kn-now{animation:kn 1.8s ease-in-out infinite}@keyframes kn{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.kn-now{animation:none}}
 [hidden]{display:none!important}
+#howBtn[hidden]{display:none!important}
 </style>
 <script src="save-core.js?v=3"></script>
 <link rel="stylesheet" href="player-ui.css?v=4">
@@ -89,7 +90,7 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><button class="lnk" id="back" type="button">← 返回</button><button class="lnk" id="howBtn" type="button" aria-expanded="false" aria-controls="how" hidden>？ 怎麼用</button></div>
+  <div class="top"><button class="lnk" id="back" type="button">← 返回</button><button class="lnk" id="howBtn" type="button" aria-expanded="false" aria-controls="how" hidden>怎麼用</button></div>
 
   <!-- 三步設定：一個畫面只問一件事 -->
   <section id="vOca" hidden>
@@ -129,6 +130,7 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
   <section id="vTest" hidden>
     <h1>你的程度</h1>
     <div class="card tres" id="tres"></div>
+    <div class="card tres" id="tsee"></div>
   </section>
 
   <!-- 每日練習 -->
@@ -158,7 +160,7 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 </div>
 <script src="songs-core.js?v=4"></script>
 <script src="drills.js?v=10"></script>
-<script src="ocarina-kit.js?v=5"></script>
+<script src="ocarina-kit.js?v=6"></script>
 <script src="player-ui.js?v=2"></script>
 <script>
 (function(){
@@ -224,7 +226,7 @@ function drawMap(sel){
     if(!on)return;
     const box=document.createElement('div');box.className='site';box.id='site';li.append(box);
     const g=document.createElement('p');g.className='goal';g.innerHTML=fl(!r.st?'還在準備中，可以先往下走。':'目標：'+r.can);box.append(g);if(!r.st)return;
-    const p=document.createElement('div');p.className='pass';p.innerHTML=[['scale',D.KIND.scale,D.NEED],['tongue',D.KIND.tongue,D.GUIDE],['long',D.KIND.long,D.GUIDE]].map(x=>'<span role="img" aria-label="'+x[1]+' '+pr[x[0]]+'／'+x[2]+'">'+x[1]+'<br>'+dots(pr.done?x[2]:pr[x[0]],x[2])+'</span>').join('');box.append(p);
+    const p=document.createElement('div');p.className='pass';p.innerHTML=D.goals(r.st).map(x=>'<span'+(x.n>=x.need?' class="ok"':'')+'>'+x.name+'<b>'+x.n+'／'+x.need+'</b><small>'+x.unit+'</small></span>').join('');box.append(p);
     mk(box,k===me&&D.load().st?'繼續練習':'從這裡開始',()=>{if(r.st!==D.load().st&&(D.load().st||k>1))D.setStage(r.st);start();}).className='main';
   });
   lm.insertAdjacentHTML('beforeend','<div class="end"><b>想吹的歌都能吹</b></div>');requestAnimationFrame(knot);
@@ -251,7 +253,14 @@ function openTest(){
   p('接下來','lb');p(r.next);if(r.vs)p(r.vs,'vs');
   mk(box,r.same||!r.site?'繼續練習':'從第 '+r.site+' 站開始',()=>{D.test.apply();start();}).className='main';
   if(r.back)mk(box,'留在第 '+r.now+' 站',()=>start()).className='sub';
-  view('vTest');
+  openSight();view('vTest');
+}
+/* 視譜和站號分開看：沒吹過就給兩個選擇（簡譜、五線譜），不想吹直接按上面的按鈕就好 */
+function openSight(){
+  const V=D.test.sight,r=V.result(),s=V.state(),box=$('tsee'),p=(t,c)=>{if(!t)return;const e=document.createElement('p');e.textContent=t;if(c)e.className=c;box.append(e);};box.innerHTML='';
+  if(r){p(r.title,'lb');const b=document.createElement('b');b.textContent=r.head;b.className='hd2';box.append(b);p(r.beat);p(r.tip);p(r.vs,'vs');return;}
+  const b=document.createElement('b');b.textContent='看譜也試試？';b.className='hd2';box.append(b);p(s&&s.v==='unclear'?'剛才沒聽清楚，不算。想的話再吹一段。':'一段沒看過的譜，先看 20 秒再吹。');
+  const g=document.createElement('div');g.className='two2';[['num','看簡譜'],['staff','看五線譜']].forEach(x=>{mk(g,x[1],()=>{location.href=V.start(x[0]).url;}).dataset.view=x[0];});box.append(g);
 }
 
 /* ===== 每日練習 ===== */
@@ -275,7 +284,7 @@ function start(){if(!O.hole)return openOca();if(!D.load().st)return openLevel();
 $('ocaBtn').addEventListener('click',openOca);$('stBtn').addEventListener('click',()=>openMap());
 $('free').addEventListener('click',()=>{location.href='pick-song.html';});
 function how(b){$('how').hidden=!b;$('howBtn').setAttribute('aria-expanded',String(b));}
-$('howBtn').addEventListener('click',()=>how($('how').hidden));
+{const h=$('howBtn').hidden;O.how($('howBtn'));$('howBtn').hidden=h;}$('howBtn').addEventListener('click',()=>how($('how').hidden));
 $('howOk').addEventListener('click',()=>{how(false);OLMSave.patch('olm_elf_v1',o=>{o.tips=o.tips||{};o.tips.day=1;});});
 function leave(){stopHear();if(ONLY&&history.length>1){history.back();return;}location.href='game-test.html#practice';}
 if(HOME2&&(Q.get('map')||Q.get('test'))==='1')O.nav('road');

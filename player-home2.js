@@ -116,9 +116,22 @@ function draw(){
   L.forEach(x=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='wk-item'+(x.done?' done':x===nx?' nx':'');
     b.innerHTML='<span class="r1"><span class="nm"></span><span class="pg"></span></span><span class="sub"></span>';
     const nm=b.querySelector('.nm');nm.innerHTML=star(x.done,F.includes(x.key));nm.append(x.name+(x.done?'（完成）':''));b.querySelector('.pg').textContent=x.done?'':x.need>1&&x.n?'吹 '+x.n+' / '+x.need+' 遍':x===nx?'開始 ›':'';
-    const s=b.querySelector('.sub');s.textContent=x.sub;s.style.fontSize='15px';if(x===nx)b.setAttribute('aria-current','step');
+    const s=b.querySelector('.sub');s.textContent=x.sub.replace('：第',' 第');s.style.fontSize='15px';if(x===nx)b.setAttribute('aria-current','step');
     b.onclick=()=>open(x);li.append(b);ul.append(li);});
 }
 const _r=window.renderProgress;window.renderProgress=function(){_r.apply(this,arguments);draw();light();};
-draw();light();window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+/* 精靈帶路（12/25 使用者：「開放頁點進去也要有精靈的使用導覽」）：第一次打開自動出現一次，可略過；之後按標題旁的燈泡重看 */
+const lamp=OLM_OCA.how(document.createElement('button'));lamp.type='button';lamp.id='tour-go';$('wk-h').parentNode.querySelector('.tri').replaceWith(lamp);
+function tour(){
+  try{sessionStorage.setItem('olm_htour','1');}catch(e){}OLMSave.patch('olm_elf_v1',o=>{o.tips=o.tips||{};o.tips.open=1;});
+  OLMTour.walk([
+    {el:()=>$('wk-tasks').querySelector('.nx')||$('wk-tasks').querySelector('.wk-item'),t:OLM_OCA.hole?'點這裡，\n開始今天的練習。':'點這裡開始，\n先選你的陶笛。'},
+    {el:()=>$('day-stars'),t:'一天只有三項，\n練完一項亮一顆星。'},
+    {el:()=>$('nav-road'),fixed:1,t:'學習地圖看得到進度，\n也能測測你的程度。'},
+    {el:()=>lamp,t:'忘記怎麼用，\n點燈泡再看一次。'}]);
+}
+lamp.onclick=tour;
+const _go=window.show;window.show=function(v){_go.apply(this,arguments);if(v==='practice')first();};
+function first(){let s=1;try{s=sessionStorage.getItem('olm_htour');}catch(e){}const t=OLMSave.read('olm_elf_v1').tips;if(!s&&!(t&&t.open)&&!$('v-practice').hidden)setTimeout(()=>{if(!$('v-practice').hidden)tour();},400);}
+draw();light();first();window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 })();

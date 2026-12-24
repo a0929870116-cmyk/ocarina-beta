@@ -87,7 +87,7 @@ function step(o){
   var n=ui.querySelector('.tr-n'),s=ui.querySelector('.tr-s'),dd=ui.querySelector('.tr-d');
   n.hidden=!o.next;n.style.display=o.next?'':'none';n.textContent=o.n||TXT.next;
   s.style.display=o.skip?'':'none';s.textContent=o.s||TXT.skip;
-  dd.innerHTML=o.i==null?'':[0,1,2,3,4].map(function(k){return '<i'+(k===o.i?' class="on"':'')+'></i>';}).join('');
+  dd.innerHTML=o.i==null?'':[0,1,2,3,4].slice(0,o.of||5).map(function(k){return '<i'+(k===o.i?' class="on"':'')+'></i>';}).join('');
   if(o.el&&o.scroll)[0,150,500].forEach(function(ms){   /* 返回上一頁時瀏覽器會晚一點才還原捲動位置，所以多對準幾次 */
     if(!ms)o.el.scrollIntoView({block:'center'});else setTimeout(function(){if(cur===o)o.el.scrollIntoView({block:'center'});},ms);});
   ui.hidden=false;place();
@@ -165,5 +165,13 @@ g.addEventListener('load',function(){if(!onGame)sheet();});
 /* 手機按「返回」時，瀏覽器可能直接拿出暫存的舊畫面（不會重新載入） */
 g.addEventListener('pageshow',function(e){if(e.persisted&&onGame){running=false;close();onShow($('v-practice').hidden?'map':'practice');}});
 
-g.OLMTour={onShow:onShow,replay:replay,addAgain:addAgain,TXT:TXT};
+/* 開放版首頁的導覽（player-home2.js 給內容）：list＝[{el(), t}]；看完或略過都算看過，之後按燈泡再看 */
+function walk(list,done){
+  var i=0,at=null;function off(){if(at)at.removeEventListener('click',fin,true);at=null;}
+  function fin(){off();close();if(done)done();}
+  (function show(){var x=list[i],last=i===list.length-1,el=x.el();
+    off();at=el;if(el)el.addEventListener('click',fin,true);   /* 直接按了亮起來的地方：導覽讓開，照原本的按鈕走 */
+    step({t:x.t,el:el,i:i,of:list.length,scroll:!x.fixed,n:last?TXT.ok:TXT.next,next:function(){if(last)fin();else{i++;show();}},skip:last?null:fin});})();
+}
+g.OLMTour={onShow:onShow,walk:walk,replay:replay,addAgain:addAgain,TXT:TXT};
 })(window);

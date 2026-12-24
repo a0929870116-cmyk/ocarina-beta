@@ -55,7 +55,7 @@ return {
 '玩家：從學習地圖測程度，沒聽清楚會再問，結果可以換站':async()=>{const p=await open('song=gstar');await p.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(1);});await p.goto(p.base+'/today.html?map=1');await p.click('#testGo');await p.waitForURL(/day=test/);
   assert.equal(await p.isVisible('.p2pace'),false);assert.match(await p.textContent('#pageTitle'),/測程度 1／4/);await p.click('#goBtn');await p.waitForFunction(()=>__sp.run&&__sp.run.S&&window.__fc);
   await p.evaluate(()=>{const r=__sp.run,off=__fc.currentTime-__sp.ctx.currentTime;__sp.R.events.forEach(e=>{const t=r.S+e.beat*r.beat+off;__o.frequency.setValueAtTime(440*Math.pow(2,(e.midi-69)/12),t);__g.gain.setValueAtTime(.4,t);__g.gain.setValueAtTime(0,t+e.dur*r.beat-.06);});});
-  await p.waitForSelector('#dayNext:visible',{timeout:45000});assert.match(await p.textContent('.p2res'),/這段你會了/);await p.click('#dayNext');await p.waitForURL(/xt2/);
+  await p.waitForSelector('#dayNext:visible',{timeout:45000});assert.match(await p.textContent('.p2res'),/這段你會了/);await p.click('#dayNext');await p.waitForURL(/xq2/);
   for(let i=0;i<2;i++){await p.click('#goBtn');await p.waitForSelector('#resCard:not([hidden])',{timeout:45000});if(!i){assert.match(await p.textContent('#verdict'),/再吹一次/);await p.waitForFunction(()=>!__sp.run);}}
   assert.match(await p.textContent('#verdict'),/平常吹得出來嗎/);await p.click('#testNo');await p.waitForURL(/test=1/);assert.match(await p.textContent('#tres'),/第 2 站/);assert.equal(await p.evaluate(()=>OLMSave.read('olm_test_v1').jar|0),0,'測程度不給星星糖');
   await p.click('.tres .main');await p.waitForURL(/game-test/);assert.match(await p.textContent('#road-go'),/第 2 站/);assert.equal(await p.isVisible('.wk-item'),true);assert.deepEqual(p.errs,[]);},

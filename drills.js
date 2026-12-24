@@ -7,8 +7,10 @@
 const S=g.OLM_SONGS.SONGS;
 const q=s=>s.split('|').map(b=>b.trim().split(/\s+/).map(t=>t.includes(':')?t:t+':1').join(' '));   /* 沒寫拍數＝1 拍 */
 const h=s=>s.split('|').map(b=>b.trim().split(/\s+/).map(t=>t.includes(':')?t:t+':0.5').join(' ')); /* 沒寫拍數＝半拍 */
-/* 運指（12/24 使用者定的吹法）：四個音一組、一拍吹完（16 分音符），同一組吹三次，第四拍停在第一個音。r4('1232')＝1232 1232 1232 1 */
+/* 運指（12/24 使用者定的吹法；12/25 使用者要看得到五關）：一站五關，一關一組音，四個音一組、一拍吹完（16 分音符），同一組吹三次，第四拍停在第一個音。r4('1232')＝1232 1232 1232 1 */
 const r4=s=>s.split(' ').map(p=>{const n=p.match(/[#b]?\d'*/g).map(x=>x+':0.25').join(' ');return [n,n,n,n.split(':')[0]+':1'].join(' ');});
+const nice=p=>p.match(/[#b]?\d'*/g).map(x=>x[0]==='#'?'♯'+x.slice(1):x[0]==='b'?'♭'+x.slice(1):x).join('').replace(/'/g,'\u0307');   /* 高音的點疊在數字上 */
+const five=(st,start,ps)=>ps.split(' ').map((p,i)=>['scale',st,'第 '+(i+1)+' 關：'+nice(p),72,r4(p+' '+p),start,p]);   /* 一關兩小節：同一組吹兩遍，不拖長 */
 const KIND={scale:'運指',tongue:'運舌',long:'長音',song:'歌曲吹奏'};   /* 前三種合稱「基本訓練」（12/24 使用者定的名稱），一天只練一種 */
 /* songs：這一站輪流吹的歌（_e＝簡單版）；more：過站後改吹的普通版。都選 6 孔吹得到的，一天一首 */
 const STAGES=[
@@ -19,9 +21,9 @@ const STAGES=[
 /* 學習地圖（today.html）的四站，由上往下走。st＝對應上面第幾個 STAGES；0＝還沒有題目，地圖標「準備中」、不能點開始。
    站號（ROAD 的順序）和 st 分開：存檔 olm_day_v1 的 st、p 用的是 st，不要改號。補好題目後，把 0 改成新的 st。 */
 const ROAD=[
-  {st:1,name:'把音吹穩',train:['運指：1232、2343、3454、4565','運舌：一拍一個「tu」','長音：1 到 5，每個音吹 4 拍'],why:'氣穩了，音才會準',can:'吹完〈瑪莉有隻小綿羊〉'},
-  {st:2,name:'吹到高音 1',train:['運指：從 1 一路換到高音 1','運舌：吹快一點的「tu」','長音：1 到高音 1，每個音吹 4 拍'],why:'會這 8 個音，很多老歌就能吹',can:'吹完〈小星星〉'},
-  {st:4,name:'吹上高音 3',train:['運指：爬到高音 3，再練跳音','運舌：高音也吹清楚','長音：高音 1 到 3，每個音吹 4 拍'],why:'高音要多給一點氣，不然會偏低',can:'吹完〈望春風〉'},
+  {st:1,name:'把音吹穩',train:['運指：1232、2343、3454、4565、5676','運舌：一拍一個「tu」','長音：1 到 5，每個音吹 4 拍'],why:'氣穩了，音才會準',can:'吹完〈瑪莉有隻小綿羊〉'},
+  {st:2,name:'吹到高音 1',train:['運指：到高音 1，再一路往下走','運舌：吹快一點的「tu」','長音：1 到高音 1，每個音吹 4 拍'],why:'會這 8 個音，很多老歌就能吹',can:'吹完〈小星星〉'},
+  {st:4,name:'吹上高音 3',train:['運指：高音 1 到 3，再練跳音','運舌：高音也吹清楚','長音：高音 1 到 3，每個音吹 4 拍'],why:'高音要多給一點氣，不然會偏低',can:'吹完〈望春風〉'},
   {st:3,name:'學會 ♯4 和 ♭7',train:['運指：在熟悉的音裡加進 ♯4、♭7','運舌：♯4 和 ♭7 也吹清楚','長音：♯4 和 ♭7 各吹 4 拍'],why:'多會這兩個音，能吹的歌更多',can:'同一首歌，換個高低也會吹'}];
 const site=st=>ROAD.findIndex(r=>r.st===st)+1;   /* 階段 st 是地圖第幾站 */
 const after=st=>ROAD.slice(site(st)).map(r=>r.st).find(x=>x)||0;   /* 照地圖順序的下一個階段；0＝後面都還在準備中 */
@@ -31,29 +33,25 @@ const D=[
   ['long',1,'由高到低吹 4 拍',60,q('5:4|4:4|3:4|2:4|1:4|3:4|5:4|1:4')],
   ['tongue',1,'一拍一個「tu」',60,q('1 1 1 1|2 2 2 2|3 3 3 3|4 4 4 4|5 5 5 5|3 3 2 2|1 1 1:2')],
   ['tongue',1,'兩個一組',60,q('1 1 2 2|3 3 4 4|5 5 5:2|5 5 4 4|3 3 2 2|1 1 1:2')],
-  ['scale',1,'從 1232 到 4565',72,r4("1232 2343 3454 4565"),40],
-  ['scale',1,'從 4565 回到 1232',72,r4("4565 3454 2343 1232"),40],
+  ...five(1,40,"1232 2343 3454 4565 5676"),
   ['long',2,'由低到高吹 4 拍',60,q("1:4|2:4|3:4|4:4|5:4|6:4|7:4|1':4")],
   ['long',2,'由高到低吹 4 拍',60,q("1':4|7:4|6:4|5:4|4:4|3:4|2:4|1:4")],
   ['tongue',2,'吹快一點的「tu」',60,h("1 1 1 1 1:1 1:1|2 2 2 2 2:1 2:1|3 3 3 3 3:1 3:1|5 5 5 5 5:1 5:1|1' 1' 1' 1' 1':1 1':1|5 5 3 3 1:2")],
   ['tongue',2,'一邊換音，一邊「tu」',60,h("1 1 2 2 3 3 4 4|5 5 6 6 7 7 1' 1'|1' 1' 7 7 6 6 5 5|4 4 3 3 2 2 1 1|1:4")],
-  ['scale',2,'一路換到高音 1',72,r4("3454 4565 5676 671'7"),44],
-  ['scale',2,'從高音 1 走回來',72,r4("671'7 5676 4565 3454"),44],
+  ...five(2,44,"671'7 1'767 7656 6545 5434"),
   ['long',3,'♯4 和 ♭7 吹 4 拍',66,q('#4:4|5:4|#4:4|5:4|b7:4|6:4|b7:4|6:4')],
   ['long',3,'比一比 4 和 ♯4',66,q('4:4|#4:4|5:4|#4:4|6:4|b7:4|7:4|b7:4')],
   ['tongue',3,'♯4 也吹清楚',66,h('3 3 #4 #4 5:1 5:1|5 5 #4 #4 3:1 3:1|2 2 3 3 #4 #4 5 5|6 6 5 5 #4:1 #4:1|5:4')],
   ['tongue',3,'♭7 也吹清楚',66,h("4 4 5 5 6:1 6:1|b7 b7 6 6 5:1 5:1|6 6 b7 b7 1':1 1':1|b7 b7 5 5 6:1 5:1|4:4")],
-  ['scale',3,'加進 ♯4',72,r4("23#43 3#45#4 #4565 5#43#4"),48],
-  ['scale',3,'加進 ♭7',72,r4("4565 56b76 6b71'b7 b7656"),48],
+  ...five(3,48,"23#43 3#45#4 5#43#4 56b76 6b71'b7"),
   ['long',4,'高音 1 到 3 吹 4 拍',66,q("1':4|2':4|1':4|2':4|3':4|2':4|3':4|1':4")],
   ['long',4,'從低音連到高音',66,q("5:4|1':4|6:4|2':4|7:4|3':4|2':4|1':4")],
   ['tongue',4,'高音也吹清楚',66,h("1' 1' 1' 1' 1':1 1':1|2' 2' 2' 2' 2':1 2':1|3' 3' 3' 3' 3':1 3':1|3' 3' 2' 2' 1':1 1':1|5 5 1' 1' 2' 2' 3' 3'|1':4")],
   ['tongue',4,'先吹短，再吹滿',66,h("5 0 6 0 7 0 1' 0|5:1 6:1 7:1 1':1|1' 0 2' 0 3' 0 2' 0|1':1 2':1 3':1 2':1|1':4")],
-  ['scale',4,'一路換到高音 3',72,r4("5676 671'7 71'2'1' 1'2'3'2'"),48],
-  ['scale',4,'隔一個音跳',72,r4("1353 3575 572'7 61'3'1'"),48]];
+  ...five(4,48,"71'2'1' 1'2'3'2' 3'2'1'2' 572'7 61'3'1'")];
 const LIST=D.map((d,i)=>{
-  const n=D.slice(0,i).filter(x=>x[0]===d[0]&&x[1]===d[1]).length,id='x'+d[0][0]+d[1]+'ab'[n],b=d[4];
-  S[id]={id,title:d[2],ts:[4,4],tempo:d[3],start:d[5],bars:b,drill:d[0],stage:d[1],presets:[['全部',1,b.length]]};
+  const n=D.slice(0,i).filter(x=>x[0]===d[0]&&x[1]===d[1]).length,id='x'+d[0][0]+d[1]+'abcde'[n],b=d[4];
+  S[id]={id,title:d[2],ts:[4,4],tempo:d[3],start:d[5],bars:b,drill:d[0],stage:d[1],pat:d[6]||'',presets:[['全部',1,b.length]]};
   return S[id];
 });
 /* 熟悉的歌換個調：練升降音不枯燥 */
@@ -70,7 +68,7 @@ const TESTS=[
   {can:'吹得到高音 1',key:['6','7',"1'"],bars:[q("5 6 7 1'|1' 7 6 5|3 5 6 1'|7 6 5:2"),q("1 3 5 6|7 6 7 1'|1' 6 7 5|6 7 1':2")]},
   {can:'高音 2、高音 3 吹得上去',key:["2'","3'"],bars:[q("1' 2' 3':2|3' 2' 1':2|5 1' 2' 3'|2':2 1':2"),q("5 1' 2':2|2' 3' 2' 1'|3':2 2':2|7 2' 1':2")]},
   {can:'♯4 和 ♭7 吹得出來',key:['#4','b7'],bars:[q("3 #4 5:2|5 #4 3:2|6 b7 1':2|b7 6 5:2"),q("5 #4 5:2|2 3 #4 5|6 b7 6 5|b7:2 6:2")]}];
-TESTS.forEach((t,i)=>t.bars.forEach((b,v)=>{const id='xt'+(i+1)+'ab'[v];S[id]={id,title:'測程度 '+(i+1)+'／4',ts:[4,4],tempo:i?66:58,bars:b,drill:'test',stage:0,presets:[['全部',1,4]]};}));
+TESTS.forEach((t,i)=>t.bars.forEach((b,v)=>{const id='xq'+(i+1)+'ab'[v];S[id]={id,title:'測程度 '+(i+1)+'／4',ts:[4,4],tempo:i?66:58,bars:b,drill:'test',stage:0,presets:[['全部',1,4]]};}));
 
 /* 樂理小知識：一天一個概念，照站走；精靈說一句話，再答一題（12/24 使用者定）。旋律片段取自這一站的歌。
    t 標題、s 譜上的樣子（可空）、d 白話一兩句、q 題目、play 題目要先放的聲音（可沒有）、a 兩個選項、ok 正確的是第幾個（0 或 1）。
@@ -97,6 +95,31 @@ const TIPS={
      {t:'半個音是多少',s:'3 4',d:'3 到 4、7 到高音 1，本來就只差半個音。',q:'哪兩個音靠得比較近？',a:[{t:'3 和 4',p:'3:1 4:1'},{t:'4 和 5',p:'4:1 5:1'}],ok:0},
      {t:'同一首歌，換個高低',s:'',d:'每個音一起往上搬，歌還是同一首，這叫移調。',q:'這兩段是同一首歌嗎？',play:"1:1 1:1 5:1 5:1 6:1 6:1 5:2 0:1 4:1 4:1 1':1 1':1 2':1 2':1 1':2",a:[{t:'不是'},{t:'是，只是比較高'}],ok:1},
      {t:'1＝C 是什麼',s:'1＝C',d:'把 C 這個音當成 Do。換成 1＝G，就從 G 開始當 Do。',q:'譜上寫 1＝G，Do 從哪個音開始？',a:[{t:'C'},{t:'G'}],ok:1}]};
+
+/* ===== 看五線譜（12/25 使用者要加五線譜的視譜練習）=====
+   併進每日第三項，和樂理小知識一天輪一次，每日還是三項。由淺入深：先認一兩個音，再一小節、兩小節，看了直接吹一次就好，不打分數。
+   記譜：全部按住的 1 固定寫在「下加一線」，每種調性的陶笛都一樣（和現在的譜面、指法一致）；所以 F 調、G 調的實際音高會比譜上高，這是移調記譜。
+   view:'staff'＝譜面只畫五線譜、不要顯示簡譜數字。site＝走到第幾站才出現（音域跟得上）。 */
+const READ=[
+  [1,'認 1 和 3','下面多一條短線的是 1，最下面那條線上的是 3。','1:2 3:2'],
+  [1,'認 2','2 在 1 和 3 中間，貼在最下面那條線的下面。','1 2 3:2'],
+  [1,'認 5','5 在從下面數來第二條線上。','3:2 5:2'],
+  [1,'認 4','4 在最下面那一格，夾在 3 和 5 中間。','3 4 5:2'],
+  [1,'1 到 5 混在一起','先找到 3 和 5，其他的從旁邊數。','5 3 4 2'],
+  [1,'往上一步，數字加 1','音符往上走一步，數字就加 1；往下走就減 1。','1 2 3 4|5 4 3:2'],
+  [2,'認 6 和 7','6 在從下面數來第二格，7 在正中間那條線上。','5 6 7:2'],
+  [2,'認高音 1','高音 1 在從下面數來第三格。',"7 1' 5:2"],
+  [2,'兩小節連著看','吹這一小節時，眼睛先看下一小節。',"1 3 5 1'|7 5 3:2"],
+  [2,'跳著走','隔一條線或隔一格，數字就差 2。',"5 7 6 1'|6 4 5:2"],
+  [3,'認高音 2 和高音 3','高音 2 在從下面數來第四條線，高音 3 在最上面那一格。',"1' 2' 3':2"],
+  [3,'高音連著看','先看最高的音在哪裡，再開始吹。',"5 1' 2' 3'|2' 7 1':2"],
+  [4,'認 ♯ 和 ♭','♯ 和 ♭ 寫在音符前面，只管這一小節裡同樣的音。','3 #4 5:2|6 b7 6:2'],
+  [4,'升降音連著看','吹之前，先找出哪幾個音前面有記號。',"5 #4 5 6|b7 6 5:2"]].map((x,i)=>{
+  const id='xw'+(i+1);S[id]={id,title:'看五線譜：'+x[1],ts:[4,4],tempo:50,bars:q(x[3]),drill:'read',view:'staff',stage:0,presets:[['全部',1,x[3].split('|').length]]};return {id,site:x[0],t:x[1],d:x[2]};});
+/* 今天看哪一條：照順序；後面的還沒走到，就從兩小節以上、已經會的裡面輪 */
+function reading(o){const can=READ.filter(x=>x.site<=site(o.st||1)),i=o.rd|0,re=can.filter(x=>S[x.id].bars.length>1);return i<can.length?can[i]:re[(i-can.length)%re.length];}
+const third=o=>o.k3&&!o.n.rs?'read':'tip';   /* 今天第三項是看五線譜還是小知識 */
+function skipRead(){const o=load();if(third(o)==='read'&&!o.n.read){o.n.rs=1;save(o);}}   /* 「今天先不看譜」：換成小知識，不扣什麼，隔一天再出現 */
 
 /* 每日練習：一天三項（12/24 使用者定）＝基本訓練（運指 → 運舌 → 長音，一天輪一種）、歌曲吹奏、樂理小知識。
    存 olm_day_v1：st 目前階段、len 5／15 分鐘、d 日期、n 今天各項次數（tip＝看過小知識）、b 基本訓練輪到第幾天、sg 歌曲輪到第幾首、tp 小知識第幾個、p 各階段過關紀錄。
@@ -145,7 +168,12 @@ function analyze(res){
   return {hit,seen};
 }
 let passed=null;   /* 剛吹完的小筆記有沒有吹對，record('note') 會用到 */
+let last='';   /* 剛吹完哪一題 */
+/* 吹完一首歌：算進有這首歌的站（簡單版、普通版算同一首）。從歌單自己選的也算 */
+function credit(o,id){const k=String(id).replace(/_e$/,'');STAGES.forEach((s,i)=>{if(s.songs.concat(s.more).some(x=>x.replace(/_e$/,'')===k)){const p=o.p[i+1]=o.p[i+1]||{};p.sg=p.sg||[];if(!p.sg.includes(k))p.sg.push(k);}});}
 function observe(res,song){
+  last=song;const dr=(S[song]||{}).drill;if(dr==='sight'){hearSight(res,song);return;}if(dr==='read')return;
+  if(res.filter(r=>!r.miss).length*2>=res.length&&STAGES.some(s=>s.songs.concat(s.more).includes(song))){const o=load();credit(o,song);save(o);}
   if((S[song]||{}).drill==='test'){hearTest(res,song);return;}   /* 測程度不記進小筆記 */
   if(res.filter(r=>r.miss||r.pitch==='wrong').length>res.length*.3){if(song==='xnote')passed=null;return;}   /* 收音不穩：不記 */
   const {hit,seen}=analyze(res),o=load(),nb=o.nb=o.nb||{},t=dn();
@@ -184,17 +212,18 @@ function settle(o){
 function notes(){const o=load(),t=dn();return {on:Object.keys(o.nb||{}).filter(k=>o.nb[k].on).map(k=>{const e=o.nb[k],w=noteText(k);return {key:k,t:w.t,d:w.how,ok:e.ok|0,need:WIN,days:Math.max(0,e.due-t),rest:!!e.rest&&e.due>t};}).sort((a,b)=>a.days-b.days),won:o.nw||[]};}
 function dropNote(k){const o=load();if(o.nb)delete o.nb[k];if(o.nt&&o.nt.k===k)o.nt.d='';save(o);}
 
-const BASE=['scale','tongue','long'],KEY='olm_day_v1',LEN={5:{base:1,song:1},15:{base:2,song:3}},NEED=2,GUIDE=2;
+const BASE=['scale','tongue','long'],KEY='olm_day_v1',LEN={5:{base:1,song:1},15:{base:2,song:3}},NEED=5,GUIDE=3,SONGN=2;   /* 過站：運指 NEED 關、運舌和長音各 GUIDE 天、歌 SONGN 首 */
 const dn=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5;};   /* 第幾天（整數），算隔幾天用 */
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
 const base=o=>BASE[(o.b|0)%BASE.length];
 function load(){
   const o=g.OLMSave.read(KEY);let roll=false;o.st=o.st>=1&&o.st<=STAGES.length?o.st|0:0;o.len=LEN[o.len]?+o.len:5;
-  if(o.d!==today()||!o.n){const n=o.n||{},was=o.d;roll=true;if(n[base(o)])o.b=(o.b|0)+1;if(n.tip)o.tp=(o.tp|0)+1;o.sg=(o.sg|0)+(n.song|0);o.d=today();o.n={};
+  if(o.d!==today()||!o.n){const n=o.n||{},was=o.d;roll=true;if(n[base(o)])o.b=(o.b|0)+1;if(n.tip){o.tp=(o.tp|0)+1;o.k3=n.rs?0:1;}if(n.read){o.rd=(o.rd|0)+1;o.k3=0;}o.sg=(o.sg|0)+(n.song|0);o.d=today();o.n={};
     if(o.nt&&o.nt.d===was&&n.note&&!o.nt.s){const e=(o.nb||{})[o.nt.k];o.nd=dn()-1;if(e)e.due=dn()+2;}   /* 收音不順、按「換下一個」跳過的小筆記：不算過也不算沒過，隔天先練別的 */
     const k=dueNote(o);if(k)o.nt=makeNote(k,o.nb[k],o.d);}
   if(o.nt)S.xnote=o.nt.song;
   o.p=o.p&&typeof o.p==='object'?o.p:{};
+  if(o.pv!==2){o.pv=2;roll=true;Object.values(o.p).forEach(p=>{if(p.t)return;if((p.long|0)>=2&&(p.tongue|0)>=2&&(p.ok||(p.scale|0)>=2))p.t=o.d;else if(p.scale)p.L=Object.assign({},p.L,{1:o.d,2:o.d});});}   /* 12/25 過站條件加厚：以前過的站照算過 */
   if(roll&&o.st&&g.OLMSave.player&&g.OLMSave.player())save(o);   /* 換日就存：別的檔只改 d、n 時，輪替和小筆記才不會不見 */
   return o;}
 const noteDay=o=>!!(o.nt&&o.nt.d===o.d);   /* 今天的基本訓練換成小筆記 */
@@ -205,28 +234,42 @@ function setLen(n){const o=load();o.len=n;save(o);}
 function pick(kind,back){   /* back＝1：剛吹完的那一題 */
   const o=load(),st=o.st||1;
   if(kind==='song'){const G=STAGES[st-1],a=prog(st).done?G.more:G.songs;return a[((o.sg|0)+Math.max(0,(o.n.song|0)-(back|0)))%a.length];}
-  const a=LIST.filter(s=>s.drill===kind&&s.stage===st).map(s=>s.id);return a[(Math.max(0,(o.n[kind]|0)-(back|0))+((o.b|0)/BASE.length|0))%a.length];}
-function plan(){const o=load(),k=base(o),L=LEN[o.len];return [noteDay(o)?{kind:'note',name:'基本訓練・精靈的小筆記',id:'xnote',n:o.n.note|0,need:1}:{kind:k,name:'基本訓練・'+KIND[k],id:pick(k),n:o.n[k]|0,need:L.base},{kind:'song',name:KIND.song,id:pick('song'),n:o.n.song|0,need:L.song}];}
+  const a=LIST.filter(s=>s.drill===kind&&s.stage===st).map(s=>s.id);
+  if(kind==='scale'){if(back&&a.includes(o.n.lv))return o.n.lv;const p=o.p[st]||{},L=p.L||{},k=a.findIndex((x,i)=>!L[i+1]);return a[k>=0?k:(p.r|0)%a.length];}   /* 先吹還沒吹過的關，五關都吹過就從頭輪 */
+  return a[(Math.max(0,(o.n[kind]|0)-(back|0))+((o.b|0)/BASE.length|0))%a.length];}
+/* 五關清單給畫面：done＝吹過、now＝接下來吹的那一關、today＝今天的基本訓練就是運指、url＝直接去吹（隨時可以點任一關） */
+function levels(st){const o=load();st=st||o.st||1;const L=(o.p[st]||{}).L||{},all=prog(st).passed,nx=st===(o.st||1)?pick('scale'):'';
+  return LIST.filter(s=>s.drill==='scale'&&s.stage===st).map((s,i)=>({n:i+1,name:'第 '+(i+1)+' 關',t:nice(s.pat),full:s.bars[0]&&[1,2,3].map(()=>nice(s.pat)).join(' ')+' '+nice(s.pat.match(/[#b]?\d'*/)[0]),id:s.id,done:!!L[i+1]||all,now:s.id===nx,today:s.id===nx&&!noteDay(o)&&base(o)==='scale'&&!(o.n.scale>=needOf('scale',o)),url:'song-practice.html?song='+s.id+'&free=1&day=scale'}));}
+const needOf=(k,o)=>LEN[o.len].base+(k==='scale'?1:0);   /* 運指一關很短，一天多吹一關 */
+function plan(){const o=load(),k=base(o),L=LEN[o.len];return [noteDay(o)?{kind:'note',name:'基本訓練・精靈的小筆記',id:'xnote',n:o.n.note|0,need:1}:{kind:k,name:'基本訓練・'+KIND[k],id:pick(k),n:o.n[k]|0,need:needOf(k,o)},{kind:'song',name:KIND.song,id:pick('song'),n:o.n.song|0,need:L.song}];}
 function next(){return plan().find(x=>x.n<x.need)||null;}
 function tip(){const o=load(),a=TIPS[o.st||1];return Object.assign({done:!!o.n.tip},a[(o.tp|0)%a.length]);}
 function readTip(){const o=load();o.n.tip=1;save(o);}
 /* 答小知識：i＝選第幾個。right 答對、again 可以再聽一次再選、ok 正確的是第幾個 */
 function answerTip(i){const t=tip(),o=load(),right=i===t.ok,again=!right&&!o.n.tq;if(again)o.n.tq=1;else o.n.tip=1;save(o);return {right,again,ok:t.ok};}
-function daily(){const [b,s]=plan(),t=tip(),T=x=>S[x.n>=x.need&&x.kind!=='note'?pick(x.kind,1):x.id].title;   /* 完成後，顯示今天吹過的那一題 */return [
+function daily(){const o=load(),rd=third(o)==='read'?reading(o):null,[b,s]=plan(),t=tip(),T=x=>S[x.n>=x.need&&x.kind!=='note'?pick(x.kind,1):x.id].title;   /* 完成後，顯示今天吹過的那一題 */return [
   {key:'base',name:'基本訓練',sub:b.kind==='note'?'你最近 '+load().nt.t+'，今天練這個':KIND[b.kind]+'：'+T(b),note:b.kind==='note'?{t:load().nt.t,d:load().nt.how}:null,kind:b.kind,id:b.id,n:b.n,need:b.need,done:b.n>=b.need},
   {key:'song',name:'歌曲吹奏',sub:T(s),kind:'song',id:s.id,n:s.n,need:s.need,done:s.n>=s.need},
-  {key:'tip',name:'樂理小知識',sub:t.t,tip:t,n:t.done?1:0,need:1,done:t.done}];}
-function prog(st){const p=load().p[st]||{},v=p.t?{long:GUIDE,tongue:GUIDE,scale:NEED}:{long:Math.min(GUIDE,p.long|0),tongue:Math.min(GUIDE,p.tongue|0),scale:p.ok?NEED:Math.min(NEED,p.scale|0)   /* p.ok：舊版已過關的紀錄 */};v.done=v.long>=GUIDE&&v.tongue>=GUIDE&&v.scale>=NEED;return v;}
+  rd?{key:'tip',name:'樂理小知識',sub:'看五線譜：'+rd.t,kind:'read',id:rd.id,read:{t:rd.t,d:rd.d},n:o.n.read?1:0,need:1,done:!!o.n.read}
+    :{key:'tip',name:'樂理小知識',sub:t.t,tip:t,n:t.done?1:0,need:1,done:t.done}];}
+function prog(st){const p=load().p[st]||{},v=p.t?{long:GUIDE,tongue:GUIDE,scale:NEED,song:SONGN}:{long:Math.min(GUIDE,p.long|0),tongue:Math.min(GUIDE,p.tongue|0),scale:Object.keys(p.L||{}).length,song:Math.min(SONGN,(p.sg||[]).length)};
+  v.passed=!!p.t;v.done=v.long>=GUIDE&&v.tongue>=GUIDE&&v.scale>=NEED&&v.song>=SONGN;return v;}   /* p.t：測程度跳過的，或改條件以前就過的站 */
+/* 過站條件給畫面照著畫：每一項的名稱、現在幾個、要幾個 */
+function goals(st){const v=prog(st||load().st||1);return [{key:'scale',name:KIND.scale,n:v.scale,need:NEED,unit:'關'},{key:'tongue',name:KIND.tongue,n:v.tongue,need:GUIDE,unit:'天'},{key:'long',name:KIND.long,n:v.long,need:GUIDE,unit:'天'},{key:'song',name:'歌曲',n:v.song,need:SONGN,unit:'首'}];}
 /* 吹完一題。r＝{pitch,beat} 正確比例（0～1），只回傳 good 給畫面參考，不影響亮星和過站（手機收音不夠準，不拿來卡人）。
-   過站：運指、運舌、長音各在 2 個不同的日子吹完，同一天多吹只算一次。沒有小筆記時，大約六天一站 */
-function record(kind,r){
-  if(kind==='test')return {good:null,up:false,st:load().st||1};   /* 測程度不算每日練習 */
+   過站（12/25 使用者覺得太輕易，加厚；只看練過的內容和天數，不看準不準）：運指五關都吹過、運舌和長音各在 3 個不同的日子吹完、吹完這一站的 2 首歌 */
+function record(kind,r,id){   /* id：剛吹的是哪一題，沒給就用 observe() 記下的 */
+  if(kind==='test'||kind==='sight')return {good:null,up:false,st:load().st||1};   /* 測程度不算每日練習 */
   const o=load(),st=o.st||1,was=prog(st).done,p=o.p[st]=o.p[st]||{},i=BASE.indexOf(kind);
-  if(i>=0&&base(o)!==kind)o.b=(o.b|0)-(o.b|0)%BASE.length+i;   /* 吹到一半跨日，或從舊網址進來：以正在吹的這一種為準 */
+  id=id||last||pick(kind);last='';
+  if(i>=0&&base(o)!==kind&&!o.n[base(o)])o.b=(o.b|0)-(o.b|0)%BASE.length+i;   /* 吹到一半跨日，或從舊網址進來：以正在吹的這一種為準 */
   o.n[kind]=(o.n[kind]|0)+1;
+  if(kind==='read'){save(o);return {good:null,up:false,st};}
   let good=null;
   if(kind==='scale')good=r.pitch>=.8&&r.beat>=.7;
-  if(i>=0){const y=kind+'D';if(p[y]!==o.d){p[y]=o.d;p[kind]=(p[kind]|0)+1;}}
+  if(kind==='scale'){const a=LIST.filter(x=>x.drill==='scale'),x=a.find(x=>x.id===id);if(x){const q=o.p[x.stage]=o.p[x.stage]||{},k=a.filter(y=>y.stage===x.stage).indexOf(x)+1;q.L=q.L||{};if(Object.keys(q.L).length>=NEED)q.r=k%NEED;q.L[k]=q.L[k]||o.d;o.n.lv=id;}}
+  else if(kind==='song')credit(o,id);
+  else if(i>=0){const y=kind+'D';if(p[y]!==o.d){p[y]=o.d;p[kind]=(p[kind]|0)+1;}}
   else if(kind==='note')settle(o);
   save(o);return {good,up:!was&&prog(st).done,st};
 }
@@ -241,13 +284,14 @@ function judgeTest(res,key){   /* yes 吹過／no 還不熟／unclear 沒聽清�
   const ok=H.filter(r=>Math.abs(r.cents-off)<=60),good=[...new Set(ok.map(T))],weak=[...new Set(H.filter(r=>!ok.includes(r)).map(T))].filter(t=>!good.includes(t));
   const deaf=key.some(k=>!H.some(r=>T(r)===k));
   const v=H.length<res.length*.6?'unclear':ok.length<H.length*.75||key.some(k=>H.some(r=>T(r)===k)&&!good.includes(k))?'no':deaf?'unclear':'yes';
-  return {v,good,weak};
+  const tm=H.filter(r=>r.terr!==null&&r.terr!==undefined).map(r=>r.terr).sort((a,b)=>a-b),mid=tm.length?tm[tm.length>>1]:0;
+  return {v,good,weak,ear:H.length/res.length,pitch:H.length?ok.length/H.length:0,beat:tm.length>=4?tm.filter(t=>Math.abs(t-mid)<=.3).length/tm.length:null};   /* beat：扣掉整段的平均快慢；聽得到的起音太少就不說 */
 }
 const run=o=>o.tr&&o.tr.d===o.d?o.tr:null;
 function startTest(){const o=load();o.tr={d:o.d,a:(o.lt|0)%2,i:0,got:[],ok:[],v:null,tries:0,weak:[]};save(o);return testState();}
-function testState(){const o=load(),r=run(o);if(!r)return null;const id='xt'+(r.i+1)+'ab'[r.a];
+function testState(){const o=load(),r=run(o);if(!r)return null;const id='xq'+(r.i+1)+'ab'[r.a];
   return {n:r.i+1,total:TESTS.length,name:ROAD[r.i].name,id,url:'song-practice.html?song='+id+'&free=1&day=test',v:r.v,weak:r.weak.map(NM),again:r.v==='unclear'&&r.tries<2,end:!!r.end};}
-function hearTest(res,song){const o=load(),r=run(o);if(!r||r.end||r.v&&r.v!=='unclear'||song!=='xt'+(r.i+1)+'ab'[r.a])return;
+function hearTest(res,song){const o=load(),r=run(o);if(!r||r.end||r.v&&r.v!=='unclear'||song!=='xq'+(r.i+1)+'ab'[r.a])return;
   const j=judgeTest(res,TESTS[r.i].key);r.v=j.v;r.tries++;r.weak=j.weak;if(j.v!=='unclear')r.ok=[...new Set(r.ok.concat(j.good))];save(o);}
 /* 往下走。沒聽清楚時由玩家自己說：nextTest(true)＝這段我會、nextTest(false)＝還不熟。回傳 null＝測完了，改看 testResult() */
 function nextTest(mine){const o=load(),r=run(o);if(!r||r.end)return null;
@@ -269,7 +313,32 @@ function testResult(){const o=load(),L=o.lv||[],a=L[0],b=L[1];if(!a)return null;
 function applyTest(){const o=load(),a=(o.lv||[])[0];if(!a)return;const n=ROAD[Math.min(a.site,ROAD.length)-1].st;
   a.got.forEach((g,i)=>{if(g!=='n'){const p=o.p[ROAD[i].st]=o.p[ROAD[i].st]||{};p.t=a.d;}});
   if(o.st!==n){o.st=n;o.b=o.tp=o.sg=0;}save(o);}
-const test={start:startTest,state:testState,next:nextTest,result:testResult,apply:applyTest};
-g.OLM_DRILLS={test,TESTS,KIND,BASE,STAGES,ROAD,TIPS,site,after,LIST,LEN,NEED,GUIDE,load,setStage,setLen,pick,plan,daily,tip,readTip,answerTip,next,prog,record,observe,notes,dropNote};
+/* ===== 視譜測試（12/25 使用者要加在測程度裡）：看一段沒看過的譜，直接吹 =====
+   接在四站之後，可以跳過，不影響第幾站。題目用「已經會的站」的音，考的是看譜，不是指法；每級四份輪流，測過四次才會再遇到同一份。
+   先看 LOOK 秒，不放示範。難度：1＝1 到 5、一拍兩拍；2＝到高音 1、半拍；3＝到高音 3、附點和休息；4＝加 ♯4、♭7。 */
+const LOOK=20,SIGHT=[
+  ['3 4 5 3|2 3 4:2|5 3 4 2|3 2 1:2','1 3 2 4|3:2 5:2|4 2 3 1|2:2 1:2','5 3 5 4|3 1 2:2|3 5 4 2|1:4','1:2 2 3|5 4 3:2|2 4 3 1|2 2 1:2'],
+  ["5 6 5 3|1' 7 6:2|5:0.5 6:0.5 5 3 4|2 3 1:2","1 3 5 1'|6 1' 5:2|6 5 4:0.5 3:0.5 2|3 2 1:2","1' 5 6 7|1':2 5:2|4 6 5:0.5 4:0.5 3|2 5 1:2","3 5 6 5|1' 6 7:2|1':0.5 7:0.5 6 5 3|4 2 1:2"],
+  ["5 1' 2' 3'|2':1.5 1':0.5 6:2|5 1' 3' 2'|1':3 0","3' 2' 1' 6|5:2 0 5|1' 2' 3':1.5 2':0.5|1':4","1':1.5 2':0.5 3' 1'|6 1' 5:2|2' 3' 2' 7|1':3 0","5 6 1' 3'|2':2 0 2'|3':0.5 2':0.5 1' 6 7|1':4"],
+  ["5 #4 5 6|b7:2 6:2|5:0.5 6:0.5 5 #4 3|5:4","6 b7 1' 6|5 #4 5:2|1' b7 6:0.5 5:0.5 #4|5:4","3 #4 5 3|6 b7 6:2|1' b7 6 5|#4:1.5 3:0.5 5:2","1' b7 1' 6|5:1.5 #4:0.5 5:2|6 b7 6:0.5 5:0.5 3|#4:2 5:2"]];
+SIGHT.forEach((a,i)=>a.forEach((b,v)=>{const id='xv'+(i+1)+'abcd'[v];S[id]={id,title:'看譜吹吹看',ts:[4,4],tempo:i?60:54,bars:q(b),drill:'sight',stage:0,presets:[['全部',1,4]]};}));
+const SAY={
+  good:['沒看過的譜，你也吹得出來','下次挑一首沒聽過的歌，看著譜直接吹。'],
+  most:['大部分的音都看對了','吹之前先找最高和最低的音，心裡唱一遍再吹。'],
+  slow:['看譜還要多一點時間','先不管拍子，把音一個一個念出來，再開始吹。']};
+const srun=o=>o.vr&&o.vr.d===o.d?o.vr:null;
+function startSight(view){view=view==='staff'?'staff':'num';const o=load(),a=(o.lv||[])[0],l=Math.max(1,Math.min(SIGHT.length,a?a.got.filter(g=>g!=='n').length:site(o.st||1)-1));   /* 用已經會的站的音 */
+  o.vi=o.vi||{};o.vr={d:o.d,l,a:(o.vi[l]|0)%4,v:null,tries:0,w:view};o.vi[l]=(o.vi[l]|0)+1;save(o);return sightState();}
+function sightState(){const o=load(),r=srun(o);if(!r)return null;const id='xv'+r.l+'abcd'[r.a];return {id,url:'song-practice.html?song='+id+'&free=1&day=sight&view='+r.w,view:r.w,look:LOOK,v:r.v,again:r.v==='unclear'&&r.tries<2,end:!!r.v&&!(r.v==='unclear'&&r.tries<2)};}
+function hearSight(res,song){const o=load(),r=srun(o);if(!r||r.v&&!(r.v==='unclear'&&r.tries<2)||song!=='xv'+r.l+'abcd'[r.a])return;
+  const j=judgeTest(res,[]);r.tries++;r.v=j.ear<.6?'unclear':j.pitch>=.85?'good':j.pitch>=.6?'most':'slow';
+  if(r.v!=='unclear')o.vl=[{d:o.d,l:r.l,v:r.v,beat:j.beat,w:r.w}].concat(o.vl||[]).slice(0,12);save(o);}
+function skipSight(){const o=load();o.vr=null;save(o);}
+/* 結果頁的那一段：head 一句、tip 怎麼進步、beat 拍子（聽不清楚就是空字串）、vs 和上次比。今天沒吹（跳過或沒聽清楚）回傳 null */
+function sightResult(){const o=load(),a=(o.vl||[])[0],b=a&&o.vl.slice(1).find(x=>x.w===a.w);if(!a||a.d!==o.d||!o.vr||!o.vr.v||o.vr.v==='unclear')return null;const R=['slow','most','good'],x=R.indexOf(a.v),y=b?R.indexOf(b.v):0;
+  return {title:a.w==='staff'?'看五線譜':'看簡譜',head:SAY[a.v][0],tip:SAY[a.v][1],beat:a.beat===null?'':a.beat>=.7?'拍子也跟得上。':'拍子有快有慢，先慢慢吹，把拍子數穩。',
+    vs:!b?'':a.l>b.l?'這次的譜比上次難一點。':a.l===b.l&&x>y?'比上次看得更順了。':a.l===b.l&&x===y?'和上次差不多。':'',v:a.v};}
+const test={sight:{start:startSight,state:sightState,skip:skipSight,result:sightResult},start:startTest,state:testState,next:nextTest,result:testResult,apply:applyTest};
+g.OLM_DRILLS={test,TESTS,KIND,BASE,STAGES,ROAD,TIPS,site,after,LIST,LEN,NEED,GUIDE,SONGN,levels,goals,load,setStage,setLen,pick,plan,daily,tip,readTip,answerTip,skipRead,READ,next,prog,record,observe,notes,dropNote};
 try{load();}catch(e){}   /* 先把今天的小筆記題目登錄成 xnote，樂譜頁才找得到 */
 })(typeof window!=='undefined'?window:globalThis);

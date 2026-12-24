@@ -88,6 +88,9 @@
 - 換陶笛：`OLM_OCA.pick(done)` 在原頁跳出視窗（6 孔／12 孔／複管 → 吹 Do）；共用視窗是 `OLM_OCA.sheet()`。複管以雙管為準（到高音高音 1），A7 超過判音上限。
 - 伴奏只有「跟伴奏吹」開關（`#p2acc`，控制藏起來的 `#psMode`）；速度用 `OLM_SET.useBpm()` 顯示 BPM，學生版仍是百分比。
 - 改版時 `OLM_OCA.B` 和 `index.html` 的 `&b=` 一起加 1，手機才不會拿到舊頁。
+- 精靈導覽在 player-home2.js 的 `tour()`（用 tour.js 的 `OLMTour.walk`）；看過記在 `olm_elf_v1.tips.open`，標題旁的燈泡（`OLM_OCA.how`）可重看。首頁位置有改，要一起核對四步亮的地方。
+- 看五線譜：網址 `view=staff` 或題目自帶 `view:'staff'`，song-practice.html 的 `STAFF` 會放大五線譜並完全不畫簡譜數字。`day=read` 是每日看譜，`day=sight` 是測程度的視譜（先看 20 秒，不給星星糖）。
+- `day=scale` 時譜上方有五關按鈕（`OLM_DRILLS.levels()`）。
 - 開放版第一次打開不自動播開場影片，按「故事序章」才播；學生版照舊自動播。
 
 - 測程度：入口在學習地圖最上面，題目與判定在 `drills.js` 的 `test`；`song-practice.html?day=test` 只有正式吹、不給星星糖，結果頁是 `today.html?test=1`。

@@ -580,7 +580,7 @@ addEventListener('message',e=>{
 });
 function fromHash(){const h=(location.hash||'').slice(1);show(h==='home'?'login':(h!=='story'&&T[h]?h:'splash'))}   /* 重新整理時不能直接跳到「登入成功」畫面（會繞過登入），改回登入頁；已登入的會看到「繼續冒險」 */
 addEventListener('hashchange',fromHash);fromHash();
-if(curV==='splash'&&(!introSeen()||/[?&]intro=1(&|$)/.test(location.search)))playIntro(true);   /* 這支手機第一次打開：先播開場影片，再到首頁 */
+if(curV==='splash'&&(!PLAYER&&!introSeen()||/[?&]intro=1(&|$)/.test(location.search)))playIntro(true);   /* 這支手機第一次打開：先播開場影片，再到首頁。開放版不自動播，按「故事序章」才看 */
 </script>
 
 </body></html>

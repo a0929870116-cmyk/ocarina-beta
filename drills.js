@@ -92,7 +92,7 @@ const TIPS={
 /* ===== 精靈的小筆記：記住常錯的地方，換成當天的基本訓練（12/24 使用者定）=====
    observe(res)：每吹完一段（song-practice.html 的 coach()）把判分結果交進來。只記判分分得出來的五種，分不出是氣還是手指，所以說明都寫「可能是」：
      hi:音／lo:音  這個音常偏高／偏低（整首一起偏，是陶笛或麥克風的關係，不記）
-     mv:甲>乙      前一個音對，換到這個音卻吹錯、沒聲音或慢了
+     mv:甲>乙      前一個音對，換到這個音卻吹錯或慢了（沒聽到的不算）
      sh            長音提早停
      ea            比拍子早吹（先扣掉整段的平均快慢；整段都慢可能是藍牙耳機延遲，不記）
    手機收音對大人來說很容易出錯（12/24 使用者：不要讓他反覆練一樣的太多次，容易放棄），所以寧可少記：
@@ -120,7 +120,8 @@ function analyze(res){
   res.forEach((r,i)=>{
     const p=res[i-1],x=res[i+1],t=T(r),c={m:t,p:p&&T(p)!==t?T(p):'',x:x&&T(x)!==t?T(x):''};
     if(!r.miss&&r.pitch!=='wrong'){const b=by[t]=by[t]||{n:0,hi:0,lo:0,c};b.n++;if(Math.abs(r.cents-others(t))>=25){if(r.pitch==='high')b.hi++;if(r.pitch==='low')b.lo++;}}
-    if(c.p&&(p.pitch==='ok')){const k='mv:'+c.p+'>'+t,b=mv[k]=mv[k]||{n:0,bad:0,c};b.n++;if(r.miss||r.pitch==='wrong'||r.timing==='late'&&r.terr-off>.25)b.bad++;}
+    if(c.p&&p.pitch==='ok'&&!r.miss){   /* 沒聽到的音不算錯，可能只是手機沒收到 */
+      const k='mv:'+c.p+'>'+t,b=mv[k]=mv[k]||{n:0,bad:0,c};b.n++;if(r.pitch==='wrong'||r.timing==='late'&&r.terr-off>.25)b.bad++;}
     if(r.e.dur>=1.5&&!r.miss&&r.terr!==null){lg++;if(r.short){st++;sc=sc||c;}}
     if(r.terr!==null){on++;if(r.timing==='early'&&r.terr-off<-.2){ea++;ec=ec||c;}}
   });
@@ -160,7 +161,7 @@ function settle(o){
   if(!noteDay(o))return;
   const ps=passed,e=(o.nb||{})[o.nt.k],t=dn();passed=null;o.nd=t;
   if(!e||o.n.note!==1)return;
-  e.v=(e.v|0)+1;e.ld=t;e.rest=0;
+  e.v=(e.v|0)+1;e.ld=t;e.rest=0;o.nt.s=1;
   if(ps===null){e.due=t+2;return;}
   if(ps){e.f=0;e.ok=(e.ok|0)+1;if(e.ok>=WIN){delete o.nb[o.nt.k];o.nw=[{t:o.nt.t,d:o.d}].concat(o.nw||[]).slice(0,20);}else e.due=t+GAPS[e.ok-1];return;}
   e.ok=0;e.f=(e.f|0)+1;if(e.f>=STOP){e.f=0;e.due=t+REST;e.rest=1;}else{e.due=t+1;}
@@ -174,11 +175,14 @@ const dn=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
 const base=o=>BASE[(o.b|0)%BASE.length];
 function load(){
-  const o=g.OLMSave.read(KEY);o.st=o.st>=1&&o.st<=STAGES.length?o.st|0:0;o.len=LEN[o.len]?+o.len:5;
-  if(o.d!==today()||!o.n){const n=o.n||{};if(n[base(o)])o.b=(o.b|0)+1;if(n.tip)o.tp=(o.tp|0)+1;o.sg=(o.sg|0)+(n.song|0);o.d=today();o.n={};
+  const o=g.OLMSave.read(KEY);let roll=false;o.st=o.st>=1&&o.st<=STAGES.length?o.st|0:0;o.len=LEN[o.len]?+o.len:5;
+  if(o.d!==today()||!o.n){const n=o.n||{},was=o.d;roll=true;if(n[base(o)])o.b=(o.b|0)+1;if(n.tip)o.tp=(o.tp|0)+1;o.sg=(o.sg|0)+(n.song|0);o.d=today();o.n={};
+    if(o.nt&&o.nt.d===was&&n.note&&!o.nt.s){const e=(o.nb||{})[o.nt.k];o.nd=dn()-1;if(e)e.due=dn()+2;}   /* 收音不順、按「換下一個」跳過的小筆記：不算過也不算沒過，隔天先練別的 */
     const k=dueNote(o);if(k)o.nt=makeNote(k,o.nb[k],o.d);}
   if(o.nt)S.xnote=o.nt.song;
-  o.p=o.p&&typeof o.p==='object'?o.p:{};return o;}
+  o.p=o.p&&typeof o.p==='object'?o.p:{};
+  if(roll&&o.st&&g.OLMSave.player&&g.OLMSave.player())save(o);   /* 換日就存：別的檔只改 d、n 時，輪替和小筆記才不會不見 */
+  return o;}
 const noteDay=o=>!!(o.nt&&o.nt.d===o.d);   /* 今天的基本訓練換成小筆記 */
 function save(o){g.OLMSave.patch(KEY,d=>{Object.assign(d,o);});}
 function setStage(n){const o=load();o.st=n;o.n={};o.b=o.tp=o.sg=0;save(o);}

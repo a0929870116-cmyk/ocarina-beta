@@ -150,6 +150,7 @@ ul.errs li b{font-weight:800}
 <script src="note-lesson.js?v=1"></script>   <!-- 看譜小教室：這首歌的音符各吹多長 -->
 <script src="practice-set.js?v=1"></script>   <!-- 模式、速度、樂器、音量 -->
 <script src="songdb.js?v=2"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
+<script src="player-practice2.js?v=1"></script>   <!-- 開放版練習頁預覽 -->
 <script>
 (function(){
 'use strict';
@@ -166,6 +167,8 @@ const GOAL=TASK?TASK.T:20;
 /* 自己選歌吹：?song=<id>&free=1（由 pick-song.html 點進來）。只選段落、設定收起來；次數與星星糖走 wk-core.js 的 recordFree。 */
 const FREE=!TASK&&new URLSearchParams(location.search).get('free')==='1'&&!!SONGS[new URLSearchParams(location.search).get('song')];
 /* 段落名稱：「m1–4（第一句）」→「第一句」；沒有名字的 →「第 5–8 小節」 */
+/* 開放版練習頁預覽（12/24，首頁網址帶 home=2 才開）：一次看兩行、慢練等你吹對、正式吹不停、吹的當下只有音符變色。使用者選的 1A 2C 3A；做法在 player-practice2.js */
+const P2=FREE&&Core.PLAYER&&(()=>{try{return sessionStorage.getItem('olm_home')==='2';}catch(e){return false;}})();
 function segName(p){const m=/（(.+)）/.exec(p[0]);return m?m[1].split('，')[0]:'第 '+p[1]+'–'+p[2]+' 小節';}
 
 /* ========== 名稱與簡譜 ========== */
@@ -183,7 +186,8 @@ function beatLabel(b){
 
 /* ========== 畫譜（SVG）：依小節範圍動態排版 ========== */
 const ACC_PAD=1.0;   /* 有升降記號的音符，左邊多留的寬度（單位同 wOf） */
-const W=340,CLEF_W=46,ROW_H=106,STEP=4,LINE_GAP=8,AVAIL=W-CLEF_W-6;
+let ROW_H=106;   /* 新練習頁顯示 V 時加高（見 player-practice2.js 的 V） */
+const W=P2?236:340,CLEF_W=46,STEP=4,LINE_GAP=8,AVAIL=W-CLEF_W-6;
 function el(tag,attrs,parent,text){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
 function stepOf(n){return (4+n.oct)*7+(n.deg-1)-(4*7+2);}   /* 相對 E4（下加一線）的音階級數；譜面低一個八度 */
 /* 簡譜時值記號：8 分下加一條線、16 分兩條；2 拍以上在右邊加「－」（每多一拍一條）；附點加「·」 */
@@ -193,7 +197,7 @@ function durMarks(n,x,ty,g,ink){
   for(let k=0;k<lines;k++)el('line',{x1:x-6,x2:x+6,y1:ty+4+k*3.5,y2:ty+4+k*3.5,stroke:ink,'stroke-width':1.5,'stroke-linecap':'round'},g);
   /* 簡譜附點只用在 0.75、1.5 拍；3 拍以上已由「－」表達時值，不再加附點 */
   if([0.75,1.5].some(v=>Math.abs(d-v)<1e-9))el('circle',{cx:x+hw+3.5,cy:ty-4,r:1.7,fill:ink},g);
-  if(d>=2-1e-9){const m=Math.round(d)-1;for(let k=0;k<m;k++)el('line',{x1:x+hw+4+k*13,x2:x+hw+13+k*13,y1:ty-5,y2:ty-5,stroke:ink,'stroke-width':1.8,'stroke-linecap':'round'},g);}
+  if(d>=2-1e-9){const m=Math.round(d)-1;for(let k=0;k<m;k++)el('line',{x1:P2?x+(k+1)*n.u-5:x+hw+4+k*13,x2:P2?x+(k+1)*n.u+5:x+hw+13+k*13,y1:ty-5,y2:ty-5,stroke:ink,'stroke-width':1.8,'stroke-linecap':'round'},g);}
   return lines;
 }
 function wOf(n){let w;
@@ -206,14 +210,17 @@ function wOf(n){let w;
   if(!n.rest&&n.acc)w+=ACC_PAD;return w;}
 function barMin(b){return 14+b.notes.reduce((a,n)=>a+wOf(n),0)*15;}
 let R=null;            /* 目前範圍 build() 的結果 */
+/* 新練習頁：一拍的寬度固定（V 才對得齊），一行放 4 拍；三拍子一行兩小節 */
+const beatsOf=b=>b.notes.reduce((x,n)=>x+n.dur,0),ROW_B=()=>R.song.ts[0]===3?6:4,UNIT=()=>(AVAIL-(R.song.ts[0]===3?16:8))/ROW_B();
 function layoutRows(bars){
+  if(P2){const o=[];let c=[],q=0;bars.forEach(b=>{const w=beatsOf(b);if(c.length&&q+w>ROW_B()+1e-6){o.push(c);c=[];q=0;}c.push(b);q+=w;});if(c.length)o.push(c);return o;}
   const rows=[];let cur=[],w=0;
   bars.forEach(b=>{const bw=barMin(b);if(cur.length&&w+bw>AVAIL){rows.push(cur);cur=[];w=0;}cur.push(b);w+=bw;});
   if(cur.length)rows.push(cur);
   return rows;
 }
 function drawScore(){
-  const svg=$('score');svg.innerHTML='';
+  const svg=$('score');svg.innerHTML='';if(P2)ROW_H=P2ui&&P2ui.vOn()?132:106;
   const ink='var(--ink)',ink2='var(--ink-2)';
   const rows=layoutRows(R.bars),ts=R.song.ts;
   const ties=[];
@@ -231,10 +238,10 @@ function drawScore(){
     const scale=Math.min(AVAIL/sum,r===rows.length-1?1.5:9);
     let x0=CLEF_W;
     row.forEach((bar,bi)=>{
-      const bw=mins[bi]*scale,inner=bw-14,tw=bar.notes.reduce((a,n)=>a+wOf(n),0);
+      const bw=P2?beatsOf(bar)*UNIT()+8:mins[bi]*scale,inner=bw-14,tw=bar.notes.reduce((a,n)=>a+wOf(n),0);
       const isEnd=(r===rows.length-1&&bi===row.length-1);
       let cum=0;
-      bar.notes.forEach(n=>{const w=wOf(n),pad=(!n.rest&&n.acc)?ACC_PAD:0;const off=n.dur>=2?pad+8/15:pad+(w-pad)/2;n.x=x0+7+(cum+off)/tw*inner;cum+=w;n.row=r;n.top=top;n.bottom=bottom;});
+      bar.notes.forEach(n=>{const w=wOf(n),pad=(!n.rest&&n.acc)?ACC_PAD:0;const off=n.dur>=2?pad+8/15:pad+(w-pad)/2;n.u=P2?UNIT():0;n.bx=x0+4+n.beatInBar*n.u;n.x=P2?n.bx+Math.min(n.dur,1)/2*n.u:x0+7+(cum+off)/tw*inner;cum+=w;n.row=r;n.top=top;n.bottom=bottom;});
       x0+=bw;
       const mx=x0;
       el('line',{x1:mx-(isEnd?4:0),x2:mx-(isEnd?4:0),y1:top,y2:bottom,stroke:ink,'stroke-width':1.2},svg);
@@ -270,7 +277,7 @@ function drawScore(){
         n.head=null;n.stems=[];
         n.num=el('text',{x:x,y:ty,'font-size':15,'font-weight':800,'text-anchor':'middle',fill:ink},gEl,'0');
         durMarks(n,x,ty,gEl,ink);
-        n.badge=el('text',{x:x,y:ty+22,'font-size':10.5,'font-weight':800,'text-anchor':'middle',fill:ink2},gEl,'');
+        n.badge=el('text',{x:x,y:ty+(ROW_H>106?33:22),'font-size':10.5,'font-weight':800,'text-anchor':'middle',fill:ink2},gEl,'');
         n.gEl=gEl;return;
       }
       const st=stepOf(n),y=bottom-st*STEP;n.y=y;
@@ -305,7 +312,7 @@ function drawScore(){
       if(n.oct===-1)el('circle',{cx:x,cy:ty+5+nl*3.5,r:1.7,fill:ink},gEl);
       if(n.oct>=1)el('circle',{cx:x,cy:ty-15,r:1.7,fill:ink},gEl);
       if(n.oct>=2)el('circle',{cx:x,cy:ty-21,r:1.7,fill:ink},gEl);
-      n.badge=el('text',{x:x,y:ty+22,'font-size':10.5,'font-weight':800,'text-anchor':'middle',fill:ink2},gEl,'');
+      n.badge=el('text',{x:x,y:ty+(ROW_H>106?33:22),'font-size':10.5,'font-weight':800,'text-anchor':'middle',fill:ink2},gEl,'');
       if(n.tieNext)ties.push(n);
     });
     /* 連桁（8 分一條、16 分第二條） */
@@ -336,6 +343,7 @@ function drawScore(){
       el('path',{d:`M ${CLEF_W} ${y2} Q ${(CLEF_W+m.x)/2} ${c2} ${m.x} ${y2}`,fill:'none',stroke:'var(--ink)','stroke-width':1.4},svg);
     }
   });
+  if(P2&&P2ui)P2ui.drawV(el,svg);
   R.notes.forEach(n=>{n.gEl=n.g;n.g.addEventListener('click',()=>selectNote(n.i));});
   svg.setAttribute('viewBox',`0 0 ${W} ${rows.length*ROW_H+22}`);
 }
@@ -587,6 +595,7 @@ function renderP(){
   $('scoreTitle').firstChild.textContent=(FREE?'樂譜':R.song.title)+'　';
   $('scoreSub').textContent=R.song.ts[0]+'/'+R.song.ts[1]+' 拍・1=C・第 '+cfg.from+'–'+cfg.to+' 小節';
 }
+let P2ui=null;
 function applyRange(){
   const sg=SONGS[cfg.song],max=sg.bars.length;
   cfg.from=Math.max(1,Math.min(cfg.from|0||1,max));
@@ -594,7 +603,7 @@ function applyRange(){
   if(cfg.to-cfg.from+1>MAX_BARS)cfg.to=cfg.from+MAX_BARS-1;
   R=build(cfg.song,cfg.from,cfg.to);
   $('from').value=cfg.from;$('to').value=cfg.to;$('rangeMax').textContent='（共 '+max+' 小節）';
-  drawScore();renderP();OLM_SET.song(cfg.song,SONGS[cfg.song].tempo,TASK&&TASK.speed);
+  drawScore();if(P2ui)P2ui.top();renderP();OLM_SET.song(cfg.song,SONGS[cfg.song].tempo,TASK&&TASK.speed);
   $('resCard').hidden=true;lastRes=null;
 }
 function fillSongUi(){
@@ -605,6 +614,7 @@ function fillSongUi(){
   SONGS[cfg.song].presets.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p[0];ps.appendChild(o);});
   if(FREE){
     const g=$('segs');g.innerHTML='';g.hidden=SONGS[cfg.song].presets.length<2;
+    if(P2)P2ui&&P2ui.segs(g,SONGS[cfg.song].presets.map(p=>[segName(p),p[1]===cfg.from&&p[2]===cfg.to]),i=>{const p=SONGS[cfg.song].presets[i];whole=null;cfg.from=p[1];cfg.to=p[2];applyRange();fillSongUi();});else
     SONGS[cfg.song].presets.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent=segName(p);
       b.setAttribute('aria-pressed',String(p[1]===cfg.from&&p[2]===cfg.to));
       b.addEventListener('click',()=>{if(run)return;whole=null;cfg.from=p[1];cfg.to=p[2];applyRange();fillSongUi();});g.appendChild(b);});
@@ -622,7 +632,8 @@ async function openOut(){
 }
 async function startRun(){
   if(run)return;
-  const mode=OLM_SET.mode,listen=mode==='listen',useAcc=mode!=='solo';
+  if(P2&&P2ui.slow())return P2ui.start();
+  const mode=P2?P2ui.mode():OLM_SET.mode,listen=mode==='listen',useAcc=mode!=='solo';
   showErr('');
   $('goBtn').disabled=true;
   if(listen){try{await openOut();}catch(e){showErr('無法播放聲音。請確認手機沒有開靜音，並用 Safari 或 Chrome 開啟。');closeMic();$('goBtn').disabled=false;return;}}
@@ -644,11 +655,11 @@ async function startRun(){
   $('resCard').hidden=true;$('liveBox').hidden=false;
   $('goBtn').hidden=true;$('stopBtn').hidden=false;$('goBtn').disabled=false;
   ['tol','song','preset','from','to'].forEach(id=>$(id).disabled=true);segLock(true);OLM_SET.lock(true);
-  setLive(useAcc?'前奏':'預備',listen?'':useAcc?'先聽前奏，倒數完再吹':'聽 4 拍，第 5 拍開始吹');['gauge','gText'].forEach(id=>$(id).hidden=listen);$('volBar').parentNode.hidden=listen;$('stopBtn').textContent=listen?'⏹ 停止':'⏹ 中途停止（這次不算）';
+  setLive(useAcc?'前奏':'預備',listen?'':useAcc?'先聽前奏，倒數完再吹':'聽 4 拍，第 5 拍開始吹');['gauge','gText'].forEach(id=>$(id).hidden=listen||P2);$('volBar').parentNode.hidden=listen||P2;if(P2)P2ui.begin();$('stopBtn').textContent=listen?'⏹ 停止':'⏹ 中途停止（這次不算）';
   notifyParent(true);
   loop();
 }
-function segLock(b){$('segs').querySelectorAll('button').forEach(x=>{x.disabled=b;});}
+function segLock(b){$('segs').querySelectorAll('button,select').forEach(x=>{x.disabled=b;});}
 function unlockCtl(){segLock(false);['tol','song','preset','from','to'].forEach(id=>$(id).disabled=false);OLM_SET.lock(false);}
 function killClicks(r){if(!r||!r.nodes)return;if(r.acc){r.acc.stop();r.acc=null;}r.nodes.forEach(x=>{try{x.o.onended=null;x.o.stop();}catch(e){}try{x.o.disconnect();x.g.disconnect();}catch(e){}});r.nodes=[];}
 /* 吹奏時手不碰螢幕，手機會自己關螢幕、把這次練習中斷：練習中請螢幕保持亮著（不支援的手機略過） */
@@ -657,7 +668,7 @@ function keepAwake(on){
   if(!on){if(awake)awake.release().catch(()=>{});awake=null;return;}
   if(!awake&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(run)awake=w;else w.release();}).catch(()=>{});
 }
-function doneUi(){keepAwake(false);$('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;unlockCtl();}
+function doneUi(){if(P2)P2ui.end();keepAwake(false);$('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;unlockCtl();}
 function stopRun(){
   window.Sfx&&Sfx.mic(false);
   if(run){run.done=true;killClicks(run);run=null;}
@@ -689,7 +700,8 @@ function loop(){
   if(bi>=r.ci&&pos<r.TB){
     const cur=noteAt(r,pos);const id=cur?cur.i:-1;
     if(id!==r.lastHl){r.lastHl=id;r.R.notes.forEach(n=>n.hl.setAttribute('opacity',cur&&n===cur?.55:0));
-      if(cur)setLive(cur.rest?'·':jpNum(cur),'第 '+cur.bar+' 小節'+(cur.rest?'（休止）':''));}
+      if(P2)P2ui.at(cur);
+      else if(cur)setLive(cur.rest?'·':jpNum(cur),'第 '+cur.bar+' 小節'+(cur.rest?'（休止）':''));}
   }
   const ft=now-1024/ctx.sampleRate-(ctx.baseLatency||0);
   const nearClick=r.clicks.some(c=>ft>=c&&ft<=c+0.07);
@@ -712,6 +724,7 @@ function loop(){
     if(tn){showGauge((m-tn.midi)*100,nr);r.gT=now;}
   }
   if(r.gT&&now-r.gT>0.35){$('gNeedle').style.opacity=.15;$('gText').textContent=' ';r.gT=0;}
+  if(P2){P2ui.lit(pos);if(!r.listen)P2ui.paint(r,pos);}
   if(now>=r.S+(r.TB+0.6)*r.beat){finish();}
 }
 function finish(){
@@ -728,7 +741,7 @@ function finish(){
 
 /* ========== 結果顯示 ========== */
 function showResult(res){
-  lastRes=res;
+  lastRes=res;document.querySelector('#resCard .sum').hidden=false;
   const s=summarize(res);
   res.forEach(r=>{const c=colorOf(r),b=badgeOf(r);r.e.notes.forEach((n,k)=>paintNote(n,c,k===0?b:''));});
   R.notes.forEach(n=>n.hl.setAttribute('opacity',0));
@@ -817,6 +830,7 @@ function coach(res,s){
   if(!DAY||whole)return;   /* 只練一小段：不算今天的次數 */
   const N=res.length,d=OLM_DRILLS.record(DAY,{pitch:s.pitchOk/N,beat:s.beatOk/N}),x=OLM_DRILLS.plan().find(p=>p.kind===DAY),to=x.n<x.need?x:OLM_DRILLS.next();   /* 這一項還沒練滿就先練完 */
   nx.hidden=false;
+  if(P2&&!(to&&to.kind===DAY)){nx.textContent='回到每日練習';nx.onclick=()=>{notifyParent(false);back2day();};return;}
   nx.textContent=d.up?'第 '+OLM_DRILLS.site(d.st)+' 站過關了！':!to?'今天練完了！':to.kind===DAY?'再來一次（'+x.n+'／'+x.need+'）':'下一項：'+to.name;
   nx.onclick=()=>{notifyParent(false);if(d.up||!to)back2day();else location.replace('song-practice.html?song='+to.id+'&free=1&day='+to.kind);};
 }
@@ -829,6 +843,7 @@ function selectEvent(i){
   const li=document.querySelector('#errList li[data-i="'+i+'"]');
   if(li)li.hidden=false;
   if(li)li.scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(P2ui&&e)P2ui.row(e.notes[0].row);
 }
 function selectNote(i){
   if(!lastRes||run)return;
@@ -845,7 +860,7 @@ function leave(){
 }
 $('back').addEventListener('click',leave);
 const HINT={follow:'聽完前奏，倒數完再吹。戴耳機會判得更準。',acc:'聽完前奏，倒數完再吹。戴耳機會判得更準。',solo:'先聽 4 拍，再開始吹。',listen:''};
-OLM_SET.mount($('setBox'),m=>{$('goBtn').textContent=Core.PLAYER?RUNLBL[m].replace(/^\S+\s/,''):RUNLBL[m];if(FREE){const h=document.querySelector('#ctlCard > .hint');h.textContent=HINT[m];h.hidden=!HINT[m];}});
+OLM_SET.mount($('setBox'),m=>{if(P2){$('goBtn').textContent='開始吹';return;}$('goBtn').textContent=Core.PLAYER?RUNLBL[m].replace(/^\S+\s/,''):RUNLBL[m];if(FREE){const h=document.querySelector('#ctlCard > .hint');h.textContent=HINT[m];h.hidden=!HINT[m];}});
 if(FREE){   /* 自己選歌：四項設定直接列出，不放「進階」（音準容許固定用預設 ±40） */
   $('setBox').querySelector('label[for=psMode]').textContent='吹法';
   document.querySelector('#ctlCard .adv').hidden=true;$('ctlCard').classList.add('free');
@@ -873,6 +888,8 @@ $('from').addEventListener('change',onRangeInput);$('to').addEventListener('chan
 /* 網址參數：?song=star&from=1&to=8 */
 (function(){if(TASK)return;const q=new URLSearchParams(location.search);const s=q.get('song');if(s&&SONGS[s]){cfg.song=s;const p=SONGS[s].presets[Core.PLAYER?SONGS[s].def|0:0];cfg.from=p[1];cfg.to=p[2];}
   if(q.get('from'))cfg.from=parseInt(q.get('from'),10)||cfg.from;if(q.get('to'))cfg.to=parseInt(q.get('to'),10)||cfg.to;})();
+if(P2)P2ui=OLM_P2({$,OCT,OLM_SET,DAY,W,get ROW_H(){return ROW_H;},redraw(){drawScore();},get cfg(){return cfg;},get R(){return R;},get run(){return run;},set run(v){run=v;},get ctx(){return ctx;},get an(){return an;},get buf(){return buf;},set raf(v){raf=v;},
+  openMic,closeMic,detectPitch,median,judge,colorOf,paintNote,resetPaint,keepAwake,notifyParent,doneUi,segLock,setLive,showErr,micError,jpName,startRun});
 fillSongUi();applyRange();fillSongUi();
 if(TASK){   /* 任務模式：曲子與範圍由任務指定，不給改；標示模擬資料 */
   ['rowSong','rowPreset','rowRange'].forEach(id=>$(id).hidden=true);
@@ -891,17 +908,20 @@ if(FREE){
    歌曲：每首第一次自動打開。練習題：只有出現沒看過的長度才打開。之後按樂譜右上的「音符吹多長」隨時可看。看過的記在 olm_day_v1.nl */
 if(OCA&&FREE){
   const bar=document.createElement('div'),inn=document.createElement('div');bar.className='pl-bar';bar.append(inn);inn.append($('errMsg'),$('goBtn'),$('stopBtn'));document.body.append(bar);document.body.classList.add('has-bar');
+  if(P2)P2ui.mount(inn);
   const nb=document.createElement('button');nb.type='button';nb.className='btn alt';nb.id='nlBtn';nb.textContent='音符吹多長？';nb.style.cssText='flex:none;width:auto;min-height:44px;padding:4px 14px;font-size:15px;white-space:nowrap';$('scoreSub').style.display='block';
   const hd=document.createElement('div');hd.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px';$('scoreTitle').before(hd);$('scoreTitle').style.margin=0;hd.append($('scoreTitle'),nb);
   const seen=()=>OLMSave.read('olm_day_v1').nl||{},mark=()=>{const k=OLM_LESSON.items(R).map(i=>i.key);OLMSave.patch('olm_day_v1',o=>{o.nl=o.nl||{};o.nl[cfg.song]=1;k.forEach(x=>{o.nl['#'+x]=1;});});};
   const show=()=>{if(!run)OLM_LESSON.open({R,off:OCT,bpm:()=>OLM_SET.bpm(),onClose:mark});};
+  if(P2)P2ui.help(nb,hd);
   nb.addEventListener('click',show);
   const s=seen(),drill=R.song.drill&&R.song.drill!=='song';
-  if(drill?OLM_LESSON.items(R).some(i=>!s['#'+i.key]):!s[cfg.song])show();
+  if(P2);   /* 新練習頁：不自動跳出整張表，改由精靈說一句 */
+  else if(drill?OLM_LESSON.items(R).some(i=>!s['#'+i.key]):!s[cfg.song])show();
 }
 
 /* 測試掛鉤（僅供除錯，不影響使用） */
-window.__sp={advice,TASK,Core,showResult,judge,summarize,describe,detectPitch,ampOnsets,get R(){return R;},get cfg(){return cfg;},applyRange,build,SONGS,drawScore};
+window.__sp={get run(){return run;},advice,TASK,Core,showResult,judge,summarize,describe,detectPitch,ampOnsets,get ctx(){return ctx;},get R(){return R;},get cfg(){return cfg;},applyRange,build,SONGS,drawScore};
 })();
 </script>
 <script src="tour.js?v=6"></script>   <!-- 新手導覽 -->

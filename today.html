@@ -196,7 +196,7 @@ $('ocaOk').addEventListener('click',()=>{O.set(sel);if(ONLY){leave();return;}sta
 function openOca(){const c=O.get();sel={hole:c.hole,off:c.hole?c.off:null};say('');drawOca();view('vOca');toStep(1);}
 
 /* ===== 選程度 ===== */
-const LV=[[1,'剛開始學','從 1 到 5 練起','1 2 3 4 5'],[2,'會吹幾首了','練完整的一個八度','1 ⋯ 1̇'],[3,'想練升降音','從 ♯4、♭7 開始','♯4 ♭7']];
+const LV=[[1,'剛開始學','從 1 到 5 練起','1 2 3 4 5'],[2,'會吹幾首了','從 1 吹到高音 1','1 ⋯ 1̇'],[3,'想學 ♯4 和 ♭7','多學兩個音','♯4 ♭7']];
 function stairs(n){let p='M6 52';for(let i=0;i<n;i++)p+='h'+(48/n)+'v-'+(40/n);return '<svg viewBox="0 0 64 60" aria-hidden="true"><path d="'+p+'h6" fill="none" stroke="#3A2A1A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="'+p+'h6" fill="none" stroke="#E8BC58" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"/></svg>';}
 function openLevel(){const p=$('levels');p.innerHTML='';LV.forEach(x=>{const b=mk(p,stairs(x[0]+1)+'<span>'+x[1]+'<small>'+x[2]+'</small></span>',()=>{D.setStage(x[0]);start();});b.dataset.st=x[0];b.className='big';});knots($('stp3'),3);view('vLevel');}
 
@@ -210,7 +210,7 @@ function drawMap(sel){
   box.querySelector('h2').textContent='第 '+sel+' 站・'+R.name;
   const dd=box.querySelectorAll('dd');dd[0].innerHTML=R.train.join('<br>');dd[1].textContent=R.why;dd[2].textContent=R.can;
   if(R.st){
-    const p=document.createElement('div');p.className='pass';p.innerHTML=[['long','長音',D.GUIDE],['tongue','吐音',D.GUIDE],['scale','音階連續吹準',D.NEED]].map(x=>'<span role="img" aria-label="'+x[1]+' '+pr[x[0]]+'／'+x[2]+'">'+x[1]+'<br>'+dots(pr.done?x[2]:pr[x[0]],x[2])+'</span>').join('');
+    const p=document.createElement('div');p.className='pass';p.innerHTML=[['long',D.KIND.long,D.GUIDE],['tongue',D.KIND.tongue,D.GUIDE],['scale',D.KIND.scale+'吹準',D.NEED]].map(x=>'<span role="img" aria-label="'+x[1]+' '+pr[x[0]]+'／'+x[2]+'">'+x[1]+'<br>'+dots(pr.done?x[2]:pr[x[0]],x[2])+'</span>').join('');
     const t=document.createElement('p');t.className='goal';t.style.marginTop='12px';t.textContent=pr.done?'已經過關了，隨時可以回來練。':'圈圈亮滿就過關，沒有期限。';box.append(t,p);
     mk(box,sel===me&&D.load().st?'繼續練這一站':'從這一站開始練',()=>{if(R.st!==D.load().st&&(D.load().st||sel>1))D.setStage(R.st);start();}).className='main';
   }else{const t=document.createElement('p');t.className='goal';t.style.marginTop='12px';t.textContent='這一站還在準備中，先往下一站走也可以。';box.append(t);}

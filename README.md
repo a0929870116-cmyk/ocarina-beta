@@ -52,3 +52,8 @@
 - 學習地圖（`today.html?map=1`）：四站內容在 `drills.js` 的 `ROAD`，`st` 對應程式的階段，0＝準備中（目前沒有）。過關後的下一站用 `after(st)` 照地圖順序找。站號和 `st` 分開，存檔用 `st`，不要改號。
 - 吹完先講一件最該改的事：`song-practice.html` 的 `advice()`／`coach()`，只在玩家入口出現；「只練這裡」的 2 小節不算今天的次數。
 - 自動測試：`tools/test/today.js`（`node tools/test/run.js 每日練習`）。
+
+## 開放版新首頁與練習頁（預覽，`index.html?player=1&home=2`）
+- `player-home2.js`：首頁三項與三顆編織星，內容讀 `OLM_DRILLS.daily()`；小知識作答走 `answerTip()`。
+- `player-practice2.js`（`OLM_P2`）：兩行譜、慢練（等吹對，不算次數）、正式吹、V 記號、精靈一句話。只在 `olm_home==='2'` 時啟用，學生版不執行。
+- 測試：`node tools/test/run.js 玩家新`。

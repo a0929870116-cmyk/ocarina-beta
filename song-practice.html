@@ -145,12 +145,12 @@ ul.errs li b{font-weight:800}
 </div>
 <script src="songs-core.js?v=4"></script>   <!-- 解析程式＋訪客曲；教材樂譜登入後才從雲端讀 -->
 <script src="drills.js?v=9"></script>   <!-- 開放版的練習題與每天的練習單 -->
-<script src="ocarina-kit.js?v=4"></script>   <!-- 玩家的陶笛：孔數、調性 -->
+<script src="ocarina-kit.js?v=5"></script>   <!-- 玩家的陶笛：孔數、調性 -->
 <script src="acc.js?v=4"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="note-lesson.js?v=1"></script>   <!-- 看譜小教室：這首歌的音符各吹多長 -->
-<script src="practice-set.js?v=10"></script>   <!-- 模式、速度、樂器、音量 -->
+<script src="practice-set.js?v=11"></script>   <!-- 模式、速度、樂器、音量 -->
 <script src="songdb.js?v=2"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
-<script src="player-practice2.js?v=6"></script>   <!-- 開放版練習頁預覽 -->
+<script src="player-practice2.js?v=7"></script>   <!-- 開放版練習頁預覽 -->
 <script>
 (function(){
 'use strict';
@@ -380,7 +380,7 @@ function detectPitch(buf,sr){
   return {freq:fq,clarity:nsdf[chosen]};
 }
 /* 玩家入口：依玩家的陶笛移調（ocarina-kit.js）。譜面、判分都用 C 調記譜音高；收到的音先減 OCT，放出去的伴奏與示範加 OCT。學生版固定 0 */
-const OCA=Core.PLAYER?OLM_OCA:null,OCT=OCA?OCA.off:0;
+const OCA=Core.PLAYER?OLM_OCA:null;let OCT=OCA?OCA.off:0;
 const DAY=FREE&&OCA&&new URLSearchParams(location.search).get('day')||'';   /* 每日練習的哪一項：long／tongue／scale／song */
 function median(a){const t=a.slice().sort((x,y)=>x-y);return t[Math.floor(t.length/2)];}
 
@@ -737,12 +737,23 @@ function finish(){
   window.Sfx&&Sfx.mic(false);
   r.done=true;killClicks(r);cancelAnimationFrame(raf);run=null;
   if(r.listen){doneUi();notifyParent(true);return;}
-  const res=judge(r.frames,r.amps,r.S,r.beat,r.outLat,r.tol,r.R.events);
+  let res=judge(r.frames,r.amps,r.S,r.beat,r.outLat,r.tol,r.R.events);
+  const d=octaveOff(res);if(d){r.frames.forEach(f=>{f.m-=d;});res=judge(r.frames,r.amps,r.S,r.beat,r.outLat,r.tol,r.R.events);}
   showResult(res);
   doneUi();
   notifyParent(false);
 }
 
+
+/* 玩家自己選調時不知道是高是低的那種（同一個調差八度）：聽到的音有六成以上都整整差八度，就換過去、重新判一次；
+   六成以上是對的就確認。吹 Do 測出來的不會動（OCA.auto＝false）。回傳要扣掉的半音數（12、-12），不用換回傳 0 */
+function octaveOff(res){
+  if(!OCA||!OCA.auto)return 0;
+  const H=res.filter(r=>!r.miss),n=c=>H.filter(r=>Math.abs(r.cents-c)<=100).length;if(H.length<4)return 0;
+  if(n(0)>=H.length*.6){OCA.sure();return 0;}
+  for(const d of [12,-12])if(n(d*100)>=H.length*.6&&OCA.shift(d)){OCT=OCA.off;OCA.sure();if(P2ui)P2ui.low();return d;}
+  return 0;
+}
 
 /* ========== 結果顯示 ========== */
 function showResult(res){
@@ -875,7 +886,7 @@ if(FREE){   /* 自己選歌：四項設定直接列出，不放「進階」（�
 if(FREE&&OCA){
   const d=document.createElement('div');d.className='ps-row';
   d.innerHTML='<label for="ocBtn">陶笛</label><button type="button" class="ocbtn" id="ocBtn"></button>';
-  $('setBox').prepend(d);$('ocBtn').textContent=OCA.label()||(P2?'選擇你的陶笛':'中音 C 調（點這裡更換）');
+  $('setBox').prepend(d);$('ocBtn').textContent=OCA.label()||(P2?'選擇你的陶笛':'C 調（點這裡更換）');
   $('ocBtn').addEventListener('click',()=>{if(run)return;if(!P2){location.href='today.html?oca=1';return;}closeMic();OCA.pick(()=>location.reload());});
   if(OCA.soloOnly){   /* 低音陶笛和伴奏同一個音域，麥克風分不開：只留聆聽、單獨吹奏 */
     const s=$('psMode');[...s.options].forEach(o=>{if(o.value==='follow'||o.value==='acc')o.remove();});
@@ -895,7 +906,7 @@ $('from').addEventListener('change',onRangeInput);$('to').addEventListener('chan
 /* 網址參數：?song=star&from=1&to=8 */
 (function(){if(TASK)return;const q=new URLSearchParams(location.search);const s=q.get('song');if(s&&SONGS[s]){cfg.song=s;const p=SONGS[s].presets[Core.PLAYER?SONGS[s].def|0:0];cfg.from=p[1];cfg.to=p[2];}
   if(q.get('from'))cfg.from=parseInt(q.get('from'),10)||cfg.from;if(q.get('to'))cfg.to=parseInt(q.get('to'),10)||cfg.to;})();
-if(P2)P2ui=OLM_P2({$,OCT,OLM_SET,DAY,W,get ROW_H(){return ROW_H;},redraw(){drawScore();},get cfg(){return cfg;},get R(){return R;},get run(){return run;},set run(v){run=v;},get ctx(){return ctx;},get an(){return an;},get buf(){return buf;},set raf(v){raf=v;},
+if(P2)P2ui=OLM_P2({$,OCA,get OCT(){return OCT;},set OCT(v){OCT=v;},OLM_SET,DAY,W,get ROW_H(){return ROW_H;},redraw(){drawScore();},get cfg(){return cfg;},get R(){return R;},get run(){return run;},set run(v){run=v;},get ctx(){return ctx;},get an(){return an;},get buf(){return buf;},set raf(v){raf=v;},
   openMic,closeMic,detectPitch,median,judge,colorOf,paintNote,resetPaint,keepAwake,notifyParent,doneUi,segLock,setLive,showErr,micError,jpName,startRun});
 fillSongUi();applyRange();fillSongUi();
 if(TASK){   /* 任務模式：曲子與範圍由任務指定，不給改；標示模擬資料 */

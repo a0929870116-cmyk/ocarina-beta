@@ -9,10 +9,15 @@ const KEY='olm_set_oca_v1',BASE=72;
    各種陶笛在 C 調時的最低、最高音（MIDI）。6 孔有些型號能吹到高音 4，先以高音 3 為準 */
 const KINDS={6:{name:'6 孔',lo:72,hi:88},12:{name:'12 孔',lo:69,hi:89},99:{name:'複管',lo:69,hi:96}};
 const PC=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
-function get(){const o=g.OLMSave.read(KEY);return {hole:KINDS[o.hole]?+o.hole:0,off:Number.isInteger(o.off)&&Math.abs(o.off)<=12?o.off:0};}
+function get(){const o=g.OLMSave.read(KEY);return {hole:KINDS[o.hole]?+o.hole:0,off:Number.isInteger(o.off)&&Math.abs(o.off)<=12?o.off:0,auto:!!o.auto};}
 let cur=get();
 function set(o){g.OLMSave.patch(KEY,d=>{Object.assign(d,o);});cur=get();return cur;}
-function keyName(off){return (off<0?'低音 ':off>=5?'高音 ':'中音 ')+PC[((off%12)+12)%12]+' 調';}
+/* 只說什麼調，不分高低音（使用者 12/25） */
+function keyName(off){return PC[((off%12)+12)%12]+' 調';}
+/* 自己選調（沒有吹 Do）：同一個調有高低兩種陶笛，差八度。先猜一種並記 auto:1，練習頁聽到整個差八度就用 shift 自動換過去，確認後 sure() */
+const KEYS=[['C 調',0],['F 調',5],['G 調',7]],guess=(hole,k)=>hole===99&&k?k-12:k;   /* 複管的 F、G 調以低的較常見（AF、AG），先猜低的 */
+function shift(d){const o=cur.off+d;if(!cur.auto||Math.abs(o)>12)return false;set({off:o});return true;}
+function sure(){if(cur.auto)set({auto:0});}
 function rangeOf(ev){let lo=999,hi=0;ev.forEach(e=>{lo=Math.min(lo,e);hi=Math.max(hi,e);});return [lo,hi];}
 /* 這首歌（記譜音高）吹不吹得到：回傳 0＝可以，否則＝需要的孔數 */
 function needs(lo,hi){const k=KINDS[cur.hole];if(!k||(lo>=k.lo&&hi<=k.hi))return 0;return lo>=69&&hi<=89?12:99;}
@@ -55,8 +60,8 @@ function hear(onLevel){
   return {done,stop(){stop();if(fin)fin(undefined);}};
 }
 /* 陶笛圖：吹嘴朝上、按孔對著你看的樣子。這樣看，右手在左邊、尾巴朝左，吹嘴離右邊約三分之一。
-   12 孔＝正面 8 個大孔＋左右中指旁各 1 個小孔，拇指孔在背面；6 孔＝正面 4 孔；複管＝12 孔多一個吹嘴，右手上方多一排第二管的孔。
-   art(n,true)＝吹 Do 的按法：黑色按住，小孔空心（放開） */
+   12 孔＝正面 8 個大孔＋左右中指旁各 1 個小孔，拇指孔在背面；6 孔＝正面 4 孔；複管＝三個吹孔（使用者 12/25），右手上方多兩排第二、三管的孔；吹孔的高低順序各家可能不同，畫面不說左右。
+   art(12,true)＝12 孔吹 Do 的按法：黑色按住，小孔空心（放開） */
 const INK='#3A2A1A';
 function art(n,open){
   const P=(d,f,w)=>'<path d="'+d+'" fill="'+(f||'none')+'" stroke="'+INK+'" stroke-width="'+(w||2.6)+'" stroke-linejoin="round" stroke-linecap="round"/>',SH=d=>'<path d="'+d+'" fill="#C98F33"/>',HI=d=>'<path d="'+d+'" fill="none" stroke="#FBE7AE" stroke-width="3.6" stroke-linecap="round"/>',
@@ -69,11 +74,10 @@ function art(n,open){
     +H([[62,54,5.4],[98,54,4.6],[60,74,6],[100,74,5.2]]);
   else{
     const two=n===99;
-    b=(two?mouth(88,-1)+mouth(110,1):mouth(103,2))
-     +P('M8 71C7 63 16 58 28 53C46 45 66 37 92 36C126 35 152 45 152 65C152 84 130 96 104 96C72 96 46 85 22 80C13 78 9 76 8 71Z',G)
-     +SH('M149 69C146 85 127 94 104 94C73 94 47 83 23 78C16 76.500 12 75 10.500 72C22 74 34 76 48 80C68 86 86 88 104 87C124 86 141 80 149 69Z')+HI('M36 54C50 48 64 43.500 78 41.500')
-     +H([[31,67,3.5],[44,63,4.2],[57,61,4.6],[70,62.500,4.6],[88,67,4],[101,63,4.6],[115,62,4.4],[129,65,3.8]])+S([[57,51.500],[116,51.500]])
-     +(two?H([[33,56.500,2.4],[44,52.500,2.6],[70,51,3],[80,53.500,2.6]]):'');
+    b=(two?mouth(80,-2)+mouth(102,0)+mouth(124,2):mouth(103,2))
+     +P((two?'M8 71C6 60 14 50 28 42C44 33 66 30 92 31C':'M8 71C7 63 16 58 28 53C46 45 66 37 92 36C')+'126 35 152 45 152 65C152 84 130 96 104 96C72 96 46 85 22 80C13 78 9 76 8 71Z',G)
+     +SH('M149 69C146 85 127 94 104 94C73 94 47 83 23 78C16 76.500 12 75 10.500 72C22 74 34 76 48 80C68 86 86 88 104 87C124 86 141 80 149 69Z')+(two?'':HI('M36 54C50 48 64 43.500 78 41.500'))
+     +H([[31,67,3.5],[44,63,4.2],[57,61,4.6],[70,62.500,4.6],[88,67,4],[101,63,4.6],[115,62,4.4],[129,65,3.8]])+(two?S([[116,49]])+H([[27,55,2.8],[39,51,3],[52,49,3],[65,50.500,3],[36,42.500,2.4],[47,39,2.6],[59,37.500,2.6],[71,38.500,2.6]]):S([[57,51.500],[116,51.500]]));
   }
   return '<svg viewBox="'+(n===6?'30 0 100 104':'0 0 160 104')+'" aria-hidden="true">'+b+'</svg>';
 }
@@ -101,25 +105,29 @@ const btn=(t,f,c)=>{const b=document.createElement('button');b.type='button';b.c
 function pick(done){
   let hr=null;const stop=()=>{if(hr){hr.stop();hr=null;}};
   sheet('你的陶笛是哪一種？',(b,close,h)=>{
-    const g1=document.createElement('div');g1.className='oc-g k3';[6,12,99].forEach(n=>{const x=btn(ART[n]+KINDS[n].name,()=>two(n));x.dataset.hole=n;if(cur.hole===n)x.setAttribute('aria-pressed','true');g1.append(x);});b.append(g1);
+    const g1=document.createElement('div');g1.className='oc-g k3';[6,12,99].forEach(n=>{const x=btn(ART[n]+KINDS[n].name,()=>keys(n));x.dataset.hole=n;if(cur.hole===n)x.setAttribute('aria-pressed','true');g1.append(x);});b.append(g1);
+    /* 選調：C、F、G 直接選；不知道或其他調，按「測測看」吹 Do */
+    function keys(n){
+      h.textContent='是什麼調？';b.innerHTML='';const g2=document.createElement('div');g2.className='oc-g k2';g2.style.marginBottom=0;
+      KEYS.forEach(([t,k])=>{const off=guess(n,k),x=btn(t,()=>{set({hole:n,off,auto:1});close();if(done)done();});x.dataset.key=k;if(cur.hole===n&&((cur.off-k)%12+12)%12===0)x.setAttribute('aria-pressed','true');g2.append(x);});
+      const t=btn('測測看',()=>two(n));t.dataset.key='test';g2.append(t);b.append(g2);
+    }
     function two(n){
       h.textContent='吹一個 Do';b.innerHTML='';
-      const how=par(n===6?'正面和背面的孔都按住，吹一個長長的 Do。':n===12?'只有兩個小孔放開（綠圈），背面的孔也要按住，吹一個長長的 Do。':'含住右邊的吹嘴。兩個小孔放開（綠圈），其他都按住，吹一個長長的 Do。'),msg=par('正在聽…');msg.setAttribute('role','status');msg.id='oc-msg';msg.style.cssText='font-weight:700;text-align:center';
+      const how=par(n===6?'正面和背面的孔都按住，吹一個長長的 Do。':n===12?'只有兩個小孔放開（綠圈），背面的孔也要按住，吹一個長長的 Do。':'用聲音最低的那個吹孔，照你平常的按法，吹一個長長的 Do。'),msg=par('正在聽…');msg.setAttribute('role','status');msg.id='oc-msg';msg.style.cssText='font-weight:700;text-align:center';
       const ring=document.createElement('div');ring.innerHTML='<svg class="oc-ring" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="44" fill="none" stroke="#D9C494" stroke-width="9"/><circle id="oc-arc" cx="52" cy="52" r="44" fill="none" stroke="#C8963A" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 277" transform="rotate(-90 52 52)"/></svg>';
-      const again=btn('再聽一次',listen),ok=btn('就用這個',()=>{stop();set({hole:n,off});close();if(done)done();},'go'),lab=document.createElement('label'),se=document.createElement('select');let off=null;
-      again.hidden=true;again.style.marginBottom='12px';ok.disabled=true;lab.append('聽不到也可以自己選調',se);lab.style.marginBottom='14px';
-      const list=o=>{const a=[0,2,5,7,10,12];if(o!==null&&!a.includes(o))a.push(o);se.innerHTML='';se.add(new Option('選擇調性',''));a.forEach(x=>se.add(new Option(keyName(x)+(x?'':'（最常見）'),x,false,x===o)));};list(null);
-      const got=o=>{off=o;list(o);ok.disabled=false;};
-      se.onchange=()=>{stop();again.hidden=false;if(se.value===''){off=null;ok.disabled=true;return;}got(+se.value);msg.textContent='選好了：'+keyName(off).replace(/ /g,'');};
-      const pic=document.createElement('div');pic.className='oc-pic';pic.innerHTML=art(n,true);b.append(how,pic,ring,msg,again,lab,ok);if(n===99)b.append(Object.assign(par('複管最高的幾個音，手機聽不到；這裡的歌不會用到。'),{style:'margin:12px 0 0;font-size:14px;color:#6E5337'}));
+      const again=btn('再聽一次',listen),ok=btn('就用這個',()=>{stop();set({hole:n,off,auto:0});close();if(done)done();},'go'),own=btn('自己選調',()=>{stop();keys(n);});let off=null;
+      again.hidden=true;again.style.marginBottom='12px';ok.disabled=true;ok.style.marginBottom='12px';
+      const got=o=>{off=o;ok.disabled=false;};
+      const pic=document.createElement('div');pic.className='oc-pic';pic.innerHTML=art(n,n===12);b.append(how,pic,ring,msg,again,ok,own);
       async function listen(){
         stop();again.hidden=true;msg.textContent='正在聽…';const me=hr=hear(k=>{const a=document.getElementById('oc-arc');if(a)a.setAttribute('stroke-dasharray',(k*277)+' 277');});
         try{let o=await me.done;if(hr!==me)return;hr=null;again.hidden=false;if(o===undefined)return;
           if(o===null){msg.textContent='聽起來不太像 Do，再吹一次。';return;}
-          if(n!==6&&[0,5,7,12].includes(o+3))o+=3;   /* 小孔忘了放開會低 3 個半音 */
+          if(n!==6&&[-7,-5,0,5,7,12].includes(o+3))o+=3;   /* 小孔忘了放開會低 3 個半音 */
           got(o);try{sessionStorage.setItem('olm_mic','1');}catch(e){}   /* 麥克風確認過了，練習頁不用再問 */
-          msg.textContent='聽到了，是'+keyName(o).replace(/ /g,'')+(o<0?'。低音陶笛先不配伴奏':'');
-        }catch(e){if(hr!==me)return;hr=null;again.hidden=false;msg.textContent=e&&e.name==='NotAllowedError'?'麥克風沒有打開，請在下面自己選。':'聽不到聲音，請在下面自己選。';}
+          msg.textContent='聽到了，是'+keyName(o).replace(/ /g,'')+(o<0?'。這支先不配伴奏':'');
+        }catch(e){if(hr!==me)return;hr=null;again.hidden=false;msg.textContent=e&&e.name==='NotAllowedError'?'麥克風沒有打開，按「自己選調」也可以。':'聽不到聲音，按「自己選調」也可以。';}
       }
       listen();
     }
@@ -136,8 +144,8 @@ function nav(cur){
     +A('map','星空地圖','game-test.html#map','<path d="M3.500 8L11 5.500L21 8.500L28.500 6V24L21 26.500L11 23.500L3.500 26Z"/><path d="M11 5.500V23.500M21 8.500V26.500" stroke-width="1.500"/><circle cx="16" cy="16" r="4.200" stroke="#C8963A"/>')+'</div>';
   document.head.append(c);document.body.append(n);document.body.classList.add('has-nav');const b=document.querySelector('.top');if(b)b.style.display='none';
 }
-g.OLM_OCA={B:9,nav,ART,ICON,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
-  sheet,pick,btn,KINDS,get,set,needs,rangeOf,keyName,hear,detect,
+g.OLM_OCA={B:10,nav,ART,ICON,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
+  sheet,pick,btn,KINDS,get,set,guess,shift,sure,get auto(){return !!cur.hole&&cur.auto;},needs,rangeOf,keyName,hear,detect,
   get off(){return cur.hole?cur.off:0;},get hole(){return cur.hole;},get soloOnly(){return !!cur.hole&&cur.off<0;},
   label(){return cur.hole?KINDS[cur.hole].name+'・'+keyName(cur.off):'';}};
 })(window);

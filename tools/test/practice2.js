@@ -32,13 +32,13 @@ return {
   /* 首頁只有三項可按（學習地圖那一行和底部分頁不算）；第一次按就跳出選陶笛、吹 Do、選程度，不換頁 */
   await f.waitForSelector('.wk-item');assert.equal(await f.evaluate(()=>[...document.querySelectorAll('#v-practice button')].filter(b=>b.offsetParent&&b.id!=='road-go').length),3);
   assert.deepEqual(await f.evaluate(()=>[...document.querySelectorAll('#nav-in button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim())),['練習','歌曲','學習地圖','星空地圖']);
-  await f.click('.wk-item >> nth=0');assert.equal(await f.locator('.oc-box [data-hole]').count(),3);await f.click('.oc-box [data-hole="99"]');await f.waitForFunction(()=>window.__g);
-  await f.evaluate(()=>{__o.frequency.value=440*Math.pow(2,(79-69)/12);__g.gain.value=.4;});await f.waitForFunction(()=>/高音G調/.test(document.querySelector('#oc-msg').textContent));await f.click('.oc-b.go');
+  await f.click('.wk-item >> nth=0');assert.equal(await f.locator('.oc-box [data-hole]').count(),3);await f.click('.oc-box [data-hole="99"]');assert.deepEqual(await f.locator('.oc-box .oc-g button').allTextContents(),['C 調','F 調','G 調','測測看']);await f.click('.oc-box [data-key="test"]');await f.waitForFunction(()=>window.__g);
+  await f.evaluate(()=>{__o.frequency.value=440*Math.pow(2,(79-69)/12);__g.gain.value=.4;});await f.waitForFunction(()=>/是G調/.test(document.querySelector('#oc-msg').textContent));await f.click('.oc-b.go');
   await f.click('.oc-box [data-st="1"]');await f.waitForURL(/song-practice/);assert.deepEqual(await f.evaluate(()=>[OLM_OCA.hole,OLM_OCA.off]),[99,7]);
   /* 練習頁：換陶笛留在原頁；伴奏一個開關；速度是 BPM；在譜上滑也滑得到最底 */
   await f.click('#p2set summary');const u=f.url();assert.equal(await f.isVisible('#psMode'),false);assert.equal(await f.isChecked('#p2acc'),true);await f.click('label:has(#p2acc)');assert.equal(await f.evaluate(()=>OLM_SET.mode),'solo');assert.equal(await f.evaluate(()=>+document.querySelector('#psSpdT').textContent),await f.evaluate(()=>OLM_SET.bpm()));
   await f.evaluate(()=>window.scrollTo(0,1e6));assert.ok(await f.evaluate(()=>document.querySelector('.pl-bar').getBoundingClientRect().top-[...document.querySelectorAll('.wrap .card')].filter(c=>c.offsetParent).pop().getBoundingClientRect().bottom)>=8);
-  await f.click('#ocBtn');await f.click('.oc-box [data-hole="6"]');await f.selectOption('.oc-box select','0');await f.click('.oc-b.go');await p.waitForTimeout(1500);f=fr();await f.waitForSelector('#p2v');assert.equal(f.url(),u);assert.equal(await f.evaluate(()=>OLM_OCA.off),0);
+  await f.click('#ocBtn');await f.click('.oc-box [data-hole="6"]');await f.click('.oc-box [data-key="0"]');await p.waitForTimeout(1500);f=fr();await f.waitForSelector('#p2v');assert.equal(f.url(),u);assert.equal(await f.evaluate(()=>OLM_OCA.off),0);
   await p.evaluate(()=>{document.querySelector('#gamefr').contentWindow.location.href='pick-song.html';});await p.waitForFunction(()=>{const w=document.querySelector('#gamefr').contentWindow;return /pick-song/.test(w.location.href)&&w.document.querySelector('#cat');});f=fr();
   assert.equal(await f.locator('.song').count(),15);assert.equal(await f.locator('.ver').count(),0);await f.selectOption('#cat','xmas');assert.equal(await f.locator('.song').count(),2);
   await f.click('.song >> nth=1');assert.equal(await f.locator('.ver').count(),2);await f.click('.ver >> nth=0');await f.waitForURL(/song=psilent_e/);await f.waitForSelector('#p2v');
@@ -52,6 +52,14 @@ return {
   await p.click('#day-isle button');assert.equal(await p.isVisible('#v-map'),true);assert.deepEqual(p.errs,[]);},
 '玩家：16 分音符四個音共用一個 V，精靈的話也對':async()=>{const p=await open('song=xs1a&day=scale');const r=await p.evaluate(()=>{const n=__sp.R.notes,b=n.reduce((x,q)=>x+q.dur,0);return {v:document.querySelectorAll('[data-v]').length,b,six:n.some(q=>q.dur===.25),t:document.querySelector('#p2elf b').textContent};});
   assert.equal(r.six,true);assert.equal(r.v,r.b*2);assert.match(r.t,/四個音，吹在一個 V/);assert.deepEqual(p.errs,[]);},
+'玩家：自己選調時差八度會自動換過去，慢練和正式吹都不算吹錯':async()=>{
+  for(const [hole,key,want,slow] of [[12,0,12,true],[99,5,5,false],[12,7,-5,false]]){const p=await open('song=gstar&from=1&to=2');await p.evaluate(([h,k])=>{OLM_OCA.set({hole:h,off:OLM_OCA.guess(h,k),auto:1});},[hole,key]);await p.reload();
+    await p.click(slow?'[data-p=slow]':'[data-p=real]');if(!slow)await solo(p);await p.click('#goBtn');
+    if(slow){await p.waitForFunction(()=>__sp.run&&__sp.run.slow&&window.__g);await p.evaluate(w=>{let k=-1,t=0;setInterval(()=>{const r=__sp.run;if(!r){__g.gain.value=0;return;}if(r.k!==k){k=r.k;t=performance.now()+130;__g.gain.value=0;return;}if(performance.now()<t)return;__o.frequency.value=440*Math.pow(2,(__sp.R.events[k].midi+w-69)/12);__g.gain.value=.4;},25);},want);}
+    else{await p.waitForFunction(()=>__sp.run&&__sp.run.S&&window.__fc);await p.evaluate(w=>{const r=__sp.run,off=__fc.currentTime-__sp.ctx.currentTime;__sp.R.events.forEach(e=>{const t=r.S+e.beat*r.beat+off;__o.frequency.setValueAtTime(440*Math.pow(2,(e.midi+w-69)/12),t);__g.gain.setValueAtTime(.4,t);__g.gain.setValueAtTime(0,t+e.dur*r.beat-.06);});},want);}
+    await p.waitForSelector('#resCard:not([hidden])',{timeout:45000});assert.deepEqual(await p.evaluate(()=>[OLM_OCA.off,OLM_OCA.auto]),[want,false]);
+    if(slow)assert.match(await p.textContent('#fixHead'),/每個音都吹對/);else assert.ok(await p.evaluate(()=>parseInt(document.querySelector('#sPitch').textContent))>=5);
+    if(want<0)assert.equal(await p.isDisabled('#p2acc'),true);await p.reload();assert.equal(await p.isDisabled('#p2acc'),want<0,'重開後，比較高的陶笛可以配伴奏');assert.deepEqual(p.errs,[]);await p.close();}},
 '玩家：從學習地圖測程度，沒聽清楚會再問，結果可以換站':async()=>{const p=await open('song=gstar');await p.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(1);});await p.goto(p.base+'/today.html?map=1');await p.click('#testGo');await p.waitForURL(/day=test/);
   assert.equal(await p.isVisible('.p2pace'),false);assert.match(await p.textContent('#pageTitle'),/測程度 1／4/);await p.click('#goBtn');await p.waitForFunction(()=>__sp.run&&__sp.run.S&&window.__fc);
   await p.evaluate(()=>{const r=__sp.run,off=__fc.currentTime-__sp.ctx.currentTime;__sp.R.events.forEach(e=>{const t=r.S+e.beat*r.beat+off;__o.frequency.setValueAtTime(440*Math.pow(2,(e.midi-69)/12),t);__g.gain.setValueAtTime(.4,t);__g.gain.setValueAtTime(0,t+e.dur*r.beat-.06);});});

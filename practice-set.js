@@ -26,7 +26,7 @@ function render(){
   q('#psVolT').textContent=o.vol+'%';
   q('#psTip').textContent=m[2];
   box.querySelectorAll('.ps-music').forEach(e=>{e.hidden=o.mode==='solo';});
-  box.querySelectorAll('select,input').forEach(e=>{e.disabled=locked;});
+  box.querySelectorAll('select,input').forEach(e=>{e.disabled=locked||!!e.dataset.off;});
   if(cb)cb(o.mode);
 }
 function mount(el,onMode){

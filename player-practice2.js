@@ -82,6 +82,12 @@ function tick(){
   if(!r.ok0||now-r.okT>.12)lit(e.beat);
   if(r.gap){r.top=Math.max(r.top,r.rms);if(r.rms<Math.max(.012,r.top*.6)){r.gap=false;r.h=[];}return;}   /* 同一個音連吹：要聽到中間斷開 */
   if(m==null){if(r.ok0&&now-r.okT>.12)r.ok0=0;r.bad=0;return;}
+  /* 自己選調時，陶笛可能剛好高或低八度：同一個音穩穩差八度 0.6 秒就換過去，不算吹錯；連續對三個音才確認 */
+  if(a.OCA.auto){
+    const d=[12,-12].find(d=>Math.abs(m-e.midi-d)<=.8);
+    if(d){if(r.octD!==d||now-r.octL>.15){r.octD=d;r.oct0=now;}r.octL=now;if(now-r.oct0>=.6&&a.OCA.shift(d)){a.OCT=a.OCA.off;r.h=[];r.octD=0;low();}return;}
+    if(r.k-(r.skips||0)>=3)a.OCA.sure();
+  }
   if(Math.abs(m-e.midi)*100<=r.tol){
     r.bad=0;if(!r.ok0||now-r.okT>.12)r.ok0=now;r.okT=now;
     const need=Math.max(.15,e.dur*.85*r.beat);lit(e.beat+Math.min(1,(now-r.ok0)/need)*e.dur);
@@ -136,6 +142,8 @@ function judgeSay(res,s,whole){
   return ok>=N*.5?'有 '+ok+' 個音對了，再顧一個就好。':'吹完就是進步，慢慢來。';
 }
 function setPace(p){pace=p;$('goBtn').textContent='開始吹';OLMSave.patch(KEY,o=>{o.pace=p;});if(a.R&&(a.ROW_H>106)!==vOn()){a.redraw();fit();}const vb=$('p2vb');if(vb)vb.checked=vOn();document.querySelectorAll('.p2pace button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===p)));const h=document.querySelector('#p2hint');h.textContent=p==='slow'?'一個 V 是一拍。吹對了才會往下，不用趕。':'跟著拍子一路吹完，吹完再看哪裡要改。';}
+/* 換成比較低的陶笛後：和伴奏同一個音域，麥克風分不開，所以關掉伴奏 */
+function low(){const b=$('p2acc'),m=$('psMode');if(!b||!a.OCA.soloOnly||b.dataset.off)return;b.checked=false;b.disabled=true;b.dataset.off=1;b.parentNode.append('（這支先不配伴奏）');m.value='solo';m.dispatchEvent(new Event('change'));}
 function mount(inn){
   /* ① 今天練這段是為了什麼 */
   let w=null;try{w=JSON.parse(sessionStorage.getItem('olm_why')||'null');}catch(e){}
@@ -157,7 +165,7 @@ function mount(inn){
   const m=$('psMode');[...m.options].forEach(o=>{if(o.value==='listen')o.remove();});if(a.OLM_SET.mode==='listen'){m.value=m.options[0].value;m.dispatchEvent(new Event('change'));}
   /* 伴奏只留一個開關（使用者 12/24）：開＝只有伴奏、旋律自己吹；關＝只有節拍聲。原本的選單藏起來，由開關控制 */
   const mr=m.closest('.ps-row'),ac=document.createElement('label'),low=![...m.options].some(o=>o.value==='acc'),setM=x=>{m.value=x;m.dispatchEvent(new Event('change'));};mr.style.display=$('psTip').style.display='none';
-  ac.className='p2ck';ac.innerHTML='<input type="checkbox" id="p2acc" role="switch">跟伴奏吹';if(low)ac.append('（低音陶笛先不配伴奏）');mr.before(ac);const ab=$('p2acc');if(a.OLM_SET.mode==='follow')setM('acc');ab.checked=a.OLM_SET.mode==='acc';ab.disabled=low;ab.onchange=()=>{if(a.run){ab.checked=!ab.checked;return;}setM(ab.checked?'acc':'solo');};
+  ac.className='p2ck';ac.innerHTML='<input type="checkbox" id="p2acc" role="switch">跟伴奏吹';if(low)ac.append('（這支先不配伴奏）');mr.before(ac);const ab=$('p2acc');if(a.OLM_SET.mode==='follow')setM('acc');ab.checked=a.OLM_SET.mode==='acc';ab.disabled=low;if(low)ab.dataset.off=1;ab.onchange=()=>{if(a.run){ab.checked=!ab.checked;return;}setM(ab.checked?'acc':'solo');};
   a.OLM_SET.useBpm();
   const bar=inn0=inn.parentNode,size=()=>document.body.style.setProperty('--bar',bar.offsetHeight+'px');size();if(g.ResizeObserver)new ResizeObserver(size).observe(bar);
   const k=document.createElement('label');k.className='p2ck';k.innerHTML='<input type="checkbox" id="p2vb">音符下面畫 V（一個 V 是一拍）';$('setBox').after(k);
@@ -264,6 +272,6 @@ function segs(box,list,pick){
 /* 結果頁：先只說一件要改的事，其他數字收起來 */
 (function(){const c=$('resCard'),d=document.createElement('details');d.id='p2more';d.innerHTML='<summary>看每個音的結果</summary>';d.append(c.querySelector('.sum'),$('offTxt'),$('errList'));c.append(d);const l=$('legend').children;l[0].lastChild.textContent='對了';l[1].lastChild.textContent='這裡要改';l[2].firstChild.style.background='var(--ink-2)';l[2].lastChild.textContent='沒聽清楚';})();
 addEventListener('pagehide',stopTest);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTest();});
-return {segs,show,after,check,lat,mode:()=>ovr||a.OLM_SET.mode,slow:()=>pace==='slow'&&!ovr,start,begin,end,at,paint,row,mount,help,vOn,drawV,lit,play,lesson,top(){quiet();if(TEST)testUi();say();fit();v.scrollTop=0;}};
+return {low,segs,show,after,check,lat,mode:()=>ovr||a.OLM_SET.mode,slow:()=>pace==='slow'&&!ovr,start,begin,end,at,paint,row,mount,help,vOn,drawV,lit,play,lesson,top(){quiet();if(TEST)testUi();say();fit();v.scrollTop=0;}};
 };
 })(window);

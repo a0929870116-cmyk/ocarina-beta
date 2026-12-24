@@ -24,10 +24,10 @@ return {
 '每日練習：第一次進來，吹 Do 判斷出 G 調，選程度後看到練習單':async()=>{const p=await ph();await enter(p);await fr(p).evaluate(()=>{document.querySelectorAll('.tr').forEach(e=>e.remove());go('practice');document.querySelector('#day-go').click();});const f=await at(p,'today.html');
   assert.equal(await f.isVisible('#vOca'),true);assert.equal(await f.isDisabled('#ocaOk'),true);await click(f,'[data-hole="12"]');await click(f,'#hearBtn');await f.waitForFunction(()=>window.__o);
   await f.evaluate(()=>{__o.frequency.value=783.99;__g.gain.value=.4;});await f.waitForFunction(()=>/聽到了/.test(document.querySelector('#hearMsg').textContent),null,{timeout:15000});
-  assert.match(await f.textContent('#hearMsg'),/高音 ?G/);assert.equal(await f.evaluate(()=>__st.getTracks()[0].readyState),'ended','判斷完就關麥克風');
-  await click(f,'#hearBtn');await f.waitForTimeout(300);await f.evaluate(()=>{__o.frequency.value=440;__g.gain.value=.4;});await f.waitForFunction(()=>/中音 ?C/.test(document.querySelector('#hearMsg').textContent),null,{timeout:15000});   /* 小孔也按住：A4 → 仍判成 C 調 */
+  assert.match(await f.textContent('#hearMsg'),/是G調/);assert.equal(await f.evaluate(()=>__st.getTracks()[0].readyState),'ended','判斷完就關麥克風');
+  await click(f,'#hearBtn');await f.waitForTimeout(300);await f.evaluate(()=>{__o.frequency.value=440;__g.gain.value=.4;});await f.waitForFunction(()=>/是C調/.test(document.querySelector('#hearMsg').textContent),null,{timeout:15000});   /* 小孔也按住：A4 → 仍判成 C 調 */
   await click(f,'[data-off="7"]');
-  await click(f,'#ocaOk');await click(f,'[data-st="1"]');assert.equal(await f.isVisible('#vDay'),true);assert.match(await f.textContent('#ocaBtn'),/12 孔・高音 G 調/);assert.equal(await f.locator('.item').count(),2);
+  await click(f,'#ocaOk');await click(f,'[data-st="1"]');assert.equal(await f.isVisible('#vDay'),true);assert.match(await f.textContent('#ocaBtn'),/12 孔・G 調/);assert.equal(await f.locator('.item').count(),2);
   assert.doesNotMatch(await f.evaluate(()=>document.body.innerText),/老師|任務|本週/);assert.deepEqual(p.errs,[]);},
 '每日練習：一天三項、每項吹完一次就亮星，基本訓練一天輪一種，停練不跳過':async()=>{const p=await ph();await enter(p);const f=await load(p,'today.html');await setup(f,6,0,1);
   const r=await f.evaluate(()=>{const D=OLM_DRILLS,out=[],T=Date;let day=0;const F=function(...a){return a.length?new T(...a):new T(T.now()+day*864e5);};F.now=T.now;F.UTC=T.UTC;Date=F;D.setLen(5);

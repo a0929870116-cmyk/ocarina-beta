@@ -42,6 +42,31 @@ const SONGS={
     presets:[['m1–4（第一句）',1,4],['m1–8',1,8],['m9–16',9,16],['m1–16（全曲）',1,16]]}
 };
 
+/* 玩家入口（index.html?player=1）才有的歌：旋律都是公有領域，自行打譜，只有旋律、不放歌詞；不參考公司教材。
+   奇異恩典：New Britain 曲調，1829 年已出版。綠袖子：16 世紀英國曲調。望春風：鄧雨賢 1933 年作曲、1944 年去世，
+   曲的著作財產權依著作權法第 30 條（死後 50 年）已在 1994 年底屆滿；歌詞（李臨秋 1979 年去世）還在保護期，不能放。
+   cat：分類（kids 童謠／folk 民謠／classic 古典／oldies 懷舊老歌，之後可加練習曲等）；lv：難度 1～3；lo／hi：最低、最高音（MIDI，自動算），
+   之後依陶笛種類與調性篩選或移調用；catalog() 都會帶出來，目前畫面還沒用到。
+   by：選歌頁歌名下的小字；def：一進來先選哪一段；順序由易到難。 */
+const G1=['0:2 2:1','4:2 5:1','6:1.5 b7:0.5 6:1','5:2 3:1','1:1.5 2:0.5 3:1','4:2 2:1'],G2=["1':3","1':1.5 7:0.5 6:1",'5:2 3:1','1:1.5 2:0.5 3:1'],G3=['4:1.5 3:0.5 2:1','#1:1.5 7,:0.5 #1:1','2:3'];
+const A1=['4:2 6:0.5 4:0.5','6:2 5:1'];
+const PLAYER_SONGS={
+  pgrace:{id:'pgrace',title:'奇異恩典',by:'美國傳統曲調',cat:'folk',lv:2,ts:[3,4],tempo:80,guest:true,def:2,
+    bars:['0:2 1:1',...A1,'4:2 2:1','1:2 1:1',...A1,"1':2 6:1","1':1.5 6:0.5 1':0.5 6:0.5",'4:2 1:1','2:1.5 4:0.5 4:0.5 2:0.5','1:2 1:1',...A1,'4:3','4:3'],
+    presets:[['m1–8（前半）',1,8],['m8–16（後半）',8,16],['m1–16（全曲）',1,16]]},
+  pwind:{id:'pwind',title:'望春風',by:'鄧雨賢 作曲',cat:'oldies',lv:2,ts:[4,4],tempo:72,guest:true,def:2,
+    bars:['1:1.5 1:0.5 2:1 4:1','5:1 4:0.5 5:0.5 6:2',"1':1.5 6:0.5 6:0.5 5:0.5 4:1",'5:3 0:1',"6:1.5 1':0.5 1':1 6:0.5 1':0.5",'4:1.5 5:0.5 5:2','1:1.5 6:0.5 6:1 5:1','4:3 0:1',
+      '5:1.5 5:0.5 6:1 5:0.5 4:0.5','2:1 1:0.5 2:0.5 4:2','2:1.5 4:0.5 5:1 6:1',"1':3 0:1","1':1.5 1':0.5 2':1 1':0.5 6:0.5",'6:1 5:0.5 4:0.5 2:2','1:1.5 6:0.5 6:1 5:1','4:3 0:1'],
+    presets:[['m1–8（前半）',1,8],['m9–16（後半）',9,16],['m1–16（全曲）',1,16]]},
+  pgreen:{id:'pgreen',title:'綠袖子',by:'英國民謠',cat:'folk',lv:3,ts:[3,4],tempo:100,guest:true,def:0,
+    bars:[...G1,'2:1.5 #1:0.5 2:1','3:3','6,:2 2:1',...G1.slice(1,5),...G3,...G2,'4:2 2:1','2:1.5 #1:0.5 2:1','3:2 #1:1','6,:3',...G2,...G3,'2:3'],
+    presets:[['m1–16（主歌）',1,16],['m17–32（副歌）',17,32]]}
+};
+const PLAYER=!!(g.OLMSave&&g.OLMSave.player&&g.OLMSave.player());
+if(PLAYER){Object.assign(SONGS.gstar,{by:'法國民謠',cat:'kids',lv:1});Object.assign(SONGS.gmary,{by:'美國童謠',cat:'kids',lv:1});Object.assign(SONGS.gjoy,{by:'貝多芬 作曲',cat:'classic',lv:1});
+  [['gstar',2],['gmary',1],['gjoy',3]].forEach(x=>{SONGS[x[0]].def=x[1];});Object.assign(SONGS,PLAYER_SONGS);
+  Object.values(SONGS).forEach(s=>{const m=s.bars.join(' ').split(/\s+/).map(parseTok).filter(t=>!t.rest).map(t=>t.midi);s.lo=Math.min(...m);s.hi=Math.max(...m);});}
+
 /* 取小節範圍 → {bars:[{no,beats,notes:[…]}], notes（顯示用）, events（判分用，延音線合併）, totalBeats} */
 function build(songId,from,to){
   const sg=SONGS[songId];const beatsPerBar=sg.barBeats||sg.ts[0];   /* barBeats：每小節幾個四分音符（6/8＝3；上傳歌曲才有），沒寫就用拍號分子 */
@@ -74,7 +99,7 @@ g.OLM_SONGS={SONGS,build,parseTok};
 const S=g.OLM_SONGS;
 
 S.catalog=function(){
-  const all=Object.values(S.SONGS),mine=all.filter(s=>!s.guest),pick=s=>({id:s.id,title:s.title,book:s.book||'f',no:s.no||''});
+  const all=Object.values(S.SONGS),mine=all.filter(s=>!s.guest),pick=s=>({id:s.id,title:s.title,book:s.book||'f',no:s.no||'',by:s.by||'',cat:s.cat||'',lv:s.lv||0,lo:s.lo||0,hi:s.hi||0});
   if(!live())return all.filter(s=>s.guest).map(pick);
   const out=((g.OLM_SONG_INDEX||{}).SONGS||[]).filter(s=>NOT_BUILT.indexOf(s.id)<0||S.SONGS[s.id]).map(pick);
   mine.forEach(s=>{if(!out.some(x=>x.id===s.id))out.push(pick(s));});

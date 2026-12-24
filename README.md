@@ -33,3 +33,10 @@
 - `isle3d/grow.js`（手寫檔，12/23）：第二冊第 1 島「修好的那一刻」（水晶夜燈合起來）和長草→開花→亮燈。階段由 2D 的 `IslandGrow.stage` 算好、用網址 `lv`（0 壞／1 修好／2 長草／3 開花／4 亮燈）帶過來，不另存進度；看過哪一階記在 `i3d['ocarina3d-g1']`。第一冊沒有 `lv`，島照舊。`book2.js` 的「修好了」彈窗用 `window.isle3dGo(島號)` 判斷有沒有 3D 可看。
 - 正式站 12/23 上線，和這裡相同；改完整份複製 `isle3d/`、`isle3d-link.js`、`staff/` 過去。
 - 3D 進度存在 `olm_elf_v1.i3d`（走 save-core、會上雲）；預覽網址（`?open=`、`?b2=`、`?dev=1`）不存。
+
+## 玩家入口：一般陶笛玩家（12/24 新增，只在測試站）
+- 網址 `index.html?player=1`。沿用同一套頁面，只靠開關：`sessionStorage.olm_player`（首頁依網址設定／清除）→ `OLMSave.player()`。
+- 存檔：`save-core.js` 把鍵改成 `olmp:<原本的鍵>` 存在手機，和學生存檔分開，不上雲、不記練習紀錄。讀 `storage` 事件要用 `OLMSave.key(鍵)` 比對。
+- 沒有每週任務（`OLM_WK.PLAYER`）：吹完一遍就給星星糖，每 12 拍 1 顆（`PLAY_BEATS`），沒有每天／每週上限；40 顆開一座島。
+- 歌單在 `songs-core.js` 的 `PLAYER_SONGS`（只在玩家入口登錄），欄位 `cat` 分類、`lv` 難度、`lo`／`hi` 最低最高音（自動算）。只放公有領域旋律，不放歌詞、不放公司教材。
+- 收起：每週任務、動態樂譜、飛行船、課堂、登入。自動測試：`tools/test/player.js`。

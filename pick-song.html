@@ -16,7 +16,7 @@ body{margin:0;background:var(--vellum);color:var(--ink);font-family:'Noto Sans T
 .wrap{max-width:480px;margin:0 auto}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.top{display:flex;justify-content:space-between;align-items:center}
+.top{padding-right:48px;display:flex;justify-content:space-between;align-items:center}
 .lnk{background:none;border:0;color:var(--ink-2);font-size:15px;min-height:44px;padding:0 4px}
 h1{font-family:var(--head);font-weight:400;font-size:28px;line-height:1.25;margin:2px 0 10px}
 .candy{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;color:var(--ink-2)}
@@ -44,9 +44,9 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;
 .how button{display:block;margin:12px auto 0;min-height:44px;padding:0 26px;border:2px solid var(--ink);border-radius:12px;background:var(--green);color:var(--green-fg)}
 [hidden]{display:none!important}
 </style>
-<script src="save-core.js?v=2"></script>
+<script src="save-core.js?v=3"></script>
 <script src="sfx.js"></script>
-<script src="wk-core.js?v=3"></script>
+<script src="wk-core.js?v=4"></script>
 </head>
 <body>
 <div class="wrap">
@@ -73,9 +73,9 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;
   <ul id="list"></ul>
   <button class="more" id="more" type="button">看更多歌</button>
 </div>
-<script src="songs-core.js?v=2"></script>   <!-- 歌單只有歌名；樂譜點歌後才拿 -->
+<script src="songs-core.js?v=3"></script>   <!-- 歌單只有歌名；樂譜點歌後才拿 -->
 <script src="songs-index.js?v=2"></script>
-<script src="songdb.js?v=1"></script>
+<script src="songdb.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -97,7 +97,8 @@ function sortSongs(){
   songs=[[],[],[]];Object.keys(CAT).forEach(k=>delete CAT[k]);
   catalog().forEach(s=>{CAT[s.id]=s;songs[(RANK[s.id]||[1])[0]].push(s);});
   const r=s=>RANK[s.id]?RANK[s.id][1]:999;
-  songs.forEach(a=>a.sort((x,y)=>r(x)-r(y)));
+  if(Core.PLAYER)songs=[songs.flat(),[],[]];   /* 玩家入口：歌不多，不分難度，照曲庫順序由易到難 */
+  else songs.forEach(a=>a.sort((x,y)=>r(x)-r(y)));
   if(!songs[lv].length)lv=Math.max(0,songs.findIndex(a=>a.length));
 }
 function open(id){location.href='song-practice.html?song='+encodeURIComponent(id)+'&free=1'+(TRY?'&try=1':'');}
@@ -105,7 +106,7 @@ function row(s,last){
   const li=document.createElement('li'),b=document.createElement('button'),k=Core.freeStars(s.id);
   b.type='button';b.className='song'+(last?' last':'');b.dataset.id=s.id;
   b.innerHTML='<span class="n"></span><span class="s" role="img"><b></b></span>';
-  const n=b.querySelector('.n');n.textContent=s.title;
+  const n=b.querySelector('.n');n.textContent=s.title;if(Core.PLAYER&&!last&&s.by){const t=document.createElement('small');t.textContent=s.by;n.append(t);}
   if(last){const t=document.createElement('small');t.textContent='上次吹的';n.prepend(t);}
   const st=b.querySelector('.s');st.setAttribute('aria-label',k+' 顆星');st.firstChild.textContent='★'.repeat(k);st.append('☆'.repeat(Core.FREE_STAR-k));
   b.addEventListener('click',()=>open(s.id));li.appendChild(b);return li;
@@ -116,11 +117,11 @@ function render(){
 function draw(){
   const any=songs.some(a=>a.length),f=Core.freeInfo(),ul=$('list');
   try{sessionStorage.setItem(SS,JSON.stringify({lv,all}));}catch(e){}
-  $('dice').hidden=!any;$('tabs').hidden=songs.filter(a=>a.length).length<2;   /* 訪客只有一種難度時不顯示分頁 */
-  $('candy').hidden=!f.on||!any;
+  $('dice').hidden=!any||Core.PLAYER;$('tabs').hidden=songs.filter(a=>a.length).length<2;   /* 訪客只有一種難度時不顯示分頁 */
+  $('candy').hidden=!f.on||!any||Core.PLAYER;
   if(f.on){const c=$('candy');c.textContent='今天的星星糖';for(let i=0;i<f.day;i++){const d=document.createElement('i');if(i<f.today)d.className='on';c.appendChild(d);}
     c.setAttribute('role','img');c.setAttribute('aria-label','今天的星星糖 '+f.today+'／'+f.day);}
-  $('howTxt').textContent=f.on?'吹完一首歌，就有星星糖。':'吹完一首歌，歌名會亮星星。';
+  $('howTxt').textContent=Core.PLAYER?'吹完就有星星糖，吹得越長，拿得越多。':f.on?'吹完一首歌，就有星星糖。':'吹完一首歌，歌名會亮星星。';
   $('tabs').innerHTML='';
   LV.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',String(i===lv));b.hidden=!songs[i].length;b.addEventListener('click',()=>{lv=i;all=false;draw();});$('tabs').appendChild(b);});
   ul.innerHTML='';

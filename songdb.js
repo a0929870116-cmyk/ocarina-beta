@@ -53,5 +53,5 @@ function readCache() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'nu
 function registerCached() { return register(readCache()); }
 
 g.OLM_SONGDB = { check: check, toSong: toSong, register: register, saveCache: saveCache, readCache: readCache, registerCached: registerCached, KEY: KEY, MAXBARS: MAXBARS };
-if (SONGS && !g.OLM_SONGDB_NOAUTO) registerCached();
+if (SONGS && !g.OLM_SONGDB_NOAUTO && !(g.OLMSave && g.OLMSave.player && g.OLMSave.player())) registerCached();   /* 玩家入口：同一支手機登入過學生時留下的教材樂譜，不能帶進來 */
 })(typeof window !== 'undefined' ? window : globalThis);

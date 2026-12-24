@@ -67,9 +67,9 @@ ul.errs li b{font-weight:800}
 #ctlCard.free>.hint{margin-top:8px;padding-top:8px;border-top:1.5px solid var(--line);text-align:center}
 [hidden]{display:none!important}
 </style>
-<script src="save-core.js?v=2"></script>
+<script src="save-core.js?v=3"></script>
 <script src="sfx.js"></script>
-<script src="wk-core.js?v=3"></script>
+<script src="wk-core.js?v=4"></script>
 <script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#stopBtn)','tap');}</script>
 </head>
 <body>
@@ -136,10 +136,10 @@ ul.errs li b{font-weight:800}
     <ul class="errs" id="errList"></ul>
   </section>
 </div>
-<script src="songs-core.js?v=2"></script>   <!-- 解析程式＋訪客曲；教材樂譜登入後才從雲端讀 -->
+<script src="songs-core.js?v=3"></script>   <!-- 解析程式＋訪客曲；教材樂譜登入後才從雲端讀 -->
 <script src="acc.js?v=4"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="practice-set.js?v=1"></script>   <!-- 模式、速度、樂器、音量 -->
-<script src="songdb.js?v=1"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
+<script src="songdb.js?v=2"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
 <script>
 (function(){
 'use strict';
@@ -358,6 +358,8 @@ function detectPitch(buf,sr){
   const fq=sr/(chosen+shift);if(fq>3500)return null;
   return {freq:fq,clarity:nsdf[chosen]};
 }
+/* 玩家入口：高音 C 陶笛（SC）比中音 C（AC）高八度，判音前先降回來。學生版固定 0 */
+let OCT=0;
 function median(a){const t=a.slice().sort((x,y)=>x-y);return t[Math.floor(t.length/2)];}
 
 /* ========== 評分（純函式，可用假資料測試） ==========
@@ -563,7 +565,7 @@ function renderP(){
     $('taskName').textContent=R.song.title;
     $('barFill').style.width=(s/Core.FREE_STAR*100)+'%';
     $('doneTxt').textContent='這首歌 '+'★'.repeat(s)+'☆'.repeat(Core.FREE_STAR-s);
-    $('perfTxt').textContent=f.on?'今天的星星糖 '+f.today+'／'+f.day:'';
+    $('perfTxt').textContent=Core.PLAYER?'星星罐 '+(OLMSave.read(OLMSave.K.TEST).jar|0)+'／'+Core.NEED_STAR:f.on?'今天的星星糖 '+f.today+'／'+f.day:'';
   }else{
     const n=P.tasks[k]|0,d=Math.min(n,GOAL);
     $('taskName').textContent=R.song.title+'　第 '+cfg.from+'–'+cfg.to+' 小節';
@@ -659,7 +661,7 @@ function loop(){
   const now=ctx.currentTime,r=run;
   let sum=0;
   if(!r.listen){
-    if(r.mode==='follow'){const pp=(now+.03-r.S)/r.beat,e=r.R.events.find(x=>pp<x.beat+x.dur);if(e&&e!==r.gfE){r.gfE=e;gf.set(e.midi,now);}anG.getFloatTimeDomainData(buf);}   /* 提早一點點換到下一個音 */
+    if(r.mode==='follow'){const pp=(now+.03-r.S)/r.beat,e=r.R.events.find(x=>pp<x.beat+x.dur);if(e&&e!==r.gfE){r.gfE=e;gf.set(e.midi+OCT,now);}anG.getFloatTimeDomainData(buf);}   /* 提早一點點換到下一個音 */
     else an.getFloatTimeDomainData(buf);
     for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];}
   const rms=r.listen?0:Math.sqrt(sum/buf.length);
@@ -688,7 +690,7 @@ function loop(){
       detected=true;
       const m=69+12*Math.log2(p.freq/440);
       if(r.useAcc&&OLM_ACC.isGuide(m,(ft-r.S)/r.beat,r.R.events,r.mode==='follow'))r.hist=[];   /* 喇叭放出來的伴奏、低八度示範旋律，不算吹奏 */
-      else{r.hist.push(m);if(r.hist.length>3)r.hist.shift();}
+      else{r.hist.push(m-OCT);if(r.hist.length>3)r.hist.shift();}
       if(r.hist.length>=3){r.frames.push({t:ft,m:median(r.hist)});voiced=true;}
     }
   }
@@ -741,8 +743,8 @@ function showResult(res){
       renderP();
     }else if(FREE){
       Core.recordLog('song-'+cfg.song+'-99',s.perfect,Core.errsFrom(res,r=>r.e.bar));   /* -99＝自己選的歌：後台認得歌名，又不會和指派的任務混算 */
-      const f=Core.recordFree(cfg.song);
-      v.textContent=(s.perfect?'全部都對！🌟 ':'吹完一遍囉！')+(f.candy?'+1 星星糖':f.on?'今天星星糖拿滿了，明天再來':f.n<=Core.FREE_STAR?'這首歌多一顆星':'多練一次，好棒');
+      const f=Core.recordFree(cfg.song,R.totalBeats);
+      v.textContent=(s.perfect?'全部都對！🌟 ':'吹完一遍囉！')+(f.candy?'+'+f.candy+' 星星糖'+(f.full?'。星星罐滿了，回地圖開島！':''):f.on?'今天星星糖拿滿了，明天再來':f.n<=Core.FREE_STAR?'這首歌多一顆星':'多練一次，好棒');
       v.style.color='var(--green)';renderP();
     }else{
     P.played[k]=(P.played[k]|0)+1;
@@ -800,6 +802,12 @@ if(FREE){   /* 自己選歌：四項設定直接列出，不放「進階」（�
   $('setBox').querySelector('label[for=psMode]').textContent='吹法';
   document.querySelector('#ctlCard .adv').hidden=true;$('ctlCard').classList.add('free');
 }
+if(FREE&&Core.PLAYER){
+  const d=document.createElement('div');d.className='ps-row';
+  d.innerHTML='<label for="ocSel">陶笛</label><select id="ocSel"><option value="0">中音 C（AC）</option><option value="12">高音 C（SC）</option></select>';
+  $('setBox').prepend(d);const s=$('ocSel');s.value=OLMSave.read('olm_set_v1').oct===12?'12':'0';OCT=+s.value;
+  s.addEventListener('change',()=>{OCT=+s.value;OLMSave.patch('olm_set_v1',{oct:OCT});});
+}
 $('goBtn').addEventListener('click',startRun);
 $('stopBtn').addEventListener('click',()=>{stopRun();notifyParent(true);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden||$('goBtn').disabled)return;if(run)stopRun();closeMic();   /* 切到別的 App 就放掉麥克風，回來重新開，伴奏才不會沒聲音 */});
@@ -810,7 +818,7 @@ function onRangeInput(){cfg.from=parseInt($('from').value,10)||1;cfg.to=parseInt
 $('from').addEventListener('change',onRangeInput);$('to').addEventListener('change',onRangeInput);
 
 /* 網址參數：?song=star&from=1&to=8 */
-(function(){if(TASK)return;const q=new URLSearchParams(location.search);const s=q.get('song');if(s&&SONGS[s]){cfg.song=s;const p=SONGS[s].presets[0];cfg.from=p[1];cfg.to=p[2];}
+(function(){if(TASK)return;const q=new URLSearchParams(location.search);const s=q.get('song');if(s&&SONGS[s]){cfg.song=s;const p=SONGS[s].presets[Core.PLAYER?SONGS[s].def|0:0];cfg.from=p[1];cfg.to=p[2];}
   if(q.get('from'))cfg.from=parseInt(q.get('from'),10)||cfg.from;if(q.get('to'))cfg.to=parseInt(q.get('to'),10)||cfg.to;})();
 fillSongUi();applyRange();fillSongUi();
 if(TASK){   /* 任務模式：曲子與範圍由任務指定，不給改；標示模擬資料 */
@@ -830,6 +838,6 @@ if(FREE){
 window.__sp={TASK,Core,showResult,judge,summarize,describe,detectPitch,ampOnsets,get R(){return R;},get cfg(){return cfg;},applyRange,build,SONGS,drawScore};
 })();
 </script>
-<script src="tour.js?v=3"></script>   <!-- 新手導覽 -->
+<script src="tour.js?v=4"></script>   <!-- 新手導覽 -->
 </body>
 </html>

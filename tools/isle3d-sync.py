@@ -111,7 +111,7 @@ html = (src / 'index.html').read_text('utf-8')
 if 'localStorage' in html:
     sys.exit('停止：index.html 直接用了 localStorage。')
 html = sub(html, '<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>',
-           f'<script src="../save-core.js"></script>\n<script src="link.js?v={tag(link)}"></script>\n<script src="three.min.js"></script>')
+           f'<script src="../save-core.js?v=3"></script>\n<script src="link.js?v={tag(link)}"></script>\n<script src="three.min.js"></script>')
 for name, t in (('kit.js', kit), ('world.js', world), ('game.js', game)):
     html = sub(html, f'<script src="{name}"></script>', f'<script src="{name}?v={tag(t)}"></script>')
 

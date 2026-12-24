@@ -21,6 +21,8 @@ var TXT={
   end:'太棒啦，你學會了！\n想重看就回地圖，\n隨時點我都可以。',
   shop:'這裡能幫我換新衣！\n開島拿到的金幣，\n可以買喜歡的道具。',
   ship:'這是我們的飛行船！\n收集水晶碎片，\n就能提煉升級。',
+  pnav:'先去吹首歌吧！\n點「吹歌」出發。',
+  ptask:'選一首喜歡的歌，\n從這裡進去吧！',
   next:'下一步',ok:'知道了',skip:'略過導覽',look:'我先看樂譜',again:'重看新手導覽'
 };
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}catch(e){}return null;}
@@ -108,12 +110,13 @@ function played(){   /* 已經玩過的學生：不自動出現 */
 function hushElf(){try{clearTimeout(ELF.t);$('elf-b').hidden=true;}catch(e){}}
 function stepHi(){running=true;hushElf();
   step({t:TXT.hi,i:0,el:d.querySelector('#v-map .atlas'),next:stepNav,skip:end});}
-function stepNav(){step({t:TXT.nav,i:1,el:d.querySelector('.nav [data-go="practice"]'),skip:end});}
+function player(){return !!(OLMSave.player&&OLMSave.player());}   /* 玩家入口：沒有每週任務，改指向「自己選歌吹」 */
+function stepNav(){step({t:player()?TXT.pnav:TXT.nav,i:1,el:d.querySelector('.nav [data-go="practice"]'),skip:end});}
 function stepTask(){
-  var el=d.querySelector('#wk-tasks .wk-item');
+  var el=player()?$('free-go'):d.querySelector('#wk-tasks .wk-item');
   if(!el){step({t:TXT.wait,i:2,el:d.querySelector('#wk-tasks'),scroll:1,n:TXT.ok,next:function(){running=false;mark('wait');close();}});return;}
   running=true;ss(SS,'go');
-  step({t:TXT.task,i:2,el:el,scroll:1,skip:end});
+  step({t:player()?TXT.ptask:TXT.task,i:2,el:el,scroll:1,skip:end});
 }
 function stepJar(v){
   running=true;ss(SS,null);mark('done');hushElf();

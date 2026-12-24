@@ -5,6 +5,7 @@ const flute=()=>{const M=navigator.mediaDevices;if(!M)return;window.__locks=0;
   try{Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{window.__locks++;return {release:async()=>{window.__locks--;}};}}});}catch(e){}
   M.getUserMedia=async()=>{if(window.top.__deny)throw Object.assign(new Error('no'),{name:'NotAllowedError'});
     const c=window.__fc=new AudioContext(),d=c.createMediaStreamDestination(),g=c.createGain(),o=c.createOscillator();g.gain.value=0;o.connect(g);g.connect(d);o.start();window.__o=o;window.__g=g;window.__st=d.stream;return d.stream;};};
+exports.flute=flute;
 exports.tests=(b,site,cloud)=>{const R=String(Date.now()).slice(-5),ph=()=>L.phone(b,site,cloud,{init:flute}).then(async p=>{await p.route(/(song|weekly)-practice\.html/,async r=>{const x=await r.fetch();await r.fulfill({response:x,body:(await x.text()).replace('run={bpm,','run=window.__run={ctx,bpm,')});});return p;});
 const fr=p=>p.frames().find(f=>f.parentFrame()===p.mainFrame());
 async function open(p,url){

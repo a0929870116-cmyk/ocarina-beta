@@ -67,7 +67,8 @@ button,input{font:inherit;color:inherit}
 .enter{animation:breathe 3s ease-in-out infinite}
 @keyframes breathe{50%{box-shadow:inset 0 0 0 2px rgba(242,207,122,1),0 0 26px rgba(255,205,100,.5)}}
 .storybtn{position:relative;z-index:1;align-self:center;margin:-8px 0 14px;min-height:44px;border:0;background:none;color:var(--cream);font-family:var(--font-head);font-size:17px;letter-spacing:.2em;padding:0 14px;cursor:pointer;text-shadow:0 1px 6px rgba(0,0,0,.9);text-decoration:underline;text-decoration-color:rgba(242,207,122,.8);text-underline-offset:6px}
-.app.sheet-open .enter,.app.sheet-open .storybtn{display:none}
+.app.sheet-open .enter,.app.sheet-open .storybtn,.app.sheet-open .pnote{display:none}
+.pnote{position:relative;z-index:1;text-align:center;font-size:15px;color:var(--cream);text-shadow:0 1px 6px #000;margin:-6px 0 12px}
 
 /* 半透明登入面板 */
 .sheet{position:relative;margin-bottom:0;background:var(--glass);-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1);
@@ -260,7 +261,10 @@ form{display:flex;flex-direction:column;gap:10px}
   .app.story-mode .leaf h2{font-size:20px}
 }
 </style>
-<script src="save-core.js"></script>
+<script>/* 玩家入口：?player=1（一般玩家，不用登入）；要在 save-core.js 之前決定。沒帶參數就是學生版，記號一定清掉 */
+window.PLAYER=/[?&]player=1(&|$)/.test(location.search);
+try{if(PLAYER){sessionStorage.setItem('olm_player','1');['olm_guest','olm_live_sid'].forEach(function(k){sessionStorage.removeItem(k);});}else sessionStorage.removeItem('olm_player');}catch(e){}</script>
+<script src="save-core.js?v=3"></script>
 <script src="sfx.js"></script>
 <script src="firebase-config.js"></script>
 <script src="student-auth.js?v=2"></script>
@@ -337,6 +341,7 @@ form{display:flex;flex-direction:column;gap:10px}
   <div class="spacer"></div>
   <button class="enter" id="enter" type="button" data-v="login">進入遊戲</button>
   <button class="storybtn" type="button" data-v="story">故事序章</button>
+  <p class="pnote" id="pnote" hidden>不用登入，進度存在這支手機</p>
   <section class="sheet" id="sheet" hidden>
     <button class="close" type="button" data-v="splash" aria-label="返回第一頁">×</button>
     <div id="body" style="display:flex;flex-direction:column;gap:12px"></div>
@@ -437,8 +442,10 @@ addEventListener('pointerdown',bgmKick,true);
 addEventListener('keydown',bgmKick,true);
 bgmBtn.addEventListener('click',e=>{e.stopPropagation();bgmOn=!bgmOn;bgm()});bgm();
 
-let USER='王小明',curV='splash',homeT=0;
+$('#pnote').hidden=!PLAYER;
+let USER=PLAYER?'冒險家':'王小明',curV='splash',homeT=0;
 function show(v){
+  if(PLAYER&&!/^(splash|home)$/.test(v))v='splash';   /* 玩家入口沒有登入、訪客、班級畫面 */
   curV=v;clearTimeout(homeT);
   const open=v!=='splash'&&T[v];
   $('#app').classList.toggle('sheet-open',!!open);$('#app').classList.toggle('story-mode',v==='story');$('#art').classList.toggle('on',v==='story');
@@ -458,7 +465,7 @@ function guestOn(){
 function guestOff(){try{sessionStorage.removeItem('olm_guest')}catch(e){}GUEST=false}
 let GUEST=false;
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-v]'); if(g){if(g.dataset.guest){USER='訪客';guestOn()}if(g.dataset.v==='story'){const pv=g.closest('.pv');if(pv)pv.open=false;playIntro();return}show(g.dataset.v);const pv=g.closest('.pv');if(pv)pv.open=false;return}
+  const g=e.target.closest('[data-v]'); if(g){if(PLAYER&&g.dataset.v==='login'){show('home');return}if(g.dataset.guest){USER='訪客';guestOn()}if(g.dataset.v==='story'){const pv=g.closest('.pv');if(pv)pv.open=false;playIntro();return}show(g.dataset.v);const pv=g.closest('.pv');if(pv)pv.open=false;return}
   const ey=e.target.closest('[data-eye]');
   if(ey){const i=document.getElementById(ey.dataset.eye);const h=i.type==='password';i.type=h?'text':'password';ey.textContent=h?'隱藏':'顯示'}
 });
@@ -517,7 +524,7 @@ document.addEventListener('click',e=>{
   }
 });
 /* 背景檢查這個瀏覽器是不是已經登入過（失敗就當沒有，不打擾） */
-OLMStudent.service().then(s=>s.current()).then(u=>{SESSION=u;if(curV==='login')renderResume()}).catch(()=>{});
+if(!PLAYER)OLMStudent.service().then(s=>s.current()).then(u=>{SESSION=u;if(curV==='login')renderResume()}).catch(()=>{});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,act=f.dataset.act;
   if(act){authSubmit(f,act);return}
   const g=f.dataset.go;if(g){guestOn();   /* 訪客：全新暫時存檔、不記練習紀錄、用預設任務 */
@@ -531,7 +538,7 @@ OLMSync.onChange=()=>{const f=$('#gamefr'),s=f.getAttribute('src');if(s&&!GUEST)
 function setGameVisible(on){const f=$('#gamefr');f.hidden=!on;$('#app').style.visibility=on?'hidden':'visible';inGame=!!on;bgm();}
 function enterGame(){
   const f=$('#gamefr');
-  const want='game-test.html?n='+encodeURIComponent(USER)+((SESSION&&!GUEST&&SESSION.note==='班級')?'&class=1':((SESSION&&!GUEST)?'':'&class=1&g=1'))+(/[?&]dev=1(&|$)/.test(location.search)?'&dev=1':'');   /* ?dev=1 測試捷徑一路帶進遊戲頁 */   /* 班級帳號：多一個「課堂」分頁並預設開在課堂；訪客（沒登入）也有課堂分頁體驗，但預設開在地圖（g=1）；學生帳號沒有 */
+  const want='game-test.html?n='+encodeURIComponent(USER)+(PLAYER?'':(SESSION&&!GUEST&&SESSION.note==='班級')?'&class=1':((SESSION&&!GUEST)?'':'&class=1&g=1'))+(/[?&]dev=1(&|$)/.test(location.search)?'&dev=1':'');   /* ?dev=1 測試捷徑一路帶進遊戲頁 */   /* 班級帳號：多一個「課堂」分頁並預設開在課堂；訪客（沒登入）也有課堂分頁體驗，但預設開在地圖（g=1）；學生帳號沒有 */
   if(f.getAttribute('src')!==want)f.setAttribute('src',want);
   setGameVisible(true);
 }

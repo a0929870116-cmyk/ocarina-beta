@@ -16,13 +16,17 @@
   var DEVICE=/^(olm_sfx_off|olm_intro_seen|ocarina_pin|ocarina_mic_off)$/;
   function guest(){try{return sessionStorage.getItem('olm_guest')==='1';}catch(e){return false;}}
   function useSess(k){return guest()&&!DEVICE.test(k);}
-  function rawGet(k){try{return useSess(k)?sessionStorage.getItem('g:'+k):localStorage.getItem(k);}catch(e){return null;}}
+  /* 玩家入口（12/24，index.html?player=1）：sessionStorage.olm_player==='1' 時，進度存在這支手機、鍵加 olmp: 前綴，
+     和學生存檔（同一個網域、兩個站共用 localStorage）完全分開；不記 olm_sync_ts、不上雲。 */
+  function player(){try{return sessionStorage.getItem('olm_player')==='1';}catch(e){return false;}}
+  function key(k){return player()&&!DEVICE.test(k)?'olmp:'+k:k;}
+  function rawGet(k){try{return useSess(k)?sessionStorage.getItem('g:'+k):localStorage.getItem(key(k));}catch(e){return null;}}
   /* 每次寫入（非內部鍵）都記下「最後修改時間」olm_sync_ts，給 cloud-sync.js 判斷要不要上傳、哪邊比較新 */
   /* 12/23：看過開場影片、開關音效都不是進度，不能算「最後修改」，否則登入前先寫一次，舊手機就會被當成比較新、蓋掉雲端進度 */
   var META=/^(olm_save_ver|olm_backup|olm_sync|olm_owner|olm_tasks|olm_logq|olm_songs|olm_set|olm_intro|olm_sfx_off)/;
-  function stamp(k){if(useSess(k))return;if(!META.test(k)){try{var p=parseInt(localStorage.getItem('olm_sync_ts'),10)||0;localStorage.setItem('olm_sync_ts',String(Math.max(Date.now(),p+1)));}catch(e){}}}   /* 單調遞增：同一毫秒內連寫也會變 */
-  function rawSet(k,v){try{if(useSess(k))sessionStorage.setItem('g:'+k,v);else{localStorage.setItem(k,v);stamp(k);}return true;}catch(e){return false;}}
-  function rawDel(k){try{if(useSess(k))sessionStorage.removeItem('g:'+k);else{localStorage.removeItem(k);stamp(k);}return true;}catch(e){return false;}}
+  function stamp(k){if(useSess(k)||player())return;if(!META.test(k)){try{var p=parseInt(localStorage.getItem('olm_sync_ts'),10)||0;localStorage.setItem('olm_sync_ts',String(Math.max(Date.now(),p+1)));}catch(e){}}}   /* 單調遞增：同一毫秒內連寫也會變 */
+  function rawSet(k,v){try{if(useSess(k))sessionStorage.setItem('g:'+k,v);else{localStorage.setItem(key(k),v);stamp(k);}return true;}catch(e){return false;}}
+  function rawDel(k){try{if(useSess(k))sessionStorage.removeItem('g:'+k);else{localStorage.removeItem(key(k));stamp(k);}return true;}catch(e){return false;}}
 
   /* 讀物件：壞掉或不是物件 → {} */
   function read(k){
@@ -43,7 +47,7 @@
 
   /* ===== 舊存檔搬移 ===== */
   function migrate(){
-    if(guest())return;   /* 訪客不搬移手機上的存檔 */
+    if(guest()||player())return;   /* 訪客、玩家入口不搬移手機上的學生存檔 */
     if((parseInt(rawGet(VERKEY),10)||0)>=VER)return;
     var ok=true;
     function step(fn){try{fn();}catch(e){ok=false;}}
@@ -71,5 +75,5 @@
   }
   try{migrate();}catch(e){}
 
-  g.OLMSave={K:K,VER:VER,read:read,write:write,patch:patch,flag:flag,setFlag:setFlag,raw:{get:rawGet,set:rawSet,del:rawDel},migrate:migrate,guest:guest};
+  g.OLMSave={K:K,VER:VER,read:read,write:write,patch:patch,flag:flag,setFlag:setFlag,raw:{get:rawGet,set:rawSet,del:rawDel},migrate:migrate,guest:guest,player:player,key:key};
 })(window);

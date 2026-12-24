@@ -5,11 +5,14 @@
    測不到：真手機的麥克風、喇叭、iPhone 切換 App 的行為。 */
 const os=require('os'),L=require('./lib'),want=process.argv[2]||'';
 (async()=>{
-  const save=require('./save'),prac=require('./practice');
+  const save=require('./save'),prac=require('./practice'),player=require('./player');
   const site=await L.serve(),b=await L.chromium.launch({args:prac.args}),cloud=new L.Cloud();
-  const all=Object.entries(Object.assign({},prac.tests(b,site,cloud),save.tests(b,site,cloud))).filter(x=>x[0].includes(want)),n=all.length;let bad=0;
-  await Promise.all(Array.from({length:Math.max(2,Math.min(4,os.cpus().length))},async()=>{
+  const all=Object.entries(Object.assign({},prac.tests(b,site,cloud),save.tests(b,site,cloud))).filter(x=>x[0].includes(want)),n0=all.length;let bad=0,n=n0;
+  const go=all=>Promise.all(Array.from({length:Math.max(2,Math.min(4,os.cpus().length))},async()=>{
     while(all.length){const [name,fn]=all.shift();
       try{await fn();console.log('✓ '+name);}catch(e){bad++;console.log('✗ '+name+'\n   '+String(e.message).slice(0,400));}}}));
-  await b.close();site.close();console.log(bad?`有 ${bad}／${n} 項沒過，先不要上線`:`${n} 項全部通過`);process.exit(bad?1:0);
+  await go(all);await b.close();
+  /* 玩家入口要即時吹奏判音：前面的測試頁（含 3D 島）還開著會搶 CPU、錄到的聲音斷斷續續，所以換一個乾淨的瀏覽器再跑 */
+  const b2=await L.chromium.launch({args:prac.args}),pl=Object.entries(player.tests(b2,site,cloud)).filter(x=>x[0].includes(want));n+=pl.length;
+  await go(pl);await b2.close();site.close();console.log(bad?`有 ${bad}／${n} 項沒過，先不要上線`:`${n} 項全部通過`);process.exit(bad?1:0);
 })();

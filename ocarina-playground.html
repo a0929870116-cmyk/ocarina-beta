@@ -174,7 +174,7 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
         <h1>陶笛遊樂場</h1>
         <p class="sub" id="prog" style="color:var(--accent);margin:6px 0 0;font-weight:700"></p>
         <p class="sub" id="hubMsg" style="color:var(--accent);margin:6px 0 0;min-height:1.4em"></p>
-        <p class="sub">十個小遊戲，把每週要練的音階、視譜、氣息變成想再玩一次的東西。</p>
+        <p class="sub">十個小遊戲，把平常要練的音階、視譜、氣息變成想再玩一次的東西。</p>
       </div>
       <div class="tools">
         <button class="tbtn" id="dashBtn" hidden>老師後台</button>
@@ -217,10 +217,10 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
     <div id="pad"></div>
   </section>
 </div>
-<script src="save-core.js"></script>
+<script src="save-core.js?v=3"></script>
 <script src="isle-art.js"></script>
-<script src="songs-core.js?v=2"></script>
-<script src="songdb.js?v=1"></script>
+<script src="songs-core.js?v=3"></script>
+<script src="songdb.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -2704,7 +2704,7 @@ function advStars(w){return w===0?3:w<=2?2:1;}
 /* ================= 進階 2：修好走音的歌（用本週任務曲；看譜聽示範，找出寫錯的音並修好） ================= */
 GAMES.push({id:'fixsong',name:'修好走音的歌',tag:'讀譜 · 聽音',color:'#e0794f',hideFing:true,noPad:true,
  pitch:'精靈會吹一段正確的歌，但譜上有一個音被走音怪改掉了。邊聽邊看譜，點出寫錯的那個音，再選對的音把它修好。',
- why:'練的是：一邊聽一邊看譜（讀譜和聽音連在一起）。已登入時會用老師這週指派的歌，沒帶陶笛也能熟悉本週的曲子。',
+ why:'練的是：一邊聽一邊看譜（讀譜和聽音連在一起）。'+(OLMSave.player()?'沒帶陶笛也能玩。':'已登入時會用老師這週指派的歌，沒帶陶笛也能熟悉本週的曲子。'),
  make(api){
   const g={options:[{label:'速度',choices:[['慢一點'],['原速']],val:0}],state:'intro'};
   const Q=6,S=window.OLM_SONGS;

@@ -144,7 +144,7 @@ ul.errs li b{font-weight:800}
   </section>
 </div>
 <script src="songs-core.js?v=4"></script>   <!-- 解析程式＋訪客曲；教材樂譜登入後才從雲端讀 -->
-<script src="drills.js?v=5"></script>   <!-- 開放版的練習題與每天的練習單 -->
+<script src="drills.js?v=6"></script>   <!-- 開放版的練習題與每天的練習單 -->
 <script src="ocarina-kit.js?v=1"></script>   <!-- 玩家的陶笛：孔數、調性 -->
 <script src="acc.js?v=4"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="note-lesson.js?v=1"></script>   <!-- 看譜小教室：這首歌的音符各吹多長 -->
@@ -832,8 +832,9 @@ function coach(res,s){
   const g=$('fixGo');
   if(whole){g.hidden=false;g.textContent='回去吹整段';g.onclick=()=>{cfg.from=whole[0];cfg.to=whole[1];whole=null;again();};}
   else{const max=SONGS[cfg.song].bars.length,f=a?Math.max(1,Math.min(a.bar,max-1)):1;g.hidden=!a||cfg.to-cfg.from<2;g.textContent='只練這裡（2 小節）';g.onclick=()=>{whole=[cfg.from,cfg.to];cfg.from=f;cfg.to=Math.min(max,f+1);again();};}
+  if(!whole)OLM_DRILLS.observe(res,cfg.song);   /* 精靈的小筆記：記住常錯的地方 */
   if(!DAY||whole)return;   /* 只練一小段：不算今天的次數 */
-  const N=res.length,d=OLM_DRILLS.record(DAY,{pitch:s.pitchOk/N,beat:s.beatOk/N}),x=OLM_DRILLS.plan().find(p=>p.kind===DAY),to=x.n<x.need?x:OLM_DRILLS.next();   /* 這一項還沒練滿就先練完 */
+  const N=res.length,d=OLM_DRILLS.record(DAY,{pitch:s.pitchOk/N,beat:s.beatOk/N}),x=OLM_DRILLS.plan().find(p=>p.kind===DAY)||{n:0,need:0},to=x.n<x.need?x:OLM_DRILLS.next();   /* 這一項還沒練滿就先練完 */
   nx.hidden=false;
   if(P2&&!(to&&to.kind===DAY)){nx.textContent='回到每日練習';nx.onclick=()=>{notifyParent(false);back2day();};return;}
   nx.textContent=d.up?'第 '+OLM_DRILLS.site(d.st)+' 站過關了！':!to?'今天練完了！':to.kind===DAY?'再來一次（'+x.n+'／'+x.need+'）':'下一項：'+to.name;

@@ -12,10 +12,10 @@ function rope(at,n,done,o){
     A.push([p[0]-dy/l*d,p[1]+dx/l*d]);B.push([p[0]+dy/l*d,p[1]-dx/l*d]);
   }
   const line=(a,i,j)=>'M'+a.slice(i,j+1).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
-  const st=(d,c)=>'<path d="'+d+'" stroke="'+INK+'" stroke-width="'+(o.w+2.6)+'"/><path d="'+d+'" stroke="'+c+'" stroke-width="'+o.w+'"/>';
+  const st=(d,c)=>'<path d="'+d+'" stroke="'+(o.solid&&(c===PALE||c===VEL)?'#A78F66':INK)+'" stroke-width="'+(o.w+2.6)+'"/><path d="'+d+'" stroke="'+c+'" stroke-width="'+o.w+'"/>';
   const seg=(i,j,on)=>{
     if(j<=i)return '';
-    const dim=on?'':' opacity=".38"';let s='<g'+dim+'>'+st(line(A,i,j),on?GREEN:PALE)+st(line(B,i,j),on?GOLD:VEL);
+    const dim=on?'':o.solid?'':' opacity=".38"';let s='<g'+dim+'>'+st(line(A,i,j),on?GREEN:PALE)+st(line(B,i,j),on?GOLD:VEL);
     for(let k=1;k<n*o.turns;k+=2){const c=k*16;if(c-5>=i&&c+5<=j)s+=st(line(A,c-5,c+5),on?GREEN:PALE);}   /* 每隔一個交叉，換綠繩在上 */
     return s+'</g>';
   };

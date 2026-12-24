@@ -22,8 +22,25 @@ html.pl .pl-bar .btn{margin:0!important;min-height:58px;border-radius:8px;font-s
 html.pl .pl-bar .btn[hidden]{display:none!important}
 html.pl .pl-bar #goBtn::before{content:"";width:28px;height:28px;background:currentColor;
   -webkit-mask:var(--oc) center/contain no-repeat;mask:var(--oc) center/contain no-repeat;
-  --oc:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.500 19C4.500 12 11.500 8 19 10c7 2 9 9 4 13-5 4-15 3.500-18.500-4zM19.500 10l2-5c1-1 3.500-1 4.200.2L25 11.500'/%3E%3Ccircle cx='11.500' cy='17' r='1.700'/%3E%3Ccircle cx='16.500' cy='19' r='1.700'/%3E%3Ccircle cx='20' cy='16' r='1.300'/%3E%3C/svg%3E")}
+  --oc:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18.600 8.600L19.800 3.600C20 2.700 23.600 2.700 23.800 3.600L24.300 8.800M1.800 16.200C1.600 14.200 4 13 7 11.800C11 10 14.500 8.400 19 8.300C26 8.200 30.400 11 30.400 15.800C30.400 20.600 26 23.800 20.600 23.800C14 23.800 9 21 4.500 19.600C2.700 19 2 17.800 1.800 16.200Z'/%3E%3Cpath d='M8.500 15.500h.01M13 14.300h.01M18 15.500h.01M22.500 14.500h.01M26.300 15.200h.01' stroke-width='3'/%3E%3C/svg%3E")}
 html.pl .pl-bar .err{margin:0 0 8px}
 html.pl #fixBox,html.pl #dayNext{border-radius:8px}
 html.pl body:has(#resCard:not([hidden]) #dayNext:not([hidden])) .pl-bar #goBtn{background:#EFE1BF}   /* 吹完後主要按鈕是「下一項」，下緣改成次要 */
 html.pl #resCard{scroll-margin-top:12px}
+
+/* 歌曲、學習地圖頁的標題列：和首頁各區塊同一個樣子 */
+html.pl body.has-nav h1{display:flex;align-items:center;gap:12px;margin:14px 0 14px}
+html.pl body.has-nav h1::after{content:"";flex:1;border-top:3px double var(--frame-gold)}
+/* 歌單：一張表，每首歌一樣高、左右切齊 */
+html.pl .songs{border:3px solid var(--ink);border-radius:8px;background:var(--vellum-2);box-shadow:0 4px 0 var(--shadow);overflow:hidden;gap:0;margin:12px 0 0}
+html.pl .songs>li+li{border-top:1.5px solid var(--line)}
+html.pl .songs .song{border:0;border-radius:0;box-shadow:none;background:none;min-height:62px;padding:0 16px;font-size:21px}
+html.pl .songs .song .n{font-family:inherit;font-weight:700;font-size:19px}html.pl .songs .song .n small{display:inline;margin-left:10px}
+html.pl .songs .song .s{display:flex;align-items:center;gap:2px;color:var(--ink-2);letter-spacing:0}
+html.pl .songs .song .s i{width:10px;height:10px;margin-left:12px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}
+html.pl .songs .song[aria-expanded=true] .s i{transform:rotate(-135deg) translate(-2px,-2px)}
+html.pl .songs .vers{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 16px 16px}
+html.pl .songs .ver{display:grid;justify-items:center;align-content:center;gap:4px;min-height:74px;padding:8px;border-radius:8px;text-align:center}
+html.pl .songs .ver small{margin:0}html.pl .songs .ver small:empty{display:none}
+html.pl .songs .ver.on{border-color:var(--ink);background:var(--gold-hi);box-shadow:0 3px 0 var(--shadow)}
+html.pl .catsel{display:block}

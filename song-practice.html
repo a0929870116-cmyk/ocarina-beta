@@ -71,7 +71,7 @@ ul.errs li b{font-weight:800}
 [hidden]{display:none!important}
 </style>
 <script src="save-core.js?v=3"></script>
-<link rel="stylesheet" href="player-ui.css?v=2">
+<link rel="stylesheet" href="player-ui.css?v=4">
 <script>if(OLMSave.player())document.documentElement.classList.add('pl');</script>   <!-- 玩家入口的外觀 -->
 <script src="sfx.js"></script>
 <script src="wk-core.js?v=5"></script>
@@ -145,12 +145,12 @@ ul.errs li b{font-weight:800}
 </div>
 <script src="songs-core.js?v=4"></script>   <!-- 解析程式＋訪客曲；教材樂譜登入後才從雲端讀 -->
 <script src="drills.js?v=8"></script>   <!-- 開放版的練習題與每天的練習單 -->
-<script src="ocarina-kit.js?v=3"></script>   <!-- 玩家的陶笛：孔數、調性 -->
+<script src="ocarina-kit.js?v=4"></script>   <!-- 玩家的陶笛：孔數、調性 -->
 <script src="acc.js?v=4"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="note-lesson.js?v=1"></script>   <!-- 看譜小教室：這首歌的音符各吹多長 -->
 <script src="practice-set.js?v=10"></script>   <!-- 模式、速度、樂器、音量 -->
 <script src="songdb.js?v=2"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
-<script src="player-practice2.js?v=4"></script>   <!-- 開放版練習頁預覽 -->
+<script src="player-practice2.js?v=6"></script>   <!-- 開放版練習頁預覽 -->
 <script>
 (function(){
 'use strict';
@@ -221,7 +221,7 @@ function layoutRows(bars){
   return rows;
 }
 function drawScore(){
-  const svg=$('score');svg.innerHTML='';if(P2)ROW_H=P2ui&&P2ui.vOn()?132:106;
+  const svg=$('score');svg.innerHTML='';if(P2)ROW_H=P2ui&&P2ui.vOn()?124:106;
   const st=x=>{if(P2)x.classList.add('st');return x;};
   const ink='var(--ink)',ink2='var(--ink-2)';
   const rows=layoutRows(R.bars),ts=R.song.ts;
@@ -243,7 +243,7 @@ function drawScore(){
       const bw=P2?beatsOf(bar)*UNIT()+8:mins[bi]*scale,inner=bw-14,tw=bar.notes.reduce((a,n)=>a+wOf(n),0);
       const isEnd=(r===rows.length-1&&bi===row.length-1);
       let cum=0;
-      bar.notes.forEach(n=>{const w=wOf(n),pad=(!n.rest&&n.acc)?ACC_PAD:0;const off=n.dur>=2?pad+8/15:pad+(w-pad)/2;n.u=P2?UNIT():0;n.bx=x0+4+n.beatInBar*n.u;n.x=P2?n.bx+Math.min(n.dur,1)/2*n.u:x0+7+(cum+off)/tw*inner;cum+=w;n.row=r;n.top=top;n.bottom=bottom;});
+      bar.notes.forEach(n=>{const w=wOf(n),pad=(!n.rest&&n.acc)?ACC_PAD:0;const off=n.dur>=2?pad+8/15:pad+(w-pad)/2;n.u=P2?UNIT():0;n.bx=x0+4+n.beatInBar*n.u;n.x=P2?(n.dur<.5?n.bx+n.u*(.5-n.beatInBar%1+(n.beatInBar%1+n.dur/2-.5)*.8):n.bx+Math.min(n.dur,1)/2*n.u):x0+7+(cum+off)/tw*inner;cum+=w;n.row=r;n.top=top;n.bottom=bottom;});
       x0+=bw;
       const mx=x0;
       el('line',{x1:mx-(isEnd?4:0),x2:mx-(isEnd?4:0),y1:top,y2:bottom,stroke:ink,'stroke-width':1.2},svg);
@@ -263,7 +263,7 @@ function drawScore(){
       const top=n.top,bottom=n.bottom,x=n.x;
       const gEl=el('g',{'data-i':n.i,style:'cursor:pointer'},svg);
       n.g=gEl;
-      n.hl=el('rect',{x:x-13,y:top-14,width:26,height:ROW_H-6,rx:8,fill:'var(--gold-hi)',opacity:0},gEl);
+      const hw=P2&&n.dur<.5?8:13;n.hl=el('rect',{x:x-hw,y:top-14,width:hw*2,height:ROW_H-6,rx:8,fill:'var(--gold-hi)',opacity:0},gEl);
       const ty=n.ty=bottom+(P2?41:38),FS=P2?(n.dur<.5?17:25):15;
       if(n.rest){
         const my=bottom-16*SK;
@@ -308,7 +308,7 @@ function drawScore(){
           if(n.dur<=0.25){const d2=up?`M ${sx} ${ey+6} c 1 7 9 8 8 19`:`M ${sx} ${ey-6} c 1 -7 9 -8 8 -19`;const f2=el('path',{d:d2,fill:'none',stroke:ink,'stroke-width':1.8,'stroke-linecap':'round'},gEl);f2.setAttribute('data-flag','1');n.stems.push(f2);}
         }
       }
-      n.num=el('text',{x:x,y:ty,'font-size':FS,'font-weight':800,'text-anchor':'middle',fill:ink},gEl,String(n.deg));
+      n.num=el('text',{x:x,y:ty,'font-size':P2&&n.dur<1&&UNIT()<46?FS*.82:FS,'font-weight':800,'text-anchor':'middle',fill:ink},gEl,String(n.deg));   /* 一行 6 拍時半拍的數字縮小，才不會黏在一起 */
       n.accJ=n.acc?el('text',{x:x-(P2?13:9.5),y:ty-(P2?4:0),'font-size':P2?14:12,'font-weight':800,'text-anchor':'middle',fill:ink},gEl,n.acc>0?'♯':'♭'):null;
       const nl=durMarks(n,x,ty,gEl,ink);
       if(n.oct===-1)el('circle',{cx:x,cy:ty+5+nl*3.5,r:1.7,fill:ink},gEl);
@@ -771,10 +771,10 @@ function showResult(res){
       }else{v.textContent=part.msg;v.style.color='var(--green)';}
       renderP();
     }else if(FREE){
-      Core.recordLog('song-'+cfg.song+'-99',s.perfect,Core.errsFrom(res,r=>r.e.bar));   /* -99＝自己選的歌：後台認得歌名，又不會和指派的任務混算 */
+      if(DAY!=='test'){Core.recordLog('song-'+cfg.song+'-99',s.perfect,Core.errsFrom(res,r=>r.e.bar));   /* -99＝自己選的歌：後台認得歌名，又不會和指派的任務混算 */
       const f=Core.recordFree(cfg.song,R.totalBeats);
       v.textContent=(s.perfect?'全部都對！🌟 ':'吹完一遍囉！')+(f.candy?'+'+f.candy+' 星星糖'+(f.gem?'、+'+f.gem+' '+f.gemName+'（水晶碎片）':'')+(f.full?'。星星罐滿了，回去點亮島！':''):f.on?'今天星星糖拿滿了，明天再來':f.n<=Core.FREE_STAR?'這首歌多一顆星':'多練一次，好棒');
-      v.style.color='var(--green)';renderP();
+      v.style.color='var(--green)';renderP();}
     }else{
     P.played[k]=(P.played[k]|0)+1;
     if(s.perfect){P.tasks[k]=(P.tasks[k]|0)+1;v.textContent='全部都對！這段正確 '+P.tasks[k]+' 次 🌟';v.style.color='var(--green)';}
@@ -802,7 +802,7 @@ function showResult(res){
   });
   if(FREE&&s.bad.length>3){const b=document.createElement('button');b.type='button';b.className='btn alt';b.textContent='看全部 '+s.bad.length+' 個';
     b.addEventListener('click',()=>{ul.querySelectorAll('li').forEach(x=>{x.hidden=false;});b.parentNode.remove();});const li=document.createElement('li');li.style.cssText='border:0;background:none;padding:0';li.appendChild(b);ul.appendChild(li);}
-  $('resCard').scrollIntoView({behavior:'smooth',block:Core.PLAYER?'start':'nearest'});
+  if(P2)P2ui.show(res);else $('resCard').scrollIntoView({behavior:'smooth',block:Core.PLAYER?'start':'nearest'});
 }
 /* 開放版（自學者沒有老師在旁邊）：先講一件最該改的事——哪個音、怎麼改，再給「只練這裡」。
    從判分結果挑：吹錯音、漏音 → 偏高偏低 → 太早停 → 拍子 → 同音沒斷開。同一種錯挑出現最多次的那個音。 */
@@ -812,21 +812,22 @@ function advice(res){
   kinds.forEach(k=>{const a=res.filter(k[1]);if(a.length&&(!best||a.length*k[2]>best.w))best={k:k[0],a,w:a.length*k[2]};});
   if(!best)return null;
   const cnt={};best.a.forEach(r=>{(cnt[r.e.midi]=cnt[r.e.midi]||[]).push(r);});
-  const top=Object.values(cnt).sort((x,y)=>y.length-x.length)[0],r=top[0],n='「'+jpName(r.e.midi)+'」',c=Math.round(Math.abs(median(top.map(x=>x.cents)))),many=Object.keys(cnt).length>=3&&best.a.length>=res.length*.5;
+  const top=Object.values(cnt).sort((x,y)=>y.length-x.length)[0],r=top[0],n='「'+jpName(r.e.midi).replace('中音','')+'」',many=Object.keys(cnt).length>=3&&best.a.length>=res.length*.5;
   const T={
-    wrong:[n+'吹成「'+jpName(r.played)+'」了','先看指法，按準了再吹。'],
+    wrong:[n+'吹成「'+jpName(r.played).replace('中音','')+'」了','手指慢慢換，按準了再吹。'],
     miss:[n+'沒有聽到聲音','指孔按緊，再把氣穩穩送出來。'],
-    high:many?['整首都偏高一點','氣全部放輕一點。']:[n+'偏高 '+c+' 音分','這個音的氣再放輕一點。'],
-    low:many?['整首都偏低一點','氣全部多送一點。']:[n+'偏低 '+c+' 音分','這個音的氣再多送一點。'],
+    high:many?['整首都偏高一點','氣全部放輕一點。']:[n+'有點偏高','這個音的氣再放輕一點。'],
+    low:many?['整首都偏低一點','氣全部多送一點。']:[n+'有點偏低','這個音的氣再多送一點。'],
     short:[n+'太早停了','吹滿 '+(+r.e.dur.toFixed(2))+' 拍再換氣。'],
     early:['拍子有點趕','拍子到了再吹下一個音。'],
-    late:['拍子有點慢','提早把下一個指法準備好。'],
+    late:['拍子有點慢','手指早一點準備下一個音。'],
     tie:[n+'連著吹時黏在一起','每個音用舌尖輕點「tu」。']}[best.k];
   return {k:best.k,head:T[0],how:T[1],bar:r.e.bar};
 }
 whole=null;   /* 「只練這裡」之前的範圍，吹完可以回去 */
 function coach(res,s){
   const a=s.counted?advice(P2?res.filter(r=>!r.miss):res):null,box=$('fixBox'),nx=$('dayNext');
+  if(DAY==='test'){OLM_DRILLS.observe(res,cfg.song);return;}   /* 測程度：整段沒聽到也要判定；下一段由 player-practice2.js 接手 */
   box.hidden=!s.counted;nx.hidden=true;if(!s.counted)return;
   $('fixHead').textContent=a?a.head:'音準和拍子都對了';$('fixHow').textContent=a?a.how:whole?'回去吹整段看看。':'';
   const g=$('fixGo');
@@ -866,7 +867,7 @@ function leave(){
 }
 $('back').addEventListener('click',leave);
 const HINT={follow:'聽完前奏，倒數完再吹。戴耳機會判得更準。',acc:'聽完前奏，倒數完再吹。戴耳機會判得更準。',solo:'先聽 4 拍，再開始吹。',listen:''};
-OLM_SET.mount($('setBox'),m=>{if(P2){$('goBtn').textContent='開始吹';return;}$('goBtn').textContent=Core.PLAYER?RUNLBL[m].replace(/^\S+\s/,''):RUNLBL[m];if(FREE){const h=document.querySelector('#ctlCard > .hint');h.textContent=HINT[m];h.hidden=!HINT[m];}});
+OLM_SET.mount($('setBox'),m=>{if(P2)return;$('goBtn').textContent=Core.PLAYER?RUNLBL[m].replace(/^\S+\s/,''):RUNLBL[m];if(FREE){const h=document.querySelector('#ctlCard > .hint');h.textContent=HINT[m];h.hidden=!HINT[m];}});
 if(FREE){   /* 自己選歌：四項設定直接列出，不放「進階」（音準容許固定用預設 ±40） */
   $('setBox').querySelector('label[for=psMode]').textContent='吹法';
   document.querySelector('#ctlCard .adv').hidden=true;$('ctlCard').classList.add('free');
@@ -906,7 +907,7 @@ if(TASK){   /* 任務模式：曲子與範圍由任務指定，不給改；標�
 
 if(FREE){
   ['rowSong','rowPreset','rowRange','protoNote'].forEach(id=>$(id).hidden=true);
-  $('pageTitle').textContent=SONGS[cfg.song].title;$('taskName').hidden=document.querySelector('#taskCard .bar').hidden=true;$('back').textContent=DAY?'← 每日練習':'← 換一首';
+  $('pageTitle').textContent=SONGS[cfg.song].title;$('taskName').hidden=document.querySelector('#taskCard .bar').hidden=true;$('back').textContent=P2?'←':DAY?'← 每日練習':'← 換一首';if(P2)$('back').setAttribute('aria-label',DAY?'回到每日練習':'換一首');
   document.title='陶笛失落地圖｜自己選歌吹：'+SONGS[cfg.song].title;
 }
 

@@ -263,7 +263,7 @@ form{display:flex;flex-direction:column;gap:10px}
 </style>
 <script>/* 玩家入口：?player=1（一般玩家，不用登入）；要在 save-core.js 之前決定。沒帶參數就是學生版，記號一定清掉 */
 window.PLAYER=/[?&]player=1(&|$)/.test(location.search);
-try{if(PLAYER){sessionStorage.setItem('olm_player','1');['olm_guest','olm_live_sid'].forEach(function(k){sessionStorage.removeItem(k);});}else sessionStorage.removeItem('olm_player');}catch(e){}</script>
+try{if(PLAYER){sessionStorage.setItem('olm_player','1');if(/[?&]home=2(&|$)/.test(location.search))sessionStorage.setItem('olm_home','2');else sessionStorage.removeItem('olm_home');['olm_guest','olm_live_sid'].forEach(function(k){sessionStorage.removeItem(k);});}else sessionStorage.removeItem('olm_player');}catch(e){}</script>
 <script src="save-core.js?v=3"></script>
 <script src="sfx.js"></script>
 <script src="firebase-config.js"></script>

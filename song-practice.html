@@ -148,7 +148,7 @@ ul.errs li b{font-weight:800}
 <script src="ocarina-kit.js?v=3"></script>   <!-- 玩家的陶笛：孔數、調性 -->
 <script src="acc.js?v=4"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="note-lesson.js?v=1"></script>   <!-- 看譜小教室：這首歌的音符各吹多長 -->
-<script src="practice-set.js?v=9"></script>   <!-- 模式、速度、樂器、音量 -->
+<script src="practice-set.js?v=10"></script>   <!-- 模式、速度、樂器、音量 -->
 <script src="songdb.js?v=2"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
 <script src="player-practice2.js?v=4"></script>   <!-- 開放版練習頁預覽 -->
 <script>
@@ -607,7 +607,7 @@ function applyRange(){
   if(cfg.to-cfg.from+1>MAX_BARS)cfg.to=cfg.from+MAX_BARS-1;
   R=build(cfg.song,cfg.from,cfg.to);
   $('from').value=cfg.from;$('to').value=cfg.to;$('rangeMax').textContent='（共 '+max+' 小節）';
-  drawScore();if(P2ui)P2ui.top();renderP();OLM_SET.song(cfg.song,SONGS[cfg.song].tempo,TASK&&TASK.speed);
+  drawScore();if(P2ui)P2ui.top();renderP();OLM_SET.song(cfg.song,SONGS[cfg.song].tempo,TASK&&TASK.speed,SONGS[cfg.song].start);
   $('resCard').hidden=true;lastRes=null;
 }
 function fillSongUi(){

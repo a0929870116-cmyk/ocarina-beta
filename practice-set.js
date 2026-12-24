@@ -53,10 +53,10 @@ function mount(el,onMode){
   q('#psVol').addEventListener('input',e=>{o.vol=+e.target.value;render();});q('#psVol').addEventListener('change',save);
   render();
 }
-/* 換曲子時呼叫：k＝記住速度用的代號，tempo＝原速，teacher＝老師指定的速度（可無） */
-function song(k,tempo,teacher){
+/* 換曲子時呼叫：k＝記住速度用的代號，tempo＝原速，teacher＝老師指定的速度（可無），start＝沒調過時的起始速度（可無，開放版運指題用） */
+function song(k,tempo,teacher,start){
   key=k+(teacher?'@'+teacher:'');base=teacher||tempo||75;
-  def=teacher?100:Math.max(50,Math.min(100,Math.round(60/base*20)*5));
+  def=teacher?100:start?Math.max(50,Math.min(100,start/base*100)):Math.max(50,Math.min(100,Math.round(60/base*20)*5));
   render();
 }
 g.OLM_SET={useBpm(){byBpm=true;box.querySelector('label[for=psSpd]').textContent='BPM';render();},mount,song,bpm,lock(b){locked=b;render();},get mode(){return o.mode;},get inst(){return o.inst;},get vol(){return o.vol/100;}};

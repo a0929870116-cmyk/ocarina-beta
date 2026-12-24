@@ -57,7 +57,7 @@ return {
   f=await load(p,'today.html?n=1');assert.match(await f.textContent('#items'),/小筆記/);await click(f,'.item');f=await at(p,'song=xnote');const s=await blow(f,0);assert.match(s.p,/^(\d+)／\1$/);assert.match(s.next,/下一項：歌曲吹奏/);assert.equal(await f.evaluate(()=>OLM_DRILLS.notes().on[0].ok),1);assert.deepEqual(p.errs,[]);},
 '運指：四個音一組、一拍吹完，同一組吹三次，第四拍停在第一個音':async()=>{const p=await ph();await enter(p);const f=await load(p,'today.html');
   const r=await f.evaluate(()=>[OLM_SONGS.SONGS.xs1a.bars,OLM_DRILLS.LIST.filter(s=>s.drill==='scale').map(s=>s.bars.every(b=>{const t=b.split(' ');return t.length===13&&t.slice(0,4).join()===t.slice(4,8).join()&&t.slice(0,4).join()===t.slice(8,12).join()&&t[12]===t[0].split(':')[0]+':1';}))]);
-  assert.deepEqual(r[0].map(b=>b.replace(/:0\.25|:1$/g,'').replace(/ /g,'')),['1232123212321','2343234323432','3454345434543','4565456545654']);assert.deepEqual(r[1],Array(8).fill(true));assert.deepEqual(p.errs,[]);},
+  assert.deepEqual(r[0].map(b=>b.replace(/:0\.25|:1$/g,'').replace(/ /g,'')),['1232123212321','2343234323432','3454345434543','4565456545654']);assert.deepEqual(r[1],Array(8).fill(true));const q=await load(p,'song-practice.html?song=xs1a&free=1&day=scale');assert.equal(await q.evaluate(()=>OLM_SET.bpm()),40);assert.deepEqual(p.errs,[]);},
 '測程度：吹到哪站停在哪站，沒聽清楚自己說，結果說得出會什麼、練什麼、和上次比；不影響每日練習':async()=>{const p=await ph();await enter(p);const f=await load(p,'today.html');await setup(f,6,0,1);
   const r=await f.evaluate(()=>{const D=OLM_DRILLS,T=D.test,out={},ev=id=>OLM_SONGS.build(id,1,4).events;
     /* who(e,第幾站)：回傳 'x' 吹錯半音以上、'-' 沒聽到、'8' 聽成差八度、數字＝偏幾音分 */
@@ -65,10 +65,10 @@ return {
     const o0=D.load();D.record('scale',{});const n0=JSON.stringify(D.load().n);
     out.beg=go((e,n,i)=>n>1&&e.midi>=81?'x':0);out.none=D.load().st;T.apply();out.st1=D.load().st;out.map1=[D.prog(1).done,D.prog(2).done];out.stars=JSON.stringify(D.load().n)===n0;
     out.mid=go((e,n)=>n===3&&e.midi===88?'x':0);out.flat=go(()=>-55);out.b7=go((e,n)=>e.midi===82?'100':0);out.b7r=OLM_DRILLS.test.result().weak;
-    out.deaf=go(()=>'-',true);out.deaf2=go(()=>'-',false);out.oct=go((e,n,i)=>i%2?'8':0,true);out.one=go((e,n,i)=>i===1?'x':0);out.half=go((e,n,i)=>i%5===4?'-':0);T.apply();out.last=D.load().st;out.notes=D.notes().on.length;out.rec=(D.record('test',{}),D.load().n.test);
+    out.low=go(e=>e.midi>74?'x':0);out.deaf=go(()=>'-',true);out.deaf2=go(()=>'-',false);out.oct=go((e,n,i)=>i%2?'8':0,true);out.one=go((e,n,i)=>i===1?'x':0);out.half=go((e,n,i)=>i%5===4?'-':0);T.apply();out.last=D.load().st;out.notes=D.notes().on.length;out.rec=(D.record('test',{}),D.load().n.test);
     out.range=D.TESTS.every((t,i)=>t.bars.every((b,v)=>{const E=ev('xt'+(i+1)+'ab'[v]);return b.length===4&&E.every(e=>e.midi>=72&&e.midi<=88)&&t.key.every(k=>b.join(' ').split(' ').some(x=>x.split(':')[0]===k));}));return out;});
   assert.equal(r.beg.r.site,2);assert.equal(r.none,1);assert.equal(r.st1,2);assert.deepEqual(r.map1,[true,false]);assert.equal(r.stars,true);
-  assert.equal(r.mid.r.site,3);assert.deepEqual(r.mid.r.weak,['高音 3']);assert.match(r.mid.r.vs,/上次在第 2 站，這次到第 3 站/);assert.equal(r.flat.r.site,0,'整首一起偏不算不會');assert.equal(r.b7.r.site,4);assert.deepEqual(r.b7r,['♭7']);
+  assert.equal(r.mid.r.site,3);assert.deepEqual(r.low.r.notes,['1','2']);assert.equal(r.low.r.site,1);assert.deepEqual(r.mid.r.weak,['高音 3']);assert.match(r.mid.r.vs,/上次在第 2 站，這次到第 3 站/);assert.equal(r.flat.r.site,0,'整首一起偏不算不會');assert.equal(r.b7.r.site,4);assert.deepEqual(r.b7r,['♭7']);
   assert.equal(r.deaf.log.split(' ').length,8);assert.equal(r.deaf.r.can.every(c=>c.mine),true);assert.equal(r.deaf2.r.site,1);assert.equal(r.one.r.site,0);assert.equal(r.half.r.site,0);assert.equal(r.last,3);assert.equal(r.notes,0);assert.equal(r.rec,undefined);assert.equal(r.range,true);assert.deepEqual(p.errs,[]);},
 '測程度：真的吹完四站，判得準；吹不上高音 3 就停在第 3 站':async()=>{const p=await ph();await enter(p);let f=await load(p,'today.html');await setup(f,12,0,1);await f.evaluate(()=>OLM_DRILLS.test.start());
   for(const n of [1,2,3]){f=await load(p,await f.evaluate(()=>OLM_DRILLS.test.state().url+'&k='+Math.random()));const s=await blow(f,0,n===3?-110:18);assert.equal(await f.evaluate(()=>OLM_DRILLS.test.state().v),n===3?'no':'yes',n+' '+s.p);await f.evaluate(()=>OLM_DRILLS.test.next());}

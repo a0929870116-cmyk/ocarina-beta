@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>陶笛失落地圖｜開放版樣稿</title>
+<!-- 開放版介面樣稿（12/24）：獨立重新設計，只看畫面和流程。不收音、不存檔、不碰遊戲的任何資料；確認後才接功能。
+     版面規則：
+     1. 一個畫面只問一件事、只有一顆主要按鈕（.go，綠色）。
+     2. 綠＝可以按；金＝已經得到的進度；其他都用墨色和留白，不用框線包框線。
+     3. 凱爾特繩結只用在「進度」：每日練習的圓環、學習地圖的路、三步設定。
+     4. 字級只有 32／21／17／15；圓角只有 16；左右留白 24。
+     5. 分頁只有三個：練習、歌曲、冒險（飛行船、3D 島、星空試煉、衣櫥都收在冒險）。
+     題目與歌曲直接讀 ../songs-core.js、../drills.js，路線圖形用 ../player-ui.js。 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{--paper:#F7EFDC;--paper2:#EDE1C4;--ink:#33261A;--soft:#75614A;--line:#DCCBA5;--green:#22503F;--on:#FBF4DF;--gold:#D9A02F;--night:#1B2550;--red:#A33E2F;
+  --h:'Iansui','Noto Sans TC',system-ui,sans-serif;--b:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;--pad:24px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:500 17px/1.55 var(--b)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,p{margin:0}h1{font:400 32px/1.25 var(--h)}h2{font:400 21px/1.35 var(--h)}
+small{font-size:15px;color:var(--soft)}
+#app{position:relative;height:100%;max-width:440px;margin:0 auto;background:var(--paper);overflow:hidden}
+.v{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) var(--pad) calc(28px + env(safe-area-inset-bottom))}
+.v[hidden],[hidden]{display:none!important}
+.v.tab{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.go{display:block;width:100%;min-height:60px;border-radius:16px;background:var(--green);color:var(--on);font:400 23px/1.2 var(--h);text-align:center;flex:none}
+.go:active{background:#173A2D}
+.txt{min-height:48px;color:var(--soft);font-size:17px;text-align:center;width:100%;flex:none}
+.grow{flex:1}
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0 -8px 8px;flex:none}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}.ib svg{width:26px;height:26px}
+.bar .r{min-height:44px;padding:0 8px;color:var(--soft)}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 開場 */
+#hi{padding:0;overflow:hidden;color:#fff;background:var(--night)}
+#hi img{position:absolute;left:50%;top:0;transform:translateX(-50%);height:74%;min-width:100%;object-fit:cover}
+#hi::before{content:"";position:absolute;z-index:1;inset:40% 0 0;background:linear-gradient(transparent,var(--night) 46%)}
+#hi>div{position:relative;z-index:2;margin-top:auto;padding:0 var(--pad) calc(32px + env(safe-area-inset-bottom))}
+#hi h1{font-size:38px;margin-bottom:8px}#hi p{color:#D5DBF2;margin-bottom:28px}
+#hi .go{background:var(--on);color:var(--green)}#hi .txt{color:#D5DBF2}
+
+/* 三步設定 */
+.kn{display:block;width:216px;height:44px;margin:4px auto 28px;flex:none}
+.opts{display:grid;gap:12px;margin-top:28px}
+.opts button{background:#fff;border-radius:16px;padding:18px 20px;display:flex;align-items:center;gap:18px;min-height:88px;font:400 21px/1.35 var(--h)}
+.opts button:active{background:var(--paper2)}
+.opts small{display:block;font-family:var(--b);font-weight:500}
+.opts.pic{grid-template-columns:1fr 1fr}.opts.pic button{flex-direction:column;justify-content:center;gap:10px;min-height:190px;text-align:center}
+.opts.pic svg{width:124px;height:92px}
+.listen{display:flex;align-items:center;gap:16px;margin-top:20px;min-height:56px;color:var(--green)}.listen svg{width:32px;height:32px;flex:none}
+
+/* 每日練習 */
+.where{display:flex;align-items:center;gap:6px;color:var(--soft);min-height:44px;align-self:flex-start}.where svg{width:18px;height:18px}
+.ring{position:relative;width:min(300px,42vh);aspect-ratio:1;margin:auto;flex:none}
+.ring svg.k{position:absolute;inset:0;width:100%;height:100%}
+.ring div{position:absolute;inset:24%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring h2{font-size:32px;line-height:1.2}.ring .i{width:40px;height:40px;color:var(--green);margin-bottom:4px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);margin:0 -8px 20px;flex:none}
+.four button{min-height:44px;text-align:center;font-size:15px;color:var(--soft);border-radius:12px}
+.four [aria-current]{color:var(--ink);font-weight:700}.four .ok::before{content:"✓ ";color:#9A6B12;font-weight:700}
+
+/* 分頁 */
+#nav{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);padding:8px 16px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--line)}
+#nav button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px;color:var(--soft)}#nav svg{width:26px;height:26px}
+#nav [aria-current]{color:var(--green);font-weight:700}
+
+/* 清單（歌曲、冒險） */
+.chips{display:flex;gap:8px;margin:16px calc(var(--pad)*-1) 8px;padding:0 var(--pad);overflow-x:auto;scrollbar-width:none;flex:none}
+.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--paper2);font-size:15px}.chips [aria-pressed=true]{background:var(--ink);color:var(--on)}
+.li{display:flex;align-items:center;gap:16px;width:100%;min-height:76px;padding:12px 0;border-bottom:1px solid var(--line);flex:none}
+.li:last-child{border:0}.li span{flex:1}.li h2+small{display:block}.li>svg{width:22px;height:22px;color:var(--soft);flex:none}
+.li .pic{width:44px;height:44px;color:var(--green);stroke-width:1.6}
+.lv{display:flex;gap:4px;flex:none}.lv i{width:8px;height:8px;border-radius:50%;background:var(--line)}.lv i.on{background:var(--soft)}
+
+/* 冒險 */
+#adv{padding-top:0}
+.sky{position:relative;height:46%;min-height:300px;margin:0 calc(var(--pad)*-1) 8px;background:var(--night);color:#fff;overflow:hidden;flex:none}
+.sky img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.sky::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,var(--night) 72%)}
+.sky>div{position:absolute;z-index:1;left:var(--pad);right:var(--pad);bottom:20px}
+.sky p{font-size:15px;color:#D5DBF2}.sky .m{height:8px;border-radius:4px;background:#ffffff38;margin-top:10px}.sky .m i{display:block;height:100%;border-radius:4px;background:#F0BE4E}
+
+/* 學習地圖 */
+.road{position:relative;margin-top:20px;flex:none}.road>svg{position:absolute;left:-10px;top:0;width:130px;height:100%}
+.road button,.road .end{position:relative;height:96px;width:100%;padding-left:134px;display:flex;flex-direction:column;justify-content:center}
+.road .soon h2{color:var(--soft)}.road .me{color:var(--green);font-weight:700;font-size:15px}
+
+/* 吹奏 */
+.sc{margin:auto 0;display:grid;gap:26px}
+.ln{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ba{display:flex;gap:3px}
+.nt{position:relative;height:62px;border-radius:10px;background:#fff;display:flex;align-items:center;padding-left:10px;font:700 25px/1 var(--b)}
+.nt.r{background:transparent;color:var(--soft)}.nt.ok{background:#F3D68C}.nt.now{background:var(--green);color:var(--on)}
+.nt span{position:relative}.nt u{position:absolute;left:50%;margin-left:-2.5px;top:-10px;width:5px;height:5px;border-radius:50%;background:currentColor}
+.ln.long .nt{padding-left:14px}
+.tune{text-align:center;height:142px;flex:none}.tune h2{font-size:32px;margin-bottom:12px}
+.tune .g{position:relative;height:12px;border-radius:6px;background:var(--paper2)}.tune .g b{position:absolute;left:38%;width:24%;top:0;bottom:0;border-radius:6px;background:#A9CBB1}.tune .g i{position:absolute;top:-6px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--ink);transition:left .25s}
+.tune p{display:flex;justify-content:space-between;font-size:15px;color:var(--soft);margin-top:8px}
+
+/* 結果 */
+#res{text-align:center}.big{font:400 110px/1 var(--h);width:190px;height:190px;border-radius:50%;background:#fff;display:grid;place-items:center;margin:0 auto 24px;position:relative}
+.big svg{position:absolute;right:-6px;top:24px;width:56px;height:56px;color:var(--red);stroke-width:3}
+#res h1{margin-bottom:8px}.got{color:#8A5F0D;margin-top:20px;display:flex;justify-content:center;align-items:center;gap:8px}.got svg{width:24px;height:24px;fill:#F0BE4E;stroke:#8A5F0D}
+.two{display:grid;gap:4px}
+
+/* 由下往上的面板 */
+#dim{position:absolute;inset:0;background:#1a120a99;z-index:5}
+#sheet{position:absolute;z-index:6;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:var(--paper);border-radius:24px 24px 0 0;padding:28px var(--pad) calc(24px + env(safe-area-inset-bottom))}
+#sheet h1{font-size:28px}#sheet .go{margin-top:24px}
+dl{margin:16px 0 0;display:grid;gap:14px}dt{font-size:15px;color:var(--soft)}dd{margin:0}
+.les{width:100%;display:grid;grid-template-columns:76px 1fr 92px;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--line)}
+.les b{font-size:26px;white-space:nowrap}.les .l{display:grid;height:22px;gap:3px}.les .l i{background:var(--paper2);border-radius:5px;position:relative;overflow:hidden}.les .l i::after{content:"";position:absolute;inset:0;width:var(--w,0%);background:#F0BE4E}.les.rest .l i::after{background:var(--line)}
+.les span{text-align:right;font-size:17px}.les.on .l i::after{background:var(--green)}
+.st{display:grid;gap:8px;margin-top:20px}.st p{font-size:15px;color:var(--soft)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--paper2);border-radius:16px;padding:4px}.seg button{min-height:46px;border-radius:12px;text-align:center}.seg [aria-pressed=true]{background:#fff;font-weight:700}
+#toast{position:absolute;z-index:9;left:24px;right:24px;bottom:112px;background:var(--ink);color:var(--on);border-radius:16px;padding:14px 18px;text-align:center;font-size:15px}
+@media (max-height:640px){.v{padding-top:12px}.ring{width:220px}.kn{margin-bottom:14px}.big{width:140px;height:140px;font-size:80px}.sc{gap:12px}.nt{height:46px}.tune{height:124px}.tune h2{font-size:26px;margin-bottom:8px}#play h1{font-size:26px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="v" id="hi"><img src="isle1.webp" alt="夜空中的浮島，中間有一顆發亮的星星"><div><h1>陶笛失落地圖</h1><p>每天吹一點，點亮十二座島。</p><button class="go" data-to="hole">開始</button><button class="txt" data-toast="正式版會播放故事序章">先看故事</button></div></section>
+
+  <section class="v" id="hole" hidden><div class="bar"><button class="ib" data-to="hi" aria-label="返回"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><svg class="kn" data-n="1" viewBox="0 0 216 44"></svg><h1>你的陶笛有幾個孔？</h1><div class="opts pic" id="oH"></div></section>
+
+  <section class="v" id="key" hidden><div class="bar"><button class="ib" data-to="hole" aria-label="返回"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><svg class="kn" data-n="2" viewBox="0 0 216 44"></svg><h1>是什麼調？</h1><div class="opts" id="oK" style="grid-template-columns:1fr 1fr"></div><button class="listen" id="hear"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>不知道？吹一個 Do，幫你聽</span></button></section>
+
+  <section class="v" id="lv" hidden><div class="bar"><button class="ib" data-to="key" aria-label="返回"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><svg class="kn" data-n="3" viewBox="0 0 216 44"></svg><h1>想從哪裡開始？</h1><div class="opts" id="oL"></div></section>
+
+  <section class="v tab" id="day" hidden><button class="where" data-to="map"><span id="wh"></span><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><h1>每日練習</h1><div class="ring"><svg class="k" id="rg" viewBox="0 0 300 300" role="img"></svg><div id="ct"></div></div><div class="four" id="fr"></div><button class="go" id="dg"></button></section>
+
+  <section class="v tab" id="songs" hidden><h1>想吹哪一首？</h1><div class="chips" id="cp"></div><div id="sl"></div></section>
+
+  <section class="v tab" id="adv" hidden><div class="sky"><img src="isle1.webp" alt=""><div><p>下一座要點亮的島</p><h1>星光草原</h1><div class="m"><i id="jm"></i></div><p id="jt" style="margin-top:8px"></p></div></div><div id="al"></div></section>
+
+  <section class="v" id="map" hidden><div class="bar"><button class="ib" data-to="day" aria-label="返回"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><h1>學習地圖</h1><p style="color:var(--soft)">一站一站，學會吹喜歡的歌。</p><div class="road" id="rd"></div></section>
+
+  <section class="v" id="play" hidden><div class="bar"><button class="ib" id="pb" aria-label="離開"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="r" id="st">調整</button></div><h1 id="pt"></h1><button class="where" id="nl" style="color:var(--green)">音符要吹多長？</button><div class="sc" id="sc"></div><div class="tune" id="tn" hidden><h2 id="tt"></h2><div class="g"><b></b><i id="nd" style="left:50%"></i></div><p><span>太低</span><span>太高</span></p><p style="justify-content:center;margin-top:0">樣稿示範，沒有真的收音</p></div><button class="go" id="pg">開始吹奏</button></section>
+
+  <section class="v" id="res" hidden><div class="bar"><button class="ib" data-to="day" aria-label="離開"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div style="margin:auto 0"><div class="big">3<svg class="i" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></div><h1>這個音低了一點</h1><p>氣再多送一點，就準了。</p><p class="got"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.700 5.700 6.200.8-4.500 4.300 1.100 6.200-5.500-3-5.500 3 1.100-6.200L3.100 9.500l6.200-.8z"/></svg><span id="gt"></span></p></div><div class="two"><button class="go" id="r1">只練這個音</button><button class="txt" id="r2"></button></div></section>
+
+  <nav id="nav" hidden aria-label="主選單"></nav>
+  <div id="dim" hidden></div><section id="sheet" hidden role="dialog" aria-modal="true"></section>
+  <div id="toast" hidden role="status"></div>
+</div>
+<script>window.OLMSave={player:()=>true,read:()=>({}),patch:()=>({})};</script>   <!-- 樣稿不讀寫存檔 -->
+<script src="../songs-core.js?v=3"></script><script src="../drills.js?v=2"></script><script src="../player-ui.js?v=1"></script><script src="../note-lesson.js?v=1"></script>
+<script>
+{
+const $=i=>document.getElementById(i),D=OLM_DRILLS,K=OLM_KNOT,S=OLM_SONGS;
+const I=(p,c='i')=>'<svg class="'+c+'" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>',NEXT='<path d="M9 5l7 7-7 7"/>';
+const P={long:'<path d="M3 12h17M16 8l4 4-4 4"/>',tongue:'<path d="M3 12h3M10.500 12h3M18 12h3" stroke-width="4"/>',scale:'<path d="M3 20h5v-5h5v-5h5V5h3"/>',song:'<path d="M9 18V6l10-2v11"/><ellipse cx="6.500" cy="18" rx="2.500" ry="2"/><ellipse cx="16.500" cy="15" rx="2.500" ry="2"/>',
+ star:'<path d="M12 3l2.700 5.700 6.200.8-4.500 4.300 1.100 6.200-5.500-3-5.500 3 1.100-6.200L3.100 9.500l6.200-.8z"/>',ship:'<path d="M3 15h18c-1 4-4 5.500-9 5.500S4 19 3 15zM12 15V3c5 2 7 5 6.500 9H12"/>',isle:'<path d="M3 12c3-3 15-3 18 0-2 3-4 3-5 6-1 2-2.500 3-4 3s-3-1-4-3c-1-3-3-3-5-6zM12 10V4M12 4l4 2-4 2"/>',tri:'<g transform="translate(12 12) scale(.62)"><path d="M0 1C-1-5 4-9 9-6c5 3 3 10-3 11-3 .5-4.500-1.500-3.500-3.500" stroke-width="3"/><path transform="rotate(120)" d="M0 1C-1-5 4-9 9-6c5 3 3 10-3 11-3 .5-4.500-1.500-3.500-3.500" stroke-width="3"/><path transform="rotate(240)" d="M0 1C-1-5 4-9 9-6c5 3 3 10-3 11-3 .5-4.500-1.500-3.500-3.500" stroke-width="3"/></g>',hat:'<path d="M3 19c5 2 13 2 18 0-2-2-4-2-5-3L13 4 8 16c-1 1-3 1-5 3zM8 16c3 1 5 1 8 0"/>'};
+const s={st:1,k:0,done:[0,0,0,0],jar:12,cat:'',song:null,mode:'跟著吹',spd:'慢',seen:0};
+const KIND=[['long','長音'],['tongue','吐音'],['scale','音階'],['song','歌曲']];
+const idOf=k=>{const a=k===3?D.STAGES[s.st-1].songs:D.LIST.filter(x=>x.drill===KIND[k][0]&&x.stage===s.st).map(x=>x.id);return a[0];};
+
+let cur='hi',timer=0;
+function to(v){clearInterval(timer);sheet();document.querySelectorAll('.v').forEach(e=>{e.hidden=e.id!==v;});cur=v;$('nav').hidden=!['day','songs','adv'].includes(v);if(draw[v])draw[v]();$(v).scrollTop=0;document.querySelectorAll('#nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.to===v));if(location.hash.slice(1)!==v)history.pushState(null,'','#'+v);}
+let tt=0;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true;},2600);}
+function sheet(h,fn){$('dim').hidden=$('sheet').hidden=!h;$('sheet').innerHTML=h||'';if(h){$('sheet').scrollTop=0;if(fn)fn($('sheet'));}}
+$('dim').onclick=()=>sheet();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to],[data-toast]');if(!b)return;if(b.dataset.to)to(b.dataset.to);else toast(b.dataset.toast);});
+addEventListener('keydown',e=>{if(e.key==='Escape')sheet();});
+addEventListener('popstate',()=>{const h=location.hash.slice(1);if($(h)&&$(h).classList.contains('v')&&h!==cur)to(h);});
+
+/* 三步設定 */
+document.querySelectorAll('.kn').forEach(e=>{const n=+e.dataset.n,at=t=>[22+t*86,22];let h=K.rope(at,2,n-1,{amp:5,turns:4,w:3});for(let i=0;i<3;i++)h+=K.medal(at(i)[0],22,13,i+1<n?'done':i+1===n?'now':'next',String(i+1));e.innerHTML=h;});
+const H=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#33261A"/>',OC='fill="#E2B04A" stroke="#33261A" stroke-width="2.400" stroke-linejoin="round"';
+const ART=['<svg viewBox="0 0 120 84"><path d="M52 14c0-6 16-6 16 0v8c18 3 28 14 28 28 0 17-16 28-36 28S24 67 24 50c0-14 10-25 28-28z" '+OC+'/>'+H(47,42,4)+H(73,42,4)+H(45,59,4)+H(75,59,4)+'</svg>','<svg viewBox="0 0 120 84"><path d="M8 50c0-14 14-24 34-26l4-14 16 1-1 13c22 0 40 4 50 12 6 5 3 12-6 16-16 8-34 20-60 20C24 72 8 64 8 50z" '+OC+'/>'+[[26,42],[38,38],[50,36],[62,36],[72,40],[82,42],[91,43],[99,44]].map(p=>H(p[0],p[1],3.4)).join('')+'</svg>'];
+$('oH').innerHTML=['6 孔','12 孔'].map((t,i)=>'<button data-to="key">'+ART[i]+t+'</button>').join('');
+$('oK').innerHTML=[['中音 C','最常見'],['高音 F',''],['高音 G',''],['高音 C','']].map(x=>'<button data-to="lv"><span>'+x[0]+(x[1]?'<small>'+x[1]+'</small>':'')+'</span></button>').join('');
+$('hear').onclick=()=>{const t=$('hear').lastElementChild;t.textContent='聽著呢，吹長長的 Do…';setTimeout(()=>{t.textContent='聽到了，是中音 C';setTimeout(()=>{if(cur==='key')to('lv');t.textContent='不知道？吹一個 Do，幫你聽';},1100);},1600);};
+$('oL').innerHTML=[['剛開始學','從 1 到 5 練起'],['會吹幾首了','練完整的一個八度'],['想練升降音','從 ♯4、♭7 開始']].map((x,i)=>'<button data-l="'+(i+1)+'"><span>'+x[0]+'<small>'+x[1]+'</small></span></button>').join('');
+$('oL').onclick=e=>{const b=e.target.closest('button');if(b){s.st=+b.dataset.l;s.k=0;s.done=[0,0,0,0];to('day');}};
+
+$('nav').innerHTML=[['day','練習',P.scale],['songs','歌曲',P.song],['adv','冒險',P.isle]].map(x=>'<button data-to="'+x[0]+'">'+I(x[2])+x[1]+'</button>').join('');
+
+const draw={
+ day(){
+  const me=D.site(s.st),all=s.done.every(Boolean);$('wh').textContent='第 '+me+' 站・'+D.ROAD[me-1].name;
+  let h='';for(let i=0;i<4;i++){const a0=-90+i*90+9,at=t=>{const a=(a0+t*72)*Math.PI/180;return [150+Math.cos(a)*124,150+Math.sin(a)*124];};h+=K.rope(at,1,s.done[i]?1:0,{amp:9,turns:5,w:5});}
+  $('rg').innerHTML=h;$('rg').setAttribute('aria-label','今天完成 '+s.done.filter(Boolean).length+'／4');
+  $('ct').innerHTML=all?I(P.star)+'<h2>練完了</h2><small>明天見</small>':I(P[KIND[s.k][0]])+'<h2>'+KIND[s.k][1]+'</h2><small></small>';
+  if(!all)$('ct').querySelector('small').textContent=S.SONGS[idOf(s.k)].title.replace(/（.*/,'');
+  $('fr').innerHTML=KIND.map((x,i)=>'<button data-k="'+i+'"'+(i===s.k&&!all?' aria-current="step"':'')+' class="'+(s.done[i]?'ok':'')+'">'+x[1]+'</button>').join('');
+  $('dg').textContent=all?'去選一首歌':'開始';},
+ songs(){
+  const C=[['','全部'],['kids','童謠'],['oldies','老歌'],['folk','民謠'],['classic','古典']];
+  $('cp').innerHTML=C.map(c=>'<button data-c="'+c[0]+'" aria-pressed="'+(s.cat===c[0])+'">'+c[1]+'</button>').join('');
+  $('sl').innerHTML='';S.catalog().filter(x=>!s.cat||x.cat===s.cat).sort((a,b)=>a.lv-b.lv).forEach(x=>{const b=document.createElement('button');b.className='li';b.innerHTML='<span><h2></h2><small></small></span><span class="lv" style="flex:none" role="img" aria-label="難度 '+x.lv+'／3">'+[1,2,3].map(i=>'<i'+(i<=x.lv?' class="on"':'')+'></i>').join('')+'</span>';b.querySelector('h2').textContent=x.title;b.querySelector('small').textContent=x.by;b.onclick=()=>play(x.id,'songs');$('sl').append(b);});},
+ adv(){$('jm').style.width=s.jar/40*100+'%';$('jt').textContent='再 '+(40-s.jar)+' 顆星星糖';
+  $('al').innerHTML=[['飛行船','用水晶碎片升級',P.ship],['3D 島','走進島上找關卡',P.isle],['星空試煉','小遊戲練耳朵',P.tri],['精靈衣櫥','用金幣換造型',P.hat]].map(x=>'<button class="li" data-toast="正式版會打開「'+x[0]+'」">'+I(x[2],'i pic')+'<span><h2>'+x[0]+'</h2><small>'+x[1]+'</small></span>'+I(NEXT)+'</button>').join('');},
+ map(){
+  const n=D.ROAD.length,me=D.site(s.st),h=96,at=t=>[64+34*Math.cos(t*Math.PI),h*t+h/2];let g=K.rope(at,n,me-1,{amp:7,turns:3,w:4.5});
+  D.ROAD.forEach((r,i)=>{g+=K.medal(at(i)[0],at(i)[1],24,i+1===me?'now':i+1<me&&r.st?'done':r.st?'next':'soon',String(i+1));});g+=K.medal(at(n)[0],at(n)[1],27,'end');
+  $('rd').innerHTML='<svg viewBox="0 0 130 '+h*(n+1)+'" aria-hidden="true">'+g+'</svg>'+D.ROAD.map((r,i)=>'<button data-s="'+i+'"'+(r.st?'':' class="soon"')+'>'+(i+1===me?'<span class="me">你在這裡</span>':'')+'<h2>'+r.name+'</h2>'+(r.st?'':'<small>準備中</small>')+'</button>').join('')+'<div class="end"><h2>想吹的歌都能吹</h2></div>';}
+};
+$('fr').onclick=e=>{const b=e.target.closest('button');if(b){s.k=+b.dataset.k;s.done[s.k]=0;draw.day();}};
+$('dg').onclick=()=>s.done.every(Boolean)?to('songs'):play(idOf(s.k),'day');
+$('cp').onclick=e=>{const b=e.target.closest('button');if(b){s.cat=b.dataset.c;draw.songs();}};
+$('rd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=D.ROAD[+b.dataset.s];
+ sheet('<h1>'+r.name+'</h1><dl><div><dt>練什麼</dt><dd>'+r.train.join('<br>')+'</dd></div><div><dt>為什麼</dt><dd>'+r.why+'</dd></div><div><dt>走到這裡，你會</dt><dd>'+r.can+'</dd></div></dl>'+(r.st?'<button class="go">從這一站練</button>':'<p style="margin-top:20px;color:var(--soft)">這一站還在準備中。</p>'),x=>{const g=x.querySelector('.go');if(g)g.onclick=()=>{s.st=r.st;s.k=0;s.done=[0,0,0,0];to('day');};});};
+
+/* 吹奏：每個音的寬度＝要吹的長度 */
+let R=null,from='day';
+function play(id,f){from=f;s.song=id;const x=S.SONGS[id];R=S.build(id,1,Math.min(8,x.bars.length));to('play');$('pt').textContent=x.title.replace(/（.*/,'');ready();if(!s.seen){s.seen=1;lesson();}}
+const acc=n=>n.acc>0?'♯':n.acc<0?'♭':'';
+function ready(){$('tn').hidden=true;$('nl').style.visibility='';$('pg').textContent='開始吹奏';
+ const L=[];R.bars.forEach((b,i)=>{(L[i>>1]=L[i>>1]||[]).push(b);});
+ $('sc').innerHTML=L.map(l=>'<div class="ln">'+l.map(b=>'<div class="ba">'+b.notes.map(n=>'<div class="nt'+(n.rest?' r':'')+'" data-i="'+n.i+'" style="flex:'+n.dur+' 1 0;'+(n.dur<1?'padding-left:4px;font-size:19px':'')+'"><span>'+(n.oct>0?'<u></u>':'')+(n.rest?'0':acc(n)+n.deg)+'</span></div>').join('')+'</div>').join('')+'</div>').join('');}
+$('pg').onclick=()=>{
+ if(!$('tn').hidden){clearInterval(timer);ready();return;}
+ $('tn').hidden=false;$('nl').style.visibility='hidden';$('pg').textContent='停止';let c=3,b=0;const N=R.notes;$('tt').textContent='準備 3';$('nd').style.left='50%';
+ timer=setInterval(()=>{if(c>1){c--;$('tt').textContent='準備 '+c;return;}
+  if(b>=R.totalBeats){clearInterval(timer);end();return;}
+  N.forEach(n=>{const e=$('sc').querySelector('[data-i="'+n.i+'"]'),on=b>=n.beat&&b<n.beat+n.dur;e.classList.toggle('now',on);if(on&&b===n.beat)e.scrollIntoView({block:'nearest'});if(b>=n.beat+n.dur)e.classList.add('ok');});
+  const low=N.some(n=>n.deg===3&&b>=n.beat&&b<n.beat+n.dur);$('tt').textContent=low?'再高一點':'很準';$('nd').style.left=(low?27:47+Math.round(b*7%6))+'%';b+=.5;},260);};
+function end(){if(from==='day'){s.done[s.k]=1;}s.jar=Math.min(39,s.jar+4);const nx=s.done.findIndex(x=>!x);$('gt').textContent='拿到 4 顆星星糖';
+ $('r2').textContent=from==='songs'?'換一首歌':nx<0?'今天練完了':'下一項：'+KIND[nx][1];$('r2').onclick=()=>{if(from==='songs'){to('songs');return;}if(nx>=0)s.k=nx;to('day');};to('res');}
+$('r1').onclick=()=>{const f=from;play(s.song,f);};
+$('pb').onclick=()=>to(from);
+
+/* 看譜小教室 */
+let ax=null;
+function lesson(){const it=OLM_LESSON.items(R),top=Math.max(4,...it.map(i=>Math.ceil(i.dur)));
+ sheet('<h1>音符要吹多長？</h1><p style="color:var(--soft)">一格一拍，點一下聽聽看。</p><div style="margin-top:12px">'+it.map((t,k)=>'<button class="les'+(t.rest?' rest':'')+'" data-t="'+k+'"><b>'+(t.rest?'0':acc(t.n)+t.n.deg)+(t.dur>=2?' –'.repeat(Math.min(3,Math.round(t.dur)-1)):t.dur===1.5?'·':'')+'</b><div class="l" style="grid-template-columns:repeat('+top+',1fr)">'+Array.from({length:top},(_,j)=>'<i style="--w:'+Math.max(0,Math.min(1,t.dur-j))*100+'%"></i>').join('')+'</div><span>'+(t.rest?'休息 ':'')+OLM_LESSON.beats(t.dur)+'</span></button>').join('')+'</div><button class="go">知道了</button>',x=>{
+  x.querySelector('.go').onclick=()=>sheet();
+  x.querySelectorAll('.les').forEach(b=>{b.onclick=()=>{const t=it[+b.dataset.t];x.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));b.classList.add('on');setTimeout(()=>b.classList.remove('on'),t.dur*700);if(t.rest)return;
+   try{ax=ax||new (window.AudioContext||window.webkitAudioContext)();ax.resume();const o=ax.createOscillator(),g=ax.createGain(),q=ax.currentTime;o.type='triangle';o.frequency.value=440*Math.pow(2,(t.n.midi-69)/12);g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(.25,q+.03);g.gain.setValueAtTime(.25,q+t.dur*.7-.05);g.gain.linearRampToValueAtTime(0,q+t.dur*.7);o.connect(g);g.connect(ax.destination);o.start();o.stop(q+t.dur*.7);}catch(e){}};});});}
+$('nl').onclick=lesson;
+$('st').onclick=()=>{const row=(t,k,a)=>'<p>'+t+'</p><div class="seg" data-g="'+k+'">'+a.map(v=>'<button aria-pressed="'+(s[k]===v)+'">'+v+'</button>').join('')+'</div>';
+ sheet('<h1>調整</h1><div class="st">'+row('吹法','mode',['先聽','跟著吹','自己吹'])+row('速度','spd',['慢','中','原速'])+'</div><button class="li" data-to="hole" style="margin-top:12px"><span><h2>我的陶笛</h2><small>12 孔・中音 C</small></span>'+I(NEXT)+'</button><button class="go">好了</button>',x=>{x.querySelector('.go').onclick=()=>sheet();x.querySelectorAll('.seg').forEach(g=>{g.onclick=e=>{const b=e.target.closest('button');if(b){s[g.dataset.g]=b.textContent;g.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',String(q===b)));}};});});};
+const h0=location.hash.slice(1);if(['day','songs','adv','map','hole','key','lv'].includes(h0))to(h0);else{history.replaceState(null,'','#hi');}
+}
+</script>
+</body>
+</html>

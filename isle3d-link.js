@@ -23,6 +23,7 @@
     location.href='isle3d/index.html?'+p;
   }
 
+  window.isle3dEnter=enter;   /* 玩家首頁（player-home.js）的「3D 島」：還沒開島也能先去第 1 島 */
   window.isle3dGo=n=>n===1&&can(n)&&B2?()=>enter(n):null;   /* 給 book2.js「修好了」彈窗用；修好的 3D 演出目前只有第 1 島（grow.js），其他島回傳 null */
 
   /* 其他彈窗共用同一個面板：每次先收起來，只有點到有 3D 的島才打開 */

@@ -142,7 +142,7 @@ h2{font-size:16px;margin:12px 0 6px;color:var(--gold)}
 </style>
 <script src="save-core.js?v=3"></script>
 <script src="sfx.js"></script>
-<script src="wk-core.js?v=4"></script>
+<script src="wk-core.js?v=5"></script>
 <script>if(window.Sfx){Sfx.auto('[data-tab]','nav');Sfx.auto('.btn','tap');}</script>
 </head>
 <body>
@@ -335,6 +335,8 @@ function ship(vb,pfx){
 }
 
 /* ===== 介面 ===== */
+const PL=OLMSave.player();   /* 玩家入口：沒有每週任務 */
+const GEM_HOW=PL?`每拿 ${OLM_WK.PLAY_ELEM} 顆星星糖掉 1 顆，星空試煉也會掉`:'每週任務多練、星空試煉都會掉落';
 const DEF_MSG='提煉水晶碎片能量，升級飛行船設備！';
 function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('');}
 /* 每個零件的配色：第 1 顆＝主色、第 2 顆＝紋飾、第 3 顆＝光暈（放入魔法陣的位置決定） */
@@ -370,7 +372,7 @@ function renderTop(){
   document.getElementById('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${icon(k,24)}<span>${n}</span></button>`).join('');
 }
 function giftCard(){
-  return `<div class="card gift"><p class="need"><b class="sname">水晶碎片取得方式　</b>每週任務多練、星空試煉都會掉落</p></div>`;
+  return `<div class="card gift"><p class="need"><b class="sname">水晶碎片取得方式　</b>${GEM_HOW}</p></div>`;
 }
 function avail(id){return S.el[id]-pick.filter(p=>p===id).length;}
 /* 魔法陣 */
@@ -432,7 +434,7 @@ function bagPanel(){
   const opts=EL.map((e,i)=>`<option value="${i+1}" ${S.isle===i+1?'selected':''}>第 ${i+1} 島 ${e.isle}</option>`).join('');
   const w=wk();
   return `<h2>水晶碎片（每島一種）</h2><div class="grid">${els}</div>
-<p class="notes">解任務拾獲島嶼結晶，全對多掉一顆稀有水晶碎片！在「練習」頁超過任務目標後掉落，依「目前練習的島」決定是哪一種。</p>
+<p class="notes">${PL?GEM_HOW+'。下一座要點亮的島，決定是哪一種。':'解任務拾獲島嶼結晶，全對多掉一顆稀有水晶碎片！在「練習」頁超過任務目標後掉落，依「目前練習的島」決定是哪一種。'}</p>
 <p class="notes">收集到的水晶碎片，到「提煉工坊」放進魔法陣，就能升級飛行船。</p>
 ${DEV?`<details data-d="tools" ${openD.tools?'open':''}><summary>測試工具（開發用）</summary><div class="card">
 <div class="tg">水晶碎片</div>

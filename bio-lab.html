@@ -467,7 +467,7 @@ $('bRefine').onclick=bagView;
 const SHN=n=>SH[n-1].name;
 function crys(n,px){return ISLE_ART.crystal?ISLE_ART.crystal(n,px):'◆';}
 function bagView(){const e=shards();
-  open(`<h3>水晶碎片<button class="x" aria-label="關閉">✕</button></h3><p class="sub">碎片和飛行船共用，每週任務多練、星空試煉都會掉；在卡片按「調藥水」，3 顆升一階。</p>
+  open(`<h3>水晶碎片<button class="x" aria-label="關閉">✕</button></h3><p class="sub">碎片和飛行船共用，${OLMSave.player()?'吹歌':'每週任務多練'}、星空試煉都會掉；在卡片按「調藥水」，3 顆升一階。</p>
   <div class="shgrid">${SH.map(x=>`<div class="shc ${(e[x.id]|0)?'':'none'}">${crys(x.n,34)}<b>${x.name}</b><span>×${e[x.id]|0}</span></div>`).join('')}</div>`);}
 function brew(k,n){const st=grow(k+n),who=k==='p'?ISL[n-1].plant:(st===5?ISL[n-1].animal:ISL[n-1].animal+'的蛋'),e=shards();
   if(st>=5){open(`<h3>調藥水<button class="x" aria-label="關閉">✕</button></h3><p class="sub">${who}已經${k==='p'?'盛開':'長大'}了，不需要藥水囉${k==='p'?'採收後它會回到發芽，再調藥水就能再長一次。':''}</p>`);return;}
@@ -479,7 +479,7 @@ function brewUI(k,n,who,st){const e=shards(),tot=shardTotal(),left=id=>(e[id]|0)
   <div class="bslots">${[0,1,2].map(i=>{const id=bpick[i],x=id&&SH.find(s=>s.id===id);return `<button class="bslot ${x?'on':''}" data-i="${i}" ${x?'':'disabled'} aria-label="${x?x.name+'，點一下拿出來':'空格'}">${x?crys(x.n,30):''}</button>`;}).join('')}</div>
   <p class="note" style="text-align:center">點碎片放進藥瓶，再點一次藥瓶裡的碎片就能拿出來</p>
   <div class="shgrid">${SH.map(x=>`<button class="shc ${x.n===n?'home':''}" data-id="${x.id}" ${left(x.id)>0&&need>0?'':'disabled'}>${crys(x.n,34)}<b>${x.name}</b><span>×${left(x.id)}</span></button>`).join('')}</div>
-  ${tot?'':'<p class="note">還沒有水晶碎片，每週任務多練、星空試煉都會掉</p>'}
+  ${tot?'':'<p class="note">還沒有水晶碎片，'+(OLMSave.player()?'吹歌':'每週任務多練')+'、星空試煉都會掉</p>'}
   <button class="go" id="bPour" ${need?'disabled':''}>${need?`還差 ${need} 顆碎片`:`倒給${who}`}</button>`);
   sheet.querySelectorAll('.shc[data-id]').forEach(b=>b.onclick=()=>{if(bpick.length<BCOST&&left(b.dataset.id)>0){bpick.push(b.dataset.id);brewUI(k,n,who,st);}});
   sheet.querySelectorAll('.bslot.on').forEach(b=>b.onclick=()=>{bpick.splice(+b.dataset.i,1);brewUI(k,n,who,st);});

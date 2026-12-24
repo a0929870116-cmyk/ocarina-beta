@@ -259,7 +259,7 @@ function drawRoom(){const r=cur,lv=C.lv[r],R=ROOMS[r];
   const up=$('up'),full=pick.every(Boolean),n=pick.filter(Boolean).length;
   if(lv>=MAXLV&&!bedMC){$('mcbox').innerHTML='';$('chips').innerHTML='';up.disabled=true;up.textContent='已經升到最高階';}
   else{
-    $('mcbox').innerHTML=circleSvg(r)+`<p class="prev">${full?(bedMC?`${R.n} → 華麗完成版`:`${R.n} 第 ${lv} 階 → 第 ${lv+1} 階`):shardTotal()<COST?`還差 ${COST-shardTotal()} 顆水晶碎片。每週任務多練、星空試煉都會掉落。`:`點下方水晶碎片，放進魔法陣（${n}／${COST}）`}</p>`;
+    $('mcbox').innerHTML=circleSvg(r)+`<p class="prev">${full?(bedMC?`${R.n} → 華麗完成版`:`${R.n} 第 ${lv} 階 → 第 ${lv+1} 階`):shardTotal()<COST?`還差 ${COST-shardTotal()} 顆水晶碎片。${OLMSave.player()?"吹歌":"每週任務多練"}、星空試煉都會掉落。`:`點下方水晶碎片，放進魔法陣（${n}／${COST}）`}</p>`;
     up.disabled=!full;up.textContent='提煉水晶碎片能量';
     $('chips').innerHTML=EL.map(e=>{const a=avail(e.id);return `<button class="chip" data-put="${e.id}" ${a>0&&!full?'':'disabled'} aria-label="${e.n}，剩 ${a} 顆">${(ISLE_ART.crystalByColor(e.c,26)||'').replace('<svg ','<svg class="gem" ')}<span>${e.n}</span><small>×${a}</small></button>`;}).join('');}
   extra(r);report();

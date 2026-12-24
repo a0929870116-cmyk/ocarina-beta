@@ -39,11 +39,16 @@
 - 存檔：`save-core.js` 把鍵改成 `olmp:<原本的鍵>` 存在手機，和學生存檔分開，不上雲、不記練習紀錄。讀 `storage` 事件要用 `OLMSave.key(鍵)` 比對。
 - 沒有每週任務（`OLM_WK.PLAYER`）：吹完一遍就給星星糖，每 12 拍 1 顆（`PLAY_BEATS`），沒有每天／每週上限；40 顆開一座島。
 - 歌單在 `songs-core.js` 的 `PLAYER_SONGS`（只在玩家入口登錄），欄位 `cat` 分類、`lv` 難度、`lo`／`hi` 最低最高音（自動算）。只放公有領域旋律，不放歌詞、不放公司教材。
-- 收起：每週任務、動態樂譜、飛行船、課堂、登入。自動測試：`tools/test/player.js`。
+- 首頁 `player-home.js`（`game-test.html` 的 `#v-practice`，打開就在這頁）：下一座島 → 每日練習 → 自己選歌 → 學習地圖位置 → 3D 島、星空試煉。導覽列＝吹奏、星空地圖、商店、飛行船；不播五步新手導覽。
+- 水晶碎片：每拿 8 顆星星糖掉 1 顆（`PLAY_ELEM`，零頭存 `P.pc`）。3D 島從首頁可直接進第 1 島（`isle3dEnter(1)`）。
+- 外觀 `player-ui.css`（全部寫在 `html.pl` 底下，學生版不受影響）、凱爾特繩結 `player-ui.js`（`OLM_KNOT`）。
+- 看譜小教室 `note-lesson.js`（`OLM_LESSON.open({R,off,bpm})`）：從樂譜自動列出這首歌出現的音長。每首歌第一次自動打開；練習題只有出現沒看過的長度才打開；看過的記在 `olm_day_v1.nl`。學生版要用時，載入檔案再呼叫 `open()` 即可。
+- 收起：每週任務、動態樂譜、課堂、登入。自動測試：`tools/test/player.js`。
 
-## 今天練習：開放版的練習進度（12/24 新增，只在玩家入口）
+## 每日練習：開放版的練習進度（12/24 新增，只在玩家入口）
 - `today.html`：選陶笛（6／12 孔、調性，可吹 Do 判斷）→ 選程度 → 每天練習單（約 5／15 分鐘）→ `song-practice.html?song=<id>&free=1&day=<long|tongue|scale|song>`。學生打開會轉到 `pick-song.html`。
 - `ocarina-kit.js`（`OLM_OCA`，存 `olm_set_oca_v1`）：簡譜、指法、判分都用 C 調記譜音高；收音先減 `off`，伴奏與示範加 `off`。`off<0`（低音陶笛）和伴奏同音域，只留聆聽與單獨吹奏。
 - `drills.js`（`OLM_DRILLS`，存 `olm_day_v1`）：練習題、三個階段、每天次數、過關（長音、吐音各吹完 3 次；音階連續 2 次音準 9 成、拍子 8 成）。題目自行編寫，要在 6 孔音域（MIDI 72～88）內。
+- 學習地圖（`today.html?map=1`）：六站內容在 `drills.js` 的 `ROAD`，`st` 對應程式的階段，0＝準備中。站號和 `st` 分開，存檔用 `st`，不要改號。
 - 吹完先講一件最該改的事：`song-practice.html` 的 `advice()`／`coach()`，只在玩家入口出現；「只練這裡」的 2 小節不算今天的次數。
-- 自動測試：`tools/test/today.js`（`node tools/test/run.js 今天練習`）。
+- 自動測試：`tools/test/today.js`（`node tools/test/run.js 每日練習`）。

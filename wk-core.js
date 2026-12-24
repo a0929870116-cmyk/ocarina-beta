@@ -123,7 +123,7 @@ function recordPart(taskId){try{
    星星糖：只有「已登入、這週沒有指派任務」才給，吹完一遍 +1，每天 FREE_DAY 顆、每週 BUDGET 顆（P.fc）；有任務的週維持原本的任務獎勵。
    ?try=1：預覽，當成沒有任務的學生，只記在這個分頁、不寫存檔。 */
 /* 玩家入口：沒有每天、每週上限；吹得越長給越多，每 PLAY_BEATS 拍 1 顆（一首 48～64 拍的歌＝4～5 顆，約 10 遍開一座島）。 */
-const PLAY_BEATS=12;
+const PLAY_BEATS=12,PLAY_ELEM=8;   /* 每拿 PLAY_ELEM 顆星星糖，掉 1 顆水晶碎片（零頭存 P.pc），玩家不靠每週任務也能升級飛行船 */
 const FREE_DAY=3,FREE_STAR=3,TRYKEY='olm_free_try';
 const TRY=(function(){try{return new URLSearchParams(location.search).get('try')==='1';}catch(e){return false;}})();
 function freeBox(){
@@ -139,8 +139,8 @@ function freeStars(id){return Math.min(FREE_STAR,freeBox().fs[id]|0);}
 function recordFree(id,beats){
   if(PLAYER){
     const n=Math.max(1,Math.round((beats||0)/PLAY_BEATS)),jar=OLMSave.patch(OLMSave.K.TEST,function(d){d.jar=(d.jar|0)+n;}).jar;
-    const o=freeBox();o.fs[id]=(o.fs[id]|0)+1;o.fl=id;P.played=(P.played|0)+1;save();
-    return {n:o.fs[id],candy:n,on:true,left:1,full:jar>=NEED_STAR};
+    const o=freeBox(),c=(P.pc|0)+n,gem=Math.floor(c/PLAY_ELEM);o.fs[id]=(o.fs[id]|0)+1;o.fl=id;P.pc=c%PLAY_ELEM;P.played=(P.played|0)+1;save();
+    return {n:o.fs[id],candy:n,on:true,left:1,full:jar>=NEED_STAR,gem,gemName:gem?addTypedElem(gem):''};
   }
   const o=freeBox(),i=freeInfo(),candy=i.on&&i.left>0?1:0;
   o.fs[id]=(o.fs[id]|0)+1;o.fl=id;
@@ -206,7 +206,7 @@ function recordLog(taskId,perfect,errs){
 }
 
 g.OLM_WK={TASKS,BUDGET,BASE_SHARE,PART_T,PART_DAY,partT,taskProg,taskDone,taskBar,recordPart,NEED_STAR,WK,ELEM_EVERY,ELEM_CAP,weightOf,weights,qList,qOf,taskById,taskUrl,taskLabel,
-  freeInfo,freeStars,recordFree,FREE_STAR,TRY,PLAYER,
+  freeInfo,freeStars,recordFree,FREE_STAR,TRY,PLAYER,PLAY_ELEM,
   todayKey,weekIdx,earned,overflow,elemEarned,load,save,reload,recordPlayed,recordPerfect,addTypedElem,recordLog,errsFrom,applyTasks,waiting,
   get P(){return P;}};
 })(window);

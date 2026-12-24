@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>陶笛失落地圖｜今天練習</title>
-<!-- 今天練習（開放版，只給玩家入口）：選陶笛 → 選程度 → 每天的練習單 → song-practice.html?song=<id>&free=1&day=<項目>
-     陶笛設定在 ocarina-kit.js，題目、階段、過關在 drills.js。?oca=1＝從別頁過來只換陶笛，選完回上一頁。 -->
+<title>陶笛失落地圖｜每日練習</title>
+<!-- 每日練習（開放版，只給玩家入口）：三步設定（幾個孔 → 什麼調 → 程度）→ 每天的練習單 → song-practice.html?song=<id>&free=1&day=<項目>
+     陶笛設定在 ocarina-kit.js，題目、階段、過關在 drills.js。學習地圖六站的內容在 drills.js 的 ROAD。
+     ?oca=1＝從別頁過來只換陶笛，選完回上一頁；?map=1＝直接打開學習地圖。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
@@ -54,46 +55,76 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 .how svg{display:block;width:100%;height:auto}.how p{margin:8px 0 0;text-align:center}
 .how button{display:block;margin:12px auto 0;min-height:44px;padding:0 26px;border:2px solid var(--ink);border-radius:12px;background:var(--green);color:var(--green-fg)}
 .up{text-align:center;border-color:var(--ink);background:var(--gold-hi)}.up button{margin-top:10px;background:var(--vellum-2)}
+/* 三步設定 */
+.steps3{display:block;width:100%;height:auto;margin:0 0 10px}
+.pick button.big{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;text-align:left;min-height:84px;font-family:var(--head);font-size:21px;line-height:1.3}
+.pick button.big svg{width:64px;height:60px;margin:0}.pick button.big small{font-family:'Noto Sans TC',sans-serif;font-size:14px}
+/* 你在哪一站 */
+.road{width:100%;display:grid;grid-template-columns:54px 1fr auto;gap:2px 12px;align-items:center;text-align:left;border:3px solid var(--ink);border-radius:8px;background:var(--vellum-2);box-shadow:inset 0 0 0 2px var(--vellum-2),inset 0 0 0 3.5px var(--gold),0 3px 0 var(--shadow);padding:11px 14px;margin:0 0 12px}
+.road svg{width:54px;height:54px;grid-row:1/3}.road b{font-family:var(--head);font-weight:400;font-size:20px;line-height:1.3}.road em{font-style:normal;font-size:14px;color:var(--ink-2);white-space:nowrap}
+.road .tr{grid-column:2/4;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}.road .tr i{flex:1;height:9px;border:1.5px solid var(--ink-2);border-radius:5px;background:linear-gradient(90deg,var(--green) var(--p),#fff8 var(--p))}
+.set{display:grid;gap:10px}.set .oca,.set .seg{margin:0}
+/* 學習地圖 */
+.lm{position:relative;margin:4px 0 0}.lm svg{position:absolute;left:0;top:0;width:150px;height:100%}
+.lm button,.lm .end{position:relative;display:flex;flex-direction:column;justify-content:center;width:100%;height:92px;padding:0 0 0 158px;border:0;background:none;text-align:left}
+.lm b{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3}.lm small{font-size:14px;line-height:1.45;color:var(--ink-2)}
+.lm .soon b{color:var(--ink-2)}.lm button[aria-pressed=true] b{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:6px}
+.lm .here{align-self:flex-start;font-size:13px;line-height:1.5;padding:0 9px;border-radius:9px;background:var(--green);color:var(--green-fg)}
+.kn-now{animation:kn 1.8s ease-in-out infinite}@keyframes kn{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.kn-now{animation:none}}
+.site h2{font-size:23px}.site dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:16px;line-height:1.5}
+.site dt{color:var(--green);font-weight:700}.site dd{margin:0}.site .main{margin-top:14px}
+@media (max-width:350px){.lm button,.lm .end{padding-left:140px}}
 [hidden]{display:none!important}
 </style>
 <script src="save-core.js?v=3"></script>
+<link rel="stylesheet" href="player-ui.css?v=1">
+<script>if(OLMSave.player())document.documentElement.classList.add('pl');</script>
 <script src="sfx.js"></script>
-<script src="wk-core.js?v=4"></script>
+<script src="wk-core.js?v=5"></script>
 </head>
 <body>
 <div class="wrap">
   <div class="top"><button class="lnk" id="back" type="button">← 返回</button><button class="lnk" id="howBtn" type="button" aria-expanded="false" aria-controls="how" hidden>？ 怎麼用</button></div>
 
-  <!-- 選陶笛 -->
+  <!-- 三步設定：一個畫面只問一件事 -->
   <section id="vOca" hidden>
-    <h1>你拿的是哪一款陶笛？</h1>
-    <div class="card">
-      <h2>有幾個孔</h2>
+    <svg class="steps3" id="stp" viewBox="0 0 320 44" role="img"></svg>
+    <div id="s1">
+      <h1>你的陶笛有幾個孔？</h1>
       <div class="pick two" id="holes" role="group" aria-label="有幾個孔"></div>
     </div>
-    <div class="card">
-      <h2>是什麼調</h2>
-      <p class="goal">不確定也沒關係，吹個 Do 聽聽。</p>
-      <div class="hear" id="hear" hidden><svg class="ring" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="none" stroke="#D9C494" stroke-width="8"/><circle id="arc" cx="48" cy="48" r="40" fill="none" stroke="#2E5B46" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 252" transform="rotate(-90 48 48)"/><text x="48" y="58" text-anchor="middle" font-size="28" fill="#3A2A1A" font-family="Iansui,sans-serif">Do</text></svg></div>
-      <p class="msg" id="hearMsg" role="status"></p>
-      <button class="main" id="hearBtn" type="button" data-nosfx>吹 Do，幫我判斷</button>
-      <p class="or">或直接選</p>
-      <div class="pick two" id="keys" role="group" aria-label="是什麼調"></div>
+    <div id="s2" hidden>
+      <h1>是什麼調？</h1>
+      <div class="card">
+        <p class="goal" style="margin:0 0 10px">不確定的話，吹一個 Do 給我聽。</p>
+        <div class="hear" id="hear" hidden><svg class="ring" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="none" stroke="#D9C494" stroke-width="8"/><circle id="arc" cx="48" cy="48" r="40" fill="none" stroke="#2E5B46" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 252" transform="rotate(-90 48 48)"/><text x="48" y="58" text-anchor="middle" font-size="28" fill="#3A2A1A" font-family="Iansui,sans-serif">Do</text></svg></div>
+        <p class="msg" id="hearMsg" role="status"></p>
+        <button class="main" id="hearBtn" type="button" data-nosfx>吹 Do，幫我判斷</button>
+        <p class="or">已經知道，就直接選</p>
+        <div class="pick two" id="keys" role="group" aria-label="是什麼調"></div>
+      </div>
+      <button class="main" id="ocaOk" type="button" disabled>選好了</button>
     </div>
-    <button class="main" id="ocaOk" type="button" disabled>選好了</button>
   </section>
 
-  <!-- 選程度 -->
   <section id="vLevel" hidden>
+    <svg class="steps3" id="stp3" viewBox="0 0 320 44" role="img"></svg>
     <h1>想從哪裡開始呢？</h1>
     <div class="pick" id="levels"></div>
   </section>
 
-  <!-- 今天練習 -->
+  <!-- 學習地圖 -->
+  <section id="vMap" hidden>
+    <h1>學習地圖</h1>
+    <section class="card site" id="site"></section>
+    <div class="lm" id="lm"></div>
+  </section>
+
+  <!-- 每日練習 -->
   <section id="vDay" hidden>
-    <h1>今天練習</h1>
+    <h1>每日練習</h1>
     <section class="card how" id="how" hidden aria-label="怎麼用">
-      <svg viewBox="0 0 320 96" role="img" aria-label="照順序吹，吹完會說哪裡要改，過關就到下一階段" fill="none" stroke="#3A2A1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 320 96" role="img" aria-label="照順序吹，吹完會說哪裡要改，過關就到下一站" fill="none" stroke="#3A2A1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="10" y="10" width="76" height="76" rx="9" fill="#EFE1BF"/><path d="M38 28h36M38 48h36M38 68h36" stroke="#BFA470" stroke-width="4"/><path d="M19 28l4 4 7-8M19 48l4 4 7-8" stroke="#2E5B46" stroke-width="3"/><circle cx="24.500" cy="68" r="5"/>
         <path d="M97 48h18m-7-7 7 7-7 7" stroke="#C8963A" stroke-width="3"/>
         <path d="M126 16h68a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8h-30l-14 16V68h-24a8 8 0 0 1-8-8V24a8 8 0 0 1 8-8z" fill="#F9F0D6"/><text x="142" y="51" font-size="24" fill="#3A2A1A" stroke="none" font-family="Iansui,sans-serif">5</text><path d="M172 54V30m-8 8 8-8 8 8" stroke="#9C3B30" stroke-width="3"/>
@@ -103,36 +134,45 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
       <p>照順序吹，結束後給你小建議。</p>
       <button type="button" id="howOk">知道了</button>
     </section>
-    <button class="oca" id="ocaBtn" type="button"></button>
     <section class="card up" id="up" hidden><h2 id="upT"></h2><button class="main" id="upGo" type="button"></button></section>
-    <section class="card" id="stCard"><div class="st"><h2 id="stT"></h2><button class="lnk" id="stBtn" type="button">換階段</button></div><p class="goal" id="stG"></p><div class="pass" id="pass"></div></section>
-    <div class="seg" id="len" role="group" aria-label="今天練多久"></div>
+    <button class="road" id="stBtn" type="button"><svg id="stI" viewBox="0 0 54 54" aria-hidden="true"></svg><b id="stT"></b><em>學習地圖 ›</em><span class="tr" id="pass"></span></button>
     <div id="items"></div>
     <button class="main" id="go" type="button"></button>
     <button class="sub" id="free" type="button">自己選歌</button>
+    <section class="card set" style="margin-top:16px"><h2>練習設定</h2>
+      <div class="seg" id="len" role="group" aria-label="每天練多久"></div>
+      <button class="oca" id="ocaBtn" type="button"></button>
+    </section>
   </section>
 </div>
 <script src="songs-core.js?v=3"></script>
-<script src="drills.js?v=1"></script>
+<script src="drills.js?v=2"></script>
 <script src="ocarina-kit.js?v=1"></script>
+<script src="player-ui.js?v=1"></script>
 <script>
 (function(){
 'use strict';
 if(!OLMSave.player()){location.replace('pick-song.html');return;}   /* 只給玩家入口用；學生版走原本的每週任務 */
-const $=id=>document.getElementById(id),D=OLM_DRILLS,O=OLM_OCA,Q=new URLSearchParams(location.search),ONLY=Q.get('oca')==='1',SONGS=OLM_SONGS.SONGS;
+const $=id=>document.getElementById(id),D=OLM_DRILLS,O=OLM_OCA,K=OLM_KNOT,Q=new URLSearchParams(location.search),ONLY=Q.get('oca')==='1',SONGS=OLM_SONGS.SONGS;
 const S='fill="#E8BC58" stroke="#3A2A1A" stroke-width="2.4" stroke-linejoin="round"',H=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(r||4)+'" fill="#3A2A1A"/>';
 const ART={6:'<svg viewBox="0 0 120 84" aria-hidden="true"><path d="M52 14c0-6 16-6 16 0v8c18 3 28 14 28 28 0 17-16 28-36 28S24 67 24 50c0-14 10-25 28-28z" '+S+'/>'+H(47,42)+H(73,42)+H(45,59)+H(75,59)+'</svg>',
  12:'<svg viewBox="0 0 120 84" aria-hidden="true"><path d="M8 50c0-14 14-24 34-26l4-14 16 1-1 13c22 0 40 4 50 12 6 5 3 12-6 16-16 8-34 20-60 20C24 72 8 64 8 50z" '+S+'/>'+[[26,42],[38,38],[50,36],[62,36],[72,40],[82,42],[91,43],[99,44]].map(p=>H(p[0],p[1],3.4)).join('')+H(33,47,1.8)+H(67,47,1.8)+'</svg>'};
 const IC={long:'<path d="M5 17h24M25 12l5 5-5 5"/>',tongue:'<path d="M5 17h4M15 17h4M25 17h4" stroke-width="5"/>',scale:'<path d="M5 28h6v-7h6v-7h6V7h6"/>',song:'<path d="M12 26V9l15-3v16"/><ellipse cx="9" cy="26" rx="4" ry="3" fill="#3A2A1A"/><ellipse cx="24" cy="22" rx="4" ry="3" fill="#3A2A1A"/>'};
-const views=['vOca','vLevel','vDay'];
+const views=['vOca','vLevel','vMap','vDay'];
 function view(v){views.forEach(x=>{$(x).hidden=x!==v;});$('howBtn').hidden=v!=='vDay';if(v!=='vOca')stopHear();window.scrollTo(0,0);}
 function mk(p,html,fn,on){const b=document.createElement('button');b.type='button';b.innerHTML=html;if(on!==undefined)b.setAttribute('aria-pressed',String(on));b.addEventListener('click',fn);p.appendChild(b);return b;}
 
 /* ===== 選陶笛 ===== */
-let sel=null,hearing=null;
+let sel=null,hearing=null,step=1;
+function knots(el,n){   /* 三步的繩結進度 */
+  const N=ONLY?2:3,at=t=>[N===2?90+t*140:40+t*120,22];let s=K.rope(at,N-1,n-1,{amp:5,turns:5,w:3});
+  for(let i=0;i<N;i++)s+=K.medal(at(i)[0],22,14,i+1<n?'done':i+1===n?'now':'next',String(i+1));
+  el.innerHTML=s;el.setAttribute('aria-label','第 '+n+' 步，共 '+N+' 步');
+}
+function toStep(n){step=n;$('s1').hidden=n!==1;$('s2').hidden=n!==2;knots($('stp'),n);if(n===1)stopHear();window.scrollTo(0,0);}
 function drawOca(){
-  const h=$('holes');h.innerHTML='';[6,12].forEach(n=>mk(h,ART[n]+O.KINDS[n].name,()=>{sel.hole=n;drawOca();},sel.hole===n).dataset.hole=n);
-  const k=$('keys');k.innerHTML='';const list=[0,5,7,12].map(x=>[x,O.keyName(x)]);
+  const h=$('holes');h.innerHTML='';[6,12].forEach(n=>mk(h,ART[n]+O.KINDS[n].name,()=>{sel.hole=n;drawOca();toStep(2);},sel.hole===n).dataset.hole=n);
+  const k=$('keys');k.innerHTML='';const list=[0,5,7,12].map(x=>[x,O.keyName(x)+(x?'':'<small>最常見</small>')]);
   if(sel.off!==null&&!list.some(x=>x[0]===sel.off))list.push([sel.off,O.keyName(sel.off)]);   /* 聽出來的其他調 */
   list.forEach(x=>{mk(k,x[1],()=>{stopHear();$('hearMsg').textContent='';sel.off=x[0];drawOca();},sel.off===x[0]).dataset.off=x[0];});
   $('ocaOk').disabled=!sel.hole||sel.off===null;
@@ -141,7 +181,7 @@ function stopHear(){if(hearing){hearing.stop();hearing=null;}$('hear').hidden=tr
 function say(t,bad){const m=$('hearMsg');m.textContent=t;m.classList.toggle('bad',!!bad);}
 $('hearBtn').addEventListener('click',async()=>{
   if(hearing){stopHear();say('');return;}
-  if(!sel.hole){say('先在上面選有幾個孔。',true);return;}
+  if(!sel.hole){toStep(1);return;}
   $('hear').hidden=false;$('hearBtn').textContent='先不用了';say(sel.hole===12?'兩個小孔放開，其他全按住，吹長長的 Do':'孔全按住，穩穩吹出長長的 Do');
   const me=hearing=O.hear(k=>$('arc').setAttribute('stroke-dasharray',(k*252)+' 252'));
   try{
@@ -153,41 +193,68 @@ $('hearBtn').addEventListener('click',async()=>{
   }catch(e){if(hearing!==me)return;stopHear();say(e&&e.name==='NotAllowedError'?'麥克風被擋住了。可以直接在下面選調。':'打不開麥克風。可以直接在下面選調。',true);}
 });
 $('ocaOk').addEventListener('click',()=>{O.set(sel);if(ONLY){leave();return;}start();});
-function openOca(){const c=O.get();sel={hole:c.hole,off:c.hole?c.off:null};say('');drawOca();view('vOca');}
+function openOca(){const c=O.get();sel={hole:c.hole,off:c.hole?c.off:null};say('');drawOca();view('vOca');toStep(1);}
 
 /* ===== 選程度 ===== */
-const LV=[[1,'新手入門','從 1 到 5 練起'],[2,'會吹幾首','練完整的一個八度'],[3,'練升降音','從 ♯4、♭7 開始']];
-function openLevel(){const p=$('levels');p.innerHTML='';LV.forEach(x=>{mk(p,x[1]+'<small>'+x[2]+'</small>',()=>{D.setStage(x[0]);start();}).dataset.st=x[0];});view('vLevel');}
+const LV=[[1,'剛開始學','從 1 到 5 練起','1 2 3 4 5'],[2,'會吹幾首了','練完整的一個八度','1 ⋯ 1̇'],[3,'想練升降音','從 ♯4、♭7 開始','♯4 ♭7']];
+function stairs(n){let p='M6 52';for(let i=0;i<n;i++)p+='h'+(48/n)+'v-'+(40/n);return '<svg viewBox="0 0 64 60" aria-hidden="true"><path d="'+p+'h6" fill="none" stroke="#3A2A1A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="'+p+'h6" fill="none" stroke="#E8BC58" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"/></svg>';}
+function openLevel(){const p=$('levels');p.innerHTML='';LV.forEach(x=>{const b=mk(p,stairs(x[0]+1)+'<span>'+x[1]+'<small>'+x[2]+'</small></span>',()=>{D.setStage(x[0]);start();});b.dataset.st=x[0];b.className='big';});knots($('stp3'),3);view('vLevel');}
 
-/* ===== 今天練習 ===== */
+/* ===== 學習地圖：六站，由下往上走。點一站看在練什麼、為什麼練、怎麼過關 ===== */
+function openMap(k){
+  const me=D.site(D.load().st||1);drawMap(k||me);view('vMap');
+}
+function drawMap(sel){
+  const st=D.load().st||1,me=D.site(st),n=D.ROAD.length,R=D.ROAD[sel-1],pr=R.st?D.prog(R.st):null,box=$('site');
+  box.innerHTML='<h2></h2><dl><dt>練什麼</dt><dd></dd><dt>為什麼</dt><dd></dd><dt>學會了</dt><dd></dd></dl>';
+  box.querySelector('h2').textContent='第 '+sel+' 站・'+R.name;
+  const dd=box.querySelectorAll('dd');dd[0].innerHTML=R.train.join('<br>');dd[1].textContent=R.why;dd[2].textContent=R.can;
+  if(R.st){
+    const p=document.createElement('div');p.className='pass';p.innerHTML=[['long','長音',D.GUIDE],['tongue','吐音',D.GUIDE],['scale','音階連續吹準',D.NEED]].map(x=>'<span role="img" aria-label="'+x[1]+' '+pr[x[0]]+'／'+x[2]+'">'+x[1]+'<br>'+dots(pr.done?x[2]:pr[x[0]],x[2])+'</span>').join('');
+    const t=document.createElement('p');t.className='goal';t.style.marginTop='12px';t.textContent=pr.done?'已經過關了，隨時可以回來練。':'圈圈亮滿就過關，沒有期限。';box.append(t,p);
+    mk(box,sel===me&&D.load().st?'繼續練這一站':'從這一站開始練',()=>{if(R.st!==D.load().st&&(D.load().st||sel>1))D.setStage(R.st);start();}).className='main';
+  }else{const t=document.createElement('p');t.className='goal';t.style.marginTop='12px';t.textContent='這一站還在準備中，先往下一站走也可以。';box.append(t);}
+  /* 繩結路線：第 1 站在最下面，最上面是終點 */
+  const H=92,y=i=>H*(n-i)+H/2,x=t=>75+38*Math.cos(t*Math.PI),at=t=>[x(t),y(t)],lm=$('lm');
+  let s=K.rope(at,n,me-1,{amp:7,turns:3,w:4.5});
+  D.ROAD.forEach((r,i)=>{s+=K.medal(x(i),y(i),25,i+1===me?'now':r.st&&D.prog(r.st).done?'done':r.st?'next':'soon',String(i+1));});
+  s+=K.medal(x(n),y(n),29,'end');
+  lm.style.height=H*(n+1)+'px';lm.innerHTML='<svg viewBox="0 0 150 '+H*(n+1)+'" aria-hidden="true">'+s+'</svg><div class="end"><b>想吹的歌都能吹</b><small>終點</small></div>';
+  for(let i=n;i>=1;i--){const r=D.ROAD[i-1],b=mk(lm,'<b></b><small></small>',()=>{drawMap(i);$('site').scrollIntoView({behavior:'smooth',block:'start'});},i===sel);
+    b.dataset.site=i;if(!r.st)b.className='soon';b.querySelector('b').textContent=r.name;b.querySelector('small').textContent=r.st?r.can:'準備中';
+    if(i===me){const h=document.createElement('span');h.className='here';h.textContent='你在這裡';b.prepend(h);}}
+}
+
+/* ===== 每日練習 ===== */
 function dots(n,m){let s='';for(let i=0;i<m;i++)s+='<i'+(i<n?' class="on"':'')+'></i>';return s;}
 function url(x){return 'song-practice.html?song='+x.id+'&free=1&day='+x.kind;}
 function draw(){
   const o=D.load(),st=o.st,s=D.STAGES[st-1],pr=D.prog(st),pl=D.plan(),nx=D.next();
   $('ocaBtn').innerHTML=ART[O.hole]+'<span>'+O.label()+'</span><small>更換</small>';
-  $('stT').textContent='階段 '+st+'　'+s.name;$('stG').textContent=s.goal;
-  $('pass').innerHTML=[['long','長音',D.GUIDE],['tongue','吐音',D.GUIDE],['scale','音階連續吹準',D.NEED]].map(x=>'<span role="img" aria-label="'+x[1]+' '+pr[x[0]]+'／'+x[2]+'">'+x[1]+'<br>'+dots(pr.done?x[2]:pr[x[0]],x[2])+'</span>').join('');
-  $('up').hidden=!pr.done;$('stCard').hidden=false;
-  if(pr.done){const last=st>=D.STAGES.length;$('upT').textContent='階段 '+st+' 過關了！';$('upGo').textContent=last?'去挑戰更多歌':'前往階段 '+(st+1)+'　'+D.STAGES[st].name;$('upGo').onclick=()=>{if(last){location.href='pick-song.html';return;}D.setStage(st+1);draw();window.scrollTo(0,0);};}
+  const me=D.site(st),has=(pr.done?D.GUIDE*2+D.NEED:pr.long+pr.tongue+pr.scale),all=D.GUIDE*2+D.NEED;
+  $('stI').innerHTML=K.medal(27,27,22,'now',String(me));$('stT').textContent='第 '+me+' 站・'+s.name;
+  $('pass').innerHTML='過關進度<i style="--p:'+has/all*100+'%"></i>'+has+'／'+all;
+  $('up').hidden=!pr.done;
+  if(pr.done){const last=st>=D.STAGES.length;$('upT').textContent='第 '+me+' 站過關了！';$('upGo').textContent=last?'去挑戰更多歌':'前往下一站：'+D.STAGES[st].name;$('upGo').onclick=()=>{if(last){location.href='pick-song.html';return;}D.setStage(st+1);draw();window.scrollTo(0,0);};}
   const l=$('len');l.innerHTML='';[5,15].forEach(n=>mk(l,'約 '+n+' 分鐘',()=>{D.setLen(n);draw();},o.len===n));
   const it=$('items');it.innerHTML='';
   pl.forEach(x=>{const ok=x.n>=x.need,b=mk(it,'<svg class="ic" viewBox="0 0 34 34" fill="none" stroke="#3A2A1A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[x.kind]+'</svg><span class="n"><small></small></span><span class="c"></span>',()=>{location.href=url(x);});
     b.className='item'+(ok?' done':nx&&nx.kind===x.kind?' now':'');b.dataset.kind=x.kind;b.querySelector('.n').prepend(x.name);b.querySelector('small').textContent=SONGS[x.id].title;b.querySelector('.c').textContent=ok?'✓ 完成':x.n+'／'+x.need+' 次';});
-  const g=$('go');g.textContent=nx?(pl.some(x=>x.n)?'繼續：':'開始：')+nx.name:'今天練完啦，挑首歌吹吹吧';g.onclick=()=>{location.href=nx?url(nx):'pick-song.html';};
+  const g=$('go');g.textContent=nx?(pl.some(x=>x.n)?'繼續：':'開始：')+nx.name:'今天練完了，去吹喜歡的歌';g.onclick=()=>{location.href=nx?url(nx):'pick-song.html';};
 }
-function start(){if(!O.hole)return openOca();if(!D.load().st)return openLevel();draw();view('vDay');how(!(OLMSave.read('olm_elf_v1').tips||{}).day);}
-$('ocaBtn').addEventListener('click',openOca);$('stBtn').addEventListener('click',openLevel);
+function start(){if(!O.hole)return openOca();if(!D.load().st)return openLevel();draw();view('vDay');how(false);}   /* 畫面自己看得懂，說明收在「怎麼用」，不擋住開始鈕 */
+$('ocaBtn').addEventListener('click',openOca);$('stBtn').addEventListener('click',()=>openMap());
 $('free').addEventListener('click',()=>{location.href='pick-song.html';});
 function how(b){$('how').hidden=!b;$('howBtn').setAttribute('aria-expanded',String(b));}
 $('howBtn').addEventListener('click',()=>how($('how').hidden));
 $('howOk').addEventListener('click',()=>{how(false);OLMSave.patch('olm_elf_v1',o=>{o.tips=o.tips||{};o.tips.day=1;});});
 function leave(){stopHear();if(ONLY&&history.length>1){history.back();return;}location.href='game-test.html#practice';}
-$('back').addEventListener('click',()=>{if(!ONLY&&O.hole&&D.load().st&&$('vDay').hidden){start();return;}leave();});
+$('back').addEventListener('click',()=>{if(!$('vOca').hidden&&step===2){toStep(1);return;}if(!$('vMap').hidden&&Q.get('map')==='1'){leave();return;}if(!ONLY&&O.hole&&D.load().st&&$('vDay').hidden){start();return;}leave();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHear();});window.addEventListener('pagehide',stopHear);
 function hello(){try{if(window.parent!==window)window.parent.postMessage({type:'practice',on:false},'*');}catch(e){}}   /* 請外殼恢復背景音樂 */
-if(ONLY)openOca();else start();hello();
+if(ONLY)openOca();else if(Q.get('map')==='1')openMap();else start();hello();
 window.addEventListener('pageshow',e=>{if(e.persisted){O.set({});if(!$('vDay').hidden)draw();hello();}});
-if(window.Sfx){Sfx.auto('#back','nav');Sfx.auto('.main:not(#hearBtn),.item,.pick button,.seg button,.sub,.oca','tap');}
+if(window.Sfx){Sfx.auto('#back','nav');Sfx.auto('.main:not(#hearBtn),.road,.lm button,.item,.pick button,.seg button,.sub,.oca','tap');}
 })();
 </script>
 </body>

@@ -110,13 +110,13 @@ function played(){   /* 已經玩過的學生：不自動出現 */
 function hushElf(){try{clearTimeout(ELF.t);$('elf-b').hidden=true;}catch(e){}}
 function stepHi(){running=true;hushElf();
   step({t:TXT.hi,i:0,el:d.querySelector('#v-map .atlas'),next:stepNav,skip:end});}
-function player(){return !!(OLMSave.player&&OLMSave.player());}   /* 玩家入口：沒有每週任務，改指向「自己選歌吹」 */
-function stepNav(){step({t:player()?TXT.pnav:TXT.nav,i:1,el:d.querySelector('.nav [data-go="practice"]'),skip:end});}
+function player(){return !!(OLMSave.player&&OLMSave.player());}   /* 玩家入口：首頁（player-home.js）打開就看得懂，不播導覽，只留商店、飛行船第一次的一句話 */
+function stepNav(){step({t:TXT.nav,i:1,el:d.querySelector('.nav [data-go="practice"]'),skip:end});}
 function stepTask(){
-  var el=player()?$('day-go'):d.querySelector('#wk-tasks .wk-item');
+  var el=d.querySelector('#wk-tasks .wk-item');
   if(!el){step({t:TXT.wait,i:2,el:d.querySelector('#wk-tasks'),scroll:1,n:TXT.ok,next:function(){running=false;mark('wait');close();}});return;}
   running=true;ss(SS,'go');
-  step({t:player()?TXT.ptask:TXT.task,i:2,el:el,scroll:1,skip:end});
+  step({t:TXT.task,i:2,el:el,scroll:1,skip:end});
 }
 function stepJar(v){
   running=true;ss(SS,null);mark('done');hushElf();
@@ -126,7 +126,7 @@ function stepJar(v){
 }
 function end(){running=false;quit();}
 function tip(v){
-  var r=rec();if(!r.tour&&!preview())return;
+  var r=rec();if(!r.tour&&!preview()&&!player())return;
   if(book2()||(r.tips&&r.tips[v]))return;
   if(preview()){if(ss('olm_tour_'+v))return;ss('olm_tour_'+v,'1');}
   else OLMSave.patch(KEY,function(o){o.tips=o.tips||{};o.tips[v]=1;});
@@ -135,6 +135,7 @@ function tip(v){
 /* game-test.html 每次換頁籤時呼叫 */
 function onShow(v){
   if(isClass()||!g.OLM_WK)return;
+  if(player()){if(v==='shop'||v==='ship')tip(v);return;}
   if(v==='map'||v==='practice'){
     if(ss(SS)==='jar'){stepJar(v);return;}
     if(ss(SS)==='go'&&!running)ss(SS,null);   /* 點了任務卻沒走到樂譜頁：重新來 */
@@ -148,7 +149,7 @@ function onShow(v){
 function replay(){hushElf();if($('v-map').hidden)go('map');stepHi();}
 /* 精靈泡泡裡的「重看新手導覽」：精靈每次說話都會重寫泡泡文字，所以說完再補上 */
 function addAgain(b){
-  if(isClass()||!b)return;build();
+  if(isClass()||player()||!b)return;build();
   var x=d.createElement('button');x.type='button';x.className='tr-again';x.textContent=TXT.again;
   x.addEventListener('click',function(e){e.stopPropagation();replay();});b.appendChild(x);
 }

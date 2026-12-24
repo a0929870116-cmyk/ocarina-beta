@@ -12,6 +12,16 @@ const STAGES=[
   {name:'吹穩',goal:'把 1 到 5 吹穩',songs:['gmary','gjoy']},
   {name:'一個八度',goal:'從 1 吹到高音 1',songs:['gstar','gjoy']},
   {name:'第一組升降音',goal:'學會 ♯4 和 ♭7',songs:['xmaryd','xstarf']}];
+/* 學習地圖（today.html）的六站，由下往上走。st＝對應上面第幾個 STAGES；0＝還沒有題目，地圖標「準備中」、不能點開始。
+   站號（ROAD 的順序）和 st 分開：存檔 olm_day_v1 的 st、p 用的是 st，不要改號。補好題目後，把 0 改成新的 st。 */
+const ROAD=[
+  {st:1,name:'吹穩',train:['1 到 5，每個音吹 4 拍','一拍一個「tu」'],why:'氣穩了，音才會準',can:'吹完一首只有五個音的歌'},
+  {st:2,name:'一個八度',train:['1 到高音 1，每個音吹 8 拍','半拍一個「tu」'],why:'很多老歌用一個八度就能吹',can:'從 1 吹到高音 1，中間不斷'},
+  {st:0,name:'高音與音跳',train:['高音 1 到高音 3','三度到八度的跳音'],why:'高音要多一點氣，也最容易偏低',can:'跳到高音，第一下就準'},
+  {st:3,name:'第一組升降音',train:['♯4 和 ♭7，每個音吹 8 拍','G 調和 F 調音階'],why:'多兩個音，就能吹更多調的歌',can:'同一首歌換調吹'},
+  {st:0,name:'全部半音',train:['半音階','每個音吹 12 拍'],why:'歌裡出現升降記號也不怕',can:'從 1 一格一格吹到高音 1'},
+  {st:0,name:'速度與表現',train:['十六分音符','吹出強弱'],why:'吹得快也清楚，歌才有感情',can:'吹完一首快歌，並做出強弱'}];
+const site=st=>ROAD.findIndex(r=>r.st===st)+1;   /* 階段 st 是地圖第幾站 */
 const D=[
   ['long',1,'一個音吹 4 拍',60,q('1:4|2:4|3:4|4:4|5:4|4:4|2:4|1:4')],
   ['long',1,'由高到低吹 4 拍',60,q('5:4|4:4|3:4|2:4|1:4|3:4|5:4|1:4')],
@@ -63,5 +73,5 @@ function record(kind,r){
   else if(kind!=='song')p[kind]=(p[kind]|0)+1;
   save(o);return {good,up:!was&&prog(st).done,st};
 }
-g.OLM_DRILLS={KIND,STAGES,LIST,LEN,NEED,GUIDE,load,setStage,setLen,pick,plan,next,prog,record};
+g.OLM_DRILLS={KIND,STAGES,ROAD,site,LIST,LEN,NEED,GUIDE,load,setStage,setLen,pick,plan,next,prog,record};
 })(typeof window!=='undefined'?window:globalThis);

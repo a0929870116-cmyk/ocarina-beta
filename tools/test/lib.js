@@ -3,7 +3,7 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const {chromium}=require('playwright');
 const ROOT=path.resolve(process.env.SITE||path.join(__dirname,'..','..'));
 const EMU=process.env.EMU==='1',SDK=process.env.SDK_DIR||'';
-const MIME={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg','.mp4':'video/mp4','.json':'application/json'};
+const MIME={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg','.mp4':'video/mp4','.json':'application/json'};
 function serve(){return new Promise(r=>{const s=http.createServer((q,a)=>{
   const p=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));
   if(!p.startsWith(ROOT)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){a.writeHead(404);a.end();return;}

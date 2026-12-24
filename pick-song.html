@@ -45,8 +45,10 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;
 [hidden]{display:none!important}
 </style>
 <script src="save-core.js?v=3"></script>
+<link rel="stylesheet" href="player-ui.css?v=1">
+<script>if(OLMSave.player())document.documentElement.classList.add('pl');</script>   <!-- 玩家入口的外觀 -->
 <script src="sfx.js"></script>
-<script src="wk-core.js?v=4"></script>
+<script src="wk-core.js?v=5"></script>
 </head>
 <body>
 <div class="wrap">
@@ -75,13 +77,14 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;
 </div>
 <script src="songs-core.js?v=3"></script>   <!-- 歌單只有歌名；樂譜點歌後才拿 -->
 <script src="ocarina-kit.js?v=1"></script>
+<script src="player-ui.js?v=1"></script>
 <script src="songs-index.js?v=2"></script>
 <script src="songdb.js?v=2"></script>
 <script>
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),Core=OLM_WK,TRY=Core.TRY,PAGE=10,SS='olm_pick';
-const LV=['簡單','中等','挑戰'];
+const LV=['簡單','中等','挑戰'],CATS=[['kids','童謠'],['oldies','懷舊老歌'],['folk','民謠'],['classic','古典曲']];
 let lv=0,all=false,songs=[[],[],[]];
 try{const o=JSON.parse(sessionStorage.getItem(SS)||'{}');if(LV[o.lv])lv=o.lv;all=!!o.all;}catch(e){}
 
@@ -107,7 +110,7 @@ function row(s,last){
   const li=document.createElement('li'),b=document.createElement('button'),k=Core.freeStars(s.id);
   b.type='button';b.className='song'+(last?' last':'');b.dataset.id=s.id;
   b.innerHTML='<span class="n"></span><span class="s" role="img"><b></b></span>';
-  const n=b.querySelector('.n');n.textContent=s.title;if(Core.PLAYER&&!last&&s.by){const t=document.createElement('small');const need=OLM_OCA.needs(s.lo,s.hi);t.textContent=s.by+(need?'・'+(need===12?'需要 12 孔':'需要複管'):'');n.append(t);}
+  const n=b.querySelector('.n');n.textContent=s.title;if(Core.PLAYER&&!last&&s.by){const t=document.createElement('small');const need=OLM_OCA.needs(s.lo,s.hi);t.textContent=s.by+'・'+LV[Math.max(1,s.lv)-1]+(need?'・'+(need===12?'需要 12 孔':'需要複管'):'');n.append(t);}
   if(last){const t=document.createElement('small');t.textContent='上次吹的';n.prepend(t);}
   const st=b.querySelector('.s');st.setAttribute('aria-label',k+' 顆星');st.firstChild.textContent='★'.repeat(k);st.append('☆'.repeat(Core.FREE_STAR-k));
   b.addEventListener('click',()=>open(s.id));li.appendChild(b);return li;
@@ -129,6 +132,10 @@ function draw(){
   if(!any){const li=document.createElement('li');li.className='empty';li.textContent='先登入，就能選歌來吹。';ul.appendChild(li);$('more').hidden=true;return;}
   const last=CAT[f.last];if(last)ul.appendChild(row(last,true));
   const a=songs[lv].filter(s=>s!==last);
+  if(Core.PLAYER){   /* 玩家入口：依分類排，一眼看出有哪些種類 */
+    CATS.forEach(c=>{const g=a.filter(s=>s.cat===c[0]);if(!g.length)return;const h=document.createElement('li');h.className='cat';h.innerHTML='<svg viewBox="-16 -16 32 32" aria-hidden="true">'+OLM_KNOT.tri(0,0,1,'#2E5B46',2)+'</svg>';h.append(c[1]);ul.appendChild(h);g.forEach(s=>ul.appendChild(row(s)));});
+    $('more').hidden=true;return;
+  }
   (all?a:a.slice(0,PAGE)).forEach(s=>ul.appendChild(row(s)));
   $('more').hidden=all||a.length<=PAGE;
 }
@@ -144,7 +151,8 @@ $('howBtn').addEventListener('click',()=>how($('how').hidden));
 $('howOk').addEventListener('click',()=>{how(false);if(TRY)sessionStorage.setItem('olm_free_how','1');else OLMSave.patch('olm_elf_v1',o=>{o.tips=o.tips||{};o.tips.free=1;});});
 
 function hello(){try{if(window.parent!==window)window.parent.postMessage({type:'practice',on:false},'*');}catch(e){}}   /* 從樂譜頁回來：請外殼恢復背景音樂 */
-render();how(!seen());hello();
+if(Core.PLAYER){document.querySelector('h1').textContent='自己選歌';}
+render();how(!seen()&&!Core.PLAYER);hello();
 window.addEventListener('pageshow',e=>{if(e.persisted){Core.reload();draw();hello();}});   /* 手機按返回可能拿到暫存的舊畫面 */
 window.OLMPick={render};   /* 歌曲晚一點才載入時，載完呼叫這個重畫 */
 if(window.Sfx){Sfx.auto('#back','nav');Sfx.auto('.song,.dice,.tabs button,.more','tap');}

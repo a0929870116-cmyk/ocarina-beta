@@ -1,6 +1,6 @@
 /* isle3d/song.js：兩座島的音怎麼顯示、怎麼回答（手寫檔，不會被同步蓋掉）。
-   顯示：一律唱名，按鍵下方附小小的簡譜數字。
-   回答：每次上島，第一次遇到能吹的關卡先問「用吹的／按唱名」（ask），之後用面板上方的切換鈕換；石陣多一個「用聽的」（不顯示答案，只聽聲音）。
+   顯示：簡譜數字為主，唱名用小字放在下面（12/24 使用者決定）。nm 是 HTML、say 是純文字、paint 畫在 canvas 上。
+   回答：每次上島，第一次遇到能吹的關卡先問「用吹的／用按的」（ask），之後用面板上方的切換鈕換；石陣多一個「用聽的」（不顯示答案，只聽聲音）。
    往上往下、旋律線（q.move）：照樣吹出高低就算回答，不管是哪個音。合奏（q.song）：光點到線上時吹對音；開麥克風時只留輕輕的拍子，伴奏不放，免得收到喇叭聲。
    只有「聽完換你拍」是節奏，維持用拍的。
    判音和 pitch-test.html 同一套（MPM，音量 .012、清晰度 .85），只看音名、不分高低八度，所以大小陶笛都能吹。
@@ -14,8 +14,13 @@
   var mode = Math.max(0, Math.min(2, ISLE3D.store.getItem(KEY) | 0)), stream = null, src = null, an = null, buf = null, blew = false, quiet = 0, asking = false;
   if (mode === BLOW) mode = PRESS;   /* 麥克風每次都要由孩子自己打開 */
 
-  ISLE3D.nm = function (n) { return DO[n] || n; };
-  ISLE3D.key = function (n) { return DO[n] + '<small>' + n + '</small>'; };
+  function num(n) { return n === 8 ? '1\u0307' : n; }
+  ISLE3D.nm = ISLE3D.key = function (n) { return num(n) + '<small>' + (DO[n] || '') + '</small>'; };
+  ISLE3D.say = function (n) { return num(n) + ' ' + DO[n]; };
+  ISLE3D.paint = function (c, n, x, y, px, line) {   /* px：數字大小；line：要不要描邊 */
+    var f = '"Noto Serif TC",serif', one = function (s, size, dy) { c.font = '600 ' + size + 'px ' + f; if (line) c.strokeText(s, x, y + dy); c.fillText(s, x, y + dy); };
+    c.textAlign = 'center'; c.textBaseline = 'middle'; one(num(n), px, -px * .2); one(DO[n], px * .5, px * .5);
+  };
   ISLE3D.ear = function () { return mode === EAR; };
   ISLE3D.mic = function () { return !!stream; };
   ISLE3D.blew = function () { return blew; };
@@ -24,19 +29,19 @@
   ISLE3D.session = function () { return stream || asking ? 'play-and-record' : 'playback'; };
 
   var css = document.createElement('style');
-  css.textContent = '.btn small{font-size:.62em;line-height:1;opacity:.6;letter-spacing:0}#rkeys .btn{flex-direction:column;gap:5px;letter-spacing:0}#opts .btn[data-v]:has(small){flex-direction:column;letter-spacing:0}#rkeys .btn{font-size:19px}#opts .btn[data-v]:has(small){line-height:1.1;gap:3px;padding:0 6px}'
-    + '#rslots b{font-size:18px;letter-spacing:0}#slots b{width:46px;font-size:20px;letter-spacing:0}'
+  css.textContent = '.btn small,#slots small,#rslots small{font-size:.58em;line-height:1;opacity:.75;letter-spacing:0}#hold{gap:7px}#opts .btn[data-v]:has(small){font-size:23px}#rkeys .btn{flex-direction:column;gap:3px;line-height:1.1;letter-spacing:0}#opts .btn[data-v]:has(small){flex-direction:column;letter-spacing:0}#rkeys .btn{font-size:23px}#opts .btn[data-v]:has(small){line-height:1.1;gap:3px;padding:0 6px}'
+    + '#rslots b,#slots b{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:21px;line-height:1;letter-spacing:0}#slots b{width:46px;height:46px}'
     + '#mode{position:absolute;right:0;bottom:calc(100% + 10px);display:flex;padding:4px;z-index:2}#mode button{height:44px;padding:0 12px;border:0;background:none;color:var(--ink);font-size:16px;border-radius:2px;white-space:nowrap}#mode button[aria-pressed=true]{background:var(--ink);color:var(--paper)}#mode .blow{min-width:82px;order:-1}#mode .blow.on{background:var(--gold)!important;color:var(--ink)!important}'
     + '#mode.free{position:fixed;right:auto;left:50%;bottom:auto;top:140px;transform:translateX(-50%)}'
     + '#mn{z-index:7;align-content:center}#mn .plate{width:min(360px,100%);padding:24px 18px 18px;text-align:center}#mn h2{margin:0;font-size:24px;font-weight:500}#mn p{margin:14px 0 18px;font-size:18px;line-height:1.7}#mn .row{display:flex;gap:10px}#mn .btn{flex:1;min-width:0;padding:0 8px}'
     + '#mc{z-index:7;align-content:center}#mc .plate{width:min(360px,100%);padding:22px 18px 18px;text-align:center}#mc h2{margin:0 0 16px;font-size:24px;font-weight:500}#mc p{margin:14px 0 0;font-size:17px;line-height:1.6}#mc .row{display:flex;gap:12px}#mc .btn{flex:1;min-width:0;height:auto;padding:14px 8px 12px;display:flex;flex-direction:column;gap:8px;font-size:21px}#mc .btn b{font-weight:500}#mc .btn svg{width:100%;height:84px}#mc .gold{background:var(--gold);color:var(--ink)}'
-    + '@media(max-width:360px){#mode button{padding:0 8px;font-size:15px}#mode .blow{min-width:68px}#rkeys .btn{font-size:17px}#rq{font-size:15px}#mc .btn svg{height:70px}#mc p{font-size:15px}}'
+    + '@media(max-width:360px){#mode button{padding:0 8px;font-size:15px}#mode .blow{min-width:68px}#rkeys .btn{font-size:21px}#rq{font-size:15px}#mc .btn svg{height:70px}#mc p{font-size:15px}}'
     + '@media(max-height:480px){#mode button{height:36px}#mode.free{top:66px}#quiz #mode{right:calc(100% + 10px);bottom:0;flex-direction:column}#rkeys .btn{flex-direction:row;gap:6px}#opts .btn[data-v]:has(small){flex-direction:row;gap:6px}#mc .plate{padding:14px 18px}#mc h2{margin-bottom:10px;font-size:21px}#mc .btn svg{height:70px}#mc p{margin-top:8px;font-size:15px}#mc p br{display:none}}';
   document.head.appendChild(css);
 
   /* ----- 切換鈕：跟著目前開著的面板走 ----- */
   var box = document.createElement('div'); box.id = 'mode'; box.className = 'plate'; box.hidden = true; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '怎麼回答');
-  var B = ['按唱名', '用吹的', '用聽的'].map(function (t, k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { pick(k); }; box.appendChild(b); return b; });
+  var B = ['用按的', '用吹的', '用聽的'].map(function (t, k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { pick(k); }; box.appendChild(b); return b; });
   B[BLOW].className = 'blow'; box.style.display = 'none'; document.body.appendChild(box);
   function place() {
     var g = window.game, S = g && g.S, h = null; if (S && S.playing) h = g.ring.on ? $('ring') : S.quiz ? (S.quiz.q && (S.quiz.q.say || S.quiz.q.move || S.quiz.q.song) ? $('quiz') : null) : g.care.on ? $('care') : g.cross && !g.sweep && $('help2').hidden ? document.body : null;
@@ -52,7 +57,7 @@
 
   /* ----- 進關卡先問怎麼玩：兩張大圖卡，每次上島問一次 ----- */
   var chosen = false, card = document.createElement('div'); card.id = 'mc'; card.className = 'cover'; card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', '你想怎麼玩');
-  card.innerHTML = '<div class="plate"><h2>你想怎麼玩？</h2><div class="row"><button type="button" class="btn gold"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M8 50c3-20 26-18 37-32 6-6 14-2 12 6l8 5c12 8 9 29-6 35-20 8-54 6-51-14z" fill="#e08a60" stroke="#4a3026" stroke-width="2"/><g fill="#4a3026"><circle cx="30" cy="48" r="3"/><circle cx="42" cy="44" r="3"/><circle cx="34" cy="59" r="3"/><circle cx="48" cy="55" r="3"/></g><g fill="none" stroke="#4a3026" stroke-width="3.5" stroke-linecap="round"><path d="M80 36q7 9 0 18M91 28q12 17 0 34M102 20q17 25 0 50"/></g></svg><b>用吹的</b></button><button type="button" class="btn"><svg viewBox="0 0 120 84" aria-hidden="true"><rect x="26" y="8" width="58" height="42" rx="4" fill="#fffaf0" stroke="#4a3026" stroke-width="2"/><text x="55" y="37" text-anchor="middle" font-size="24" fill="#3b2f24">Mi</text><path d="M66 80V46c0-7 10-7 10 0v14l14 3c5 1 7 5 6 9l-2 8z" fill="#f6d7bd" stroke="#4a3026" stroke-width="2" stroke-linejoin="round"/></svg><b>按唱名</b></button></div><p>吹的要開麥克風，請按允許。<br>沒帶陶笛，就用按的。</p></div>';
+  card.innerHTML = '<div class="plate"><h2>你想怎麼玩？</h2><div class="row"><button type="button" class="btn gold"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M8 50c3-20 26-18 37-32 6-6 14-2 12 6l8 5c12 8 9 29-6 35-20 8-54 6-51-14z" fill="#e08a60" stroke="#4a3026" stroke-width="2"/><g fill="#4a3026"><circle cx="30" cy="48" r="3"/><circle cx="42" cy="44" r="3"/><circle cx="34" cy="59" r="3"/><circle cx="48" cy="55" r="3"/></g><g fill="none" stroke="#4a3026" stroke-width="3.5" stroke-linecap="round"><path d="M80 36q7 9 0 18M91 28q12 17 0 34M102 20q17 25 0 50"/></g></svg><b>用吹的</b></button><button type="button" class="btn"><svg viewBox="0 0 120 84" aria-hidden="true"><rect x="26" y="8" width="58" height="42" rx="4" fill="#fffaf0" stroke="#4a3026" stroke-width="2"/><text x="55" y="32" text-anchor="middle" font-size="24" fill="#3b2f24">3</text><text x="55" y="45" text-anchor="middle" font-size="12" fill="#3b2f24">Mi</text><path d="M66 80V46c0-7 10-7 10 0v14l14 3c5 1 7 5 6 9l-2 8z" fill="#f6d7bd" stroke="#4a3026" stroke-width="2" stroke-linejoin="round"/></svg><b>用按的</b></button></div><p>吹的要開麥克風，請按允許。<br>沒帶陶笛，就用按的。</p></div>';
   document.body.appendChild(card);
   var C = card.querySelectorAll('button'); C[0].onclick = function () { card.hidden = true; chosen = true; after = replay; micOn(); }; C[1].onclick = function () { card.hidden = true; chosen = true; game.wake(); set(PRESS); replay(); };
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && !(card.hidden && no.hidden)) { e.stopImmediatePropagation(); (card.hidden ? N[0] : C[1]).click(); } }, true);
@@ -106,7 +111,7 @@
   /* ----- 判斷：一口氣只算一次；同一個音要再算一次，中間要斷開 ----- */
   var hist = [], cur = 0, since = 0, last = 0, armed = false, peak = 0, fired = 0, idle = 0, held = false, shown = null;
   function reset() { hist = []; cur = 0; armed = false; peak = 0; }   /* 遊戲剛播完聲音：先靜下來，再開始聽 */
-  function show(v) { if (v === shown) return; shown = v; B[BLOW].classList.toggle('on', !!v); if (stream) B[BLOW].textContent = v ? DO[v] : '吹吹看'; }
+  function show(v) { if (v === shown) return; shown = v; B[BLOW].classList.toggle('on', !!v); if (stream) B[BLOW].textContent = v ? ISLE3D.say(v) : '吹吹看'; }
   function act(f) { blew = true; try { f(); } finally { blew = false; } armed = false; fired = cur; }
   /* 照樣吹高低：每換一個音記一格，吹滿就比對哪個選項的走向一樣 */
   var mv = { q: null, got: [] };
@@ -115,7 +120,7 @@
     if (mode !== BLOW || !stream) { if (mv.q) { mv.q = null; $('slots').hidden = true; if (!z.lock) $('q').textContent = q.text; } return; }
     if (mv.q !== q) { mv.q = q; mv.got = []; $('q').textContent = '照著高低，吹 ' + q.seq.length + ' 個音'; drawMv(); }
   }
-  function drawMv() { $('slots').hidden = false; $('slots').innerHTML = mv.q.seq.map(function (_, k) { var g = mv.got[k]; return '<b' + (k === mv.got.length ? ' style="border:2px solid #B8925A"' : '') + '>' + (g ? DO[g.v] : '') + '</b>'; }).join(''); }
+  function drawMv() { $('slots').hidden = false; $('slots').innerHTML = mv.q.seq.map(function (_, k) { var g = mv.got[k]; return '<b' + (k === mv.got.length ? ' style="border:2px solid #B8925A"' : '') + '>' + (g ? ISLE3D.nm(g.v) : '') + '</b>'; }).join(''); }
   function move(z, v) {
     moves(); var q = z.q, L = mv.got, n = Math.round(mid); if (L.length && L[L.length - 1].n === n) return; if (L.length >= q.seq.length) L.length = 0;
     act(function () { }); L.push({ v: v, n: n }); drawMv(); if (L.length < q.seq.length) return;

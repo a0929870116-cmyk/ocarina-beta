@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>開放版首頁：三種感覺</title>
+<!-- 同一個首頁的三種畫法，只給使用者挑方向（12/24），按鈕沒有功能。美術全部用遊戲現有的手繪圖。 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#E9E4D8;color:#2B2118;font:500 16px/1.5 'Noto Sans TC',system-ui,'PingFang TC','Microsoft JhengHei',sans-serif}
+main{display:flex;gap:32px;justify-content:safe center;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px max(20px,calc(50vw - 195px)) 24px}
+@media (min-width:1300px){main{padding:24px}}
+figure{margin:0;flex:none;width:390px;scroll-snap-align:center}
+figcaption{height:52px;font:400 28px/1.3 'Iansui','Noto Sans TC',sans-serif}
+.s{position:relative;width:390px;height:780px;border-radius:32px;overflow:hidden;color:#FFF6DC;background:#1B2550;font-family:'Iansui','Noto Sans TC',sans-serif}
+.s>*{position:absolute}
+.t{left:0;right:0;top:26px;text-align:center;z-index:3;text-shadow:0 2px 8px #0B1130}.t b{display:block;font-weight:400;font-size:34px;line-height:1.25}.t span{font-size:18px;color:#F6DE9C}
+.go{left:32px;right:32px;bottom:104px;height:64px;border-radius:32px;background:linear-gradient(#FFE08A,#E9A93A);color:#3B2408;font-size:26px;display:grid;place-items:center;z-index:3;box-shadow:0 0 28px #FFC85A80,inset 0 2px 0 #FFF3C4}
+.nv{left:0;right:0;bottom:0;height:84px;display:grid;grid-template-columns:repeat(3,1fr);z-index:3;font-size:18px;text-align:center}
+.nv span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:.75}.nv .on{opacity:1;color:#FFDD85}.nv svg{width:26px;height:26px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.p{z-index:3;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:19px;text-shadow:0 1px 4px #0B1130,0 0 8px #0B1130}
+.p em{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:#1B2550F2;border:2px solid #C9A65A;color:#F6DE9C}.p em svg{width:32px;height:32px}
+.p u{text-decoration:none;background:#141B40D9;border-radius:14px;padding:1px 12px;text-shadow:none}.p.now u{background:#F6C552;color:#3B2408}
+.p.ok em{background:#F6C552;color:#4A2C06;border-color:#FFF0BE}
+.p.now em{width:78px;height:78px;border-color:#FFE9A8;color:#FFF6DC;box-shadow:0 0 0 5px #FFD66B55,0 0 30px #FFD66B}.p.now{font-size:23px;color:#FFE9A8}
+/* A 島景 */
+#a>.bg{left:50%;top:0;height:690px;transform:translateX(-50%)}#a::after{content:"";position:absolute;z-index:1;inset:440px 0 0;background:linear-gradient(transparent,#1B2550 55%)}#a::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:130px;background:linear-gradient(#1B2550,transparent)}
+#a .elf{height:176px;left:118px;top:318px;z-index:2;filter:drop-shadow(0 8px 6px #12200fa0)}
+/* B 星空路 */
+#b>.bg{width:560px;left:-6px;top:58px}#b::after{content:"";position:absolute;z-index:1;inset:496px 0 0;background:linear-gradient(transparent,#1B2050 14%)}#b::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:140px;background:linear-gradient(#1B2050 55%,transparent)}
+#b .pl{z-index:3;transform:translateX(-50%);background:#141B40E6;border:1.5px solid #C9A65A;border-radius:18px;padding:3px 14px;font-size:18px;white-space:nowrap}#b .pl.on{background:#F6C552;color:#3B2408;border-color:#FFF0BE;font-size:20px}
+#b .elf{height:84px;left:26px;top:146px;z-index:2;filter:drop-shadow(0 4px 4px #0009)}
+#b .card{left:20px;right:20px;bottom:188px;z-index:3;text-align:center}#b .card b{font-weight:400;font-size:30px;display:block}#b .card span{font-size:18px;color:#F6DE9C}
+/* C 石陣 */
+#c{background:linear-gradient(#17243A,#1C2C45 30%,#24301F 75%,#141C12)}
+#c>.bg{width:480px;left:-45px;top:106px;-webkit-mask:linear-gradient(transparent,#000 16%,#000 84%,transparent);mask:linear-gradient(transparent,#000 16%,#000 84%,transparent)}
+#c .rune{z-index:3;transform:translate(-50%,-50%);width:38px;height:38px;color:#E9E2CE;opacity:.75}#c .rune.ok{color:#FFD05A;opacity:1;filter:drop-shadow(0 0 8px #FFC23E) drop-shadow(0 0 3px #7a4300)}#c .rune.now{color:#FFF6DC;opacity:1;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px #FFE08A)}
+#c .rune svg{width:100%;height:100%;stroke-width:2.6}
+#c .say{left:0;right:0;bottom:178px;text-align:center;z-index:3;text-shadow:0 2px 6px #000}#c .say b{font-weight:400;font-size:30px;display:block}#c .say span{font-size:18px;color:#F6DE9C}
+</style></head><body><main id="m"></main>
+<script>
+const I=p=>'<svg class="i" viewBox="0 0 24 24">'+p+'</svg>',P={long:'<path d="M3 12h17M16 8l4 4-4 4"/>',tongue:'<path d="M3 12h3M10.500 12h3M18 12h3" stroke-width="4"/>',scale:'<path d="M3 20h5v-5h5v-5h5V5h3"/>',song:'<path d="M9 18V6l10-2v11"/><ellipse cx="6.500" cy="18" rx="2.500" ry="2"/><ellipse cx="16.500" cy="15" rx="2.500" ry="2"/>',isle:'<path d="M3 12c3-3 15-3 18 0-2 3-4 3-5 6-1 2-2.500 3-4 3s-3-1-4-3c-1-3-3-3-5-6zM12 10V4M12 4l4 2-4 2"/>'};
+const nv='<div class="nv"><span class="on">'+I(P.scale)+'練習</span><span>'+I(P.song)+'歌曲</span><span>'+I(P.isle)+'冒險</span></div>';
+const T=[['long','長音'],['tongue','吐音'],['scale','音階'],['song','歌曲']],st=i=>i===0?'ok':i===1?'now':'';
+const pt=(i,x,y)=>'<div class="p '+st(i)+'" style="left:'+x+'px;top:'+y+'px"><em>'+I(P[T[i][0]])+'</em><u>'+T[i][1]+'</u></div>';
+const rn=(i,x,y,s=38)=>'<div class="rune '+st(i)+'" style="left:'+x+'px;top:'+y+'px;width:'+s+'px;height:'+s+'px">'+I(P[T[i][0]])+'</div>';
+const F=[['a','A　走進島裡','<img class="bg" src="isle1.webp" alt=""><img class="elf" src="../assets/tour/elf.webp" alt=""><div class="t"><b>星光草原</b><span>再 24 顆星星糖就點亮</span></div>'+pt(0,58,330)+pt(1,318,300)+pt(2,64,500)+pt(3,322,480)+'<div class="go">吹吐音</div>'],
+['b','B　沿著星星走','<img class="bg" src="atlas.webp" alt=""><img class="elf" src="../assets/tour/elf.webp" alt=""><div class="t"><b>學習地圖</b></div><div class="pl on" style="left:94px;top:282px">1 吹穩</div><div class="pl" style="left:284px;top:282px">2 一個八度</div><div class="pl" style="left:94px;top:486px">4 升降音</div><div class="pl" style="left:290px;top:486px">3 高音與音跳</div><div class="card"><b>今天吹：吐音</b><span>每日練習 1／4</span></div><div class="go">開始</div>'],
+['c','C　喚醒石陣','<img class="bg" src="../assets/book2/d1.webp" alt=""><div class="t"><b>每日練習</b><span>點亮四塊石頭，水晶就會醒來</span></div>'+rn(0,112,424,28)+rn(1,42,522,42)+rn(2,280,420,28)+rn(3,346,526,42)+'<div class="say"><b>吐音</b><span>一拍一個「tu」</span></div><div class="go">開始吹</div>']];
+document.getElementById('m').innerHTML=F.map(f=>'<figure><figcaption>'+f[1]+'</figcaption><div class="s" id="'+f[0]+'">'+f[2]+nv+'</div></figure>').join('');
+</script></body></html>

@@ -72,7 +72,11 @@
 - 吹完先講一件最該改的事：`song-practice.html` 的 `advice()`／`coach()`，只在玩家入口出現；「只練這裡」的 2 小節不算今天的次數。
 - 自動測試：`tools/test/today.js`（`node tools/test/run.js 每日練習`）。
 
-## 開放版新首頁與練習頁（預覽，`index.html?player=1&home=2`）
+## 開放版新首頁與練習頁（`index.html?player=1`；舊首頁在 `&home=1`）
 - `player-home2.js`：首頁三項與三顆編織星，內容讀 `OLM_DRILLS.daily()`；小知識作答走 `answerTip()`。
 - `player-practice2.js`（`OLM_P2`）：兩行譜、慢練（等吹對，不算次數）、正式吹、V 記號、精靈一句話。只在 `olm_home==='2'` 時啟用，學生版不執行。
 - 測試：`node tools/test/run.js 玩家新`。
+- 三顆星全亮：星星罐多 2 顆（`n.glow` 記當天給過），地圖上下一座島依罐子變亮（`--dim`）。
+- 不疲勞：同一首當次開啟練 3 次就出現「換下一個」；慢練 6 秒沒過可跳過；沒聽清楚（miss）不算錯；「只練這裡」一次開啟只給一次。
+- 對拍：每個音都偏同樣時間時，結果頁給「幫我對拍」，存 `olm_p2_v1.lat`，判分前扣掉。
+- 選歌：`pick-song.html` 讀 `OLM_SONGS.CATS` 和 `catalog()[].vers`，有幾種譜就列幾種。

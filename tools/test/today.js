@@ -3,7 +3,7 @@ const L=require('./lib');const assert=require('assert');const prac=require('./pr
 exports.tests=(b,site,cloud)=>{
 const ph=()=>L.phone(b,site,cloud,{init:prac.flute}).then(async p=>{await p.route(/song-practice\.html/,async r=>{const x=await r.fetch();await r.fulfill({response:x,body:(await x.text()).replace('run={bpm,','run=window.__run={ctx,bpm,')});});return p;});
 const fr=p=>p.frames().find(f=>f.parentFrame()===p.mainFrame());
-const enter=async p=>{await p.goto(p.base+'/index.html?player=1');await p.click('#enter');await L.inGame(p);};
+const enter=async p=>{await p.goto(p.base+'/index.html?player=1&home=1');await p.click('#enter');await L.inGame(p);};
 const at=async(p,u)=>{await p.waitForFunction(u=>{const w=document.querySelector('#gamefr').contentWindow;return w.location.href.includes(u)&&w.document.readyState==='complete';},u);return fr(p);};
 const load=async(p,u)=>{await p.evaluate(u=>{document.querySelector('#gamefr').contentWindow.location.href=u;},u);return at(p,u);};
 const click=(f,s)=>f.evaluate(s=>document.querySelector(s).click(),s);

@@ -153,6 +153,7 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 (function(){
 'use strict';
 if(!OLMSave.player()){location.replace('pick-song.html');return;}   /* 只給玩家入口用；學生版走原本的每週任務 */
+const HOME2=(()=>{try{return sessionStorage.getItem('olm_home')==='2';}catch(e){return false;}})();   /* 新首頁：每日三項在首頁，這頁只留選陶笛、程度和學習地圖 */
 const $=id=>document.getElementById(id),D=OLM_DRILLS,O=OLM_OCA,K=OLM_KNOT,Q=new URLSearchParams(location.search),ONLY=Q.get('oca')==='1',SONGS=OLM_SONGS.SONGS;
 const S='fill="#E8BC58" stroke="#3A2A1A" stroke-width="2.4" stroke-linejoin="round"',H=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(r||4)+'" fill="#3A2A1A"/>';
 const ART={6:'<svg viewBox="0 0 120 84" aria-hidden="true"><path d="M52 14c0-6 16-6 16 0v8c18 3 28 14 28 28 0 17-16 28-36 28S24 67 24 50c0-14 10-25 28-28z" '+S+'/>'+H(47,42)+H(73,42)+H(45,59)+H(75,59)+'</svg>',
@@ -243,7 +244,7 @@ function draw(){
     b.className='item'+(ok?' done':nx&&nx.kind===x.kind?' now':'');b.dataset.kind=x.kind;b.querySelector('.n').prepend(x.name);b.querySelector('small').textContent=SONGS[x.id].title;b.querySelector('.c').textContent=ok?'✓ 完成':x.n+'／'+x.need+' 次';});
   const g=$('go');g.textContent=nx?(pl.some(x=>x.n)?'繼續：':'開始：')+nx.name:'今天練完了，去吹喜歡的歌';g.onclick=()=>{location.href=nx?url(nx):'pick-song.html';};
 }
-function start(){if(!O.hole)return openOca();if(!D.load().st)return openLevel();draw();view('vDay');how(false);}   /* 畫面自己看得懂，說明收在「怎麼用」，不擋住開始鈕 */
+function start(){if(!O.hole)return openOca();if(!D.load().st)return openLevel();if(HOME2){leave();return;}draw();view('vDay');how(false);}   /* 畫面自己看得懂，說明收在「怎麼用」，不擋住開始鈕 */
 $('ocaBtn').addEventListener('click',openOca);$('stBtn').addEventListener('click',()=>openMap());
 $('free').addEventListener('click',()=>{location.href='pick-song.html';});
 function how(b){$('how').hidden=!b;$('howBtn').setAttribute('aria-expanded',String(b));}

@@ -3,7 +3,7 @@ const L=require('./lib');const {T}=L;const assert=require('assert');const prac=r
 exports.tests=(b,site,cloud)=>{const R=String(Date.now()).slice(-5);
 const ph=()=>L.phone(b,site,cloud,{init:prac.flute}).then(async p=>{await p.route(/song-practice\.html/,async r=>{const x=await r.fetch();await r.fulfill({response:x,body:(await x.text()).replace('run={bpm,','run=window.__run={ctx,bpm,')});});return p;});
 const fr=p=>p.frames().find(f=>f.parentFrame()===p.mainFrame());
-const enter=async p=>{await p.goto(p.base+'/index.html?player=1');await p.click('#enter');await L.inGame(p);};
+const enter=async p=>{await p.goto(p.base+'/index.html?player=1&home=1');await p.click('#enter');await L.inGame(p);};
 const load=async(p,u)=>{await p.evaluate(u=>{document.querySelector('#gamefr').contentWindow.location.href=u;},u);await p.waitForFunction(u=>{const w=document.querySelector('#gamefr').contentWindow;return w.location.href.includes(u)&&w.document.readyState==='complete';},u);return fr(p);};
 const blow=async(f,oct=0)=>{await f.evaluate(()=>{const s=document.querySelector('#psMode');s.value='solo';s.dispatchEvent(new Event('change'));document.querySelector('#goBtn').click();});await f.waitForSelector('#stopBtn:not([hidden])');
   await f.evaluate(oct=>{const r=__run,off=__fc.currentTime-r.ctx.currentTime;r.R.events.forEach(e=>{const t=r.S+e.beat*r.beat+off;__o.frequency.setValueAtTime(440*Math.pow(2,(e.midi+oct-69)/12),t);__g.gain.setValueAtTime(.4,t);__g.gain.setValueAtTime(0,t+e.dur*r.beat-.06);});},oct);
@@ -24,7 +24,7 @@ return {
   await enter(p);assert.equal(await fr(p).evaluate(()=>OPEN),1,'重開後玩家進度還在');
   await L.resume(p);assert.deepEqual(await fr(p).evaluate(()=>[OPEN,OLMSave.read('olm_test_v1').jar]),[3,7],'學生回來進度不變');assert.deepEqual(p.errs,[]);},
 '玩家：看不到教材、每週任務、登入畫面':async()=>{const p=await ph();await p.goto(p.base+'/save-core.js');await p.evaluate(()=>{localStorage.olm_songs_v1=JSON.stringify({docs:[{id:'s1u01',title:'教材歌',tsNum:4,tsDen:4,bars:['1:4'],published:true}]});});
-  await p.goto(p.base+'/index.html?player=1#login');assert.equal(await p.isHidden('#sheet'),true);await enter(p);let f=fr(p);await f.evaluate(()=>{document.querySelectorAll('.tr').forEach(e=>e.remove());go('practice');});
+  await p.goto(p.base+'/index.html?player=1&home=1#login');assert.equal(await p.isHidden('#sheet'),true);await enter(p);let f=fr(p);await f.evaluate(()=>{document.querySelectorAll('.tr').forEach(e=>e.remove());go('practice');});
   const txt=await f.evaluate(()=>document.body.innerText);assert.doesNotMatch(txt,/本週|每週|老師|任務|課堂|王小明/);
   f=await load(p,'pick-song.html');assert.deepEqual(await f.evaluate(()=>[...document.querySelectorAll('.song')].map(b=>b.dataset.id)),['gstar','gmary','plondon','gjoy','pminuet','pcanon','ptell','pgrace','pauld','pscarb','pgreen','pwind','prain','pjingle','psilent']);
   assert.deepEqual(await f.evaluate(()=>{const S=OLM_SONGS.SONGS,bad=[];for(const c of OLM_SONGS.catalog()){if(!OLM_SONGS.CATS.some(k=>k[0]===c.cat)||!c.learn||c.vers.map(v=>v.k).join()!=='easy,normal'||c.vers[0].n>c.vers[1].n)bad.push(c.id);const e=S[c.id+'_e'],t=e.bars.join(' ');if(e.of!==c.id||/[#b]|:0|:1\.5/.test(t)||e.lo<72||e.hi>88)bad.push(e.id);}return bad;}),[],'每首有分類和兩種譜；簡單版最短一拍、沒有升降音、6 孔吹得到');

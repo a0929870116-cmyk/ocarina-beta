@@ -27,11 +27,20 @@ return {
   assert.match(await f.textContent('#hearMsg'),/高音 ?G/);assert.equal(await f.evaluate(()=>__st.getTracks()[0].readyState),'ended','判斷完就關麥克風');
   await click(f,'#hearBtn');await f.waitForTimeout(300);await f.evaluate(()=>{__o.frequency.value=440;__g.gain.value=.4;});await f.waitForFunction(()=>/中音 ?C/.test(document.querySelector('#hearMsg').textContent),null,{timeout:15000});   /* 小孔也按住：A4 → 仍判成 C 調 */
   await click(f,'[data-off="7"]');
-  await click(f,'#ocaOk');await click(f,'[data-st="1"]');assert.equal(await f.isVisible('#vDay'),true);assert.match(await f.textContent('#ocaBtn'),/12 孔・高音 G 調/);assert.equal(await f.locator('.item').count(),4);
+  await click(f,'#ocaOk');await click(f,'[data-st="1"]');assert.equal(await f.isVisible('#vDay'),true);assert.match(await f.textContent('#ocaBtn'),/12 孔・高音 G 調/);assert.equal(await f.locator('.item').count(),2);
   assert.doesNotMatch(await f.evaluate(()=>document.body.innerText),/老師|任務|本週/);assert.deepEqual(p.errs,[]);},
+'每日練習：一天三項，基本訓練一天輪一種，停練不跳過，三天過一站':async()=>{const p=await ph();await enter(p);const f=await load(p,'today.html');await setup(f,6,0,1);
+  const r=await f.evaluate(()=>{const D=OLM_DRILLS,out=[],T=Date;let day=0;const F=function(...a){return a.length?new T(...a):new T(T.now()+day*864e5);};F.now=T.now;Date=F;D.setLen(5);
+    for(day=0;day<5;day++){if(day!==1){let n;while(n=D.next())D.record(n.kind,{pitch:1,beat:1});}const a=D.daily();out.push([a.length,a[0].kind,a[1].id,a[2].sub,a.map(x=>+x.done).join('')]);if(day!==1)D.readTip();}
+    Date=T;return {out,done:D.prog(1).done};});
+  assert.deepEqual(r.out.map(x=>x[1]),['scale','tongue','tongue','long','scale']);assert.ok(r.out.every(x=>x[0]===3));assert.deepEqual(r.out.map(x=>x[4]),['110','000','110','110','110']);assert.equal(new Set(r.out.map(x=>x[3])).size,4);assert.equal(r.out[1][3],r.out[2][3]);assert.equal(r.done,true);assert.deepEqual(p.errs,[]);},
+'每日練習：小知識每題都有兩個選項、聲音讀得懂；答錯再選一次就完成，不扣分':async()=>{const p=await ph();await enter(p);const f=await load(p,'today.html');await setup(f,6,0,1);
+  const r=await f.evaluate(()=>{const D=OLM_DRILLS,P=OLM_SONGS.parseTok,bad=[];let n=0;Object.values(D.TIPS).forEach(l=>l.forEach(t=>{n++;const snd=[t.play,...t.a.map(x=>x.p)].filter(Boolean);snd.forEach(s=>s.split(' ').forEach(P));if(t.a.length!==2||!(t.ok===0||t.ok===1)||!t.q||!t.d||t.a[0].p&&!t.a[1].p)bad.push(t.t);}));
+    const w=1-D.tip().ok,a=D.answerTip(w),m=D.tip().done,b=D.answerTip(w);return {n,bad,a,m,b,done:D.daily()[2].done,jar:OLMSave.read('olm_test_v1').jar|0};});
+  assert.equal(r.n,20);assert.deepEqual(r.bad,[]);assert.equal(r.a.again,true);assert.equal(r.m,false);assert.equal(r.b.again,false);assert.equal(r.done,true);assert.deepEqual(p.errs,[]);},
 '每日練習：練習題都在 6 孔音域內，拍數正確':async()=>{const p=await ph();await enter(p);const f=await load(p,'today.html');const bad=await f.evaluate(()=>{const o=[],S=OLM_SONGS.SONGS,ids=OLM_DRILLS.LIST.map(x=>x.id);OLM_DRILLS.STAGES.forEach(s=>ids.push(...s.songs));ids.forEach(i=>{const s=S[i];if(!s||s.bars.length>16){o.push(i);return;}s.presets.forEach(q=>OLM_SONGS.build(i,q[1],q[2]).events.forEach(e=>{if(e.midi<72||e.midi>88)o.push(i+e.midi);}));});return o;});assert.deepEqual(bad,[]);},
 '每日練習：G 調陶笛吹音階判得準，次數有算，接到下一題':async()=>{const p=await ph();await enter(p);let f=await load(p,'today.html');await setup(f,12,7,1);f=await load(p,'song-practice.html?song=xs1a&free=1&day=scale');const s=await blow(f,7);
-  assert.match(s.p,/^(\d+)／\1$/);assert.match(s.head,/都對了/);assert.match(s.next,/再來一次（1／3）/);assert.equal(await f.evaluate(()=>OLM_DRILLS.prog(1).scale),1);assert.equal(await f.evaluate(()=>OLMSave.read('olm_test_v1').jar),2);
+  assert.match(s.p,/^(\d+)／\1$/);assert.match(s.head,/都對了/);assert.match(s.next,/再來一次（1／6）/);assert.equal(await f.evaluate(()=>OLM_DRILLS.prog(1).scale),1);assert.equal(await f.evaluate(()=>OLMSave.read('olm_test_v1').jar),2);
   await click(f,'#dayNext');f=await at(p,'song=xs1b');assert.deepEqual(p.errs,[]);},
 '每日練習：吹偏高會說氣放輕，按「只練這裡」只剩 2 小節，不重複算次數':async()=>{const p=await ph();await enter(p);let f=await load(p,'today.html');await setup(f,6,0,1);f=await load(p,'song-practice.html?song=xs1a&free=1&day=scale');const s=await blow(f,0,55);
   assert.match(s.head,/偏高/);assert.match(s.how,/放輕/);assert.equal(await f.evaluate(()=>OLM_DRILLS.prog(1).scale),0);await click(f,'#fixGo');assert.equal(await f.evaluate(()=>__sp.cfg.to-__sp.cfg.from),1);

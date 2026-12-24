@@ -48,7 +48,7 @@
 ## 每日練習：開放版的練習進度（12/24 新增，只在玩家入口）
 - `today.html`：選陶笛（6／12 孔、調性，可吹 Do 判斷）→ 選程度 → 每天練習單（約 5／15 分鐘）→ `song-practice.html?song=<id>&free=1&day=<long|tongue|scale|song>`。學生打開會轉到 `pick-song.html`。
 - `ocarina-kit.js`（`OLM_OCA`，存 `olm_set_oca_v1`）：簡譜、指法、判分都用 C 調記譜音高；收音先減 `off`，伴奏與示範加 `off`。`off<0`（低音陶笛）和伴奏同音域，只留聆聽與單獨吹奏。
-- `drills.js`（`OLM_DRILLS`，存 `olm_day_v1`）：練習題、四個階段、每天次數、過關（長音、吐音各吹完 3 次；練手指累計 2 次音準 8 成、拍子 7 成，不用連續）。題目自行編寫，要在 6 孔音域（MIDI 72～88）內。
+- `drills.js`（`OLM_DRILLS`，存 `olm_day_v1`）：練習題、四個階段、過關（運舌、長音各吹完 2 次，運指累計 2 次音準 8 成、拍子 7 成）。每天三項用 `daily()`：基本訓練（運指→運舌→長音，一天輪一種）、歌曲吹奏、樂理小知識（`tip()` 一句話＋一題，作答呼叫 `answerTip(i)`，答錯可再選一次，不扣分）。題目自行編寫，要在 6 孔音域（MIDI 72～88）內。
 - 學習地圖（`today.html?map=1`）：四站內容在 `drills.js` 的 `ROAD`，`st` 對應程式的階段，0＝準備中（目前沒有）。過關後的下一站用 `after(st)` 照地圖順序找。站號和 `st` 分開，存檔用 `st`，不要改號。
 - 吹完先講一件最該改的事：`song-practice.html` 的 `advice()`／`coach()`，只在玩家入口出現；「只練這裡」的 2 小節不算今天的次數。
 - 自動測試：`tools/test/today.js`（`node tools/test/run.js 每日練習`）。

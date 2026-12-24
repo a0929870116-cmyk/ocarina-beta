@@ -39,14 +39,14 @@ const hl=e=>a.R.notes.forEach(n=>n.hl.setAttribute('opacity',e&&e.notes.includes
 
 /* 試音：開始前才看得到現在吹的音，偏高還是偏低 */
 function stopTest(){if(!test)return;cancelAnimationFrame(test.f);test=null;a.closeMic();$('p2t').textContent='試音';$('p2n').textContent='';}
-async function startTest(first){
-  first=typeof first==='string'?first:'';
+async function startTest(first){   /* first＝聽到聲音時要做的事（第一次開始前的麥克風確認） */
+  first=typeof first==='function'?first:null;
   if(test||a.run){stopTest();return;}
   const t=test={h:[]};
   try{await a.openMic(false);}catch(e){test=null;a.showErr(a.micError(e));return;}
   if(test!==t){a.closeMic();return;}
-  a.showErr('');$('p2t').textContent='好了';$('p2n').textContent=first||'吹一個長音…';let heard=0;
-  (function f(){if(test!==t)return;t.f=requestAnimationFrame(f);if(!a.ctx)return;const m=hear(t);if(m==null)return;const k=Math.round(m),c=Math.round((m-k)*100);if(first){if(++heard>8)$('p2n').textContent='聽到了！按「開始吹」';return;}
+  a.showErr('');$('p2t').textContent='好了';$('p2n').textContent=first?'':'吹一個長音…';let heard=0;
+  (function f(){if(test!==t)return;t.f=requestAnimationFrame(f);if(!a.ctx)return;const m=hear(t);if(m==null)return;const k=Math.round(m),c=Math.round((m-k)*100);if(first){if(++heard===8)first();return;}
     $('p2n').textContent='你吹的是「'+a.jpName(k)+'」'+(Math.abs(c)<=15?'，很準':c>0?'，偏高一點':'，偏低一點');})();
 }
 /* 聽一個畫格：回傳音高（C 調記譜），沒聽到回 null */
@@ -163,7 +163,7 @@ function lesson(){
 let demo=0,ac=null;
 function quiet(){cancelAnimationFrame(demo);demo=0;if(ac){try{ac.close();}catch(e){}ac=null;}if(a.R){hl(null);lit(-1);}}
 function play(snd){
-  if(a.run)return;quiet();stopTest();const L=lesson(),e=L.e;if(!e)return;
+  if(a.run)return;const L=lesson(),e=L.e;if(!e||!snd&&e.notes[0].row>1)return;quiet();stopTest();   /* 自動示範不捲走譜：一打開要看到第一個音 */
   /* 半拍的音：和同一拍的另一個音一起示範 */
   const i=a.R.events.indexOf(e),two=e.dur===.5&&a.R.events[i+1]&&a.R.events[i+1].dur===.5?[e,a.R.events[i+1]]:[e],b0=e.beat,z=two[two.length-1],end=z.beat+z.dur,B=60/Math.min(72,a.OLM_SET.bpm());
   row(e.notes[0].row);
@@ -209,7 +209,12 @@ function check(){
   if(ovr==='listen')return false;
   let ok=1;try{ok=sessionStorage.getItem('olm_mic');sessionStorage.setItem('olm_mic','1');}catch(e){}
   if(ok)return false;
-  startTest('先吹一個音，讓我聽聽看');$('p2test').scrollIntoView({block:'center',behavior:'smooth'});return true;
+  /* 跳出視窗說清楚要做什麼；聽不到也能直接開始 */
+  let w=0;g.OLM_OCA.sheet('先吹一個音',(b,close)=>{
+    const p=document.createElement('p'),go=g.OLM_OCA.btn('不試了，直接開始',()=>{close();$('goBtn').click();});p.id='p2mic';p.setAttribute('role','status');p.textContent='手機靠近一點，隨便吹一個長音，確認麥克風有聽到。';b.append(p,go);
+    w=setTimeout(()=>{p.textContent='還沒聽到。手機再靠近一點，或看看麥克風有沒有允許。';},8000);
+    startTest(()=>{clearTimeout(w);p.textContent='聽到了！可以開始了。';go.textContent='開始吹';go.classList.add('go');}).then(()=>{if(!test){clearTimeout(w);p.textContent='麥克風沒有打開。請在瀏覽器允許麥克風，再試一次。';}});
+  },()=>{clearTimeout(w);stopTest();});return true;
 }
 /* 段落收成下拉選單（使用者 12/24：選項多就用下拉選單） */
 function segs(box,list,pick){

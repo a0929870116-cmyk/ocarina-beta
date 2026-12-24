@@ -96,14 +96,26 @@ function pick(done){
         try{let o=await me.done;if(hr!==me)return;hr=null;again.hidden=false;if(o===undefined)return;
           if(o===null){msg.textContent='聽起來不太像 Do，再吹一次。';return;}
           if(n!==6&&[0,5,7,12].includes(o+3))o+=3;   /* 小孔忘了放開會低 3 個半音 */
-          got(o);msg.textContent='聽到了，是'+keyName(o).replace(/ /g,'')+(o<0?'。低音陶笛先不配伴奏':'');
+          got(o);try{sessionStorage.setItem('olm_mic','1');}catch(e){}   /* 麥克風確認過了，練習頁不用再問 */
+          msg.textContent='聽到了，是'+keyName(o).replace(/ /g,'')+(o<0?'。低音陶笛先不配伴奏':'');
         }catch(e){if(hr!==me)return;hr=null;again.hidden=false;msg.textContent=e&&e.name==='NotAllowedError'?'麥克風沒有打開，請在下面自己選。':'聽不到聲音，請在下面自己選。';}
       }
       listen();
     }
   },stop);
 }
-g.OLM_OCA={B:6,ART,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
+/* 歌曲、學習地圖頁的底部分頁，和首頁一樣（首頁的在 player-home2.js） */
+function nav(cur){
+  const c=document.createElement('style'),n=document.createElement('nav'),A=(k,t,u,ic)=>'<a href="'+u+(u.includes('#')?'':(u.includes('?')?'&':'?')+'b='+g.OLM_OCA.B)+'"'+(k===cur?' aria-current="page"':'')+'><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg>'+t+'</a>';
+  c.textContent='.oc-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#F3E6C4;border-top:3px double #C8963A;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}.oc-nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.oc-nav a{border:2px solid transparent;min-height:60px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700;color:#6E5337;text-decoration:none}.oc-nav svg{width:32px;height:32px}.oc-nav a[aria-current]{color:#3A2A1A;background:#C9CFAE;border-color:#2E5B46}body.has-nav{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}';
+  n.className='oc-nav';n.setAttribute('aria-label','主選單');
+  n.innerHTML='<div>'+A('practice','練習','game-test.html#practice','<path d="M4.500 19C4.500 12 11.500 8 19 10C26 12 28 19 23 23C18 27 8 26.500 4.500 19Z"/><path d="M19.500 10L21.500 5C22.500 4 25 4 25.700 5.200L25 11.500"/><g stroke="#C8963A"><circle cx="11.500" cy="17" r="1.900"/><circle cx="16.500" cy="19" r="1.900"/></g>')
+    +A('song','歌曲','pick-song.html','<path d="M12 25V8l14-3v17"/><path d="M12 12l14-3" stroke="#C8963A"/><ellipse cx="8.500" cy="25" rx="3.800" ry="3"/><ellipse cx="22.500" cy="22" rx="3.800" ry="3"/>')
+    +A('road','學習地圖','today.html?map=1','<path d="M8 5c0 6 16 5 16 11S8 21 8 27" stroke-dasharray="1 4.500"/><circle cx="8" cy="5" r="3" fill="#C8963A"/><circle cx="24" cy="16" r="3" fill="#C8963A"/><path d="M8 28v-9l7 2.500-7 2.500"/>')
+    +A('map','星空地圖','game-test.html#map','<path d="M3.500 8L11 5.500L21 8.500L28.500 6V24L21 26.500L11 23.500L3.500 26Z"/><path d="M11 5.500V23.500M21 8.500V26.500" stroke-width="1.500"/><circle cx="16" cy="16" r="4.200" stroke="#C8963A"/>')+'</div>';
+  document.head.append(c);document.body.append(n);document.body.classList.add('has-nav');const b=document.getElementById('back');if(b)b.style.visibility='hidden';
+}
+g.OLM_OCA={B:7,nav,ART,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
   sheet,pick,btn,KINDS,get,set,needs,rangeOf,keyName,hear,detect,
   get off(){return cur.hole?cur.off:0;},get hole(){return cur.hole;},get soloOnly(){return !!cur.hole&&cur.off<0;},
   label(){return cur.hole?KINDS[cur.hole].name+'・'+keyName(cur.off):'';}};

@@ -83,7 +83,7 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;
   <button class="more" id="more" type="button">看更多歌</button>
 </div>
 <script src="songs-core.js?v=4"></script>   <!-- 歌單只有歌名；樂譜點歌後才拿 -->
-<script src="ocarina-kit.js?v=2"></script>
+<script src="ocarina-kit.js?v=3"></script>
 <script src="player-ui.js?v=1"></script>
 <script src="songs-index.js?v=2"></script>
 <script src="songdb.js?v=2"></script>
@@ -169,6 +169,7 @@ function draw(){
 $('more').addEventListener('click',()=>{all=true;draw();});
 /* 幫我選一首：在目前的難度裡，優先挑還沒吹過的 */
 $('dice').addEventListener('click',()=>{const a=songs[lv];if(!a.length)return;const f=a.filter(s=>!Core.freeStars(s.id)),p=f.length?f:a;open(p[Math.floor(Math.random()*p.length)].id);});
+if(HOME2)OLM_OCA.nav('song');   /* 開放版：底部分頁 */
 $('back').addEventListener('click',()=>{if(history.length>1)history.back();else location.href='game-test.html#practice';});
 
 /* 使用解說：第一次自動展開（記在 olm_elf_v1.tips.free，預覽只記這個分頁） */

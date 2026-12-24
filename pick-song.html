@@ -52,7 +52,7 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;
 [hidden]{display:none!important}
 </style>
 <script src="save-core.js?v=3"></script>
-<link rel="stylesheet" href="player-ui.css?v=1">
+<link rel="stylesheet" href="player-ui.css?v=2">
 <script>if(OLMSave.player())document.documentElement.classList.add('pl');</script>   <!-- 玩家入口的外觀 -->
 <script src="sfx.js"></script>
 <script src="wk-core.js?v=5"></script>
@@ -83,7 +83,7 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;
   <button class="more" id="more" type="button">看更多歌</button>
 </div>
 <script src="songs-core.js?v=4"></script>   <!-- 歌單只有歌名；樂譜點歌後才拿 -->
-<script src="ocarina-kit.js?v=1"></script>
+<script src="ocarina-kit.js?v=2"></script>
 <script src="player-ui.js?v=1"></script>
 <script src="songs-index.js?v=2"></script>
 <script src="songdb.js?v=2"></script>
@@ -112,7 +112,7 @@ function sortSongs(){
   else songs.forEach(a=>a.sort((x,y)=>r(x)-r(y)));
   if(!songs[lv].length)lv=Math.max(0,songs.findIndex(a=>a.length));
 }
-function open(id){location.href='song-practice.html?song='+encodeURIComponent(id)+'&free=1'+(TRY?'&try=1':'');}
+function open(id){location.href='song-practice.html?song='+encodeURIComponent(id)+'&free=1'+(TRY?'&try=1':'')+(HOME2?'&b='+OLM_OCA.B:'');}
 function row(s,last){
   const li=document.createElement('li'),b=document.createElement('button'),k=Core.freeStars(s.id);
   b.type='button';b.className='song'+(last?' last':'');b.dataset.id=s.id;

@@ -7,7 +7,7 @@ g.OLM_P2=function(a){
 const $=a.$,KEY='olm_p2_v1';
 let pace=OLMSave.read(KEY).pace==='real'?'real':'slow',ovr='',box=null,rowNow=-1,test=null,skip=null,tip=null,real=null;
 const css=document.createElement('style');
-css.textContent='#p2v{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;position:relative}#p2v::-webkit-scrollbar{display:none}'
+css.textContent='#p2v{overflow:hidden;position:relative}'
   +'#p2elf{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:52px}#p2elf img{height:52px;flex:none}#p2elf span{flex:1;min-width:0}#p2elf b{display:block;font-size:18px;line-height:1.35}#p2elf small{display:block;font-size:13px;color:var(--ink-2)}#p2elf i{font-style:normal;font-size:18px}.p2 #taskCard{padding:8px 14px}.p2ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:700}.p2ck input{width:22px;height:22px;accent-color:var(--green)}'
   +'#p2why{font-size:17px;font-weight:700}.p2 #taskCard .stat{display:none}.p2.on .p2pace,.p2.on #p2hint{display:none}.p2 #scoreTitle{display:none}.p2 #p2set .segs{margin:10px 0 4px}'
   +'.p2pace{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.p2pace button{font:inherit;font-size:17px;font-weight:800;min-height:52px;padding:4px 6px;line-height:1.25;border:2px solid var(--ink-2);border-radius:12px;background:#fff8;color:var(--ink);cursor:pointer}.p2pace small{display:block;font-size:13px;font-weight:500}.p2pace [aria-pressed=true]{background:var(--green);border-color:var(--ink);color:var(--green-fg)}.p2pace button:disabled{opacity:.6}'
@@ -18,7 +18,7 @@ css.textContent='#p2v{overflow-y:auto;overscroll-behavior:contain;scrollbar-widt
   +'#p2set summary,#p2more summary{font-size:17px;font-weight:800;min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}#p2set summary::-webkit-details-marker,#p2more summary::-webkit-details-marker{display:none}#p2set summary::after,#p2more summary::after{content:"＋";font-size:20px}#p2set[open] summary::after,#p2more[open] summary::after{content:"－"}';
 document.head.append(css);document.body.classList.add('p2');
 
-/* 兩行的視窗：整份譜還在裡面，手指可以往下滑；吹的時候自動換行 */
+/* 兩行的視窗：吹的時候自動換行。手指在譜上滑＝整頁往下滑（以前會卡在譜裡，滑不到最底）；想看後面，按「看整首譜」 */
 const sc=$('score'),v=document.createElement('div');v.id='p2v';sc.before(v);v.append(sc);
 /* 拍子的樣子：音符下面畫 V，一個 V 一拍。＼是前半拍、／是後半拍，所以半拍只有一筆；休止是虛線。寬度固定，吹到哪一筆就亮到哪一筆 */
 let vs=[];
@@ -31,7 +31,8 @@ function drawV(el,svg){
 }
 function lit(pos){vs.forEach(v=>{const on=pos>v.b+.02;if(on!==v.on){v.on=on;v.l.setAttribute('stroke',on?'var(--green)':'var(--ink-2)');v.l.setAttribute('stroke-width',on?3.6:1.8);v.l.setAttribute('opacity',on?1:v.rest?.6:.75);}});}
 const rowPx=()=>v.clientWidth/a.W*a.ROW_H;
-function fit(){v.style.height=Math.round(rowPx()*Math.min(2,a.R.notes[a.R.notes.length-1].row+1)+v.clientWidth/a.W*12)+'px';}
+let full=false;
+function fit(){v.style.height=Math.round(rowPx()*Math.min(full?999:2,a.R.notes[a.R.notes.length-1].row+1)+v.clientWidth/a.W*12)+'px';}
 function row(n){v.scrollTo({top:Math.max(0,n*rowPx()),behavior:'smooth'});}
 addEventListener('resize',()=>{if(a.R)fit();});
 const hl=e=>a.R.notes.forEach(n=>n.hl.setAttribute('opacity',e&&e.notes.includes(n)?.6:0));
@@ -104,7 +105,7 @@ function finish(r){
 }
 
 /* 開始、結束時共用的畫面 */
-function begin(){stopTest();quiet();document.body.classList.add('on');rowNow=-1;box.hidden=true;$('p2test').hidden=true;$('goBtn').hidden=true;$('stopBtn').hidden=false;$('liveBox').classList.remove('quiet');v.style.touchAction='none';row(0);
+function begin(){stopTest();quiet();document.body.classList.add('on');rowNow=-1;box.hidden=true;$('p2test').hidden=true;$('goBtn').hidden=true;$('stopBtn').hidden=false;if(full)$('p2all').click();$('liveBox').classList.remove('quiet');v.style.touchAction='none';row(0);
   document.querySelectorAll('.p2pace button').forEach(b=>{b.disabled=true;});v.closest('.card').scrollIntoView({behavior:'smooth',block:'start'});}
 function end(){document.body.classList.remove('on');ovr='';unstuck();box.hidden=false;$('p2test').hidden=false;v.style.touchAction='';document.querySelectorAll('.p2pace button').forEach(b=>{b.disabled=false;});}
 function at(n){if(!n)return;$('liveBox').classList.add('quiet');if(n.row!==rowNow){rowNow=n.row;row(n.row);}}
@@ -123,7 +124,7 @@ function mount(inn){
   p.innerHTML='<button type="button" data-p="slow">慢練<small>等你吹對</small></button><button type="button" data-p="real">正式吹<small>不會停</small></button>';
   p.onclick=e=>{const b=e.target.closest('button');if(b&&!a.run)setPace(b.dataset.p);};v.before(p);
   /* ③ 試音 */
-  const t=document.createElement('div');t.id='p2test';t.innerHTML='<button type="button" class="btn alt" id="p2t">試音</button><span id="p2n" role="status"></span>';v.after(t);$('p2t').onclick=startTest;
+  const t=document.createElement('div');t.id='p2test';t.innerHTML='<button type="button" class="btn alt" id="p2t">試音</button><button type="button" class="btn alt" id="p2all" aria-pressed="false">看整首譜</button><span id="p2n" role="status"></span>';v.after(t);$('p2t').onclick=startTest;const all=$('p2all');all.onclick=()=>{full=!full;all.textContent=full?'只看兩行':'看整首譜';all.setAttribute('aria-pressed',String(full));fit();v.scrollTop=0;};
   /* ④ 開始吹、聽示範 */
   box=document.createElement('div');box.className='p2go';const l=document.createElement('button');l.type='button';l.className='btn alt';l.id='p2l';l.textContent='聽示範';l.onclick=()=>{if(a.run)return;stopTest();ovr='listen';a.startRun();};
   inn.insertBefore(box,$('stopBtn'));box.append($('goBtn'),l);
@@ -133,7 +134,11 @@ function mount(inn){
   /* 速度、伴奏收進「調整」 */
   const d=document.createElement('details');d.id='p2set';d.innerHTML='<summary>調整段落、速度、伴奏</summary>';const c=$('ctlCard'),h=c.querySelector(':scope > .hint');h.id='p2hint';h.hidden=false;h.style.margin='8px 0 0';d.append($('segs'),$('setBox'));c.append(d);$('p2test').before(h);
   const m=$('psMode');[...m.options].forEach(o=>{if(o.value==='listen')o.remove();});if(a.OLM_SET.mode==='listen'){m.value=m.options[0].value;m.dispatchEvent(new Event('change'));}
-  document.querySelector('#setBox label[for=psMode]').textContent='伴奏';
+  /* 伴奏只留一個開關（使用者 12/24）：開＝只有伴奏、旋律自己吹；關＝只有節拍聲。原本的選單藏起來，由開關控制 */
+  const mr=m.closest('.ps-row'),ac=document.createElement('label'),low=![...m.options].some(o=>o.value==='acc'),setM=x=>{m.value=x;m.dispatchEvent(new Event('change'));};mr.style.display=$('psTip').style.display='none';
+  ac.className='p2ck';ac.innerHTML='<input type="checkbox" id="p2acc" role="switch">跟伴奏吹';if(low)ac.append('（低音陶笛先不配伴奏）');mr.before(ac);const ab=$('p2acc');if(a.OLM_SET.mode==='follow')setM('acc');ab.checked=a.OLM_SET.mode==='acc';ab.disabled=low;ab.onchange=()=>{if(a.run){ab.checked=!ab.checked;return;}setM(ab.checked?'acc':'solo');};
+  a.OLM_SET.useBpm();
+  const bar=inn.parentNode,size=()=>document.body.style.setProperty('--bar',bar.offsetHeight+'px');size();if(g.ResizeObserver)new ResizeObserver(size).observe(bar);
   const k=document.createElement('label');k.className='p2ck';k.innerHTML='<input type="checkbox" id="p2vb">音符下面畫 V（一個 V 是一拍）';$('setBox').after(k);
   $('p2vb').onchange=e=>{if(a.run){e.target.checked=vOn();return;}const on=e.target.checked;OLMSave.patch(KEY,o=>{o.v=on;});a.redraw();fit();};
   elf();latUi();$('goBtn').textContent='開始吹';fit();setPace(pace);

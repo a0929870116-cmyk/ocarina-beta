@@ -71,7 +71,7 @@ ul.errs li b{font-weight:800}
 [hidden]{display:none!important}
 </style>
 <script src="save-core.js?v=3"></script>
-<link rel="stylesheet" href="player-ui.css?v=1">
+<link rel="stylesheet" href="player-ui.css?v=2">
 <script>if(OLMSave.player())document.documentElement.classList.add('pl');</script>   <!-- 玩家入口的外觀 -->
 <script src="sfx.js"></script>
 <script src="wk-core.js?v=5"></script>
@@ -145,12 +145,12 @@ ul.errs li b{font-weight:800}
 </div>
 <script src="songs-core.js?v=4"></script>   <!-- 解析程式＋訪客曲；教材樂譜登入後才從雲端讀 -->
 <script src="drills.js?v=7"></script>   <!-- 開放版的練習題與每天的練習單 -->
-<script src="ocarina-kit.js?v=1"></script>   <!-- 玩家的陶笛：孔數、調性 -->
+<script src="ocarina-kit.js?v=2"></script>   <!-- 玩家的陶笛：孔數、調性 -->
 <script src="acc.js?v=4"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="note-lesson.js?v=1"></script>   <!-- 看譜小教室：這首歌的音符各吹多長 -->
-<script src="practice-set.js?v=1"></script>   <!-- 模式、速度、樂器、音量 -->
+<script src="practice-set.js?v=9"></script>   <!-- 模式、速度、樂器、音量 -->
 <script src="songdb.js?v=2"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
-<script src="player-practice2.js?v=2"></script>   <!-- 開放版練習頁預覽 -->
+<script src="player-practice2.js?v=3"></script>   <!-- 開放版練習頁預覽 -->
 <script>
 (function(){
 'use strict';
@@ -874,8 +874,8 @@ if(FREE){   /* 自己選歌：四項設定直接列出，不放「進階」（�
 if(FREE&&OCA){
   const d=document.createElement('div');d.className='ps-row';
   d.innerHTML='<label for="ocBtn">陶笛</label><button type="button" class="ocbtn" id="ocBtn"></button>';
-  $('setBox').prepend(d);$('ocBtn').textContent=OCA.label()||'中音 C 調（點這裡更換）';
-  $('ocBtn').addEventListener('click',()=>{if(!run)location.href='today.html?oca=1';});
+  $('setBox').prepend(d);$('ocBtn').textContent=OCA.label()||(P2?'選擇你的陶笛':'中音 C 調（點這裡更換）');
+  $('ocBtn').addEventListener('click',()=>{if(run)return;if(!P2){location.href='today.html?oca=1';return;}closeMic();OCA.pick(()=>location.reload());});
   if(OCA.soloOnly){   /* 低音陶笛和伴奏同一個音域，麥克風分不開：只留聆聽、單獨吹奏 */
     const s=$('psMode');[...s.options].forEach(o=>{if(o.value==='follow'||o.value==='acc')o.remove();});
     if(OLM_SET.mode!=='listen'){s.value='solo';s.dispatchEvent(new Event('change'));}

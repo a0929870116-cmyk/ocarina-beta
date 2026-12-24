@@ -434,7 +434,7 @@ const setV=v=>{try{if(bgmGain)bgmGain.gain.value=v;else BGM.volume=v;}catch(e){}
 const bgmTarget=()=>BGM_LOGIN*(inGame?BGM_GAME_RATIO:1);
 const bgmBtn=document.createElement('button');bgmBtn.type='button';bgmBtn.id='bgmbtn';bgmBtn.setAttribute('aria-label','音樂開關');bgmBtn.textContent='♪';document.body.appendChild(bgmBtn);
 function fadeTo(v,done){clearInterval(bgmFade);let n=0;bgmFade=setInterval(()=>{n++;const d=v-getV();if(Math.abs(d)<.03||n>20){setV(v);clearInterval(bgmFade);done&&done()}else setV(Math.max(0,Math.min(1,getV()+Math.sign(d)*.03)))},60)}
-function bgm(){bgmBtn.style.display='flex';bgmBtn.classList.toggle('off',!bgmOn);
+function bgm(){bgmBtn.style.display=PLAYER&&inGame&&practiceHold?'none':'flex';   /* 開放版練習時本來就沒有音樂，按鈕不要擋住樂譜 */bgmBtn.classList.toggle('off',!bgmOn);
   if(bgmOn&&!practiceHold&&!introHold){if(bgmCtx&&bgmCtx.state==='suspended'){try{bgmCtx.resume();}catch(e){}}const p=BGM.play();if(p&&p.catch)p.catch(()=>{});fadeTo(bgmTarget())}else{clearInterval(bgmFade);BGM.pause()}}
 /* 手機瀏覽器不允許自動出聲：先嘗試播放，失敗就在第一次觸碰畫面時開始 */
 const bgmKick=()=>{if(bgmOn&&!practiceHold&&!introHold&&BGM.paused)bgm();else if(!BGM.paused)removeEventListener('pointerdown',bgmKick,true)};
@@ -538,7 +538,7 @@ OLMSync.onChange=()=>{const f=$('#gamefr'),s=f.getAttribute('src');if(s&&!GUEST)
 function setGameVisible(on){const f=$('#gamefr');f.hidden=!on;$('#app').style.visibility=on?'hidden':'visible';inGame=!!on;bgm();}
 function enterGame(){
   const f=$('#gamefr');
-  const want='game-test.html?n='+encodeURIComponent(USER)+(PLAYER?'':(SESSION&&!GUEST&&SESSION.note==='班級')?'&class=1':((SESSION&&!GUEST)?'':'&class=1&g=1'))+(/[?&]dev=1(&|$)/.test(location.search)?'&dev=1':'');   /* ?dev=1 測試捷徑一路帶進遊戲頁 */   /* 班級帳號：多一個「課堂」分頁並預設開在課堂；訪客（沒登入）也有課堂分頁體驗，但預設開在地圖（g=1）；學生帳號沒有 */
+  const want='game-test.html?n='+encodeURIComponent(USER)+(PLAYER?'':(SESSION&&!GUEST&&SESSION.note==='班級')?'&class=1':((SESSION&&!GUEST)?'':'&class=1&g=1'))+(/[?&]dev=1(&|$)/.test(location.search)?'&dev=1':'')+(PLAYER?'&b=6':'');   /* ?dev=1 測試捷徑一路帶進遊戲頁 */   /* 班級帳號：多一個「課堂」分頁並預設開在課堂；訪客（沒登入）也有課堂分頁體驗，但預設開在地圖（g=1）；學生帳號沒有 */
   if(f.getAttribute('src')!==want)f.setAttribute('src',want);
   setGameVisible(true);
 }

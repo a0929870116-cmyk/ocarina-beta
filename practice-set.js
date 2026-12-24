@@ -9,7 +9,7 @@ const MODES=[
   ['listen','聆聽','先聽一遍，這次不用吹，也不算次數。'],
   ['solo','單獨吹奏','只有節拍聲，自己吹吹看。'],
   ['acc','跟著伴奏吹','只有伴奏，旋律交給你。']];
-let o={},base=60,key='',def=100,box=null,cb=null,locked=false;
+let o={},base=60,key='',def=100,box=null,cb=null,locked=false,byBpm=false;   /* byBpm：開放版直接顯示、調整每分鐘幾拍（BPM），存檔仍存百分比 */
 const q=s=>box.querySelector(s);
 const num=(v,lo,hi,d)=>{v=Number(v);return v>=lo&&v<=hi?v:d;};
 function load(){o=OLMSave.read(KEY);if(!MODES.some(m=>m[0]===o.mode))o.mode='follow';if(!OLM_ACC.INST.some(i=>i[0]===o.inst))o.inst='piano';o.vol=num(o.vol,10,100,60);if(!o.spd||typeof o.spd!=='object')o.spd={};}
@@ -21,8 +21,8 @@ function render(){
   if(!box)return;
   const m=MODES.find(x=>x[0]===o.mode);
   q('#psMode').value=o.mode;q('#psInst').value=o.inst;
-  const s=q('#psSpd'),v=q('#psVol');s.value=pct();v.value=o.vol;fill(s);fill(v);
-  q('#psSpdT').textContent=pct()+'%';s.setAttribute('aria-valuetext',pct()+'%，每分鐘 '+bpm()+' 拍');
+  const s=q('#psSpd'),v=q('#psVol');if(byBpm){s.min=Math.ceil(base/2);s.max=base;s.step=1;s.value=bpm();}else s.value=pct();v.value=o.vol;fill(s);fill(v);
+  q('#psSpdT').textContent=byBpm?bpm():pct()+'%';s.setAttribute('aria-valuetext',pct()+'%，每分鐘 '+bpm()+' 拍');
   q('#psVolT').textContent=o.vol+'%';
   q('#psTip').textContent=m[2];
   box.querySelectorAll('.ps-music').forEach(e=>{e.hidden=o.mode==='solo';});
@@ -49,7 +49,7 @@ function mount(el,onMode){
     +'<div class="ps-row ps-music"><label for="psVol">音量</label><div class="ps-sl"><input type="range" id="psVol" min="10" max="100" step="5"><b id="psVolT"></b></div></div>';
   q('#psMode').addEventListener('change',e=>{o.mode=e.target.value;save();render();});
   q('#psInst').addEventListener('change',e=>{o.inst=e.target.value;save();render();});
-  q('#psSpd').addEventListener('input',e=>{o.spd[key]=+e.target.value;render();});q('#psSpd').addEventListener('change',save);
+  q('#psSpd').addEventListener('input',e=>{o.spd[key]=byBpm?+e.target.value/base*100:+e.target.value;render();});q('#psSpd').addEventListener('change',save);
   q('#psVol').addEventListener('input',e=>{o.vol=+e.target.value;render();});q('#psVol').addEventListener('change',save);
   render();
 }
@@ -59,5 +59,5 @@ function song(k,tempo,teacher){
   def=teacher?100:Math.max(50,Math.min(100,Math.round(60/base*20)*5));
   render();
 }
-g.OLM_SET={mount,song,bpm,lock(b){locked=b;render();},get mode(){return o.mode;},get inst(){return o.inst;},get vol(){return o.vol/100;}};
+g.OLM_SET={useBpm(){byBpm=true;box.querySelector('label[for=psSpd]').textContent='BPM';render();},mount,song,bpm,lock(b){locked=b;render();},get mode(){return o.mode;},get inst(){return o.inst;},get vol(){return o.vol/100;}};
 })(window);

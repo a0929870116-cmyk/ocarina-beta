@@ -5,7 +5,8 @@
 (function(){
 'use strict';
 if(!PLAYER)return;
-const D=OLM_DRILLS;let show=false,said=null;
+const D=OLM_DRILLS;const B=OLM_OCA.B;document.documentElement.dataset.theme='light';   /* 練習頁、選歌頁只有淺色，深色模式的手機也統一 */
+
 /* 凱爾特編織星：一筆畫五角星，線條一上一下交織；練完一項亮一顆 */
 function star(on){
   const P=k=>{const a=(-90+72*k)*Math.PI/180;return [32+Math.cos(a)*26,34+Math.sin(a)*26];},seg=(k,s,e)=>{const p=P(k),q=P(k+2),f=t=>(p[0]+(q[0]-p[0])*t).toFixed(1)+' '+(p[1]+(q[1]-p[1])*t).toFixed(1);return 'M'+f(s)+'L'+f(e);};
@@ -21,13 +22,13 @@ const road=document.createElement('button');road.type='button';road.id='road-go'
 $('wk-h').textContent='每日練習';
 document.querySelectorAll('#v-practice .wk-tip,#wk-day').forEach(e=>{e.style.display='none';});
 $('dy-h').closest('section').style.display='none';   /* 動態樂譜是教室的影片，開放版不放 */
-const is3=document.createElement('button');is3.type='button';is3.className='btn alt';is3.id='isle3-go';is3.textContent='走進 3D 島';is3.onclick=()=>{stopBlow();isle3dEnter(1);};$('game-open').after(is3);
-const go=document.createElement('button');go.type='button';go.className='btn';go.id='goal-go';go.innerHTML='<svg><use href="#n-ocarina"/></svg><span></span>';go.onclick=()=>{if(!OLM_OCA.hole||!D.load().st){stopBlow();location.href='today.html';return;}const x=D.daily().find(x=>!x.done);if(x)open(x);else $('free-go').click();};
-$('wk-k').closest('.live').after(go);   /* 放在清單上面：手機畫面短也看得到 */
-const css=document.createElement('style');css.textContent='#tip-box{padding:4px 14px 14px;font-size:17px;line-height:1.5}#tip-box p{margin:0 0 10px}#tip-box .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tip-box .btn{min-height:48px;font-size:17px;padding:6px 8px;margin:0 0 8px;width:100%}#tip-box .jp{font-size:26px;font-weight:700;text-align:center}#tip-box .jp span{display:inline-block;position:relative;padding:6px 1px 4px}#tip-box .jp .hi::before{content:"";position:absolute;top:2px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}#tip-box .jp .un{border-bottom:2px solid currentColor;padding-bottom:0}';css.textContent+='.cell.cur::before{content:"";position:absolute;inset:2%;border-radius:50%;-webkit-backdrop-filter:grayscale(var(--dim,1)) brightness(calc(1 - .45*var(--dim,1)));backdrop-filter:grayscale(var(--dim,1)) brightness(calc(1 - .45*var(--dim,1)));-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}';document.head.append(css);
+/* 每日練習頁只留三項（使用者 12/24：「按鍵超過3個」）。選歌、學習地圖在底部分頁；星空試煉、3D 島、飛行船、商店在星空地圖頁 */
+const pv=$('v-practice');pv.append($('game-box'));$('game-open').closest('section').style.display='none';$('free-go').style.display='none';
+const css=document.createElement('style');css.textContent='.jp{font-size:28px;font-weight:700;text-align:center}.jp span{display:inline-block;position:relative;padding:6px 1px 4px}.jp .hi::before{content:"";position:absolute;top:2px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}.jp .un{border-bottom:2px solid currentColor;padding-bottom:0}'
+  +'#wk-tasks .wk-item.nx{background:var(--green);color:var(--green-fg);border-color:var(--ink)}#wk-tasks .wk-item.nx .sub,#wk-tasks .wk-item.nx .pg{color:inherit}#more-play{display:grid;grid-template-columns:1fr 1fr;gap:10px}#more-play .btn{margin:0;width:100%;font-size:19px}#nav-in button[hidden]{display:none}#v-map{padding-bottom:84px}';css.textContent+='.cell.cur::before{content:"";position:absolute;inset:2%;border-radius:50%;-webkit-backdrop-filter:grayscale(var(--dim,1)) brightness(calc(1 - .45*var(--dim,1)));backdrop-filter:grayscale(var(--dim,1)) brightness(calc(1 - .45*var(--dim,1)));-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}';document.head.append(css);
 
 /* 三顆星全亮＝島亮起一點（12/24 使用者選 2A）。和星星罐是同一個進度：每天多給 BONUS 顆，罐子滿 40 就能點亮；地圖上下一座島的顏色跟著變亮 */
-const BONUS=2,isle=document.createElement('div');isle.id='day-isle';isle.hidden=true;isle.style.textAlign='center';isle.innerHTML='<p style="margin:2px 0 8px;font-size:17px"></p><button type="button" class="btn alt" style="min-height:48px;margin:0 auto;width:auto;padding:0 28px">去看看島</button>';isle.lastChild.onclick=()=>window.go('map');$('wk-n').after(isle);
+const BONUS=2,isle=document.createElement('div');isle.id='day-isle';isle.hidden=true;isle.style.textAlign='center';isle.innerHTML='<p style="margin:2px 0 8px;font-size:17px"></p><button type="button" style="border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 14px;cursor:pointer">去看看島</button>';isle.lastChild.onclick=()=>window.go('map');$('wk-n').after(isle);
 $('wk-jar-t').closest('.meter').style.display='none';   /* 星星罐在地圖頁看就好 */
 function glow(){const d=D.load();if(d.n.glow)return;OLMSave.patch('olm_day_v1',o=>{o.d=d.d;o.n=Object.assign({},d.n,{glow:1});});OLMSave.patch(OLMSave.K.TEST,o=>{o.jar=(o.jar|0)+BONUS;});syncJar();}
 function light(){const c=document.querySelector('.cell.cur'),j=Math.min(NEED,OLMSave.read(OLMSave.K.TEST).jar|0);if(c)c.style.setProperty('--dim',(1-j/NEED).toFixed(2));}
@@ -48,34 +49,57 @@ function sound(p,o){
 }
 /* 簡譜：上面的點、底線自己畫，不靠組合字 */
 function jp(s){const p=document.createElement('p');p.className='jp';for(const c of s){const l=p.lastChild;if(c==='\u0307'&&l)l.classList.add('hi');else if(c==='\u0332'&&l)l.classList.add('un');else{const e=document.createElement('span');e.textContent=c===' '?'\u00a0':c;p.append(e);}}return p;}
-function tipBox(x){
-  const t=x.tip,d=document.createElement('div');d.id='tip-box';
-  const P=s=>{const p=document.createElement('p');p.textContent=s;d.append(p);return p;},B=(s,f,to)=>{const b=document.createElement('button');b.type='button';b.className='btn alt';b.textContent=s;b.onclick=f;(to||d).append(b);return b;};
-  if(t.s)d.append(jp(t.s));P(t.d);P(t.q).style.fontWeight='700';
-  if(t.play)B('先聽一次',()=>sound(t.play));
-  const hear=document.createElement('div'),pick=document.createElement('div');hear.className=pick.className='row';
-  if(t.a.some(a=>a.p)){t.a.forEach(a=>B('聽'+a.t,()=>sound(a.p,a),hear));d.append(hear);}
-  if(said)P(said).setAttribute('role','status');
-  if(!x.done||!said){P('選一個答案').style.margin='4px 0 6px';t.a.forEach((a,i)=>B(a.t,()=>{const r=D.answerTip(i);hush();if(!x.done&&window.Sfx)(r.right?Sfx.ok:Sfx.bad)();said=r.right?'答對了！':r.again?'差一點，再聽一次，再選一次。':'答案是「'+t.a[r.ok].t+'」，記住就好。';draw();},pick));d.append(pick);}
-  return d;
+/* 小知識：跳出視窗。點選項＝播聲音並選起來，再按「就選這個」；沒有聲音的題目，點了就作答 */
+function tipOpen(){
+  const t=D.tip(),done0=D.daily()[2].done;
+  OLM_OCA.sheet(t.t,(b,close)=>{
+    const P=x=>{const p=document.createElement('p');p.textContent=x;b.append(p);return p;},snd=t.a.some(a=>a.p);let sel=-1,over=false;
+    if(t.s)b.append(jp(t.s));P(t.d);P(t.q).style.fontWeight='700';
+    if(t.play){const p=OLM_OCA.btn('聽題目',()=>sound(t.play));p.style.marginBottom='12px';b.append(p);}
+    const g=document.createElement('div');g.className='oc-g k2';b.append(g);
+    const msg=P('');msg.id='tip-msg';msg.setAttribute('role','status');msg.style.cssText='font-weight:700;min-height:1.5em';
+    const ok=OLM_OCA.btn('就選這個',()=>{if(over){close();return;}if(sel>=0)answer(sel);},'go');ok.id='tip-ok';ok.disabled=true;ok.hidden=!snd;b.append(ok);
+    const L=t.a.map((a,i)=>{const x=OLM_OCA.btn('',()=>{if(a.p)sound(a.p,a);if(over)return;sel=i;L.forEach((y,k)=>y.setAttribute('aria-pressed',String(k===i)));if(snd)ok.disabled=false;else answer(i);});x.textContent=a.t;x.dataset.a=i;g.append(x);return x;});
+    function answer(i){
+      const r=D.answerTip(i);if(!done0&&window.Sfx)(r.right?Sfx.ok:Sfx.bad)();
+      if(r.again){msg.textContent=snd?'差一點，再聽一次，再選一次。':'差一點，再選一次。';sel=-1;ok.disabled=true;L.forEach(y=>y.setAttribute('aria-pressed','false'));return;}
+      over=true;msg.textContent=r.right?'答對了！':'答案是「'+t.a[r.ok].t+'」，記住就好。';ok.hidden=ok.disabled=false;ok.textContent='完成';draw();
+    }
+  },hush);
 }
+/* 第一次：在同一頁先選陶笛，再選從哪裡開始 */
+function level(then){OLM_OCA.sheet('想從哪裡開始？',(b,close)=>{const g=document.createElement('div');g.className='oc-g';[[1,'剛開始學','從 1 到 5 練起'],[2,'會吹幾首了','從 1 吹到高音 1'],[3,'想學 ♯4 和 ♭7','多學兩個音']].forEach(v=>{const x=OLM_OCA.btn(v[1]+'<br><span style="font-weight:500;font-size:15px">'+v[2]+'</span>',()=>{D.setStage(v[0]);close();draw();then();});x.dataset.st=v[0];g.append(x);});b.append(g);});}
 function open(x){
-  if(x.tip){show=!show;if(!show){hush();said=null;}draw();if(show)$('tip-box').scrollIntoView({block:'center',behavior:'smooth'});return;}
-  stopBlow();try{sessionStorage.setItem('olm_why',JSON.stringify({id:x.id,t:x.note?x.note.d:x.name+'：'+D.STAGES[(D.load().st||1)-1].goal}));}catch(e){}   /* 練習頁上方會寫 */
-  location.href='song-practice.html?song='+x.id+'&free=1&day='+x.kind;
+  if(x.tip){tipOpen();return;}
+  if(!OLM_OCA.hole){stopBlow();OLM_OCA.pick(()=>{if(D.load().st)start(x.key);else level(()=>start(x.key));});return;}
+  if(!D.load().st){level(()=>start(x.key));return;}
+  start(x.key);
 }
+function start(key){
+  const x=D.daily().find(x=>x.key===key);
+  stopBlow();try{sessionStorage.setItem('olm_why',JSON.stringify({id:x.id,t:x.note?x.note.d:x.name+'：'+D.STAGES[(D.load().st||1)-1].goal}));}catch(e){}   /* 練習頁上方會寫 */
+  location.href='song-practice.html?song='+x.id+'&free=1&day='+x.kind+'&b='+B;
+}
+/* 底部分頁：練習、歌曲、學習地圖、星空地圖。商店、飛行船沒有拿掉，移到星空地圖頁下面 */
+const nav=$('nav-in'),nb=k=>nav.querySelector('[data-go="'+k+'"]'),leave=u=>{stopBlow();location.href=u+(u.includes('?')?'&':'?')+'b='+B;};
+const tab=(id,t,ic,f)=>{const b=document.createElement('button');b.type='button';b.id=id;b.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg>'+t;b.onclick=f;return b;};
+nb('shop').hidden=nb('ship').hidden=true;nb('map').lastChild.textContent='星空地圖';nav.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+nav.prepend(nb('practice'),tab('nav-song','歌曲','<path d="M12 25V8l14-3v17"/><path d="M12 12l14-3" stroke="#C8963A"/><ellipse cx="8.500" cy="25" rx="3.800" ry="3"/><ellipse cx="22.500" cy="22" rx="3.800" ry="3"/>',()=>leave('pick-song.html')),
+  tab('nav-road','學習地圖','<path d="M8 5c0 6 16 5 16 11S8 21 8 27" stroke-dasharray="1 4.500"/><circle cx="8" cy="5" r="3" fill="#C8963A"/><circle cx="24" cy="16" r="3" fill="#C8963A"/><path d="M8 28v-9l7 2.500-7 2.500"/>',()=>leave('today.html?map=1')));
+const mp=document.createElement('section');mp.className='page card';mp.innerHTML='<div class="sec-head" style="margin:0"><h2>到處走走</h2><span class="rule"></span><svg class="tri" aria-hidden="true"><use href="#i-tri"/></svg></div><div id="more-play"></div>';$('v-map').append(mp);
+[['飛行船',()=>window.go('ship')],['3D 島',()=>{stopBlow();isle3dEnter(1);}],['星空試煉',()=>{window.go('practice');$('game-open').click();}],['商店',()=>window.go('shop')]].forEach(v=>{const b=document.createElement('button');b.type='button';b.className='btn alt';b.textContent=v[0];b.onclick=v[1];$('more-play').append(b);});
+const _s=window.show;window.show=function(v){_s.apply(this,arguments);if(v==='ship'||v==='shop')nb('map').setAttribute('aria-current','page');};
+
 function draw(){
   const L=D.daily();if(L.every(x=>x.done))glow();
   const st=D.load().st||1,c=L.filter(x=>x.done).length,nx=L.find(x=>!x.done);
-  const me=D.site(st),up=D.prog(st).done&&D.after(st);road.innerHTML='<b></b><br><span></span>';road.firstChild.textContent=up?'第 '+me+' 站過關了！':'第 '+me+' 站，共 '+D.ROAD.length+' 站：'+D.ROAD[me-1].name;road.lastChild.textContent=up?'前往下一站：'+D.STAGES[up-1].name+' ›':'目標：'+D.ROAD[me-1].can+' ›';road.onclick=()=>{if(up){D.setStage(up);draw();}else{stopBlow();location.href='today.html?map=1';}};$('wk-k').closest('.live').style.display='';stars.innerHTML=L.map((x,i)=>star(i<c)).join('');stars.setAttribute('aria-label','今天亮了 '+c+' 顆星，共 3 顆');$('wk-n').hidden=c<L.length;$('wk-n').textContent='完成今日任務';isle.hidden=c<L.length;if(!isle.hidden){const I=ISLES.find(x=>x.n===NEXT),j=Math.min(NEED,OLMSave.read(OLMSave.K.TEST).jar|0);isle.firstChild.textContent=!I?'十二座島都亮了':j>=NEED?I.name+'可以點亮了！':I.name+'又亮了一點（'+j+' / '+NEED+'）';}
-  go.style.display=nx?'':'none';   /* 三顆都亮了：下面就有「自己選歌吹」，不重複放 */
-  if(nx)go.lastChild.textContent=!OLM_OCA.hole||!D.load().st?'先選你的陶笛':nx.tip?'看今天的小知識':c||nx.n?'繼續今天的練習':'開始今天的練習';
+  const me=D.site(st),up=D.prog(st).done&&D.after(st);road.innerHTML='<b></b><br><span></span>';road.firstChild.textContent=up?'第 '+me+' 站過關了！':'第 '+me+' 站，共 '+D.ROAD.length+' 站：'+D.ROAD[me-1].name;road.lastChild.textContent=up?'前往下一站：'+D.STAGES[up-1].name+' ›':'目標：'+D.ROAD[me-1].can+' ›';road.onclick=()=>{if(up){D.setStage(up);draw();}else{stopBlow();leave('today.html?map=1');}};$('wk-k').closest('.live').style.display='';stars.innerHTML=L.map((x,i)=>star(i<c)).join('');stars.setAttribute('aria-label','今天亮了 '+c+' 顆星，共 3 顆');$('wk-n').hidden=c<L.length;$('wk-n').textContent='完成今日任務';isle.hidden=c<L.length;if(!isle.hidden){const I=ISLES.find(x=>x.n===NEXT),j=Math.min(NEED,OLMSave.read(OLMSave.K.TEST).jar|0);isle.firstChild.textContent=!I?'十二座島都亮了':j>=NEED?I.name+'可以點亮了！':I.name+'又亮了一點（'+j+' / '+NEED+'）';}
   const ul=$('wk-tasks');ul.innerHTML='';ul.setAttribute('aria-label','今天的三項練習');
-  L.forEach(x=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='wk-item'+(x.done?' done':'');
+  L.forEach(x=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='wk-item'+(x.done?' done':x===nx?' nx':'');
     b.innerHTML='<span class="r1"><span class="nm"></span><span class="pg"></span></span><span class="sub"></span>';
     b.querySelector('.nm').textContent=(x.done?'☑ ':'☐ ')+x.name;b.querySelector('.pg').textContent=x.done?'':x.need>1?'吹 '+x.n+' / '+x.need+' 遍':'';
-    const s=b.querySelector('.sub');s.textContent=x.sub;s.style.fontSize='15px';if(x.tip)b.setAttribute('aria-expanded',String(show));
-    b.onclick=()=>open(x);li.append(b);if(x.tip&&show)li.append(tipBox(x));ul.append(li);});
+    const s=b.querySelector('.sub');s.textContent=x.sub;s.style.fontSize='15px';if(x===nx)b.setAttribute('aria-current','step');
+    b.onclick=()=>open(x);li.append(b);ul.append(li);});
 }
 const _r=window.renderProgress;window.renderProgress=function(){_r.apply(this,arguments);draw();light();};
 draw();light();window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});

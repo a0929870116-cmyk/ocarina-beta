@@ -15,7 +15,7 @@ html.pl .cat svg{flex:none;width:24px;height:24px}
 html.pl .song{border-radius:8px;min-height:60px}
 
 /* 樂譜頁：開始鈕固定在畫面下緣，不用往下找 */
-html.pl body.has-bar{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+html.pl body.has-bar{padding-bottom:calc(var(--bar,112px) + 40px)}   /* --bar＝按鈕列現在的高度，由 player-practice2.js 量 */
 html.pl .pl-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#F9F0D6;border-top:3px double var(--frame-gold);padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
 html.pl .pl-bar>div{max-width:452px;margin:0 auto}
 html.pl .pl-bar .btn{margin:0!important;min-height:58px;border-radius:8px;font-size:21px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 3px 0 var(--shadow)}

@@ -22,18 +22,27 @@ return {
   await p.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(1);});await p.reload();const lit=()=>p.getAttribute('#day-stars','aria-label');assert.match(await lit(),/亮了 0 /);assert.equal(await p.locator('#wk-tasks .wk-item').count(),3);
   const rec=i=>p.evaluate(i=>{const x=OLM_DRILLS.daily()[i];for(let k=x.n;k<x.need;k++)OLM_DRILLS.record(x.kind,{pitch:1,beat:1});},i);
   await rec(0);await p.reload();assert.match(await lit(),/亮了 1 /);assert.equal(await p.isVisible('#wk-n'),false);
-  await rec(1);await p.reload();assert.match(await lit(),/亮了 2 /);await p.click('#goal-go');
-  const ok=await p.evaluate(()=>OLM_DRILLS.tip().ok),ans=i=>p.locator('#tip-box .row').last().locator('button').nth(i).click();
-  await ans(1-ok);assert.match(await p.textContent('#tip-box [role=status]'),/再選一次/);assert.match(await lit(),/亮了 2 /);
-  await ans(ok);assert.match(await p.textContent('#tip-box [role=status]'),/答對了/);assert.match(await lit(),/亮了 3 /);assert.equal(await p.textContent('#wk-n'),'完成今日任務');
+  await rec(1);await p.reload();assert.match(await lit(),/亮了 2 /);await p.click('.wk-item >> nth=2');
+  const ok=await p.evaluate(()=>OLM_DRILLS.tip().ok),ans=async i=>{await p.click('.oc-box [data-a="'+i+'"]');if(await p.isVisible('#tip-ok'))await p.click('#tip-ok');};
+  await ans(1-ok);assert.match(await p.textContent('#tip-msg'),/再選一次|再聽一次/);assert.match(await lit(),/亮了 2 /);
+  await ans(ok);assert.match(await p.textContent('#tip-msg'),/答對了/);await p.click('#tip-ok');assert.equal(await p.locator('.oc-box').count(),0);assert.match(await lit(),/亮了 3 /);assert.equal(await p.textContent('#wk-n'),'完成今日任務');
   await p.reload();assert.match(await lit(),/亮了 3 /);await p.evaluate(()=>OLMSave.patch('olm_day_v1',o=>{o.d='2020-1-1';}));await p.reload();assert.match(await lit(),/亮了 0 /);assert.deepEqual(p.errs,[]);},
 '玩家新首頁：第一次先選陶笛，選完回到首頁；選歌用下拉選單、點開選難度':async()=>{const p=await L.phone(b,site,cloud,{init:flute});await p.goto(p.base+'/index.html?player=1');await p.click('#enter');await L.inGame(p);const fr=()=>p.frames().find(f=>f.parentFrame()===p.mainFrame());let f=fr();
-  await f.waitForSelector('#goal-go:visible');assert.match(await f.textContent('#goal-go'),/先選你的陶笛/);await f.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(1);});
+  /* 首頁只有三項可按（學習地圖那一行和底部分頁不算）；第一次按就跳出選陶笛、吹 Do、選程度，不換頁 */
+  await f.waitForSelector('.wk-item');assert.equal(await f.evaluate(()=>[...document.querySelectorAll('#v-practice button')].filter(b=>b.offsetParent&&b.id!=='road-go').length),3);
+  assert.deepEqual(await f.evaluate(()=>[...document.querySelectorAll('#nav-in button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim())),['練習','歌曲','學習地圖','星空地圖']);
+  await f.click('.wk-item >> nth=0');assert.equal(await f.locator('.oc-box [data-hole]').count(),3);await f.click('.oc-box [data-hole="99"]');await f.waitForFunction(()=>window.__g);
+  await f.evaluate(()=>{__o.frequency.value=440*Math.pow(2,(79-69)/12);__g.gain.value=.4;});await f.waitForFunction(()=>/高音G調/.test(document.querySelector('#oc-msg').textContent));await f.click('.oc-b.go');
+  await f.click('.oc-box [data-st="1"]');await f.waitForURL(/song-practice/);assert.deepEqual(await f.evaluate(()=>[OLM_OCA.hole,OLM_OCA.off]),[99,7]);
+  /* 練習頁：換陶笛留在原頁；伴奏一個開關；速度是 BPM；在譜上滑也滑得到最底 */
+  await f.click('#p2set summary');const u=f.url();assert.equal(await f.isVisible('#psMode'),false);assert.equal(await f.isChecked('#p2acc'),true);await f.click('label:has(#p2acc)');assert.equal(await f.evaluate(()=>OLM_SET.mode),'solo');assert.equal(await f.evaluate(()=>+document.querySelector('#psSpdT').textContent),await f.evaluate(()=>OLM_SET.bpm()));
+  await f.evaluate(()=>window.scrollTo(0,1e6));assert.ok(await f.evaluate(()=>document.querySelector('.pl-bar').getBoundingClientRect().top-[...document.querySelectorAll('.wrap .card')].filter(c=>c.offsetParent).pop().getBoundingClientRect().bottom)>=8);
+  await f.click('#ocBtn');await f.click('.oc-box [data-hole="6"]');await f.selectOption('.oc-box select','0');await f.click('.oc-b.go');await p.waitForTimeout(1500);f=fr();await f.waitForSelector('#p2v');assert.equal(f.url(),u);assert.equal(await f.evaluate(()=>OLM_OCA.off),0);
   await p.evaluate(()=>{document.querySelector('#gamefr').contentWindow.location.href='pick-song.html';});await p.waitForFunction(()=>{const w=document.querySelector('#gamefr').contentWindow;return /pick-song/.test(w.location.href)&&w.document.querySelector('#cat');});f=fr();
   assert.equal(await f.locator('.song').count(),15);assert.equal(await f.locator('.ver').count(),0);await f.selectOption('#cat','xmas');assert.equal(await f.locator('.song').count(),2);
   await f.click('.song >> nth=1');assert.equal(await f.locator('.ver').count(),2);await f.click('.ver >> nth=0');await f.waitForURL(/song=psilent_e/);await f.waitForSelector('#p2v');
   /* 第一次按開始：先試音，不會被擋住 */
-  await f.click('#goBtn');assert.match(await f.textContent('#p2n'),/先吹一個音/);await f.click('#goBtn');await f.waitForSelector('#stopBtn:not([hidden])');assert.deepEqual(p.errs,[]);},
+  await f.waitForTimeout(300);await f.click('#goBtn');assert.match(await f.textContent('#p2n'),/先吹一個音/);await f.click('#goBtn');await f.waitForSelector('#stopBtn:not([hidden])');assert.deepEqual(p.errs,[]);},
 '玩家新練習頁：卡住可以跳過，跳過不算錯，練三次就請他換下一個；三顆星島亮一點':async()=>{const p=await open('song=gmary&from=1&to=2');
   for(let k=0;k<3;k++){await p.click('#goBtn');await p.waitForFunction(()=>__sp.run&&__sp.run.slow);if(!k){assert.equal(await p.isVisible('#p2skip'),false);await p.waitForSelector('#p2skip:visible',{timeout:12000});assert.match(await p.textContent('#p2tip'),/沒聽清楚/);}
     const n=await p.evaluate(()=>__sp.R.events.length);for(let i=0;i<n;i++)await p.evaluate(()=>document.querySelector('#p2skip').click());await p.waitForSelector('#resCard:not([hidden])');assert.match(await p.textContent('#fixHead'),/跳過了/);assert.equal(await p.isVisible('#dayNext'),k===2);}

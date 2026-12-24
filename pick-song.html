@@ -74,6 +74,7 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;
   <button class="more" id="more" type="button">看更多歌</button>
 </div>
 <script src="songs-core.js?v=3"></script>   <!-- 歌單只有歌名；樂譜點歌後才拿 -->
+<script src="ocarina-kit.js?v=1"></script>
 <script src="songs-index.js?v=2"></script>
 <script src="songdb.js?v=2"></script>
 <script>
@@ -106,7 +107,7 @@ function row(s,last){
   const li=document.createElement('li'),b=document.createElement('button'),k=Core.freeStars(s.id);
   b.type='button';b.className='song'+(last?' last':'');b.dataset.id=s.id;
   b.innerHTML='<span class="n"></span><span class="s" role="img"><b></b></span>';
-  const n=b.querySelector('.n');n.textContent=s.title;if(Core.PLAYER&&!last&&s.by){const t=document.createElement('small');t.textContent=s.by;n.append(t);}
+  const n=b.querySelector('.n');n.textContent=s.title;if(Core.PLAYER&&!last&&s.by){const t=document.createElement('small');const need=OLM_OCA.needs(s.lo,s.hi);t.textContent=s.by+(need?'・'+(need===12?'需要 12 孔':'需要複管'):'');n.append(t);}
   if(last){const t=document.createElement('small');t.textContent='上次吹的';n.prepend(t);}
   const st=b.querySelector('.s');st.setAttribute('aria-label',k+' 顆星');st.firstChild.textContent='★'.repeat(k);st.append('☆'.repeat(Core.FREE_STAR-k));
   b.addEventListener('click',()=>open(s.id));li.appendChild(b);return li;

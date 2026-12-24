@@ -40,3 +40,10 @@
 - 沒有每週任務（`OLM_WK.PLAYER`）：吹完一遍就給星星糖，每 12 拍 1 顆（`PLAY_BEATS`），沒有每天／每週上限；40 顆開一座島。
 - 歌單在 `songs-core.js` 的 `PLAYER_SONGS`（只在玩家入口登錄），欄位 `cat` 分類、`lv` 難度、`lo`／`hi` 最低最高音（自動算）。只放公有領域旋律，不放歌詞、不放公司教材。
 - 收起：每週任務、動態樂譜、飛行船、課堂、登入。自動測試：`tools/test/player.js`。
+
+## 今天練習：開放版的練習進度（12/24 新增，只在玩家入口）
+- `today.html`：選陶笛（6／12 孔、調性，可吹 Do 判斷）→ 選程度 → 每天練習單（約 5／15 分鐘）→ `song-practice.html?song=<id>&free=1&day=<long|tongue|scale|song>`。學生打開會轉到 `pick-song.html`。
+- `ocarina-kit.js`（`OLM_OCA`，存 `olm_set_oca_v1`）：簡譜、指法、判分都用 C 調記譜音高；收音先減 `off`，伴奏與示範加 `off`。`off<0`（低音陶笛）和伴奏同音域，只留聆聽與單獨吹奏。
+- `drills.js`（`OLM_DRILLS`，存 `olm_day_v1`）：練習題、三個階段、每天次數、過關（長音、吐音各吹完 3 次；音階連續 2 次音準 9 成、拍子 8 成）。題目自行編寫，要在 6 孔音域（MIDI 72～88）內。
+- 吹完先講一件最該改的事：`song-practice.html` 的 `advice()`／`coach()`，只在玩家入口出現；「只練這裡」的 2 小節不算今天的次數。
+- 自動測試：`tools/test/today.js`（`node tools/test/run.js 今天練習`）。

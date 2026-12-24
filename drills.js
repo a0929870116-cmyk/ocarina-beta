@@ -8,11 +8,12 @@ const S=g.OLM_SONGS.SONGS;
 const q=s=>s.split('|').map(b=>b.trim().split(/\s+/).map(t=>t.includes(':')?t:t+':1').join(' '));   /* 沒寫拍數＝1 拍 */
 const h=s=>s.split('|').map(b=>b.trim().split(/\s+/).map(t=>t.includes(':')?t:t+':0.5').join(' ')); /* 沒寫拍數＝半拍 */
 const KIND={scale:'運指',tongue:'運舌',long:'長音',song:'歌曲吹奏'};   /* 前三種合稱「基本訓練」（12/24 使用者定的名稱），一天只練一種 */
+/* songs：這一站輪流吹的歌（_e＝簡單版）；more：過站後改吹的普通版。都選 6 孔吹得到的，一天一首 */
 const STAGES=[
-  {name:'把音吹穩',goal:'把 1 到 5 吹穩',songs:['gmary','gjoy']},
-  {name:'吹到高音 1',goal:'從 1 吹到高音 1',songs:['gstar','gjoy']},
-  {name:'學會 ♯4 和 ♭7',goal:'多學兩個音',songs:['xmaryd','xstarf']},
-  {name:'吹上高音 3',goal:'高音吹得上去，也吹得準',songs:['xstarg','xjoyg','pwind']}];   /* 地圖第 3 站；後來才補，所以排在陣列第 4 個 */
+  {name:'把音吹穩',goal:'把 1 到 5 吹穩',songs:['gmary_e','gjoy_e','plondon_e','pjingle_e'],more:['gmary','gjoy','plondon','pjingle']},
+  {name:'吹到高音 1',goal:'從 1 吹到高音 1',songs:['gstar_e','pgrace_e','prain_e','pminuet_e'],more:['gstar','pgrace','prain']},
+  {name:'學會 ♯4 和 ♭7',goal:'多學兩個音',songs:['xmaryd','xstarf','pgreen_e'],more:['xmaryd','xstarf','ptell']},
+  {name:'吹上高音 3',goal:'高音吹得上去，也吹得準',songs:['pwind_e','pauld_e','pscarb_e','pcanon_e'],more:['pwind','pauld','pscarb','pcanon']}];   /* 地圖第 3 站；後來才補，所以排在陣列第 4 個 */
 /* 學習地圖（today.html）的四站，由上往下走。st＝對應上面第幾個 STAGES；0＝還沒有題目，地圖標「準備中」、不能點開始。
    站號（ROAD 的順序）和 st 分開：存檔 olm_day_v1 的 st、p 用的是 st，不要改號。補好題目後，把 0 改成新的 st。 */
 const ROAD=[
@@ -58,12 +59,6 @@ S.xmaryd={id:'xmaryd',title:'瑪莉有隻小綿羊（♯4 版）',ts:[4,4],tempo
 S.xstarf={id:'xstarf',title:'小星星（♭7 版）',ts:[4,4],tempo:90,drill:'song',stage:3,presets:[['（第一句）',1,4],['（全曲）',1,12]],
   bars:q("4 4 1' 1'|2' 2' 1':2|b7 b7 6 6|5 5 4:2|1' 1' b7 b7|6 6 5:2|1' 1' b7 b7|6 6 5:2|4 4 1' 1'|2' 2' 1':2|b7 b7 6 6|5 5 4:2")};
 
-/* 熟悉的歌搬到高音區：只用 1～高音 3 的本位音，沒有升降音 */
-S.xstarg={id:'xstarg',title:'小星星（高音版）',ts:[4,4],tempo:80,drill:'song',stage:4,presets:[['（第一句）',1,4],['（全曲）',1,12]],
-  bars:q("5 5 2' 2'|3' 3' 2':2|1' 1' 7 7|6 6 5:2|2' 2' 1' 1'|7 7 6:2|2' 2' 1' 1'|7 7 6:2|5 5 2' 2'|3' 3' 2':2|1' 1' 7 7|6 6 5:2")};
-S.xjoyg={id:'xjoyg',title:'快樂頌（高音版）',ts:[4,4],tempo:80,drill:'song',stage:4,presets:[['（第一句）',1,4],['（全曲）',1,16]],
-  bars:q("7 7 1' 2'|2' 1' 7 6|5 5 6 7|7:1.5 6:0.5 6:2|7 7 1' 2'|2' 1' 7 6|5 5 6 7|6:1.5 5:0.5 5:2|6 6 7 5|6 7:0.5 1':0.5 7 5|6 7:0.5 1':0.5 7 6|5 6 2':2|7 7 1' 2'|2' 1' 7 6|5 5 6 7|6:1.5 5:0.5 5:2")};
-
 /* 樂理小知識：一天一個概念，照站走；精靈說一句話，再答一題（12/24 使用者定）。旋律片段取自這一站的歌。
    t 標題、s 譜上的樣子（可空）、d 白話一兩句、q 題目、play 題目要先放的聲音（可沒有）、a 兩個選項、ok 正確的是第幾個（0 或 1）。
    選項：t 文字、p 聲音（可沒有；記譜格式同 songs-core.js）、c 故意吹偏幾音分、b 每分鐘拍數（沒寫＝90）。
@@ -91,7 +86,7 @@ const TIPS={
      {t:'1＝C 是什麼',s:'1＝C',d:'把 C 這個音當成 Do。換成 1＝G，就從 G 開始當 Do。',q:'譜上寫 1＝G，Do 從哪個音開始？',a:[{t:'C'},{t:'G'}],ok:1}]};
 
 /* 每日練習：一天三項（12/24 使用者定）＝基本訓練（運指 → 運舌 → 長音，一天輪一種）、歌曲吹奏、樂理小知識。
-   存 olm_day_v1：st 目前階段、len 5／15 分鐘、d 日期、n 今天各項次數（tip＝看過小知識）、b 基本訓練輪到第幾天、tp 小知識第幾個、p 各階段過關紀錄。
+   存 olm_day_v1：st 目前階段、len 5／15 分鐘、d 日期、n 今天各項次數（tip＝看過小知識）、b 基本訓練輪到第幾天、sg 歌曲輪到第幾首、tp 小知識第幾個、p 各階段過關紀錄。
    換日時，前一天有吹基本訓練才輪下一種，有看小知識才換下一個，所以停幾天也不會跳過。
    畫面請用 daily()：固定回傳三項，done＝這一項完成。plan() 只有要吹的兩項。 */
 /* ===== 精靈的小筆記：記住常錯的地方，換成當天的基本訓練（12/24 使用者定）=====
@@ -180,25 +175,26 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 const base=o=>BASE[(o.b|0)%BASE.length];
 function load(){
   const o=g.OLMSave.read(KEY);o.st=o.st>=1&&o.st<=STAGES.length?o.st|0:0;o.len=LEN[o.len]?+o.len:5;
-  if(o.d!==today()||!o.n){const n=o.n||{};if(n[base(o)])o.b=(o.b|0)+1;if(n.tip)o.tp=(o.tp|0)+1;o.d=today();o.n={};
+  if(o.d!==today()||!o.n){const n=o.n||{};if(n[base(o)])o.b=(o.b|0)+1;if(n.tip)o.tp=(o.tp|0)+1;o.sg=(o.sg|0)+(n.song|0);o.d=today();o.n={};
     const k=dueNote(o);if(k)o.nt=makeNote(k,o.nb[k],o.d);}
   if(o.nt)S.xnote=o.nt.song;
   o.p=o.p&&typeof o.p==='object'?o.p:{};return o;}
 const noteDay=o=>!!(o.nt&&o.nt.d===o.d);   /* 今天的基本訓練換成小筆記 */
 function save(o){g.OLMSave.patch(KEY,d=>{Object.assign(d,o);});}
-function setStage(n){const o=load();o.st=n;o.n={};o.b=0;o.tp=0;save(o);}
+function setStage(n){const o=load();o.st=n;o.n={};o.b=o.tp=o.sg=0;save(o);}
 function setLen(n){const o=load();o.len=n;save(o);}
 /* 今天吹哪一題：基本訓練每輪完三種換另一題，同一天多吹時換另一題；歌曲吹完一次就換下一首 */
-function pick(kind){const o=load(),st=o.st||1;
-  if(kind==='song'){const a=STAGES[st-1].songs;return a[((o.b|0)+(o.n.song|0))%a.length];}
-  const a=LIST.filter(s=>s.drill===kind&&s.stage===st).map(s=>s.id);return a[((o.n[kind]|0)+((o.b|0)/BASE.length|0))%a.length];}
+function pick(kind,back){   /* back＝1：剛吹完的那一題 */
+  const o=load(),st=o.st||1;
+  if(kind==='song'){const G=STAGES[st-1],a=prog(st).done?G.more:G.songs;return a[((o.sg|0)+Math.max(0,(o.n.song|0)-(back|0)))%a.length];}
+  const a=LIST.filter(s=>s.drill===kind&&s.stage===st).map(s=>s.id);return a[(Math.max(0,(o.n[kind]|0)-(back|0))+((o.b|0)/BASE.length|0))%a.length];}
 function plan(){const o=load(),k=base(o),L=LEN[o.len];return [noteDay(o)?{kind:'note',name:'基本訓練・精靈的小筆記',id:'xnote',n:o.n.note|0,need:1}:{kind:k,name:'基本訓練・'+KIND[k],id:pick(k),n:o.n[k]|0,need:L.base},{kind:'song',name:KIND.song,id:pick('song'),n:o.n.song|0,need:L.song}];}
 function next(){return plan().find(x=>x.n<x.need)||null;}
 function tip(){const o=load(),a=TIPS[o.st||1];return Object.assign({done:!!o.n.tip},a[(o.tp|0)%a.length]);}
 function readTip(){const o=load();o.n.tip=1;save(o);}
 /* 答小知識：i＝選第幾個。right 答對、again 可以再聽一次再選、ok 正確的是第幾個 */
 function answerTip(i){const t=tip(),o=load(),right=i===t.ok,again=!right&&!o.n.tq;if(again)o.n.tq=1;else o.n.tip=1;save(o);return {right,again,ok:t.ok};}
-function daily(){const [b,s]=plan(),t=tip(),T=x=>S[x.id].title;return [
+function daily(){const [b,s]=plan(),t=tip(),T=x=>S[x.n>=x.need&&x.kind!=='note'?pick(x.kind,1):x.id].title;   /* 完成後，顯示今天吹過的那一題 */return [
   {key:'base',name:'基本訓練',sub:b.kind==='note'?'你最近 '+load().nt.t+'，今天練這個':KIND[b.kind]+'：'+T(b),note:b.kind==='note'?{t:load().nt.t,d:load().nt.how}:null,kind:b.kind,id:b.id,n:b.n,need:b.need,done:b.n>=b.need},
   {key:'song',name:'歌曲吹奏',sub:T(s),kind:'song',id:s.id,n:s.n,need:s.need,done:s.n>=s.need},
   {key:'tip',name:'樂理小知識',sub:t.t,tip:t,n:t.done?1:0,need:1,done:t.done}];}

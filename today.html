@@ -200,7 +200,7 @@ const LV=[[1,'剛開始學','從 1 到 5 練起','1 2 3 4 5'],[2,'會吹幾首�
 function stairs(n){let p='M6 52';for(let i=0;i<n;i++)p+='h'+(48/n)+'v-'+(40/n);return '<svg viewBox="0 0 64 60" aria-hidden="true"><path d="'+p+'h6" fill="none" stroke="#3A2A1A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="'+p+'h6" fill="none" stroke="#E8BC58" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"/></svg>';}
 function openLevel(){const p=$('levels');p.innerHTML='';LV.forEach(x=>{const b=mk(p,stairs(x[0]+1)+'<span>'+x[1]+'<small>'+x[2]+'</small></span>',()=>{D.setStage(x[0]);start();});b.dataset.st=x[0];b.className='big';});knots($('stp3'),3);view('vLevel');}
 
-/* ===== 學習地圖：六站，由下往上走。點一站看在練什麼、為什麼練、怎麼過關 ===== */
+/* ===== 學習地圖：六站，由上往下走（12/24 使用者指定）。點一站看在練什麼、為什麼練、怎麼過關 ===== */
 function openMap(k){
   const me=D.site(D.load().st||1);drawMap(k||me);view('vMap');
 }
@@ -214,15 +214,16 @@ function drawMap(sel){
     const t=document.createElement('p');t.className='goal';t.style.marginTop='12px';t.textContent=pr.done?'已經過關了，隨時可以回來練。':'圈圈亮滿就過關，沒有期限。';box.append(t,p);
     mk(box,sel===me&&D.load().st?'繼續練這一站':'從這一站開始練',()=>{if(R.st!==D.load().st&&(D.load().st||sel>1))D.setStage(R.st);start();}).className='main';
   }else{const t=document.createElement('p');t.className='goal';t.style.marginTop='12px';t.textContent='這一站還在準備中，先往下一站走也可以。';box.append(t);}
-  /* 繩結路線：第 1 站在最下面，最上面是終點 */
-  const H=92,y=i=>H*(n-i)+H/2,x=t=>75+38*Math.cos(t*Math.PI),at=t=>[x(t),y(t)],lm=$('lm');
+  /* 繩結路線：第 1 站在最上面，最下面是終點 */
+  const H=92,y=i=>H*i+H/2,x=t=>75+38*Math.cos(t*Math.PI),at=t=>[x(t),y(t)],lm=$('lm');
   let s=K.rope(at,n,me-1,{amp:7,turns:3,w:4.5});
   D.ROAD.forEach((r,i)=>{s+=K.medal(x(i),y(i),25,i+1===me?'now':r.st&&D.prog(r.st).done?'done':r.st?'next':'soon',String(i+1));});
   s+=K.medal(x(n),y(n),29,'end');
-  lm.style.height=H*(n+1)+'px';lm.innerHTML='<svg viewBox="0 0 150 '+H*(n+1)+'" aria-hidden="true">'+s+'</svg><div class="end"><b>想吹的歌都能吹</b><small>終點</small></div>';
-  for(let i=n;i>=1;i--){const r=D.ROAD[i-1],b=mk(lm,'<b></b><small></small>',()=>{drawMap(i);$('site').scrollIntoView({behavior:'smooth',block:'start'});},i===sel);
+  lm.style.height=H*(n+1)+'px';lm.innerHTML='<svg viewBox="0 0 150 '+H*(n+1)+'" aria-hidden="true">'+s+'</svg>';
+  for(let i=1;i<=n;i++){const r=D.ROAD[i-1],b=mk(lm,'<b></b><small></small>',()=>{drawMap(i);$('site').scrollIntoView({behavior:'smooth',block:'start'});},i===sel);
     b.dataset.site=i;if(!r.st)b.className='soon';b.querySelector('b').textContent=r.name;b.querySelector('small').textContent=r.st?r.can:'準備中';
     if(i===me){const h=document.createElement('span');h.className='here';h.textContent='你在這裡';b.prepend(h);}}
+  lm.insertAdjacentHTML('beforeend','<div class="end"><b>想吹的歌都能吹</b><small>終點</small></div>');
 }
 
 /* ===== 每日練習 ===== */

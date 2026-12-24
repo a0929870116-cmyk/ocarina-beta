@@ -12,7 +12,7 @@ const STAGES=[
   {name:'吹穩',goal:'把 1 到 5 吹穩',songs:['gmary','gjoy']},
   {name:'一個八度',goal:'從 1 吹到高音 1',songs:['gstar','gjoy']},
   {name:'第一組升降音',goal:'學會 ♯4 和 ♭7',songs:['xmaryd','xstarf']}];
-/* 學習地圖（today.html）的六站，由下往上走。st＝對應上面第幾個 STAGES；0＝還沒有題目，地圖標「準備中」、不能點開始。
+/* 學習地圖（today.html）的六站，由上往下走。st＝對應上面第幾個 STAGES；0＝還沒有題目，地圖標「準備中」、不能點開始。
    站號（ROAD 的順序）和 st 分開：存檔 olm_day_v1 的 st、p 用的是 st，不要改號。補好題目後，把 0 改成新的 st。 */
 const ROAD=[
   {st:1,name:'吹穩',train:['1 到 5，每個音吹 4 拍','一拍一個「tu」'],why:'氣穩了，音才會準',can:'吹完一首只有五個音的歌'},

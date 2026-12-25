@@ -850,7 +850,7 @@ function coach(res,s){
   const N=res.length,d=OLM_DRILLS.record(DAY,{pitch:s.pitchOk/N,beat:s.beatOk/N}),x=OLM_DRILLS.plan().find(p=>p.kind===DAY)||{n:0,need:0},to=x.n<x.need?x:OLM_DRILLS.next();   /* 這一項還沒練滿就先練完 */
   nx.hidden=false;
   if(P2&&!(to&&to.kind===DAY)){nx.textContent='回到每日練習';nx.onclick=()=>{notifyParent(false);back2day();};return;}
-  nx.textContent=d.up?'第 '+OLM_DRILLS.site(d.st)+' 站過關了！':!to?'今天練完了！':to.kind===DAY&&DAY==='scale'?'下一關':to.kind===DAY?'再來一次（'+x.n+'／'+x.need+'）':'下一項：'+to.name;
+  nx.textContent=d.up?'第 '+OLM_DRILLS.site(d.st)+' 站過關了！':!to?'今天練完了！':to.kind===DAY&&to.id!==cfg.song?'下一關':to.kind===DAY?'再來一次（'+x.n+'／'+x.need+'）':'下一項：'+to.name;
   nx.onclick=()=>{notifyParent(false);if(d.up||!to)back2day();else location.replace('song-practice.html?song='+to.id+'&free=1&day='+to.kind);};
 }
 function back2day(){if(history.length>1)history.back();else location.replace('today.html');}

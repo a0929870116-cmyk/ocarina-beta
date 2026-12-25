@@ -196,7 +196,7 @@ function say(t,bad){const m=$('hearMsg');m.textContent=t;m.classList.toggle('bad
 $('hearBtn').addEventListener('click',async()=>{
   if(hearing){stopHear();say('');return;}
   if(!sel.hole){toStep(1);return;}
-  $('hear').hidden=false;$('hearBtn').textContent='先不用了';say(sel.hole===99?'用聲音最低的那個吹孔，吹長長的 Do':sel.hole!==6?'兩個小孔放開，其他全按住，吹長長的 Do':'孔全按住，穩穩吹出長長的 Do');
+  $('hear').hidden=false;$('hearBtn').textContent='先不用了';say(sel.hole!==6?'指孔全部按住，小孔不按，就是中央 1':'孔全按住，穩穩吹出長長的 Do');
   const me=hearing=O.hear(k=>$('arc').setAttribute('stroke-dasharray',(k*252)+' 252'));
   try{
     let off=await me.done;if(hearing!==me)return;stopHear();

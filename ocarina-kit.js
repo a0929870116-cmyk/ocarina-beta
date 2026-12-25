@@ -60,8 +60,9 @@ function hear(onLevel){
   return {done,stop(){stop();if(fin)fin(undefined);}};
 }
 /* 陶笛圖：吹嘴朝上、按孔對著你看的樣子。這樣看，右手在左邊、尾巴朝左，吹嘴離右邊約三分之一。
-   12 孔＝正面 8 個大孔＋左右中指旁各 1 個小孔，拇指孔在背面；6 孔＝正面 4 孔；複管＝三個吹孔（使用者 12/25），右手上方多兩排第二、三管的孔；吹孔的高低順序各家可能不同，畫面不說左右。
-   art(12,true)＝12 孔吹 Do 的按法：黑色按住，小孔空心（放開） */
+   12 孔＝正面 8 個大孔＋左右中指旁各 1 個小孔，拇指孔在背面；6 孔＝正面 4 孔；複管＝三個吹孔（使用者 12/25），右手上方多兩排第二、三管的孔。
+   吹 Do 的說明照使用者 12/25 的話：指孔全部按住、小孔不按，就是中央 1；不寫左邊或右邊的吹孔。
+   art(n,true)＝12 孔、複管吹 Do 的按法：黑色按住，小孔空心（放開） */
 const INK='#3A2A1A';
 function art(n,open){
   const P=(d,f,w)=>'<path d="'+d+'" fill="'+(f||'none')+'" stroke="'+INK+'" stroke-width="'+(w||2.6)+'" stroke-linejoin="round" stroke-linecap="round"/>',SH=d=>'<path d="'+d+'" fill="#C98F33"/>',HI=d=>'<path d="'+d+'" fill="none" stroke="#FBE7AE" stroke-width="3.6" stroke-linecap="round"/>',
@@ -114,12 +115,12 @@ function pick(done){
     }
     function two(n){
       h.textContent='吹一個 Do';b.innerHTML='';
-      const how=par(n===6?'正面和背面的孔都按住，吹一個長長的 Do。':n===12?'只有兩個小孔放開（綠圈），背面的孔也要按住，吹一個長長的 Do。':'用聲音最低的那個吹孔，照你平常的按法，吹一個長長的 Do。'),msg=par('正在聽…');msg.setAttribute('role','status');msg.id='oc-msg';msg.style.cssText='font-weight:700;text-align:center';
+      const how=par(n===6?'正面和背面的孔都按住，吹一個長長的 Do。':'指孔全部按住，小孔（綠圈）不按，就是中央 1。吹長一點。'),msg=par('正在聽…');msg.setAttribute('role','status');msg.id='oc-msg';msg.style.cssText='font-weight:700;text-align:center';
       const ring=document.createElement('div');ring.innerHTML='<svg class="oc-ring" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="44" fill="none" stroke="#D9C494" stroke-width="9"/><circle id="oc-arc" cx="52" cy="52" r="44" fill="none" stroke="#C8963A" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 277" transform="rotate(-90 52 52)"/></svg>';
       const again=btn('再聽一次',listen),ok=btn('就用這個',()=>{stop();set({hole:n,off,auto:0});close();if(done)done();},'go'),own=btn('自己選調',()=>{stop();keys(n);});let off=null;
       again.hidden=true;again.style.marginBottom='12px';ok.disabled=true;ok.style.marginBottom='12px';
       const got=o=>{off=o;ok.disabled=false;};
-      const pic=document.createElement('div');pic.className='oc-pic';pic.innerHTML=art(n,n===12);b.append(how,pic,ring,msg,again,ok,own);
+      const pic=document.createElement('div');pic.className='oc-pic';pic.innerHTML=art(n,n!==6);b.append(how,pic,ring,msg,again,ok,own);
       async function listen(){
         stop();again.hidden=true;msg.textContent='正在聽…';const me=hr=hear(k=>{const a=document.getElementById('oc-arc');if(a)a.setAttribute('stroke-dasharray',(k*277)+' 277');});
         try{let o=await me.done;if(hr!==me)return;hr=null;again.hidden=false;if(o===undefined)return;

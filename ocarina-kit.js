@@ -85,10 +85,11 @@ function art(n,open){
 /* 三管陶笛（使用者 12/25：「外型就是陶笛精靈的頭的樣子」）。外形與孔位照使用者提供的 TNG 三管指法表重畫（遊樂場「複管指法」同一張），座標是「自己拿著看」：吹嘴朝下、左手在左。
    up＝轉過來，吹嘴朝上，就是精靈頭的方向；on(名稱)＝1 按住、0 放開、.5 按一半，不給就畫沒有按法的外觀 */
 const TRI={L:[[19,68.5],[32.4,62],[43,53],[52.4,42.5]],s1:[[40,70.5],[64.5,47]],A:[[65,66.5],[74.5,54.5],[84.5,43.500],[96.5,33.5]],B:[[77.6,79],[87,67],[97.4,56],[109,45]],s2:[[86,87]],C:[[97.4,95.6],[104.500,81.5],[113.8,69.5],[123.5,57.500]],T:[[24,117]]};
-function tri(up,on){
+function tri(up,on,m){   /* m＝吹哪一個吹口（0 左、1 中、2 右），用綠圈標出來 */
   const P='M156 7C124 8 86 18 54 34C34 44 14 56 9 68C5 80 12 88 22 94C38 103 46 112 47 134C47 138 49 139 52 140L83 148.500C87 149.500 89 148 90 144C93 122 104 98 121 76C134 59 144 40 160 21C166 14 164 7 156 7Z',INK='#3A2A1A';
   let h='<path d="'+P+'" fill="#EE9A6B" stroke="'+INK+'" stroke-width="3.6" stroke-linejoin="round"/><path d="'+(up?'M22 92C40 101 49 111 50.500 135':'M85 145C88 122 100 98 117 75C130 58 141 38 156 21')+'" fill="none" stroke="#C9683C" stroke-width="4" stroke-linecap="round" opacity=".55"/>'
-    +[[54.5,139],[67.5,142.500],[80.5,146]].map(p=>'<ellipse cx="'+p[0]+'" cy="'+(p[1]-2.500)+'" rx="4.600" ry="2" transform="rotate(15 '+p[0]+' '+p[1]+')" fill="'+INK+'"/>').join('');
+    +[[54.5,139],[67.5,142.500],[80.5,146]].map(p=>'<ellipse cx="'+p[0]+'" cy="'+(p[1]-2.500)+'" rx="4.600" ry="2" transform="rotate(15 '+p[0]+' '+p[1]+')" fill="'+INK+'"/>').join('')
+    +(m==null?'':'<ellipse cx="'+[54.5,67.5,80.5][m]+'" cy="'+[138,141.5,145][m]+'" rx="8" ry="5.500" transform="rotate(15 '+[54.5,67.5,80.5][m]+' '+[138,141.5,145][m]+')" fill="none" stroke="#2E5B46" stroke-width="3"/>');
   for(const k in TRI){if(k==='T'&&!on)continue;TRI[k].forEach((p,i)=>{const s=k[0]==='s',r=s?2.900:k==='T'?6:5,v=on?on(k,i):1;
     if(v===null){h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(r-1)+'" fill="none" stroke="#A85F38" stroke-width="1.300" opacity=".7"/>';return;}
     h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(on&&s?3.600:r)+'" fill="'+(v===1?INK:'#FFF8E2')+'" stroke="'+(on&&s&&!v?'#2E5B46':INK)+'" stroke-width="'+(on&&s&&!v?2.600:1.600)+'"/>'+(v===.5?'<path d="M'+p[0]+' '+(p[1]-r)+'a'+r+' '+r+' 0 0 1 0 '+2*r+'z" fill="'+INK+'"/>':'');});}
@@ -166,7 +167,7 @@ function nav(cur){
   if(w&&h&&!w.hidden){const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:8px';h.before(r);r.append(h,how(w));h.style.flex='1';h.style.minWidth='0';}
   const t=h&&(h.parentNode.contains(w)?h.parentNode:h);if(t&&g.parent!==g)document.querySelectorAll('h1').forEach(x=>{(x===h?t:x).style.marginRight='48px';});   /* 右上角的音樂鈕不要壓到標題的金線 */
 }
-g.OLM_OCA={B:13,nav,how,CMP,ART,ICON,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
+g.OLM_OCA={B:14,nav,how,CMP,ART,ICON,tri,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
   sheet,pick,btn,KINDS,get,set,guess,shift,sure,get auto(){return !!cur.hole&&cur.auto;},needs,rangeOf,keyName,hear,detect,
   get off(){return cur.hole?cur.off:0;},get hole(){return cur.hole;},get soloOnly(){return !!cur.hole&&cur.off<0;},
   label(){return cur.hole?KINDS[cur.hole].name+'・'+keyName(cur.off):'';}};

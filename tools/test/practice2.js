@@ -108,10 +108,10 @@ return {
   await p.goto(p.base+'/game-test.html');await p.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(2);});await p.goto(p.base+'/game-test.html#practice');await p.waitForSelector('.wk-item');const w=await p.evaluate(()=>OLM_DRILLS.daily()[0].why);assert.ok(w);
   await p.click('.wk-item >> nth=0');await p.waitForSelector('#p2elf small');assert.equal(await p.textContent('#p2elf small'),w);
   await p.click('#p2lv button >> nth=2');await p.waitForFunction(w=>{const e=document.querySelector('#p2elf small');return e&&e.textContent!==w;},w);assert.equal(await p.textContent('#p2elf small'),await p.evaluate(()=>OLM_SONGS.SONGS[__sp.cfg?__sp.cfg.song:new URLSearchParams(location.search).get('song')].why));assert.deepEqual(p.errs,[]);},
-'陪練：進階先不公開，羅盤只寫準備中、點不進去，直接開網址也進不去；紀錄保留，預覽網址才打開':async()=>{
+'陪練：進階先不公開，羅盤上不出現，直接開網址也進不去；紀錄保留，預覽網址才打開':async()=>{
   const p=await L.phone(b,site,cloud,{init:flute});await p.addInitScript(()=>{sessionStorage.setItem('olm_htour','1');});await p.goto(p.base+'/index.html?player=1');
   await p.evaluate(()=>{OLMSave.patch('olm_set_oca_v1',o=>{o.hole=12;});OLMSave.patch('olm_day_v1',o=>{o.st=4;o.ph='adv';o.b=1;o.p={1:{t:'x'},2:{t:'x'}};o.co={vib:{s:2,days:['2026-12-24'],bs:{}}};});});
-  await p.goto(p.base+'/today.html?map=1');const a=p.locator('[data-phase=adv]');assert.match(await a.textContent(),/進階\s*準備中/);assert.equal(await p.locator('button[data-phase=adv]').count(),0);assert.doesNotMatch(await p.evaluate(()=>document.body.innerText),/吐 T|雙吐|腹振音|從這裡開始.*進階/);
+  await p.goto(p.base+'/today.html?map=1');assert.equal(await p.locator('[data-phase=adv]').count(),0);assert.doesNotMatch(await p.evaluate(()=>document.querySelector('#vMap').innerText),/進階/);assert.doesNotMatch(await p.evaluate(()=>document.body.innerText),/吐 T|雙吐|腹振音|從這裡開始.*進階/);
   await p.goto(p.base+'/today.html?coach=vib');assert.equal(await p.isVisible('#vMap'),true);assert.equal(await p.isVisible('#vCoach'),false);
   await p.goto(p.base+'/game-test.html#practice');await p.waitForSelector('.wk-item');assert.notEqual(await p.evaluate(()=>OLM_DRILLS.daily()[0].kind),'coach');assert.deepEqual(await p.evaluate(()=>OLMSave.read('olm_day_v1').co.vib.days),['2026-12-24']);
   await p.goto(p.base+'/index.html?player=1&adv=1');await p.goto(p.base+'/today.html?map=1');await p.click('button[data-phase=adv]');assert.equal(await p.locator('[data-lesson=vib]').count(),1);assert.deepEqual(p.errs,[]);},

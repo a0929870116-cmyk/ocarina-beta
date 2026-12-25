@@ -72,7 +72,8 @@ ul.errs li b{font-weight:800}
 </style>
 <script src="save-core.js?v=3"></script>
 <link rel="stylesheet" href="player-ui.css?v=5">
-<script>if(OLMSave.player())document.documentElement.classList.add('pl');</script>   <!-- 玩家入口的外觀 -->
+<script>if(OLMSave.player()){document.documentElement.classList.add('pl');   /* 字體和開放版其他頁一樣；學生版這頁本來沒有載入，維持原樣 */
+document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;700&display=swap"><style>.pl #pageTitle,.pl .pl-bar #goBtn{font-family:Iansui,"Noto Sans TC",sans-serif;font-weight:400}.pl .pl-bar #goBtn{font-size:23px}</style>');}</script>   <!-- 玩家入口的外觀 -->
 <script src="sfx.js"></script>
 <script src="wk-core.js?v=5"></script>
 <script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#stopBtn)','tap');}</script>
@@ -145,7 +146,7 @@ ul.errs li b{font-weight:800}
 </div>
 <script src="songs-core.js?v=4"></script>   <!-- 解析程式＋訪客曲；教材樂譜登入後才從雲端讀 -->
 <script src="drills.js?v=12"></script>   <!-- 開放版的練習題與每天的練習單 -->
-<script src="ocarina-kit.js?v=16"></script>   <!-- 玩家的陶笛：孔數、調性 -->
+<script src="ocarina-kit.js?v=17"></script>   <!-- 玩家的陶笛：孔數、調性 -->
 <script src="acc.js?v=4"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="note-lesson.js?v=1"></script>   <!-- 看譜小教室：這首歌的音符各吹多長 -->
 <script src="practice-set.js?v=11"></script>   <!-- 模式、速度、樂器、音量 -->

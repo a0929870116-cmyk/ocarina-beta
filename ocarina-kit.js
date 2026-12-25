@@ -173,7 +173,7 @@ function nav(cur){
    練習紀錄都留著；沒打開時只把每日任務換回平常的三種基本功 */
 let ADV=false;try{ADV=sessionStorage.getItem('olm_adv')==='1';}catch(e){}
 function noAdv(){if(!ADV&&g.OLMSave.read('olm_day_v1').ph)g.OLMSave.patch('olm_day_v1',o=>{o.ph='';});}
-g.OLM_OCA={ADV,noAdv,B:22,nav,how,CMP,ART,ICON,tri,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
+g.OLM_OCA={ADV,noAdv,B:23,nav,how,CMP,ART,ICON,tri,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
   sheet,pick,btn,KINDS,get,set,guess,shift,sure,get auto(){return !!cur.hole&&cur.auto;},needs,rangeOf,keyName,hear,detect,
   get off(){return cur.hole?cur.off:0;},get hole(){return cur.hole;},get soloOnly(){return !!cur.hole&&cur.off<0;},
   label(){return cur.hole?KINDS[cur.hole].name+'・'+keyName(cur.off):'';}};

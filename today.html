@@ -167,9 +167,9 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
   </section>
 </div>
 <script src="songs-core.js?v=4"></script>
-<script src="drills.js?v=13"></script>
+<script src="drills.js?v=14"></script>
 <script src="coach.js?v=1"></script>
-<script src="ocarina-kit.js?v=24"></script>
+<script src="ocarina-kit.js?v=25"></script>
 <script src="coach-ui.js?v=1"></script>   <!-- 陪練畫面 -->
 <script src="player-ui.js?v=2"></script>
 <script>
@@ -181,7 +181,7 @@ const $=id=>document.getElementById(id),D=OLM_DRILLS,O=OLM_OCA,K=OLM_KNOT,Q=new 
 const S='fill="#E8BC58" stroke="#3A2A1A" stroke-width="2.4" stroke-linejoin="round"',H=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(r||4)+'" fill="#3A2A1A"/>';
 const ART={6:'<svg viewBox="0 0 120 84" aria-hidden="true"><path d="M52 14c0-6 16-6 16 0v8c18 3 28 14 28 28 0 17-16 28-36 28S24 67 24 50c0-14 10-25 28-28z" '+S+'/>'+H(47,42)+H(73,42)+H(45,59)+H(75,59)+'</svg>',
  12:'<svg viewBox="0 0 120 84" aria-hidden="true"><path d="M8 50c0-14 14-24 34-26l4-14 16 1-1 13c22 0 40 4 50 12 6 5 3 12-6 16-16 8-34 20-60 20C24 72 8 64 8 50z" '+S+'/>'+[[26,42],[38,38],[50,36],[62,36],[72,40],[82,42],[91,43],[99,44]].map(p=>H(p[0],p[1],3.4)).join('')+H(33,47,1.8)+H(67,47,1.8)+'</svg>'};
-const IC={long:'<path d="M5 17h24M25 12l5 5-5 5"/>',tongue:'<path d="M5 17h4M15 17h4M25 17h4" stroke-width="5"/>',scale:'<path d="M5 28h6v-7h6v-7h6V7h6"/>',song:'<path d="M12 26V9l15-3v16"/><ellipse cx="9" cy="26" rx="4" ry="3" fill="#3A2A1A"/><ellipse cx="24" cy="22" rx="4" ry="3" fill="#3A2A1A"/>'};
+const IC={air:'<path d="M4 13h17a4.500 4.500 0 1 0-4.500-4.500M4 20h23a4 4 0 1 1-4 4M4 27h11"/>',read:'<path d="M4 9h26M4 17h26M4 25h26"/><ellipse cx="17" cy="21" rx="4" ry="3" fill="#3A2A1A"/>',long:'<path d="M5 17h24M25 12l5 5-5 5"/>',tongue:'<path d="M5 17h4M15 17h4M25 17h4" stroke-width="5"/>',scale:'<path d="M5 28h6v-7h6v-7h6V7h6"/>',song:'<path d="M12 26V9l15-3v16"/><ellipse cx="9" cy="26" rx="4" ry="3" fill="#3A2A1A"/><ellipse cx="24" cy="22" rx="4" ry="3" fill="#3A2A1A"/>'};
 const views=['vOca','vLevel','vCoach','vMap','vTest','vDay'];
 function view(v){views.forEach(x=>{$(x).hidden=x!==v;});$('howBtn').hidden=v!=='vDay';if(v!=='vOca')stopHear();if(v!=='vCoach')OLM_COACH_UI.close();window.scrollTo(0,0);}
 window.OLM_TODAY_VIEW=view;
@@ -237,7 +237,7 @@ let more=false,needle=0;
 const TICK='<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E8BC58" stroke="#3A2A1A" stroke-width="2"/><path d="M7.500 12.500l3 3 6-6.500" fill="none" stroke="#3A2A1A" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* 開始練習：直接去還沒打勾的那一項。先看今天的基本訓練，再看今天練了會有進展的（運舌、長音同一天只算一次），歌挑還沒吹過的 */
 function practice(cur){
-  const t=D.daily()[0],k=D.focus(cur.st);let id=k===t.kind&&!t.done?t.id:D.pick(k);if(k==='song')id=D.nextSong(cur.st)||id;
+  const {kind:k,id}=D.go(cur.st);
   try{sessionStorage.setItem('olm_why',JSON.stringify({id,t:SONGS[id].why||SONGS[id].learn||''}));}catch(e){}
   location.href='song-practice.html?song='+id+'&free=1&day='+k+'&b='+O.B;
 }

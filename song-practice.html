@@ -71,7 +71,7 @@ ul.errs li b{font-weight:800}
 [hidden]{display:none!important}
 </style>
 <script src="save-core.js?v=3"></script>
-<link rel="stylesheet" href="player-ui.css?v=4">
+<link rel="stylesheet" href="player-ui.css?v=5">
 <script>if(OLMSave.player())document.documentElement.classList.add('pl');</script>   <!-- 玩家入口的外觀 -->
 <script src="sfx.js"></script>
 <script src="wk-core.js?v=5"></script>
@@ -212,13 +212,29 @@ function wOf(n){let w;
 function barMin(b){return 14+b.notes.reduce((a,n)=>a+wOf(n),0)*15;}
 let R=null;            /* 目前範圍 build() 的結果 */
 /* 新練習頁：一拍的寬度固定（V 才對得齊），一行放 4 拍；三拍子一行兩小節 */
-const beatsOf=b=>b.notes.reduce((x,n)=>x+n.dur,0),ROW_B=()=>R.song.ts[0]===3?6:4,UNIT=()=>(AVAIL-(R.song.ts[0]===3?16:8))/ROW_B();
+/* 有 16 分音符的題目：一行只放兩拍，數字才夠大、升降記號才不會壓到前一個音（12/25 使用者回報「這個 3 有升」）。4 拍的小節從中間拆成兩行，不能剛好拆開的就照原樣 */
+const halves=b=>{const a=b.notes.filter(n=>n.beatInBar<2-1e-6),c=b.notes.filter(n=>n.beatInBar>=2-1e-6);return a.reduce((x,n)=>Math.max(x,n.beatInBar+n.dur),0)<=2+1e-6?[a,c]:null;};
+const dense=()=>{if(R.dense===undefined)R.dense=!!P2&&R.song.ts[0]===4&&R.notes.some(n=>n.dur<.5-1e-6)&&R.bars.every(halves);return R.dense;};
+const beatsOf=b=>b.notes.reduce((x,n)=>x+n.dur,0),ROW_B=()=>dense()?2:R.song.ts[0]===3?6:4,UNIT=()=>(AVAIL-(R.song.ts[0]===3?16:8))/ROW_B();
 function layoutRows(bars){
+  if(dense())return bars.reduce((o,b)=>{const h=halves(b);h.forEach((notes,k)=>{if(notes.length)o.push([Object.assign({},b,{notes,from:k*2,part:h[1].length&&!k})]);});return o;},[]);
   if(P2){const o=[];let c=[],q=0;bars.forEach(b=>{const w=beatsOf(b);if(c.length&&q+w>ROW_B()+1e-6){o.push(c);c=[];q=0;}c.push(b);q+=w;});if(c.length)o.push(c);return o;}
   const rows=[];let cur=[],w=0;
   bars.forEach(b=>{const bw=barMin(b);if(cur.length&&w+bw>AVAIL){rows.push(cur);cur=[];w=0;}cur.push(b);w+=bw;});
   if(cur.length)rows.push(cur);
   return rows;
+}
+/* 同一拍裡有升降記號：記號前面多留一點位置，整拍的寬度不變，V 才對得齊 */
+const ACC_W=()=>dense()?9:8;
+function spread(notes){
+  const by={};notes.forEach(n=>{if(n.dur<1)(by[Math.floor(n.beatInBar+1e-6)]=by[Math.floor(n.beatInBar+1e-6)]||[]).push(n);});
+  notes.forEach(n=>{if(n.dur>=1&&n.acc&&!n.rest&&UNIT()<46)n.x+=3;});   /* 一行 6 拍比較擠 */
+  Object.values(by).forEach(L=>{
+    if(!dense()&&!L.some(n=>n.acc&&!n.rest))return;
+    const u=L[0].u,sum=L.reduce((a,n)=>a+n.dur,0),pad=dense()?.95:1,extra=n=>n.acc&&!n.rest?ACC_W():0,k=(sum*u*pad-L.reduce((a,n)=>a+extra(n),0))/sum;
+    if(L.some(n=>n.beatInBar%1+n.dur>1+1e-6))return;
+    let x=L[0].bx+u*sum*(1-pad)/2;L.forEach(n=>{x+=extra(n);n.x=x+n.dur*k/2;x+=n.dur*k;});
+  });
 }
 function drawScore(){
   const svg=$('score');svg.innerHTML='';if(P2)ROW_H=P2ui&&P2ui.vOn()?124:106;
@@ -243,12 +259,13 @@ function drawScore(){
       const bw=P2?beatsOf(bar)*UNIT()+8:mins[bi]*scale,inner=bw-14,tw=bar.notes.reduce((a,n)=>a+wOf(n),0);
       const isEnd=(r===rows.length-1&&bi===row.length-1);
       let cum=0;
-      bar.notes.forEach(n=>{const w=wOf(n),pad=(!n.rest&&n.acc)?ACC_PAD:0;const off=n.dur>=2?pad+8/15:pad+(w-pad)/2;n.u=P2?UNIT():0;n.bx=x0+4+n.beatInBar*n.u;n.x=P2?(n.dur<.5?n.bx+n.u*(.5-n.beatInBar%1+(n.beatInBar%1+n.dur/2-.5)*.8):n.bx+Math.min(n.dur,1)/2*n.u):x0+7+(cum+off)/tw*inner;cum+=w;n.row=r;n.top=top;n.bottom=bottom;});
+      bar.notes.forEach(n=>{const w=wOf(n),pad=(!n.rest&&n.acc)?ACC_PAD:0;const off=n.dur>=2?pad+8/15:pad+(w-pad)/2;n.u=P2?UNIT():0;n.bx=x0+4+(n.beatInBar-(bar.from||0))*n.u;n.x=P2?(n.dur<.5?n.bx+n.u*(.5-n.beatInBar%1+(n.beatInBar%1+n.dur/2-.5)*.8):n.bx+Math.min(n.dur,1)/2*n.u):x0+7+(cum+off)/tw*inner;cum+=w;n.row=r;n.top=top;n.bottom=bottom;});
+      if(P2)spread(bar.notes);
       x0+=bw;
       const mx=x0;
-      el('line',{x1:mx-(isEnd?4:0),x2:mx-(isEnd?4:0),y1:top,y2:bottom,stroke:ink,'stroke-width':1.2},svg);
+      if(!bar.part)el('line',{x1:mx-(isEnd?4:0),x2:mx-(isEnd?4:0),y1:top,y2:bottom,stroke:ink,'stroke-width':1.2},svg);
       if(isEnd)el('line',{x1:mx-0.5,x2:mx-0.5,y1:top,y2:bottom,stroke:ink,'stroke-width':3.6},svg);
-      el('text',{x:mx-bw+3,y:top-6,'font-size':9,fill:ink2},svg,String(bar.no));   /* 小節號 */
+      if(!bar.from)el('text',{x:mx-bw+3,y:top-6,'font-size':9,fill:ink2},svg,String(bar.no));   /* 小節號 */
     });
   });
   /* 音符、休止、符桿、連桁 */
@@ -264,7 +281,7 @@ function drawScore(){
       const gEl=el('g',{'data-i':n.i,style:'cursor:pointer'},svg);
       n.g=gEl;
       const hw=P2&&n.dur<.5?8:13;n.hl=el('rect',{x:x-hw,y:top-14,width:hw*2,height:ROW_H-6,rx:8,fill:'var(--gold-hi)',opacity:0},gEl);
-      const ty=n.ty=bottom+(STAFF?20:P2?41:38),FS=P2?(n.dur<.5?17:25):15;
+      const ty=n.ty=bottom+(STAFF?20:P2?41:38),FS=P2?(n.dur<.5?(dense()?21:17):25):15;
       if(n.rest){
         const my=bottom-16*SK;
         if(n.dur>=4)el('rect',{x:x-6,y:top+8*SK,width:12,height:4,fill:ink},gEl);
@@ -285,7 +302,7 @@ function drawScore(){
       const st=stepOf(n),y=bottom-st*STEP;n.y=y;
       for(let s=-2;s>=st;s-=2)el('line',{x1:x-9,x2:x+9,y1:bottom-s*STEP,y2:bottom-s*STEP,stroke:ink2,'stroke-width':1},gEl);
       for(let s=10;s<=st;s+=2)el('line',{x1:x-9,x2:x+9,y1:bottom-s*STEP,y2:bottom-s*STEP,stroke:ink2,'stroke-width':1},gEl);
-      if(n.acc)el('text',{x:x-11.5,y:y+5,'font-size':14,'font-weight':800,'text-anchor':'middle',fill:ink},gEl,n.acc>0?'♯':'♭');
+      if(n.acc)n.accS=el('text',{x:x-11.5,y:y+5,'font-size':14,'font-weight':800,'text-anchor':'middle',fill:ink},gEl,n.acc>0?'♯':'♭');
       const hollow=n.dur>=2;
       n.head=el('ellipse',{cx:x,cy:y,rx:5.6*SK,ry:4.2*SK,transform:`rotate(-20 ${x} ${y})`,fill:hollow?'var(--vellum-2)':ink,stroke:ink,'stroke-width':1.6},gEl);
       if(Math.abs(n.dur*4-Math.round(n.dur*4))<1e-9&&[0.75,1.5,3].some(d=>Math.abs(n.dur-d)<1e-9))
@@ -309,7 +326,7 @@ function drawScore(){
         }
       }
       n.num=el('text',{x:x,y:ty,'font-size':P2&&n.dur<1&&UNIT()<46?FS*.82:FS,'font-weight':800,'text-anchor':'middle',fill:ink},gEl,STAFF?'':String(n.deg));   /* 一行 6 拍時半拍的數字縮小，才不會黏在一起 */
-      n.accJ=n.acc&&!STAFF?el('text',{x:x-(P2?13:9.5),y:ty-(P2?4:0),'font-size':P2?14:12,'font-weight':800,'text-anchor':'middle',fill:ink},gEl,n.acc>0?'♯':'♭'):null;
+      n.accJ=n.acc&&!STAFF?el('text',{x:x-(P2?(dense()?(n.dur<.5?10.5:13):n.dur<1||UNIT()<46?11.5:13):9.5),y:ty-(P2?4:0),'font-size':P2?(n.dur<.5||n.dur<1&&!dense()?12:dense()?16:14):12,'font-weight':800,'text-anchor':'middle',fill:ink},gEl,n.acc>0?'♯':'♭'):null;
       const nl=STAFF?0:durMarks(n,x,ty,gEl,ink);
       if(STAFF);
       else if(n.oct===-1)el('circle',{cx:x,cy:ty+5+nl*3.5,r:1.7,fill:ink},gEl);

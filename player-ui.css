@@ -44,3 +44,6 @@ html.pl .songs .ver{display:grid;justify-items:center;align-content:center;gap:4
 html.pl .songs .ver small{margin:0}html.pl .songs .ver small:empty{display:none}
 html.pl .songs .ver.on{border-color:var(--ink);background:var(--gold-hi);box-shadow:0 3px 0 var(--shadow)}
 html.pl .catsel{display:block}
+
+/* 連點兩下不放大：手機不小心放大後，右邊和底部按鈕會被切掉（12/25 使用者截圖）。兩指放大仍然可以 */
+html.pl *{touch-action:manipulation}

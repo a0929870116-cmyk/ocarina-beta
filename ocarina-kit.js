@@ -60,9 +60,9 @@ function hear(onLevel){
   return {done,stop(){stop();if(fin)fin(undefined);}};
 }
 /* 陶笛圖：吹嘴朝上、按孔對著你看的樣子。這樣看，右手在左邊、尾巴朝左，吹嘴離右邊約三分之一。
-   12 孔＝正面 8 個大孔＋左右中指旁各 1 個小孔，拇指孔在背面；6 孔＝正面 4 孔；複管＝三個吹孔（使用者 12/25），右手上方多兩排第二、三管的孔。
+   12 孔＝正面 8 個大孔＋左右中指旁各 1 個小孔，拇指孔在背面；6 孔＝正面 4 孔。複管另外畫，見 tri()。
    吹 Do 的說明照使用者 12/25 的話：指孔全部按住、小孔不按，就是中央 1；不寫左邊或右邊的吹孔。
-   art(n,true)＝12 孔、複管吹 Do 的按法：黑色按住，小孔空心（放開） */
+   art(12,true)＝12 孔吹 Do 的按法：黑色按住，小孔空心（放開） */
 const INK='#3A2A1A';
 function art(n,open){
   const P=(d,f,w)=>'<path d="'+d+'" fill="'+(f||'none')+'" stroke="'+INK+'" stroke-width="'+(w||2.6)+'" stroke-linejoin="round" stroke-linecap="round"/>',SH=d=>'<path d="'+d+'" fill="#C98F33"/>',HI=d=>'<path d="'+d+'" fill="none" stroke="#FBE7AE" stroke-width="3.6" stroke-linecap="round"/>',
@@ -74,15 +74,28 @@ function art(n,open){
     +P('M80 27C108 27 124 43 124 62C124 84 104 97 80 97C56 97 36 84 36 62C36 43 52 27 80 27Z',G)+SH('M121 66C119 84 102 95 80 95C60 95 43 86 39 70C48 82 62 87 80 87C99 87 113 80 121 66Z')+HI('M45 53C49 43 57 37 66 35')
     +H([[62,54,5.4],[98,54,4.6],[60,74,6],[100,74,5.2]]);
   else{
-    const two=n===99;
-    b=(two?mouth(80,-2)+mouth(102,0)+mouth(124,2):mouth(103,2))
-     +P((two?'M8 71C6 60 14 50 28 42C44 33 66 30 92 31C':'M8 71C7 63 16 58 28 53C46 45 66 37 92 36C')+'126 35 152 45 152 65C152 84 130 96 104 96C72 96 46 85 22 80C13 78 9 76 8 71Z',G)
-     +SH('M149 69C146 85 127 94 104 94C73 94 47 83 23 78C16 76.500 12 75 10.500 72C22 74 34 76 48 80C68 86 86 88 104 87C124 86 141 80 149 69Z')+(two?'':HI('M36 54C50 48 64 43.500 78 41.500'))
-     +H([[31,67,3.5],[44,63,4.2],[57,61,4.6],[70,62.500,4.6],[88,67,4],[101,63,4.6],[115,62,4.4],[129,65,3.8]])+(two?S([[116,49]])+H([[27,55,2.8],[39,51,3],[52,49,3],[65,50.500,3],[36,42.500,2.4],[47,39,2.6],[59,37.500,2.6],[71,38.500,2.6]]):S([[57,51.500],[116,51.500]]));
+    b=(mouth(103,2))
+     +P('M8 71C7 63 16 58 28 53C46 45 66 37 92 36C126 35 152 45 152 65C152 84 130 96 104 96C72 96 46 85 22 80C13 78 9 76 8 71Z',G)
+     +SH('M149 69C146 85 127 94 104 94C73 94 47 83 23 78C16 76.500 12 75 10.500 72C22 74 34 76 48 80C68 86 86 88 104 87C124 86 141 80 149 69Z')+HI('M36 54C50 48 64 43.500 78 41.500')
+     +H([[31,67,3.5],[44,63,4.2],[57,61,4.6],[70,62.500,4.6],[88,67,4],[101,63,4.6],[115,62,4.4],[129,65,3.8]])+S([[57,51.500],[116,51.500]]);
   }
   return '<svg viewBox="'+(n===6?'30 0 100 104':'0 0 160 104')+'" aria-hidden="true">'+b+'</svg>';
 }
-const ART={6:art(6),12:art(12),99:art(99)};
+/* 三管陶笛（使用者 12/25：「外型就是陶笛精靈的頭的樣子」）。外形與孔位照使用者提供的 TNG 三管指法表重畫（遊樂場「複管指法」同一張），座標是「自己拿著看」：吹嘴朝下、左手在左。
+   up＝轉過來，吹嘴朝上，就是精靈頭的方向；on(名稱)＝1 按住、0 放開、.5 按一半，不給就畫沒有按法的外觀 */
+const TRI={L:[[19,68.5],[32.4,62],[43,53],[52.4,42.5]],s1:[[40,70.5],[64.5,47]],A:[[65,66.5],[74.5,54.5],[84.5,43.500],[96.5,33.5]],B:[[77.6,79],[87,67],[97.4,56],[109,45]],s2:[[86,87]],C:[[97.4,95.6],[104.500,81.5],[113.8,69.5],[123.5,57.500]],T:[[24,117]]};
+function tri(up,on){
+  const P='M156 7C124 8 86 18 54 34C34 44 14 56 9 68C5 80 12 88 22 94C38 103 46 112 47 134C47 138 49 139 52 140L83 148.500C87 149.500 89 148 90 144C93 122 104 98 121 76C134 59 144 40 160 21C166 14 164 7 156 7Z',INK='#3A2A1A';
+  let h='<path d="'+P+'" fill="#EE9A6B" stroke="'+INK+'" stroke-width="3.6" stroke-linejoin="round"/><path d="'+(up?'M22 92C40 101 49 111 50.500 135':'M85 145C88 122 100 98 117 75C130 58 141 38 156 21')+'" fill="none" stroke="#C9683C" stroke-width="4" stroke-linecap="round" opacity=".55"/>'
+    +[[54.5,139],[67.5,142.500],[80.5,146]].map(p=>'<ellipse cx="'+p[0]+'" cy="'+(p[1]-2.500)+'" rx="4.600" ry="2" transform="rotate(15 '+p[0]+' '+p[1]+')" fill="'+INK+'"/>').join('');
+  for(const k in TRI){if(k==='T'&&!on)continue;TRI[k].forEach((p,i)=>{const s=k[0]==='s',r=s?2.900:k==='T'?6:5,v=on?on(k,i):1;
+    if(v===null){h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(r-1)+'" fill="none" stroke="#A85F38" stroke-width="1.300" opacity=".7"/>';return;}
+    h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(on&&s?3.600:r)+'" fill="'+(v===1?INK:'#FFF8E2')+'" stroke="'+(on&&s&&!v?'#2E5B46':INK)+'" stroke-width="'+(on&&s&&!v?2.600:1.600)+'"/>'+(v===.5?'<path d="M'+p[0]+' '+(p[1]-r)+'a'+r+' '+r+' 0 0 1 0 '+2*r+'z" fill="'+INK+'"/>':'');});}
+  return '<svg viewBox="'+(up?'-26 -8 206 158':'0 0 170 156')+'" aria-hidden="true">'+(up?'<g transform="rotate(206 82 76)">'+h+'</g>':h)+'</svg>';
+}
+/* 吹 Do：左手四孔、第一管四孔、背面大拇指按住，兩個小孔不按；其他管不用按 */
+const TRI_DO=k=>k==='L'||k==='A'||k==='T'?1:0;
+const ART={6:art(6),12:art(12),99:tri(true)};
 /* 一條線的小圖示（底部分頁用），和上面同一個外形 */
 const ICON='<path d="M18.600 8.600L19.800 3.600C20 2.700 23.600 2.700 23.800 3.600L24.300 8.800"/><path d="M1.800 16.200C1.600 14.200 4 13 7 11.800C11 10 14.500 8.400 19 8.300C26 8.200 30.400 11 30.400 15.800C30.400 20.600 26 23.800 20.600 23.800C14 23.800 9 21 4.500 19.600C2.700 19 2 17.800 1.800 16.200Z"/><g stroke="#C8963A"><circle cx="8.500" cy="15.500" r="1"/><circle cx="12.500" cy="14.300" r="1.200"/><circle cx="17.500" cy="15.500" r="1.200"/><circle cx="21.800" cy="14.500" r="1.300"/><circle cx="26" cy="15.200" r="1.100"/></g>';
 
@@ -120,7 +133,7 @@ function pick(done){
       const again=btn('再聽一次',listen),ok=btn('就用這個',()=>{stop();set({hole:n,off,auto:0});close();if(done)done();},'go'),own=btn('自己選調',()=>{stop();keys(n);});let off=null;
       again.hidden=true;again.style.marginBottom='12px';ok.disabled=true;ok.style.marginBottom='12px';
       const got=o=>{off=o;ok.disabled=false;};
-      const pic=document.createElement('div');pic.className='oc-pic';pic.innerHTML=art(n,n!==6);b.append(how,pic,ring,msg,again,ok,own);
+      const pic=document.createElement('div');pic.className='oc-pic';pic.innerHTML=n===99?tri(false,k=>k==='B'||k==='C'||k==='s2'?null:TRI_DO(k)):art(n,n===12);b.append(how,pic,ring,msg,again,ok,own);
       async function listen(){
         stop();again.hidden=true;msg.textContent='正在聽…';const me=hr=hear(k=>{const a=document.getElementById('oc-arc');if(a)a.setAttribute('stroke-dasharray',(k*277)+' 277');});
         try{let o=await me.done;if(hr!==me)return;hr=null;again.hidden=false;if(o===undefined)return;

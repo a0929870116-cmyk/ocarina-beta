@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 if(!PLAYER)return;
-const D=OLM_DRILLS;const B=OLM_OCA.B;document.documentElement.dataset.theme='light';   /* 練習頁、選歌頁只有淺色，深色模式的手機也統一 */
+const D=OLM_DRILLS;const B=OLM_OCA.B;OLM_OCA.noAdv();document.documentElement.dataset.theme='light';   /* 練習頁、選歌頁只有淺色，深色模式的手機也統一 */
 
 /* 凱爾特編織星：一筆畫五角星，線條一上一下交織；練完一項亮一顆 */
 function star(on,draw){   /* draw＝剛練完：線自己繞一圈編起來 */

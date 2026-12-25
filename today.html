@@ -74,7 +74,7 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 .lm>svg{position:absolute;left:0;top:0;width:66px;height:100%;z-index:1;pointer-events:none}
 .lm .st0,.lm .end{position:relative;padding-left:68px}
 .lm .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:64px;padding:0 4px;border:0;background:none;text-align:left}
-.lm b{font-weight:700;font-size:20px;line-height:1.3}.lm .soon b{color:var(--ink-2)}
+.lm .soon .hd em{color:var(--ink-2);font-weight:500}.lm b{font-weight:700;font-size:20px;line-height:1.3}.lm .soon b{color:var(--ink-2)}
 .lm .hd em{flex:none;font-style:normal;font-size:15px;font-weight:700;color:var(--green)}
 .lm .end{display:flex;align-items:center;min-height:64px;padding-left:72px}
 .lm .open{border:3px solid var(--ink);border-radius:8px;background:var(--vellum-2);box-shadow:inset 0 0 0 4px var(--vellum-2),inset 0 0 0 5.5px var(--gold),0 3px 0 var(--shadow);padding:4px 16px 18px 68px}
@@ -170,7 +170,7 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 <script src="songs-core.js?v=4"></script>
 <script src="drills.js?v=11"></script>
 <script src="coach.js?v=1"></script>
-<script src="ocarina-kit.js?v=10"></script>
+<script src="ocarina-kit.js?v=11"></script>
 <script src="coach-ui.js?v=1"></script>   <!-- 陪練畫面 -->
 <script src="player-ui.js?v=2"></script>
 <script>
@@ -231,10 +231,12 @@ function openMap(k){
   const me=D.site(D.load().st||1);drawMap(k||D.phases().find(x=>x.here).key);const r=D.test.result();$('testSub').textContent=r?'上次：'+(r.site?'第 '+r.site+' 站':'四站都會了'):'吹四小段，看從哪一站開始';view('vMap');
 }
 const PIN='<svg class="pin" viewBox="0 0 26 30" aria-hidden="true" stroke="#3A2A1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M13 19V28.500" fill="none"/><path d="M8.500 3H17.500L16.500 11C20 12.500 22 15 22 18.500H4C4 15 6 12.500 9.500 11Z" fill="#E8B23E"/><path d="M7.500 3H18.500" stroke-width="3"/></svg><span class="vh">你在這裡</span>';   /* 圖釘＝你在這裡（12/25 使用者：不要字，用圖） */
+O.noAdv();
 function drawMap(sel){   /* sel＝展開的那一站；0＝展開沒有站的進階 */
-  const me=D.site(D.load().st||1),P=D.phases(),lm=$('lm'),fl=t=>t.replace(/[♯♭]/g,'<span class="fl">$&</span>');
+  const me=D.site(D.load().st||1),P=D.phases(),SH=x=>x.key==='adv'&&!O.ADV,lm=$('lm'),fl=t=>t.replace(/[♯♭]/g,'<span class="fl">$&</span>');
   const oi=typeof sel==='string'?P.findIndex(x=>x.key===sel):P.findIndex(x=>x.sites.some(y=>y.site===sel)),here=P.findIndex(x=>x.here);lm.innerHTML='';
   P.forEach((x,i)=>{
+    if(SH(x)){const li=document.createElement('div');li.className='st0 soon';li.innerHTML='<div class="hd"><b></b><em>準備中</em></div>';li.querySelector('b').textContent=x.name;li.firstChild.dataset.phase=x.key;lm.append(li);return;}
     const on=i===oi,li=document.createElement('div');li.className='st0'+(on?' open':'');lm.append(li);
     const b=mk(li,'<b>'+x.name+'</b><em>'+(i===here?PIN:x.total&&x.done===x.total?'學會了':'')+'</em>',()=>drawMap(on?(i===here?x.key:P[here].key):x.key));b.className='hd';b.dataset.phase=x.key;b.setAttribute('aria-expanded',String(on));
     if(!on)return;
@@ -322,11 +324,11 @@ function how(b){$('how').hidden=!b;$('howBtn').setAttribute('aria-expanded',Stri
 {const h=$('howBtn').hidden;O.how($('howBtn'));$('howBtn').hidden=h;}$('howBtn').addEventListener('click',()=>how($('how').hidden));
 $('howOk').addEventListener('click',()=>{how(false);OLMSave.patch('olm_elf_v1',o=>{o.tips=o.tips||{};o.tips.day=1;});});
 function leave(){stopHear();if(ONLY&&history.length>1){history.back();return;}location.href='game-test.html#practice';}
-if(HOME2&&(Q.get('map')||Q.get('test'))==='1')O.nav('road');
+if(HOME2&&((Q.get('map')||Q.get('test'))==='1'||Q.get('coach')&&!O.ADV))O.nav('road');
 $('back').addEventListener('click',()=>{if(!$('vOca').hidden&&step===2){toStep(1);return;}if(!$('vTest').hidden){openMap();return;}if(!$('vCoach').hidden){OLM_COACH_UI.close();hello();if(Q.get('coach'))leave();else openMap('adv');return;}if(!$('vMap').hidden&&Q.get('map')==='1'){leave();return;}if(!ONLY&&O.hole&&D.load().st&&$('vDay').hidden){start();return;}leave();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHear();});window.addEventListener('pagehide',stopHear);
 function hello(){try{if(window.parent!==window)window.parent.postMessage({type:'practice',on:false},'*');}catch(e){}}   /* 請外殼恢復背景音樂 */
-if(ONLY)openOca();else if(Q.get('map')==='1')openMap();else if(Q.get('test')==='1')openTest();else if(Q.get('coach'))OLM_COACH_UI(Q.get('coach'),leave);else start();if(!Q.get('coach'))hello();
+if(ONLY)openOca();else if(Q.get('map')==='1')openMap();else if(Q.get('test')==='1')openTest();else if(Q.get('coach')&&!O.ADV)openMap();else if(Q.get('coach'))OLM_COACH_UI(Q.get('coach'),leave);else start();if(!Q.get('coach')||!O.ADV)hello();
 window.addEventListener('pageshow',e=>{if(e.persisted){O.set({});if(!$('vDay').hidden)draw();hello();}});
 if(window.Sfx){Sfx.auto('#back','nav');Sfx.auto('.main:not(#hearBtn),.road,.lm button,.item,.pick button,.seg button,.sub,.oca','tap');}
 })();

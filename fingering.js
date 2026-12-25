@@ -18,16 +18,19 @@ function draw3(f){
   return g.OLM_OCA.tri(false,(k,i)=>k==='L'?+f[1][i]:k==='s1'?+f[2][i]:k===t?+f[3][i]:k==='T'?f[4]:k==='s2'&&f[0]?1:null,f[0]).replace('viewBox="0 0 170 156"','viewBox="0 -2 170 182"').replace('</svg>',tx(85,174,MOUTH[f[0]]).replace('font-size="11"','font-size="15"')+'</svg>');
 }
 function hole(x,y,r,v){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(v==='1'?INK:P)+'" stroke="'+INK+'" stroke-width="2"/>'+(v==='h'?'<path d="M'+x+' '+(y-r)+'a'+r+' '+r+' 0 0 0 0 '+2*r+'z" fill="'+INK+'"/>':'');}
-const tx=(x,y,t)=>'<text x="'+x+'" y="'+y+'" font-size="11" font-weight="700" text-anchor="middle" fill="'+INK+'">'+t+'</text>';
+const tx=(x,y,t,z)=>'<text x="'+x+'" y="'+y+'" font-size="'+(z||11)+'" font-weight="700" text-anchor="middle" fill="'+INK+'">'+t+'</text>';
 function draw(n,f){
   if(n===6){
     /* 方向照教本：自己拿著看，吹嘴朝下（靠近自己）、上排中指、下排食指 */
     const H=[[37,30,7.5],[73,30,6.5],[37,56,8],[73,56,7],[20,100,7.5],[90,100,7.5]];
     return '<svg viewBox="0 0 110 122" aria-hidden="true"><path d="M46 78L48 97H62L64 78" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600" stroke-linejoin="round"/><ellipse cx="55" cy="43" rx="44" ry="37" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600"/>'+H.map((h,i)=>hole(h[0],h[1],h[2],f[i])).join('')+tx(55,117,'背面拇指')+'</svg>';
   }
-  /* 自己拿著看：吹嘴朝下、左手在左邊 */
-  const H=[[27,46,6],[45,42,6.5],[63,41,6.500],[81,44,6.500],[103,42,6.500],[121,42,6.500],[139,41,6],[156,38,5.500],[45,110,7],[121,110,7],[54,58,3.600],[112,58,3.600]];
-  return '<svg viewBox="0 0 184 122" aria-hidden="true"><path d="M56 66L60 90H76L80 66Z" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600" stroke-linejoin="round"/><path d="M176 32C178 41 168 47 156 53C136 63 112 74 82 75C42 75 10 64 10 43C10 23 34 14 66 14C102 14 130 19 158 23C170 25 175 27 176 32Z" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600" stroke-linejoin="round"/>'+H.map((h,i)=>hole(h[0],h[1],h[2],f[i])).join('')+tx(83,114,'背面拇指')+tx(22,114,'左')+tx(145,114,'右')+'</svg>';
+  /* 12 孔：自己拿著看，吹嘴朝下、左手在左。使用者 12/25 定的順序：左手由左到右＝食、中、無名、小；右手＝食、中、無名、小（和 TNG 三管圖相同）。
+     H 的順序跟著 F12 的資料（左手先小指），所以左手的 x 是由右往左。小孔在兩手中指旁、靠吹嘴那側 */
+  const H=[[81,41,5.500],[63,40,6.500],[45,42,6.500],[27,46,6.500],[103,42,6.500],[121,42,6.500],[139,41,6],[156,38,5.500],[47,58,3.600],[119,57,3.600]],q=f.slice(0,8)+f.slice(10),NM='小無中食食中無小';
+  return '<svg class="w" viewBox="0 -22 184 134" aria-hidden="true"><path d="M56 66L60 90H76L80 66Z" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600" stroke-linejoin="round"/><path d="M176 32C178 41 168 47 156 53C136 63 112 74 82 75C42 75 10 64 10 43C10 23 34 14 66 14C102 14 130 19 158 23C170 25 175 27 176 32Z" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600" stroke-linejoin="round"/>'
+    +H.map((h,i)=>hole(h[0],h[1],h[2],q[i])).join('')+H.slice(0,8).map((h,i)=>'<text x="'+h[0]+'" y="8" font-size="13" text-anchor="middle" fill="'+INK+'">'+NM[i]+'</text>').join('')
+    +tx(54,-9,'左手',14)+tx(130,-9,'右手',14)+hole(28,87,7,f[8])+hole(112,87,7,f[9])+tx(28,108,'左拇指',13)+tx(112,108,'右拇指',13)+tx(158,98,'在背面',13)+'</svg>';
 }
 g.OLM_FING={OK,svg(n,m,any){const f=T[n]&&T[n][m];return f&&(OK[n]||any)?(n===99?draw3(f):draw(n,f)):null;}};
 })(window);

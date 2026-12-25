@@ -59,7 +59,7 @@ function hear(onLevel){
   })();
   return {done,stop(){stop();if(fin)fin(undefined);}};
 }
-/* 陶笛圖：自己拿著看，吹嘴朝下、左手在左邊（和 fingering.js 同方向）。
+/* 陶笛圖：自己拿著看，吹嘴朝下、左手在左邊（和 fingering.js 同方向）；兩手由左到右都是食、中、無名、小。
    12 孔＝正面 8 個大孔＋左右中指旁各 1 個小孔，拇指孔在背面；6 孔＝正面 4 孔。複管另外畫，見 tri()。
    吹 Do 的說明照使用者 12/25 的話：指孔全部按住、小孔不按，就是中央 1；不寫左邊或右邊的吹孔。
    art(12,true)＝12 孔吹 Do 的按法：黑色按住，小孔空心（放開） */
@@ -78,7 +78,7 @@ function art(n,open){
     const D='M152 33C153 41 144 46 132 51C114 59 94 67 68 68C34 69 8 59 8 39C8 20 30 8 56 8C88 8 114 19 138 24C147 26 151 28 152 33Z';
     b=P('M46 60L49 92C49 96 63 96 63 92L66 60Z',G)+'<path d="M53 90.500h6.500" stroke="'+INK+'" stroke-width="2.2" stroke-linecap="round"/>'
      +P(D,G)+SH('M146 40C138 45 120 51 104 57C86 63 50 72 24 58C16 53 11 47 11 38C16 48 28 57 50 58C82 60 112 48 146 36Z')+HI('M22 24C30 16 42 12.500 58 12.500')
-     +H([[31,39,3.8],[45,42,4.4],[59,41,4.6],[72,37,4],[90,41.500,4.6],[103,43,4.6],[116,41,4.2],[129,37,3.5]])+S([[44,52.500],[103,52.500]]);
+     +H([[31,41,4.4],[45,40,4.6],[59,38.5,4.4],[72,38,3.6],[90,41.500,4.6],[103,43,4.6],[116,41,4.2],[129,37,3.5]])+S([[44,52.500],[103,52.500]]);
   }
   return '<svg viewBox="'+(n===6?'30 0 100 104':'0 0 160 104')+'" aria-hidden="true">'+b+'</svg>';
 }
@@ -171,7 +171,7 @@ function nav(cur){
    練習紀錄都留著；沒打開時只把每日任務換回平常的三種基本功 */
 let ADV=false;try{ADV=sessionStorage.getItem('olm_adv')==='1';}catch(e){}
 function noAdv(){if(!ADV&&g.OLMSave.read('olm_day_v1').ph)g.OLMSave.patch('olm_day_v1',o=>{o.ph='';});}
-g.OLM_OCA={ADV,noAdv,B:17,nav,how,CMP,ART,ICON,tri,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
+g.OLM_OCA={ADV,noAdv,B:18,nav,how,CMP,ART,ICON,tri,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
   sheet,pick,btn,KINDS,get,set,guess,shift,sure,get auto(){return !!cur.hole&&cur.auto;},needs,rangeOf,keyName,hear,detect,
   get off(){return cur.hole?cur.off:0;},get hole(){return cur.hole;},get soloOnly(){return !!cur.hole&&cur.off<0;},
   label(){return cur.hole?KINDS[cur.hole].name+'・'+keyName(cur.off):'';}};

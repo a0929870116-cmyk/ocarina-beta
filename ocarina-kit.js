@@ -59,7 +59,7 @@ function hear(onLevel){
   })();
   return {done,stop(){stop();if(fin)fin(undefined);}};
 }
-/* 陶笛圖：吹嘴朝上、按孔對著你看的樣子。這樣看，右手在左邊、尾巴朝左，吹嘴離右邊約三分之一。
+/* 陶笛圖：自己拿著看，吹嘴朝下、左手在左邊（和 fingering.js 同方向）。
    12 孔＝正面 8 個大孔＋左右中指旁各 1 個小孔，拇指孔在背面；6 孔＝正面 4 孔。複管另外畫，見 tri()。
    吹 Do 的說明照使用者 12/25 的話：指孔全部按住、小孔不按，就是中央 1；不寫左邊或右邊的吹孔。
    art(12,true)＝12 孔吹 Do 的按法：黑色按住，小孔空心（放開） */
@@ -70,14 +70,15 @@ function art(n,open){
     S=a=>a.map(h=>'<circle cx="'+h[0]+'" cy="'+h[1]+'" r="'+(open?3.2:2.2)+'" fill="'+(open?'#FFF8E2':INK)+'"'+(open?' stroke="#2E5B46" stroke-width="2.2"':'')+'/>').join(''),
     G='#E3AE4C',mouth=(x,t)=>P('M'+(x-9)+' 42L'+(x-7+t)+' 12C'+(x-6.5+t)+' 8 '+(x+7+t)+' 8 '+(x+7.5+t)+' 12L'+(x+10)+' 42Z',G)+'<path d="M'+(x-3+t)+' 12.500h6.500" stroke="'+INK+'" stroke-width="2.2" stroke-linecap="round"/>';
   let b;
-  if(n===6)b=P('M70 34L72 10C72 6 88 6 88 10L90 34Z',G)+'<path d="M77 11.500h6" stroke="'+INK+'" stroke-width="2.2" stroke-linecap="round"/>'
-    +P('M80 27C108 27 124 43 124 62C124 84 104 97 80 97C56 97 36 84 36 62C36 43 52 27 80 27Z',G)+SH('M121 66C119 84 102 95 80 95C60 95 43 86 39 70C48 82 62 87 80 87C99 87 113 80 121 66Z')+HI('M45 53C49 43 57 37 66 35')
-    +H([[62,54,5.4],[98,54,4.6],[60,74,6],[100,74,5.2]]);
+  /* 12/25：和指法紙條同一個方向，自己拿著看，吹嘴朝下。6 孔上排中指、下排食指 */
+  if(n===6)b=P('M70 70L72 94C72 98 88 98 88 94L90 70Z',G)+'<path d="M77 92.500h6" stroke="'+INK+'" stroke-width="2.2" stroke-linecap="round"/>'
+    +P('M80 7C108 7 124 23 124 42C124 64 104 77 80 77C56 77 36 64 36 42C36 23 52 7 80 7Z',G)+SH('M121 46C119 64 102 75 80 75C60 75 43 66 39 50C48 62 62 67 80 67C99 67 113 60 121 46Z')+HI('M45 33C49 23 57 17 66 15')
+    +H([[62,32,5.4],[98,32,4.6],[60,54,6],[100,54,5.2]]);
   else{
-    b=(mouth(103,2))
-     +P('M8 71C7 63 16 58 28 53C46 45 66 37 92 36C126 35 152 45 152 65C152 84 130 96 104 96C72 96 46 85 22 80C13 78 9 76 8 71Z',G)
-     +SH('M149 69C146 85 127 94 104 94C73 94 47 83 23 78C16 76.500 12 75 10.500 72C22 74 34 76 48 80C68 86 86 88 104 87C124 86 141 80 149 69Z')+HI('M36 54C50 48 64 43.500 78 41.500')
-     +H([[31,67,3.5],[44,63,4.2],[57,61,4.6],[70,62.500,4.6],[88,67,4],[101,63,4.6],[115,62,4.4],[129,65,3.8]])+S([[57,51.500],[116,51.500]]);
+    const D='M152 33C153 41 144 46 132 51C114 59 94 67 68 68C34 69 8 59 8 39C8 20 30 8 56 8C88 8 114 19 138 24C147 26 151 28 152 33Z';
+    b=P('M46 60L49 92C49 96 63 96 63 92L66 60Z',G)+'<path d="M53 90.500h6.500" stroke="'+INK+'" stroke-width="2.2" stroke-linecap="round"/>'
+     +P(D,G)+SH('M146 40C138 45 120 51 104 57C86 63 50 72 24 58C16 53 11 47 11 38C16 48 28 57 50 58C82 60 112 48 146 36Z')+HI('M22 24C30 16 42 12.500 58 12.500')
+     +H([[31,39,3.8],[45,42,4.4],[59,41,4.6],[72,37,4],[90,41.500,4.6],[103,43,4.6],[116,41,4.2],[129,37,3.5]])+S([[44,52.500],[103,52.500]]);
   }
   return '<svg viewBox="'+(n===6?'30 0 100 104':'0 0 160 104')+'" aria-hidden="true">'+b+'</svg>';
 }
@@ -165,7 +166,7 @@ function nav(cur){
   if(w&&h&&!w.hidden){const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:8px';h.before(r);r.append(h,how(w));h.style.flex='1';h.style.minWidth='0';}
   const t=h&&(h.parentNode.contains(w)?h.parentNode:h);if(t&&g.parent!==g)document.querySelectorAll('h1').forEach(x=>{(x===h?t:x).style.marginRight='48px';});   /* 右上角的音樂鈕不要壓到標題的金線 */
 }
-g.OLM_OCA={B:12,nav,how,CMP,ART,ICON,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
+g.OLM_OCA={B:13,nav,how,CMP,ART,ICON,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
   sheet,pick,btn,KINDS,get,set,guess,shift,sure,get auto(){return !!cur.hole&&cur.auto;},needs,rangeOf,keyName,hear,detect,
   get off(){return cur.hole?cur.off:0;},get hole(){return cur.hole;},get soloOnly(){return !!cur.hole&&cur.off<0;},
   label(){return cur.hole?KINDS[cur.hole].name+'・'+keyName(cur.off):'';}};

@@ -78,7 +78,7 @@ function tipOpen(){
   },hush);
 }
 /* 第一次：在同一頁先選陶笛，再選從哪裡開始 */
-function level(then){OLM_OCA.sheet('想從哪裡開始？',(b,close)=>{const g=document.createElement('div');g.className='oc-g';[[1,'剛開始學','從 1 到 5 練起'],[2,'會吹幾首歌','從 1 吹到高音 1'],[3,'常常在吹','加練 ♯4 和 ♭7']].forEach(v=>{const x=OLM_OCA.btn(v[1]+'<br><span style="font-weight:500;font-size:15px">'+v[2]+'</span>',()=>{D.setStage(v[0]);close();draw();then();});x.dataset.st=v[0];g.append(x);});b.append(g);});}
+function level(then){OLM_OCA.sheet('想從哪裡開始？',(b,close)=>{const g=document.createElement('div');g.className='oc-g';[[1,'剛開始學','從 1 到 5 練起'],[2,'會吹幾首歌','從 1 吹到高音 1'],[3,'常常在吹','加練 ♯4 和 ♭7']].forEach(v=>{const x=OLM_OCA.btn(v[1]+'<br><span style="font-weight:500;font-size:15px">'+v[2]+'</span>',()=>{D.setStage(v[0]);close();draw();then();});x.dataset.st=v[0];g.append(x);});b.append(g);const p=document.createElement('p');p.textContent='不用怕選錯，之後在學習羅盤可以改。';p.style.cssText='margin:12px 0 0;font-size:15px';b.append(p);});}
 function open(x){
   if(x.tip){tipOpen();return;}
   if(!OLM_OCA.hole){stopBlow();OLM_OCA.pick(()=>{if(D.load().st)start(x.key);else level(()=>start(x.key));});return;}
@@ -110,8 +110,16 @@ function fresh(L){
   if(f.length){FR=f;frT=Date.now();}
   return Date.now()-frT<1500?FR:[];   /* 一打開會連畫兩次，第二次也要照演 */
 }
+/* 每日任務上方的一行小字：今天約幾分鐘、這星期練了幾天（星期一起算）。只算有練的日子，不提連續、不提醒沒練 */
+const mins=()=>D.load().len===15?15:5,wk0=()=>{const d=new Date();d.setHours(12,0,0,0);return Math.round(d/864e5)-(d.getDay()+6)%7;},today=()=>{const d=new Date();d.setHours(12,0,0,0);return Math.round(d/864e5);};
+function week(L){
+  const t=today();let w=(OLMSave.read('olm_p2_v1').wd||[]).filter(x=>x>=wk0());
+  if(L.some(x=>x.done)&&!w.includes(t)){w=w.concat(t);OLMSave.patch('olm_p2_v1',o=>{o.wd=w;});}
+  return w.length;
+}
+const wkl=document.createElement('p');wkl.id='day-wk';wkl.style.cssText='margin:8px 0 0;font-size:15px;color:var(--ink-2);text-align:center';stars.after(wkl);
 function draw(){
-  const L=D.daily();if(L.every(x=>x.done))glow();
+  const L=D.daily(),wn=week(L);wkl.textContent=(L.every(x=>x.done)?'':'今天約 '+mins()+' 分鐘')+(wn?(L.every(x=>x.done)?'':'・')+'這星期練了 '+wn+' 天':'');if(L.every(x=>x.done))glow();
   const F=fresh(L);
   dg.querySelector('.s3').innerHTML=L.map(x=>star(x.done)).join('');dg.querySelector('small').textContent=L.every(x=>x.done)?'今天完成了':'今天完成 '+L.filter(x=>x.done).length+'／3 項';
   const st=D.load().st||1,c=L.filter(x=>x.done).length,nx=L.find(x=>!x.done);

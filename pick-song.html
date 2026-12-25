@@ -83,7 +83,7 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;
   <button class="more" id="more" type="button">看更多歌</button>
 </div>
 <script src="songs-core.js?v=4"></script>   <!-- 歌單只有歌名；樂譜點歌後才拿 -->
-<script src="ocarina-kit.js?v=7"></script>
+<script src="ocarina-kit.js?v=8"></script>
 <script src="player-ui.js?v=2"></script>
 <script src="songs-index.js?v=2"></script>
 <script src="songdb.js?v=2"></script>
@@ -132,7 +132,7 @@ function row2(s,last){
   const n=document.createElement('span');n.className='n';n.textContent=s.title;const t=document.createElement('small');t.textContent=last?'上次吹的':'';if(last)n.append(t);const m=document.createElement('span');m.className='s';m.setAttribute('role','img');m.setAttribute('aria-label','最簡單的難度 '+V[0].n);m.innerHTML=(on?'':[1,2,3,4,5].slice(0,V[0].n).map(()=>NOTE(true)).join(''))+'<i></i>';b.append(n,m);
   b.onclick=()=>{opened=on?'':s.id;draw();const x=document.querySelector('.song[data-id="'+s.id+'"]');if(x)x.focus();};li.append(b);
   if(on){const d=document.createElement('div');d.className='vers';let sel=V.find(v=>v.id===Core.freeInfo().last)||V[0];
-    V.forEach(v=>{const x=document.createElement('button'),need=OLM_OCA.needs(v.lo,v.hi);x.type='button';x.className='ver'+(v===sel?' on':'');x.dataset.id=v.id;x.innerHTML='<b></b><span role="img" aria-label="難度 '+v.n+'，最難是 5">'+[1,2,3,4,5].map(i=>NOTE(i<=v.n)).join('')+'</span><small></small>';x.firstChild.textContent=v.name;x.lastChild.textContent=need?(need===12?'需要 12 孔':'需要複管'):'';x.onclick=()=>open(v.id);d.append(x);});li.append(d);}
+    V.forEach(v=>{const x=document.createElement('button'),need=OLM_OCA.needs(v.lo,v.hi);x.type='button';x.className='ver'+(v===sel?' on':'');x.dataset.id=v.id;x.innerHTML='<b></b><span role="img" aria-label="難度 '+v.n+'，最難是 5">'+[1,2,3,4,5].map(i=>NOTE(i<=v.n)).join('')+'</span><small></small>';x.firstChild.textContent=v.name;x.lastChild.textContent=need?(need===12?'需要 12 孔':'需要複管'):v.k!=='normal'&&/_e$/.test(v.id)?'只留主要的音':'';x.onclick=()=>open(v.id);d.append(x);});li.append(d);}
   return li;
 }
 function render(){

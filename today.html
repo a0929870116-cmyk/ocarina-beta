@@ -65,7 +65,8 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 .road .tr{grid-column:2/4;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink-2)}.road .tr i{flex:1;height:9px;border:1.5px solid var(--ink-2);border-radius:5px;background:linear-gradient(90deg,var(--green) var(--p),#fff8 var(--p))}
 .set{display:grid;gap:10px}.set .oca,.set .seg{margin:0}
 /* 學習羅盤：左邊一條直的繩結，右邊只寫站名；點一站才展開（使用者 12/24：「字數太多排版也不整齊」） */
-.lm{position:relative;margin:8px 0 0;display:grid;gap:10px}.cmp{width:34px;height:34px;flex:none;vertical-align:-6px;margin-right:8px}
+.lm{position:relative;margin:8px 0 0;display:grid;gap:10px}.pin{width:26px;height:30px;display:block;transform:rotate(14deg)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cmp{width:34px;height:34px;flex:none;vertical-align:-6px;margin-right:8px}
 .sites{margin:0 0 14px}.sites button{padding:8px 6px;font-size:16px;line-height:1.35}.sites small{display:block;font-size:13px;font-weight:500;color:var(--ink-2)}.sites button[aria-pressed=true]{background:var(--green);color:var(--green-fg)}.sites button[aria-pressed=true] small{color:inherit}
 .less{margin:18px 0 0;border-top:1.5px solid var(--gold)}.less button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:60px;padding:9px 0;border:0;border-bottom:1.5px solid #DCC796;background:none;text-align:left}.less b{display:block;font-size:17px}.less small{display:block;font-size:14px;line-height:1.4;color:var(--ink-2)}.less i{flex:none;font-style:normal;font-size:15px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}.less .ok i{color:var(--green)}
 .soonl{margin:14px 0 0;font-size:14px;line-height:1.6;color:var(--ink-2)}.soonl b{display:block;font-size:14px}
@@ -165,7 +166,7 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 </div>
 <script src="songs-core.js?v=4"></script>
 <script src="drills.js?v=10"></script>
-<script src="ocarina-kit.js?v=7"></script>
+<script src="ocarina-kit.js?v=8"></script>
 <script src="player-ui.js?v=2"></script>
 <script>
 (function(){
@@ -223,12 +224,13 @@ function openLevel(){const p=$('levels');p.innerHTML='';LV.forEach(x=>{const b=m
 function openMap(k){
   const me=D.site(D.load().st||1);drawMap(k||D.phases().find(x=>x.here).key);const r=D.test.result();$('testSub').textContent=r?'上次：'+(r.site?'第 '+r.site+' 站':'四站都會了'):'吹四小段，看從哪一站開始';view('vMap');
 }
+const PIN='<svg class="pin" viewBox="0 0 26 30" aria-hidden="true" stroke="#3A2A1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M13 19V28.500" fill="none"/><path d="M8.500 3H17.500L16.500 11C20 12.500 22 15 22 18.500H4C4 15 6 12.500 9.500 11Z" fill="#E8B23E"/><path d="M7.500 3H18.500" stroke-width="3"/></svg><span class="vh">你在這裡</span>';   /* 圖釘＝你在這裡（12/25 使用者：不要字，用圖） */
 function drawMap(sel){   /* sel＝展開的那一站；0＝展開沒有站的進階 */
   const me=D.site(D.load().st||1),P=D.phases(),lm=$('lm'),fl=t=>t.replace(/[♯♭]/g,'<span class="fl">$&</span>');
   const oi=typeof sel==='string'?P.findIndex(x=>x.key===sel):P.findIndex(x=>x.sites.some(y=>y.site===sel)),here=P.findIndex(x=>x.here);lm.innerHTML='';
   P.forEach((x,i)=>{
     const on=i===oi,li=document.createElement('div');li.className='st0'+(on?' open':'');lm.append(li);
-    const b=mk(li,'<b>'+x.name+'</b><em>'+(i===here?'你在這裡':x.total&&x.done===x.total?'學會了':'')+'</em>',()=>drawMap(on?(i===here?x.key:P[here].key):x.key));b.className='hd';b.dataset.phase=x.key;b.setAttribute('aria-expanded',String(on));
+    const b=mk(li,'<b>'+x.name+'</b><em>'+(i===here?PIN:x.total&&x.done===x.total?'學會了':'')+'</em>',()=>drawMap(on?(i===here?x.key:P[here].key):x.key));b.className='hd';b.dataset.phase=x.key;b.setAttribute('aria-expanded',String(on));
     if(!on)return;
     const box=document.createElement('div');box.className='site';box.id='site';li.append(box);
     const g=document.createElement('p');g.className='goal';g.textContent=x.goal;box.append(g);

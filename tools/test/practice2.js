@@ -86,4 +86,11 @@ return {
   assert.deepEqual(p.errs,[]);},
 '玩家新練習頁：試音和聽示範，學生版不受影響':async()=>{const p=await open('song=xl4a&day=long');await p.click('#p2t');await p.waitForFunction(()=>window.__g);await p.evaluate(()=>{__o.frequency.value=440*Math.pow(2,(72-69)/12);__g.gain.value=.4;});await p.waitForFunction(()=>/很準/.test(document.querySelector('#p2n').textContent));await p.click('#p2l');await p.waitForFunction(()=>__sp.run&&__sp.run.listen);await p.click('#stopBtn');
   const q=await L.phone(b,site,cloud,{init:flute});await q.goto(q.base+'/song-practice.html?song=gstar&free=1');assert.equal(await q.locator('#p2v').count(),0);assert.deepEqual(q.errs,[]);assert.deepEqual(p.errs,[]);},
+'玩家新練習頁：還沒核對的指法不顯示；核對後，升降音有小紙條、點音符看得到怎麼按':async()=>{
+  for(const ok of [false,true]){const p=await L.phone(b,site,cloud,{init:flute});await p.addInitScript(ok=>{Object.assign(sessionStorage,{olm_player:'1',olm_home:'2',olm_htour:'1',olm_mic:'1'});let F;Object.defineProperty(window,'OLM_FING',{get:()=>F,set:v=>{F=v;v.OK[6]=ok;}});},ok);
+    await p.goto(p.base+'/game-test.html');await p.evaluate(()=>{OLM_OCA.set({hole:6,off:0});OLM_DRILLS.setStage(3);});await p.goto(p.base+'/song-practice.html?song=pgreen&free=1&day=song');await p.waitForSelector('#p2v');
+    assert.equal(await p.locator('#p2f figure:visible').count()>0,ok);const tap=()=>p.evaluate(()=>[...document.querySelectorAll('#score g')].filter(g=>/^2$/.test(g.textContent.trim()))[0].dispatchEvent(new MouseEvent('click',{bubbles:true})));
+    await tap();assert.equal(await p.locator('#p2pop').count(),ok?1:0);if(ok){assert.equal(await p.isVisible('#p2ft'),false);await tap();assert.equal(await p.locator('#p2pop').count(),0);}
+    assert.deepEqual(p.errs,[]);}
+},
 };};

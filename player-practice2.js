@@ -16,6 +16,7 @@ css.textContent='#p2v{overflow:hidden;position:relative}#p2v svg{overflow:visibl
   +'#p2test{display:flex;align-items:center;gap:10px;margin-top:10px;min-height:46px}#p2test .btn{flex:none;width:auto;min-height:44px;padding:4px 14px;font-size:15px}#p2test span{font-size:17px;font-weight:700}'
   +'.p2 .st{opacity:.42}.p2{--ruby:var(--amber)}#p2more:not([open])>:not(summary){display:none}'   /* 顏色只留綠（對）和橘（要改） */
   +'#p2set summary,#p2more summary{font-size:17px;font-weight:800;min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}#p2set summary::-webkit-details-marker,#p2more summary::-webkit-details-marker{display:none}#p2set summary::after,#p2more summary::after{content:"＋";font-size:20px}#p2set[open] summary::after,#p2more[open] summary::after{content:"－"}';
+css.textContent+='.p2.on #p2ft{display:none}#p2f{margin:0 0 10px;padding:0 12px;border:2px solid var(--gold);border-radius:8px;background:#FFF8E2}.p2.on #p2f,#p2f[hidden]{display:none}#p2f summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700;cursor:pointer;list-style:none}#p2f summary::-webkit-details-marker{display:none}#p2f summary::after{content:"＋";font-size:20px}#p2f[open] summary::after{content:"－"}#p2f>div{display:flex;flex-wrap:wrap;gap:8px 16px;padding:0 0 10px}#p2f:not([open])>div{display:none}#p2f figure{margin:0;text-align:center}#p2f figcaption,#p2pop b{display:block;font-size:17px;font-weight:800;margin-bottom:2px}#p2f svg{height:84px}#p2pop{position:absolute;z-index:60;padding:8px 14px;text-align:center;border:2.5px solid var(--ink);border-radius:8px;background:#FFF8E2;color:var(--ink);box-shadow:0 4px 0 #3A2A1A33}#p2pop svg{display:block;height:104px;margin:auto}';
 css.textContent+='.p2test .p2pace,.p2test #ctlCard,.p2test #p2l,.p2test #p2all,.p2test #p2elf i{display:none!important}.p2test .p2go{grid-template-columns:1fr}.p2read #p2l{display:block!important}.p2read .p2go{grid-template-columns:1fr 116px}#p2lv{margin:2px 0 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#p2lv button{font:inherit;color:var(--ink);min-height:54px;padding:4px 0;border:2px solid var(--ink-2);border-radius:8px;background:var(--vellum-2);cursor:pointer;line-height:1.3}#p2lv b{display:block;font-size:17px}#p2lv small{display:block;font-size:13px;color:var(--ink-2)}#p2lv [aria-current]{border-color:var(--ink);background:var(--gold-hi)}#p2lv [aria-current] small{color:var(--ink)}.p2.on #p2lv{display:none}';document.head.append(css);document.body.classList.add('p2');
 
 /* 兩行的視窗：吹的時候自動換行。手指在譜上滑＝整頁往下滑（以前會卡在譜裡，滑不到最底）；想看後面，按「看整首譜」 */
@@ -144,10 +145,32 @@ function judgeSay(res,s,whole){
 function setPace(p){pace=p;$('goBtn').textContent='開始吹';OLMSave.patch(KEY,o=>{o.pace=p;});if(a.R&&(a.ROW_H>106)!==vOn()){a.redraw();fit();}const vb=$('p2vb');if(vb)vb.checked=vOn();document.querySelectorAll('.p2pace button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===p)));const h=document.querySelector('#p2hint');h.textContent=p==='slow'?'一個 V 是一拍。吹對了才會往下，不用趕。':'跟著拍子一路吹完，吹完再看哪裡要改。';}
 /* 換成比較低的陶笛後：和伴奏同一個音域，麥克風分不開，所以關掉伴奏 */
 function low(){const b=$('p2acc'),m=$('psMode');if(!b||!a.OCA.soloOnly||b.dataset.off)return;b.checked=false;b.disabled=true;b.dataset.off=1;b.parentNode.append('（這支先不配伴奏）');m.value='solo';m.dispatchEvent(new Event('change'));}
+/* 指法（12/25 使用者）：有升降音才出現小紙條，只畫這一段用到的；點任何一個音，也看得到那個音怎麼按。
+   圖在 fingering.js；還沒核對的陶笛拿不到圖，就什麼都不顯示。測程度、視譜不給看 */
+const FG=n=>TEST||SIGHT||!n||n.rest||!g.OLM_FING?null:OLM_FING.svg(a.OCA.hole,n.midi),NM=n=>{const u=n.midi>=84?'高音 ':n.midi<72?'低音 ':'';return u+(n.acc>0?'♯':n.acc<0?'♭':'')+n.deg;};
+let slip=null,fpop=null,hintEl=null;
+function slipUi(){
+  if(!slip){slip=document.createElement('details');slip.id='p2f';slip.innerHTML='<summary>升降音怎麼按</summary><div></div>';slip.open=!OLMSave.read(KEY).fc;slip.ontoggle=()=>OLMSave.patch(KEY,o=>{o.fc=slip.open?0:1;});v.before(slip);}
+  const L=[];a.R.notes.forEach(n=>{if(!n.rest&&n.acc&&!L.some(x=>x.midi===n.midi)&&FG(n))L.push(n);});L.sort((x,y)=>x.midi-y.midi);
+  slip.hidden=!L.length;
+  /* 沒點過音符之前，譜的下面放一句提示 */
+  if(!hintEl){hintEl=document.createElement('p');hintEl.id='p2ft';hintEl.textContent='點一下音符，看手指怎麼放。';hintEl.style.cssText='margin:8px 0 0;font-size:16px;font-weight:700;text-align:center';v.after(hintEl);}
+  hintEl.hidden=!!OLMSave.read(KEY).ft||!a.R.notes.some(n=>FG(n));slip.lastChild.innerHTML='';L.forEach(n=>{const f=document.createElement('figure');f.innerHTML='<figcaption></figcaption>'+FG(n);f.firstChild.textContent=a.STAFF?'譜上有 '+(n.acc>0?'♯':'♭')+' 的音':NM(n);slip.lastChild.append(f);});
+}
+function unpop(){if(fpop){fpop.remove();fpop=null;hl(null);}}
+function finger(n){
+  const old=fpop&&fpop.n;unpop();const s=FG(n);if(!s||old===n.i||a.run)return;
+  if(hintEl&&!hintEl.hidden){hintEl.hidden=true;OLMSave.patch(KEY,o=>{o.ft=1;});}
+  fpop=document.createElement('div');fpop.n=n.i;fpop.id='p2pop';fpop.setAttribute('role','status');fpop.innerHTML='<b></b>'+s;fpop.firstChild.textContent=a.STAFF?'這個音這樣按':NM(n);document.body.append(fpop);n.hl.setAttribute('opacity',.6);
+  /* 不蓋住正在看的那一行：放在那一行的下面，放不下就放上面 */
+  const q=n.g.getBoundingClientRect(),h=fpop.offsetHeight,w=fpop.offsetWidth,vb=v.getBoundingClientRect(),top=vb.top+n.row*rowPx()-v.scrollTop,bar=inn0?inn0.getBoundingClientRect().top:innerHeight,dn=top+rowPx()+4;
+  fpop.style.left=Math.max(8,Math.min(innerWidth-w-8,q.left+q.width/2-w/2))+scrollX+'px';fpop.style.top=(dn+h<bar?dn:Math.max(4,top-h-4))+scrollY+'px';
+}
+document.addEventListener('click',e=>{if(fpop&&!e.target.closest('#p2pop')&&!(a.R&&a.R.notes.some(n=>n.g&&n.g.contains(e.target))))unpop();});
 function mount(inn){
   /* ① 今天練這段是為了什麼 */
   let w=null;try{w=JSON.parse(sessionStorage.getItem('olm_why')||'null');}catch(e){}
-  const y=document.createElement('div');y.id='p2why';y.textContent=TEST?(TEST.state()||{}).name:SIGHT?(a.STAFF?'看五線譜':'看簡譜')+'吹吹看':READ?READ.t||'':w&&w.t&&w.id===a.cfg.song?w.t:({long:'把音吹穩、吹滿',tongue:'一個音一個音吹清楚',scale:'手指換得順、換得準'})[a.DAY]||'慢練到每個音都對，再正式吹一次';$('taskCard').prepend(y);
+  const y=document.createElement('div');y.id='p2why';y.textContent=TEST?(TEST.state()||{}).name:SIGHT?(a.STAFF?'看五線譜':'看簡譜')+'吹吹看':READ?READ.t||'':w&&w.t&&w.id===a.cfg.song?w.t:({long:'把音吹穩、吹滿',tongue:'一個音一個音吹清楚',scale:'手指換得順、換得準'})[a.DAY]||(/_e$/.test(a.cfg.song)?'簡單版：只留主要的音':'慢練到每個音都對，再正式吹一次');$('taskCard').prepend(y);
   levels();
   /* ② 慢練／正式吹，放在譜的上面 */
   const p=document.createElement('div');p.className='p2pace';p.setAttribute('role','group');p.setAttribute('aria-label','怎麼練');
@@ -171,7 +194,7 @@ function mount(inn){
   const bar=inn0=inn.parentNode,size=()=>document.body.style.setProperty('--bar',bar.offsetHeight+'px');size();if(g.ResizeObserver)new ResizeObserver(size).observe(bar);
   const k=document.createElement('label');k.className='p2ck';k.innerHTML='<input type="checkbox" id="p2vb">音符下面畫 V（一個 V 是一拍）';$('setBox').after(k);
   $('p2vb').onchange=e=>{if(a.run){e.target.checked=vOn();return;}const on=e.target.checked;OLMSave.patch(KEY,o=>{o.v=on;});a.redraw();fit();};
-  elf();latUi();$('goBtn').textContent='開始吹';fit();setPace(pace);
+  elf();latUi();$('goBtn').textContent='開始吹';fit();setPace(pace);slipUi();
 }
 /* 「音符吹多長？」和「試音」放同一排 */
 function help(b,h){b.style.cssText='margin-top:10px';$('p2set').append(b);h.style.display='none';}
@@ -282,7 +305,7 @@ function after(res,s,whole){
   tired();
 }
 /* 開始前先確認收音：每次打開只做一次，吹得出音就好，不判準不準；再按一次就直接開始，不會被擋住 */
-function check(){
+function check(){unpop();
   if(ovr==='listen')return false;
   let ok=1;try{ok=sessionStorage.getItem('olm_mic');sessionStorage.setItem('olm_mic','1');}catch(e){}
   if(ok)return false;
@@ -302,6 +325,6 @@ function segs(box,list,pick){
 /* 結果頁：先只說一件要改的事，其他數字收起來 */
 (function(){const c=$('resCard'),d=document.createElement('details');d.id='p2more';d.innerHTML='<summary>看每個音的結果</summary>';d.append(c.querySelector('.sum'),$('offTxt'),$('errList'));c.append(d);const l=$('legend').children;l[0].lastChild.textContent='對了';l[1].lastChild.textContent='這裡要改';l[2].firstChild.style.background='var(--ink-2)';l[2].lastChild.textContent='沒聽清楚';})();
 addEventListener('pagehide',stopTest);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTest();});
-return {low,segs,show,after,check,lat,mode:()=>ovr||a.OLM_SET.mode,slow:()=>pace==='slow'&&!ovr,start,begin,end,at,paint,row,mount,help,vOn,drawV,lit,play,lesson,top(){quiet();if(TEST)testUi();else if(SIGHT)sightUi();else if(READ)readUi();say();fit();v.scrollTop=0;}};
+return {finger,low,segs,show,after,check,lat,mode:()=>ovr||a.OLM_SET.mode,slow:()=>pace==='slow'&&!ovr,start,begin,end,at,paint,row,mount,help,vOn,drawV,lit,play,lesson,top(){quiet();if(TEST)testUi();else if(SIGHT)sightUi();else if(READ)readUi();say();fit();v.scrollTop=0;unpop();if(a.R&&slip)slipUi();}};
 };
 })(window);

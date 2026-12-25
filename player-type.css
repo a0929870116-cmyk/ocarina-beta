@@ -18,3 +18,14 @@ html.ty #more-play button{line-height:46px!important}
 /* 小字 */
 html.ty .now small,html.ty #site h2 small,html.ty .lb,html.ty .soonl,html.ty .mapgo button,html.ty .oc-how,html.ty .songs .ver small,html.ty .hello small,html.ty #road-go span,html.ty #day-wk,html.ty #wk-tasks .sub,html.ty #wk-tasks .pg,html.ty #day-go small,html.ty .legend,html.ty .legend span,html.ty .quick button small,html.ty #jar-hint,html.ty #p2elf small,html.ty #p2hint,html.ty .p2pace small,html.ty #setBox label,html.ty #p2set label{font:var(--t4)!important;color:var(--ink-2)!important}
 html.ty #wk-tasks .nx .sub,html.ty #wk-tasks .nx .pg,html.ty #day-go small,html.ty .p2pace [aria-pressed=true] small{color:var(--green-fg)!important}
+/* ── 跳出視窗、吹完的結果、測程度的結果、精靈帶路：同一套字 ── */
+/* 大字 */
+html.ty .nl h2,html.ty .nl .g,html.ty #resCard h2,html.ty #dayNext,html.ty .tres .md b,html.ty .tres .hd2{font:var(--t2)!important}
+/* 內文 */
+html.ty .oc-b:not(.go),html.ty .oc-b:not(.go)>span:not([style]),html.ty .oc-box select,html.ty .oc-box label.ck,html.ty .oc-box p[style*="font-weight"],html.ty #p2mic,html.ty .nl .t,html.ty .tr-t p,html.ty .elf-b p,html.ty .tr-n,html.ty #verdict,html.ty #fixHead,html.ty #resCard .btn.alt,html.ty #errList li b,html.ty .tres p:not(.lb):not(.vs),html.ty .tres li,html.ty #vTest .sub,html.ty .two2 button{font:var(--t3)!important}
+/* 小字 */
+html.ty .oc-box p:not([style*="font-weight"]):not(.jp):not(#p2mic),html.ty .oc-b span[style*="font-size"],html.ty .tr-s,html.ty .nl .s,html.ty .nl .t small,html.ty #fixHow,html.ty #resCard .sum span,html.ty #offTxt,html.ty #errList li,html.ty .tres .lb,html.ty .tres .vs,html.ty #tsee p:not(.lb){font:var(--t4)!important;color:var(--ink-2)!important}
+/* 圖說 */
+html.ty #errList .tag,html.ty .nl .bar b{font-size:13px!important;font-weight:700!important}
+html.ty #errList li b{color:var(--ink)!important}
+html.ty .oc-x{font-family:'Noto Sans TC',system-ui,sans-serif;font-weight:500}

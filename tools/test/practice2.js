@@ -132,6 +132,10 @@ return {
   const ok=new Set(['26/400','22/400','17/700','15/500','13/700']);
   await Promise.all(['today.html?map=1','game-test.html#map','game-test.html#practice','pick-song.html','song-practice.html?song=gmary_e&free=1&day=song'].map(async u=>{
     const p=await L.phone(b,site,cloud,{init:flute});await p.addInitScript(()=>{Object.assign(sessionStorage,{olm_player:'1',olm_home:'2',olm_htour:'1',olm_mic:'1'});});await p.goto(p.base+'/today.html');await p.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(1);});await p.goto(p.base+'/'+u);await p.waitForFunction(()=>[...document.styleSheets].some(x=>/player-type/.test(x.href||'')));await p.waitForTimeout(600);
-    const bad=await p.evaluate(ok=>{const o=[],w=document.createTreeWalker(document.body,4);while(w.nextNode()){const t=w.currentNode.textContent.trim(),e=w.currentNode.parentElement;if(!t||!/[\u4e00-\u9fff]/.test(t)||!e.getClientRects().length||e.closest('svg,script,style,.vh,option'))continue;const c=getComputedStyle(e);if(c.visibility==='hidden')continue;const k=parseFloat(c.fontSize)+'/'+c.fontWeight;if(!ok.includes(k))o.push(k+' '+t.slice(0,8));}return o;},[...ok]);
-    assert.deepEqual(bad,[],u);assert.deepEqual(p.errs,[]);await p.close();}));},
+    const scan=()=>p.evaluate(ok=>{const o=[],w=document.createTreeWalker(document.body,4);while(w.nextNode()){const t=w.currentNode.textContent.trim(),e=w.currentNode.parentElement;if(!t||!/[\u4e00-\u9fff]/.test(t)||!e.getClientRects().length||e.closest('svg,script,style,.vh,option'))continue;const c=getComputedStyle(e);if(c.visibility==='hidden')continue;const k=parseFloat(c.fontSize)+'/'+c.fontWeight;if(!ok.includes(k))o.push(k+' '+t.slice(0,8));}return o;},[...ok]);
+    assert.deepEqual(await scan(),[],u);
+    /* 跳出視窗也用同一套 */
+    if(/practice/.test(u)&&!/song-/.test(u)){for(const f of [()=>OLM_OCA.pick(),()=>document.querySelectorAll('.wk-item')[2].click()]){await p.evaluate(f);await p.waitForSelector('.oc-box');assert.deepEqual(await scan(),[],u+' 視窗');await p.click('.oc-x');}}
+    if(/song-/.test(u)){await p.evaluate(()=>document.querySelector('#nlBtn').click());await p.waitForSelector('.nl');assert.deepEqual(await scan(),[],u+' 看譜小教室');}
+    assert.deepEqual(p.errs,[]);await p.close();}));},
 };};

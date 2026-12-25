@@ -66,6 +66,8 @@ function hear(onLevel){
    吹 Do 的說明照使用者 12/25 的話：指孔全部按住、小孔不按，就是中央 1；不寫左邊或右邊的吹孔。
    art(12,true)＝12 孔吹 Do 的按法：黑色按住，小孔空心（放開） */
 const INK='#3A2A1A';
+/* 12 孔的外形和孔位（使用者 12/25 手繪）：自己拿著看，吹嘴朝下。h＝左手食中無小、右手食中無小 [x,y,半徑]；s＝左、右小孔。指法圖（fingering.js）也用這一份 */
+const O12={d:'M19 31C26 26 44 21 58 16C68 12.5 76 12 88 12L122 12C136 12 143 15 154 19.5C163 23 171 24 177 26C183 28 181 31 177 35C171 42 164 44.5 152 49C136 55 108 63.5 92 70C88 71.5 88 75 87 79C85 87 78 92 68 92L62 92C58 92 56 88 55.5 83C55 74 50 67 41 62C34 58 26 57.5 20.5 54C15 50 15.5 42 15.5 38C15.5 34 17 32.5 19 31Z',h:[[31.5,38.5,6],[48.5,30,6],[66,25.5,6],[85,21.5,5],[112,50,6],[129,45.5,6],[145.5,39.5,5.6],[160.5,33,4.8]],s:[[52,45],[128,31]]};
 function art(n,open){
   const P=(d,f,w)=>'<path d="'+d+'" fill="'+(f||'none')+'" stroke="'+INK+'" stroke-width="'+(w||2.6)+'" stroke-linejoin="round" stroke-linecap="round"/>',SH=d=>'<path d="'+d+'" fill="#C98F33"/>',HI=d=>'<path d="'+d+'" fill="none" stroke="#FBE7AE" stroke-width="3.6" stroke-linecap="round"/>',
     H=a=>a.map(h=>'<ellipse cx="'+h[0]+'" cy="'+h[1]+'" rx="'+h[2]+'" ry="'+(h[2]*.92).toFixed(1)+'" fill="'+INK+'"/><path d="M'+(h[0]-h[2]*.62).toFixed(1)+' '+(h[1]+h[2]*.75).toFixed(1)+'q'+(h[2]*.62).toFixed(1)+' '+(h[2]*.5).toFixed(1)+' '+(h[2]*1.24).toFixed(1)+' 0" fill="none" stroke="#FBE7AE" stroke-width="1.1"/>').join(''),
@@ -77,10 +79,8 @@ function art(n,open){
     +P('M80 7C108 7 124 23 124 42C124 64 104 77 80 77C56 77 36 64 36 42C36 23 52 7 80 7Z',G)+SH('M121 46C119 64 102 75 80 75C60 75 43 66 39 50C48 62 62 67 80 67C99 67 113 60 121 46Z')+HI('M45 33C49 23 57 17 66 15')
     +H([[62,32,5.4],[98,32,4.6],[60,54,6],[100,54,5.2]]);
   else{
-    const D='M152 33C153 41 144 46 132 51C114 59 94 67 68 68C34 69 8 59 8 39C8 20 30 8 56 8C88 8 114 19 138 24C147 26 151 28 152 33Z';
-    b=P('M46 60L49 92C49 96 63 96 63 92L66 60Z',G)+'<path d="M53 90.500h6.500" stroke="'+INK+'" stroke-width="2.2" stroke-linecap="round"/>'
-     +P(D,G)+SH('M146 40C138 45 120 51 104 57C86 63 50 72 24 58C16 53 11 47 11 38C16 48 28 57 50 58C82 60 112 48 146 36Z')+HI('M22 24C30 16 42 12.500 58 12.500')
-     +H([[31,41,4.4],[45,40,4.6],[59,38.5,4.4],[72,38,3.6],[90,41.500,4.6],[103,43,4.6],[116,41,4.2],[129,37,3.5]])+S([[44,52.500],[103,30]]);
+    b='<g transform="translate(-5.5 -1.5) scale(.87)">'+P(O12.d,G,3)+SH('M175 34C164 42 150 45 134 50C116 56 98 61 86 67C80 71 82 82 74 86C70 88 64 88 62 86C68 78 62 66 50 60C40 55 26 54 19 47C20 52 24 54.500 32 57C46 61 56 68 57 82C57.500 88 59 90.500 63 90.500L68 90.500C77 90.500 83.500 86 85.500 78C86.500 73 87 70.500 91 68.500C108 61.500 136 53.500 151 47.500C163 43 170 40.500 175 34Z')+HI('M24 32C34 26 48 21.500 60 18')
+     +H(O12.h.map(h=>[h[0],h[1],h[2]*.85]))+S(O12.s)+'<path d="M62 88.500h8" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/></g>';
   }
   return '<svg viewBox="'+(n===6?'30 0 100 104':'0 0 160 104')+'" aria-hidden="true">'+b+'</svg>';
 }
@@ -101,7 +101,7 @@ function tri(up,on,m){   /* m＝吹哪一個吹口（0 左、1 中、2 右），
 const TRI_DO=k=>k==='L'||k==='A'||k==='T'?1:0;
 const ART={6:art(6),12:art(12),99:tri(true)};
 /* 一條線的小圖示（底部分頁用），和上面同一個外形 */
-const ICON='<path d="M18.600 8.600L19.800 3.600C20 2.700 23.600 2.700 23.800 3.600L24.300 8.800"/><path d="M1.800 16.200C1.600 14.200 4 13 7 11.800C11 10 14.500 8.400 19 8.300C26 8.200 30.400 11 30.400 15.800C30.400 20.600 26 23.800 20.600 23.800C14 23.800 9 21 4.500 19.600C2.700 19 2 17.800 1.800 16.200Z"/><g stroke="#C8963A"><circle cx="8.500" cy="15.500" r="1"/><circle cx="12.500" cy="14.300" r="1.200"/><circle cx="17.500" cy="15.500" r="1.200"/><circle cx="21.800" cy="14.500" r="1.300"/><circle cx="26" cy="15.200" r="1.100"/></g>';
+const ICON='<path d="M2.4 12.5C3.6 11.6 6.7 10.7 9.1 9.9C10.8 9.3 12.2 9.2 14.3 9.2L20.1 9.2C22.5 9.2 23.7 9.7 25.6 10.5C27.2 11.1 28.5 11.3 29.6 11.6C30.6 12.0 30.3 12.5 29.6 13.2C28.5 14.4 27.3 14.8 25.3 15.6C22.5 16.6 17.7 18.1 15.0 19.2C14.3 19.4 14.3 20.0 14.1 20.7C13.8 22.1 12.6 23.0 10.8 23.0L9.8 23.0C9.1 23.0 8.8 22.3 8.7 21.4C8.6 19.9 7.7 18.7 6.2 17.8C5.0 17.1 3.6 17.0 2.7 16.4C1.7 15.7 1.8 14.4 1.8 13.7C1.8 13.0 2.1 12.7 2.4 12.5Z"/><g stroke="#C8963A"><circle cx="4.6" cy="13.8" r="1"/><circle cx="8.9" cy="11.9" r="1"/><circle cx="13.8" cy="10.9" r="1"/><circle cx="18.4" cy="15.7" r="1"/><circle cx="24.2" cy="13.9" r="1"/></g>';
 
 /* 開放版共用的跳出視窗：留在原來的頁面上。fill(內容框, 關閉) 畫內容；onClose 關掉時收尾 */
 function sheet(title,fill,onClose){
@@ -175,7 +175,7 @@ let ADV=false;try{ADV=sessionStorage.getItem('olm_adv')==='1';}catch(e){}
 function noAdv(){if(!ADV&&g.OLMSave.read('olm_day_v1').ph)g.OLMSave.patch('olm_day_v1',o=>{o.ph='';});}
 /* 每一頁共用的字級（player-type.css）；改了要提高 ?v= */
 if(g.OLMSave.player()){document.documentElement.classList.add('ty');const l=document.createElement('link');l.rel='stylesheet';l.href='player-type.css?v=3';document.head.append(l);}
-g.OLM_OCA={ADV,noAdv,B:28,nav,how,CMP,ART,ICON,tri,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
+g.OLM_OCA={ADV,noAdv,B:29,O12,nav,how,CMP,ART,ICON,tri,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
   sheet,pick,btn,KINDS,get,set,guess,shift,sure,get auto(){return !!cur.hole&&cur.auto;},needs,rangeOf,keyName,hear,detect,
   get off(){return cur.hole?cur.off:0;},get hole(){return cur.hole;},get soloOnly(){return !!cur.hole&&cur.off<0;},
   label(){return cur.hole?KINDS[cur.hole].name+'・'+keyName(cur.off):'';}};

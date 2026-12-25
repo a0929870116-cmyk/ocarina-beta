@@ -170,7 +170,7 @@ document.addEventListener('click',e=>{if(fpop&&!e.target.closest('#p2pop')&&!(a.
 function mount(inn){
   /* ① 今天練這段是為了什麼 */
   let w=null;try{w=JSON.parse(sessionStorage.getItem('olm_why')||'null');}catch(e){}
-  const y=document.createElement('div');y.id='p2why';y.textContent=TEST?(TEST.state()||{}).name:SIGHT?(a.STAFF?'看五線譜':'看簡譜')+'吹吹看':READ?READ.t||'':w&&w.t&&w.id===a.cfg.song?w.t:({long:'把音吹穩、吹滿',tongue:'一個音一個音吹清楚',scale:'手指換得順、換得準'})[a.DAY]||(/_e$/.test(a.cfg.song)?'簡單版：只留主要的音':'慢練到每個音都對，再正式吹一次');$('taskCard').prepend(y);
+  const SO=g.OLM_SONGS.SONGS[a.cfg.song]||{};const y=document.createElement('div');y.id='p2why';y.textContent=TEST?(TEST.state()||{}).name:SIGHT?(a.STAFF?'看五線譜':'看簡譜')+'吹吹看':READ?READ.t||'':w&&w.t&&w.id===a.cfg.song?w.t:SO.why||SO.learn||'慢練到每個音都對，再正式吹一次';if(/_e$/.test(a.cfg.song))y.textContent=y.textContent.replace(/。?$/,'。')+'簡單版只留主要的音。';$('taskCard').prepend(y);
   levels();
   /* ② 慢練／正式吹，放在譜的上面 */
   const p=document.createElement('div');p.className='p2pace';p.setAttribute('role','group');p.setAttribute('aria-label','怎麼練');

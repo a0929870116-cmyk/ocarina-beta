@@ -104,4 +104,8 @@ return {
   await p.waitForFunction(()=>/聽到/.test(document.querySelector('#co-msg').textContent),null,{timeout:9000});assert.match(await p.textContent('#co-msg'),/[34] 下/);
   await p.click('.co-end');await p.click('.oc-box button:text-is("順")');await p.click('.oc-b.go');assert.deepEqual(await p.evaluate(()=>[OLM_COACH.info('dbl').days,OLM_COACH.info('dbl').step,OLM_COACH.info('dbl').bpm]),[1,2,100]);
   await p.click('.site .main');await p.waitForURL(/game-test/);await p.goto(p.base+'/game-test.html#practice');await p.waitForSelector('.wk-item');assert.equal(await p.evaluate(()=>OLM_DRILLS.load().ph),'adv');assert.deepEqual(p.errs,[]);},
+'玩家新首頁：從每日任務點進去，練習頁上方寫的是這一題在練什麼':async()=>{const p=await L.phone(b,site,cloud,{init:flute});await p.addInitScript(()=>{Object.assign(sessionStorage,{olm_player:'1',olm_home:'2',olm_htour:'1',olm_mic:'1'});});
+  await p.goto(p.base+'/game-test.html');await p.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(2);});await p.goto(p.base+'/game-test.html#practice');await p.waitForSelector('.wk-item');const w=await p.evaluate(()=>OLM_DRILLS.daily()[0].why);assert.ok(w);
+  await p.click('.wk-item >> nth=0');await p.waitForSelector('#p2elf small');assert.equal(await p.textContent('#p2elf small'),w);
+  await p.click('#p2lv button >> nth=2');await p.waitForFunction(w=>{const e=document.querySelector('#p2elf small');return e&&e.textContent!==w;},w);assert.equal(await p.textContent('#p2elf small'),await p.evaluate(()=>OLM_SONGS.SONGS[__sp.cfg?__sp.cfg.song:new URLSearchParams(location.search).get('song')].why));assert.deepEqual(p.errs,[]);},
 };};

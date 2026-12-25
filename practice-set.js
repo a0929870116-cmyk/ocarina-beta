@@ -27,7 +27,7 @@ function render(){
   q('#psTip').textContent=m[2];
   box.querySelectorAll('.ps-music').forEach(e=>{e.hidden=o.mode==='solo';});
   box.querySelectorAll('select,input').forEach(e=>{e.disabled=locked||!!e.dataset.off;});
-  if(cb)cb(o.mode);
+  if(cb)cb(o.mode);if(g.OLM_SET&&g.OLM_SET.onRender)g.OLM_SET.onRender();
 }
 function mount(el,onMode){
   box=el;cb=onMode;load();
@@ -59,5 +59,6 @@ function song(k,tempo,teacher,start){
   def=teacher?100:start?Math.max(50,Math.min(100,start/base*100)):Math.max(50,Math.min(100,Math.round(60/base*20)*5));
   render();
 }
-g.OLM_SET={useBpm(){byBpm=true;box.querySelector('label[for=psSpd]').textContent='BPM';render();},mount,song,bpm,lock(b){locked=b;render();},get mode(){return o.mode;},get inst(){return o.inst;},get vol(){return o.vol/100;}};
+g.OLM_SET={useBpm(){byBpm=true;box.querySelector('label[for=psSpd]').textContent='BPM';render();},mount,song,bpm,lock(b){locked=b;render();},/* 開放版的「慢一點／正常速度」：正常＝原速；慢一點＝這首原本建議的起始速度，建議就是原速時用 75% */
+  get slow(){return pct()<100;},get locked(){return locked;},setSlow(b){o.spd[key]=b?(def<100?def:75):100;save();render();},get mode(){return o.mode;},get inst(){return o.inst;},get vol(){return o.vol/100;}};
 })(window);

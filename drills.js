@@ -401,6 +401,12 @@ function sightResult(){const o=load(),a=(o.vl||[])[0],b=a&&o.vl.slice(1).find(x=
   return {title:a.w==='staff'?'看五線譜':'看簡譜',head:SAY[a.v][0],tip:SAY[a.v][1],beat:a.beat===null?'':a.beat>=.7?'拍子也跟得上。':'拍子有快有慢，先慢慢吹，把拍子數穩。',
     vs:!b?'':a.l>b.l?'這次的譜比上次難一點。':a.l===b.l&&x>y?'比上次看得更順了。':a.l===b.l&&x===y?'和上次差不多。':'',v:a.v};}
 const test={sight:{start:startSight,state:sightState,skip:skipSight,result:sightResult},start:startTest,state:testState,next:nextTest,result:testResult,apply:applyTest};
-g.OLM_DRILLS={test,TESTS,KIND,BASE,STAGES,ROAD,TIPS,site,after,LIST,LEN,NEED,GUIDE,SONGN,levels,goals,load,setStage,setLen,pick,plan,daily,tip,readTip,answerTip,phases,coachOpen,check,setAdvanced,skipRead,READ,next,prog,record,observe,notes,dropNote};
+/* 今天先練哪一項：和每日任務同一個順序（基本訓練→歌曲），羅盤和每日任務才不會說不一樣的事；今天的都練完，才看這一站還缺什麼。這一站都練夠了回傳 '' */
+function focus(st){st=st||load().st||1;const o=load(),p=o.p[st]||{},left=goals(st).filter(v=>v.n<v.need).map(v=>v.key),[t,s]=daily();if(!left.length)return '';
+  if(st===(o.st||1)){if(!t.done&&BASE.includes(t.kind))return t.kind;if(!s.done)return 'song';}
+  return left.find(k=>p[k+'D']!==o.d)||left[0];}
+/* 推薦先吹哪一首：今天的歌還沒吹就是它，吹過了就換這一站還沒吹過的第一首 */
+function nextSong(st){st=st||load().st||1;const o=load(),s=daily()[1],p=o.p[st]||{};if(st===(o.st||1)&&!s.done)return s.id;return STAGES[st-1].songs.find(x=>!(p.sg||[]).includes(x.replace(/_e$/,'')))||'';}
+g.OLM_DRILLS={focus,nextSong,test,TESTS,KIND,BASE,STAGES,ROAD,TIPS,site,after,LIST,LEN,NEED,GUIDE,SONGN,levels,goals,load,setStage,setLen,pick,plan,daily,tip,readTip,answerTip,phases,coachOpen,check,setAdvanced,skipRead,READ,next,prog,record,observe,notes,dropNote};
 try{load();}catch(e){}   /* 先把今天的小筆記題目登錄成 xnote，樂譜頁才找得到 */
 })(typeof window!=='undefined'?window:globalThis);

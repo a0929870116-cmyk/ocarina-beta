@@ -7,7 +7,7 @@
 const KEY='olm_set_oca_v1',BASE=72;
 /* 99＝複管：雙管吹得到高音高音 1；三管最上面的 A7 超過判音上限（3500Hz），這裡的歌用不到，所以先以雙管為準。
    各種陶笛在 C 調時的最低、最高音（MIDI）。6 孔有些型號能吹到高音 4，先以高音 3 為準 */
-const KINDS={6:{name:'6 孔',lo:72,hi:88},12:{name:'12 孔',lo:69,hi:89},99:{name:'複管',lo:69,hi:96}};
+const KINDS={6:{name:'6 孔',lo:72,hi:89},12:{name:'12 孔',lo:69,hi:89},99:{name:'複管',lo:69,hi:96}};
 const PC=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 function get(){const o=g.OLMSave.read(KEY);return {hole:KINDS[o.hole]?+o.hole:0,off:Number.isInteger(o.off)&&Math.abs(o.off)<=12?o.off:0,auto:!!o.auto};}
 let cur=get();
@@ -147,23 +147,25 @@ function pick(done){
     }
   },stop);
 }
-/* 歌曲、學習地圖頁的底部分頁，和首頁一樣（首頁的在 player-home2.js） */
+/* 歌曲、學習羅盤頁的底部分頁，和首頁一樣（首頁的在 player-home2.js） */
 /* 「怎麼用」的燈泡（12/25 使用者：問號改成燈泡）：照其他圖例的線條和金色畫，不用 emoji */
 const BULB='<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" fill="none" stroke="#3A2A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 22c0-3-4-5-4-10a8 8 0 0 1 16 0c0 5-4 7-4 10z" fill="#E8BC58"/><path d="M12.500 25.500h7M14 29h4"/><path d="M16 22v-6l-2.500-2.500M16 16l2.500-2.500"/><path d="M4 5l-1.500-1M28 5l1.500-1M3.500 12H2M28.500 12H30" stroke="#C8963A"/></svg>';
 function how(b){b.innerHTML=BULB+'怎麼用';b.style.cssText+=';display:inline-flex;align-items:center;gap:4px;flex:none;min-height:44px;padding:0 4px;border:0;background:none;color:#6E5337;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer';return b;}
+const CMP='<circle cx="16" cy="16" r="12.500"/><path d="M16 1.500v3M16 27.500v3M1.500 16h3M27.500 16h3"/><path d="M21.500 10.500L18 18l-7.500 3.500L14 14z" stroke="#C8963A" fill="#E8BC58"/><circle cx="16" cy="16" r="1.200" fill="currentColor"/>';   /* 學習羅盤 */
 function nav(cur){
   const c=document.createElement('style'),n=document.createElement('nav'),A=(k,t,u,ic)=>'<a href="'+u+(u.includes('#')?'':(u.includes('?')?'&':'?')+'b='+g.OLM_OCA.B)+'"'+(k===cur?' aria-current="page"':'')+'><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg>'+t+'</a>';
   c.textContent='.oc-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#F3E6C4;border-top:3px double #C8963A;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}.oc-nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.oc-nav a{border:2px solid transparent;min-height:60px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700;color:#6E5337;text-decoration:none}.oc-nav svg{width:32px;height:32px}.oc-nav a[aria-current]{color:#3A2A1A;background:#C9CFAE;border-color:#2E5B46}body.has-nav{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}';
   n.className='oc-nav';n.setAttribute('aria-label','主選單');
-  n.innerHTML='<div>'+A('practice','練習','game-test.html#practice',''+ICON)
+  n.innerHTML='<div>'+A('map','星空地圖','game-test.html#map','<path d="M3.500 8L11 5.500L21 8.500L28.500 6V24L21 26.500L11 23.500L3.500 26Z"/><path d="M11 5.500V23.500M21 8.500V26.500" stroke-width="1.500"/><circle cx="16" cy="16" r="4.200" stroke="#C8963A"/>')
+    +A('practice','每日任務','game-test.html#practice',''+ICON)
     +A('song','歌曲','pick-song.html','<path d="M12 25V8l14-3v17"/><path d="M12 12l14-3" stroke="#C8963A"/><ellipse cx="8.500" cy="25" rx="3.800" ry="3"/><ellipse cx="22.500" cy="22" rx="3.800" ry="3"/>')
-    +A('road','學習地圖','today.html?map=1','<path d="M8 5c0 6 16 5 16 11S8 21 8 27" stroke-dasharray="1 4.500"/><circle cx="8" cy="5" r="3" fill="#C8963A"/><circle cx="24" cy="16" r="3" fill="#C8963A"/><path d="M8 28v-9l7 2.500-7 2.500"/>')
-    +A('map','星空地圖','game-test.html#map','<path d="M3.500 8L11 5.500L21 8.500L28.500 6V24L21 26.500L11 23.500L3.500 26Z"/><path d="M11 5.500V23.500M21 8.500V26.500" stroke-width="1.500"/><circle cx="16" cy="16" r="4.200" stroke="#C8963A"/>')+'</div>';
+    +A('road','學習羅盤','today.html?map=1','<circle cx="16" cy="16" r="12.500"/><path d="M16 1.500v3M16 27.500v3M1.500 16h3M27.500 16h3"/><path d="M21.500 10.500L18 18l-7.500 3.500L14 14z" stroke="#C8963A" fill="#E8BC58"/><circle cx="16" cy="16" r="1.200" fill="currentColor"/>')+'</div>';
   document.head.append(c);document.body.append(n);document.body.classList.add('has-nav');const b=document.querySelector('.top');if(b)b.style.display='none';
   const w=document.getElementById('howBtn'),h=document.querySelector('h1');   /* 上面那排收起來了，說明的燈泡移到大標題右邊 */
   if(w&&h&&!w.hidden){const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:8px';h.before(r);r.append(h,how(w));h.style.flex='1';h.style.minWidth='0';}
+  const t=h&&(h.parentNode.contains(w)?h.parentNode:h);if(t&&g.parent!==g)document.querySelectorAll('h1').forEach(x=>{(x===h?t:x).style.marginRight='48px';});   /* 右上角的音樂鈕不要壓到標題的金線 */
 }
-g.OLM_OCA={B:11,nav,how,ART,ICON,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
+g.OLM_OCA={B:12,nav,how,CMP,ART,ICON,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
   sheet,pick,btn,KINDS,get,set,guess,shift,sure,get auto(){return !!cur.hole&&cur.auto;},needs,rangeOf,keyName,hear,detect,
   get off(){return cur.hole?cur.off:0;},get hole(){return cur.hole;},get soloOnly(){return !!cur.hole&&cur.off<0;},
   label(){return cur.hole?KINDS[cur.hole].name+'・'+keyName(cur.off):'';}};

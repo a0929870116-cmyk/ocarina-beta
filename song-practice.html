@@ -145,12 +145,12 @@ ul.errs li b{font-weight:800}
 </div>
 <script src="songs-core.js?v=4"></script>   <!-- 解析程式＋訪客曲；教材樂譜登入後才從雲端讀 -->
 <script src="drills.js?v=10"></script>   <!-- 開放版的練習題與每天的練習單 -->
-<script src="ocarina-kit.js?v=6"></script>   <!-- 玩家的陶笛：孔數、調性 -->
+<script src="ocarina-kit.js?v=7"></script>   <!-- 玩家的陶笛：孔數、調性 -->
 <script src="acc.js?v=4"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="note-lesson.js?v=1"></script>   <!-- 看譜小教室：這首歌的音符各吹多長 -->
 <script src="practice-set.js?v=11"></script>   <!-- 模式、速度、樂器、音量 -->
 <script src="songdb.js?v=2"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
-<script src="player-practice2.js?v=8"></script>   <!-- 開放版練習頁預覽 -->
+<script src="player-practice2.js?v=9"></script>   <!-- 開放版練習頁預覽 -->
 <script>
 (function(){
 'use strict';
@@ -535,6 +535,8 @@ let run=null; // 目前的一次練習
 function showErr(t){const e=$('errMsg');e.textContent=t||'';e.hidden=!t;}
 function micError(e){
   const name=e&&e.name;
+  if(P2)return name==='NotFoundError'?'找不到麥克風。插上或換一支手機再試。':name==='NotReadableError'?'麥克風被別的 App 用著。先關掉錄音或通話，再按一次「開始吹」。'
+    :'還不能用麥克風。① 打開瀏覽器的網站設定。② 把「麥克風」改成「允許」。③ 回到這頁重新整理。';   /* 玩家入口只說怎麼做，不放英文代碼 */
   const mp={NotAllowedError:'麥克風被拒絕或封鎖。請到瀏覽器或手機設定允許此網站使用麥克風，然後重新整理再試。',
     SecurityError:'瀏覽器基於安全限制擋住麥克風。請用 https 獨立網址，並在 Safari 或 Chrome 開啟。',
     NotFoundError:'找不到麥克風裝置。',NotReadableError:'麥克風可能被別的 App 佔用，請關掉其他錄音或通話 App 後再試。',
@@ -866,7 +868,7 @@ function coach(res,s){
   if(!DAY||whole)return;   /* 只練一小段：不算今天的次數 */
   const N=res.length,d=OLM_DRILLS.record(DAY,{pitch:s.pitchOk/N,beat:s.beatOk/N}),x=OLM_DRILLS.plan().find(p=>p.kind===DAY)||{n:0,need:0},to=x.n<x.need?x:OLM_DRILLS.next();   /* 這一項還沒練滿就先練完 */
   nx.hidden=false;
-  if(P2&&!(to&&to.kind===DAY)){nx.textContent='回到每日練習';nx.onclick=()=>{notifyParent(false);back2day();};return;}
+  if(P2&&!(to&&to.kind===DAY)){nx.textContent='回到每日任務';nx.onclick=()=>{notifyParent(false);back2day();};return;}
   nx.textContent=d.up?'第 '+OLM_DRILLS.site(d.st)+' 站過關了！':!to?'今天練完了！':to.kind===DAY&&to.id!==cfg.song?'下一關':to.kind===DAY?'再來一次（'+x.n+'／'+x.need+'）':'下一項：'+to.name;
   nx.onclick=()=>{notifyParent(false);if(d.up||!to)back2day();else location.replace('song-practice.html?song='+to.id+'&free=1&day='+to.kind);};
 }
@@ -936,7 +938,7 @@ if(TASK){   /* 任務模式：曲子與範圍由任務指定，不給改；標�
 
 if(FREE){
   ['rowSong','rowPreset','rowRange','protoNote'].forEach(id=>$(id).hidden=true);
-  $('pageTitle').textContent=SONGS[cfg.song].title;$('taskName').hidden=document.querySelector('#taskCard .bar').hidden=true;$('back').textContent=P2?'←':DAY?'← 每日練習':'← 換一首';if(P2)$('back').setAttribute('aria-label',DAY?'回到每日練習':'換一首');
+  $('pageTitle').textContent=SONGS[cfg.song].title;$('taskName').hidden=document.querySelector('#taskCard .bar').hidden=true;$('back').textContent=P2?'←':DAY?'← 每日任務':'← 換一首';if(P2)$('back').setAttribute('aria-label',DAY?'回到每日任務':'換一首');
   document.title='陶笛失落地圖｜自己選歌吹：'+SONGS[cfg.song].title;
 }
 

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>陶笛失落地圖｜每日練習</title>
+<title>陶笛失落地圖｜學習羅盤</title>
 <!-- 每日練習（開放版，只給玩家入口）：三步設定（幾個孔 → 什麼調 → 程度）→ 每天的練習單 → song-practice.html?song=<id>&free=1&day=<項目>
-     陶笛設定在 ocarina-kit.js，題目、階段、過關在 drills.js。學習地圖六站的內容在 drills.js 的 ROAD。
-     ?oca=1＝從別頁過來只換陶笛，選完回上一頁；?map=1＝直接打開學習地圖。 -->
+     陶笛設定在 ocarina-kit.js，題目、階段、過關在 drills.js。學習羅盤六站的內容在 drills.js 的 ROAD。
+     ?oca=1＝從別頁過來只換陶笛，選完回上一頁；?map=1＝直接打開學習羅盤。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
@@ -64,8 +64,13 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 .road svg{width:54px;height:54px;grid-row:1/3}.road b{font-family:var(--head);font-weight:400;font-size:20px;line-height:1.3}.road em{font-style:normal;font-size:15px;color:var(--ink-2);white-space:nowrap}
 .road .tr{grid-column:2/4;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink-2)}.road .tr i{flex:1;height:9px;border:1.5px solid var(--ink-2);border-radius:5px;background:linear-gradient(90deg,var(--green) var(--p),#fff8 var(--p))}
 .set{display:grid;gap:10px}.set .oca,.set .seg{margin:0}
-/* 學習地圖：左邊一條直的繩結，右邊只寫站名；點一站才展開（使用者 12/24：「字數太多排版也不整齊」） */
-.lm{position:relative;margin:8px 0 0;display:grid;gap:10px}.lm>svg{position:absolute;left:0;top:0;width:60px;height:100%;z-index:1;pointer-events:none}
+/* 學習羅盤：左邊一條直的繩結，右邊只寫站名；點一站才展開（使用者 12/24：「字數太多排版也不整齊」） */
+.lm{position:relative;margin:8px 0 0;display:grid;gap:10px}.cmp{width:34px;height:34px;flex:none;vertical-align:-6px;margin-right:8px}
+.sites{margin:0 0 14px}.sites button{padding:8px 6px;font-size:16px;line-height:1.35}.sites small{display:block;font-size:13px;font-weight:500;color:var(--ink-2)}.sites button[aria-pressed=true]{background:var(--green);color:var(--green-fg)}.sites button[aria-pressed=true] small{color:inherit}
+.less{margin:18px 0 0;border-top:1.5px solid var(--gold)}.less button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:60px;padding:9px 0;border:0;border-bottom:1.5px solid #DCC796;background:none;text-align:left}.less b{display:block;font-size:17px}.less small{display:block;font-size:14px;line-height:1.4;color:var(--ink-2)}.less i{flex:none;font-style:normal;font-size:15px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}.less .ok i{color:var(--green)}
+.soonl{margin:14px 0 0;font-size:14px;line-height:1.6;color:var(--ink-2)}.soonl b{display:block;font-size:14px}
+.oc-b.it{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}.oc-b.it i{font-style:normal;color:#2E5B46}.oc-box label.ck{display:flex;align-items:center;gap:12px;min-height:44px;font-size:17px}.ck input{width:24px;height:24px;flex:none;accent-color:#2E5B46}
+.lm>svg{position:absolute;left:0;top:0;width:66px;height:100%;z-index:1;pointer-events:none}
 .lm .st0,.lm .end{position:relative;padding-left:68px}
 .lm .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:64px;padding:0 4px;border:0;background:none;text-align:left}
 .lm b{font-weight:700;font-size:20px;line-height:1.3}.lm .soon b{color:var(--ink-2)}
@@ -119,9 +124,9 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
     <div class="pick" id="levels"></div>
   </section>
 
-  <!-- 學習地圖 -->
+  <!-- 學習羅盤 -->
   <section id="vMap" hidden>
-    <h1>學習地圖</h1>
+    <h1><svg class="cmp" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#3A2A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="12.500"/><path d="M16 1.500v3M16 27.500v3M1.500 16h3M27.500 16h3"/><path d="M21.500 10.500L18 18l-7.500 3.500L14 14z" stroke="#C8963A" fill="#E8BC58"/><circle cx="16" cy="16" r="1.200" fill="currentColor"/></svg>學習羅盤</h1>
     <button class="tgo" id="testGo" type="button"><span><b>測測我的程度</b><small id="testSub"></small></span><i aria-hidden="true">›</i></button>
     <div class="lm" id="lm"></div>
   </section>
@@ -135,7 +140,7 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 
   <!-- 每日練習 -->
   <section id="vDay" hidden>
-    <h1>每日練習</h1>
+    <h1>每日任務</h1>
     <section class="card how" id="how" hidden aria-label="怎麼用">
       <svg viewBox="0 0 320 96" role="img" aria-label="照順序吹，吹完會說哪裡要改，過關就到下一站" fill="none" stroke="#3A2A1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="10" y="10" width="76" height="76" rx="9" fill="#EFE1BF"/><path d="M38 28h36M38 48h36M38 68h36" stroke="#BFA470" stroke-width="4"/><path d="M19 28l4 4 7-8M19 48l4 4 7-8" stroke="#2E5B46" stroke-width="3"/><circle cx="24.500" cy="68" r="5"/>
@@ -148,7 +153,7 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
       <button type="button" id="howOk">知道了</button>
     </section>
     <section class="card up" id="up" hidden><h2 id="upT"></h2><button class="main" id="upGo" type="button"></button></section>
-    <button class="road" id="stBtn" type="button"><svg id="stI" viewBox="0 0 54 54" aria-hidden="true"></svg><b id="stT"></b><em>學習地圖 ›</em><span class="tr" id="pass"></span></button>
+    <button class="road" id="stBtn" type="button"><svg id="stI" viewBox="0 0 54 54" aria-hidden="true"></svg><b id="stT"></b><em>學習羅盤 ›</em><span class="tr" id="pass"></span></button>
     <div id="items"></div>
     <button class="main" id="go" type="button"></button>
     <button class="sub" id="free" type="button">自己選歌</button>
@@ -160,13 +165,13 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 </div>
 <script src="songs-core.js?v=4"></script>
 <script src="drills.js?v=10"></script>
-<script src="ocarina-kit.js?v=6"></script>
+<script src="ocarina-kit.js?v=7"></script>
 <script src="player-ui.js?v=2"></script>
 <script>
 (function(){
 'use strict';
 if(!OLMSave.player()){location.replace('pick-song.html');return;}   /* 只給玩家入口用；學生版走原本的每週任務 */
-const HOME2=(()=>{try{return sessionStorage.getItem('olm_home')==='2';}catch(e){return false;}})();   /* 新首頁：每日三項在首頁，這頁只留選陶笛、程度和學習地圖 */
+const HOME2=(()=>{try{return sessionStorage.getItem('olm_home')==='2';}catch(e){return false;}})();   /* 新首頁：每日三項在首頁，這頁只留選陶笛、程度和學習羅盤 */
 const $=id=>document.getElementById(id),D=OLM_DRILLS,O=OLM_OCA,K=OLM_KNOT,Q=new URLSearchParams(location.search),ONLY=Q.get('oca')==='1',SONGS=OLM_SONGS.SONGS;
 const S='fill="#E8BC58" stroke="#3A2A1A" stroke-width="2.4" stroke-linejoin="round"',H=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(r||4)+'" fill="#3A2A1A"/>';
 const ART={6:'<svg viewBox="0 0 120 84" aria-hidden="true"><path d="M52 14c0-6 16-6 16 0v8c18 3 28 14 28 28 0 17-16 28-36 28S24 67 24 50c0-14 10-25 28-28z" '+S+'/>'+H(47,42)+H(73,42)+H(45,59)+H(75,59)+'</svg>',
@@ -214,30 +219,50 @@ const LV=[[1,'剛開始學','從 1 到 5 練起','1 2 3 4 5'],[2,'會吹幾首�
 function stairs(n){let p='M6 52';for(let i=0;i<n;i++)p+='h'+(48/n)+'v-'+(40/n);return '<svg viewBox="0 0 64 60" aria-hidden="true"><path d="'+p+'h6" fill="none" stroke="#3A2A1A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="'+p+'h6" fill="none" stroke="#E8BC58" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"/></svg>';}
 function openLevel(){const p=$('levels');p.innerHTML='';LV.forEach(x=>{const b=mk(p,stairs(x[0]+1)+'<span>'+x[1]+'<small>'+x[2]+'</small></span>',()=>{D.setStage(x[0]);start();});b.dataset.st=x[0];b.className='big';});knots($('stp3'),3);view('vLevel');}
 
-/* ===== 學習地圖：由上往下走（12/24 使用者指定）。平常只看站名，點一站才看目標和進度 ===== */
+/* ===== 學習羅盤：由上往下走（12/24 使用者指定）。平常只看站名，點一站才看目標和進度 ===== */
 function openMap(k){
-  const me=D.site(D.load().st||1);drawMap(k||me);const r=D.test.result();$('testSub').textContent=r?'上次：'+(r.site?'第 '+r.site+' 站':'四站都會了'):'吹四小段，看從哪一站開始';view('vMap');
+  const me=D.site(D.load().st||1);drawMap(k||D.phases().find(x=>x.here).key);const r=D.test.result();$('testSub').textContent=r?'上次：'+(r.site?'第 '+r.site+' 站':'四站都會了'):'吹四小段，看從哪一站開始';view('vMap');
 }
-function drawMap(sel){
-  const st=D.load().st||1,me=D.site(st),n=D.ROAD.length,lm=$('lm'),fl=t=>t.replace(/[♯♭]/g,'<span class="fl">$&</span>');lm.innerHTML='';
-  D.ROAD.forEach((r,i)=>{
-    const k=i+1,on=k===sel,pr=r.st?D.prog(r.st):null,li=document.createElement('div');li.className='st0'+(on?' open':'')+(r.st?'':' soon');lm.append(li);
-    const b=mk(li,'<b>'+fl(r.name)+'</b><em>'+(k===me?'你在這裡':!r.st?'準備中':pr.done?'過關了':'')+'</em>',()=>drawMap(on&&k!==me?me:k));b.className='hd';b.dataset.site=k;b.setAttribute('aria-expanded',String(on));
+function drawMap(sel){   /* sel＝展開的那一站；0＝展開沒有站的進階 */
+  const me=D.site(D.load().st||1),P=D.phases(),lm=$('lm'),fl=t=>t.replace(/[♯♭]/g,'<span class="fl">$&</span>');
+  const oi=typeof sel==='string'?P.findIndex(x=>x.key===sel):P.findIndex(x=>x.sites.some(y=>y.site===sel)),here=P.findIndex(x=>x.here);lm.innerHTML='';
+  P.forEach((x,i)=>{
+    const on=i===oi,li=document.createElement('div');li.className='st0'+(on?' open':'');lm.append(li);
+    const b=mk(li,'<b>'+x.name+'</b><em>'+(i===here?'你在這裡':x.total&&x.done===x.total?'學會了':'')+'</em>',()=>drawMap(on?(i===here?x.key:P[here].key):x.key));b.className='hd';b.dataset.phase=x.key;b.setAttribute('aria-expanded',String(on));
     if(!on)return;
     const box=document.createElement('div');box.className='site';box.id='site';li.append(box);
-    const g=document.createElement('p');g.className='goal';g.innerHTML=fl(!r.st?'還在準備中，可以先往下走。':'目標：'+r.can);box.append(g);if(!r.st)return;
-    const p=document.createElement('div');p.className='pass';p.innerHTML=D.goals(r.st).map(x=>'<span'+(x.n>=x.need?' class="ok"':'')+'>'+x.name+'<b>'+x.n+'／'+x.need+'</b><small>'+x.unit+'</small></span>').join('');box.append(p);
-    mk(box,k===me&&D.load().st?'繼續練習':'從這裡開始',()=>{if(r.st!==D.load().st&&(D.load().st||k>1))D.setStage(r.st);start();}).className='main';
+    const g=document.createElement('p');g.className='goal';g.textContent=x.goal;box.append(g);
+    /* 這一階段的站：選一站，看目標和進度 */
+    if(x.sites.length){
+      const cur=x.sites.find(y=>y.site===sel)||x.sites.find(y=>y.here)||x.sites[0],w=document.createElement('div');w.className='two2 sites';box.append(w);
+      x.sites.forEach(y=>{const c=mk(w,'<small>第 '+y.site+' 站'+(y.done?' ✓':'')+'</small>'+fl(y.name),()=>drawMap(y.site));c.dataset.site=y.site;c.setAttribute('aria-pressed',String(y===cur));});
+      const p=document.createElement('div');p.className='pass';p.innerHTML=cur.goals.map(v=>'<span'+(v.n>=v.need?' class="ok"':'')+'>'+v.name+'<b>'+v.n+'／'+v.need+'</b><small>'+v.unit+'</small></span>').join('');box.append(p);
+      mk(box,cur.site===me&&D.load().st?'繼續練習':'從這裡開始',()=>{if(cur.st!==D.load().st&&(D.load().st||cur.site>1))D.setStage(cur.st);start();}).className='main';
+    }
+    /* 這一階段的課：還不能練的收成一行，不佔畫面 */
+    const u=document.createElement('div');u.className='less';box.append(u);
+    x.lessons.filter(l=>!l.soon&&!(l.coach&&!window.OLM_COACH_UI)).forEach(l=>{const c=mk(u,'<span><b></b><small></small></span><i></i>',()=>lesson(l));c.querySelector('b').textContent=l.name;c.querySelector('small').textContent=l.plain;c.lastChild.textContent=l.locked?'未開放':l.done?'✓':l.checks?'›':l.n+'／'+l.need;c.dataset.lesson=l.key;if(l.done)c.className='ok';});
+    const soon=x.lessons.filter(l=>l.soon||(l.coach&&!window.OLM_COACH_UI));if(soon.length){const p=document.createElement('p');p.className='soonl';p.innerHTML='<b>準備中</b>';p.append(soon.map(l=>l.name).join('、'));box.append(p);}
   });
   lm.insertAdjacentHTML('beforeend','<div class="end"><b>想吹的歌都能吹</b></div>');requestAnimationFrame(knot);
-  /* 繩結照每一站的實際高度畫，展開後也接得起來 */
+  /* 繩結照每一段的實際高度畫，展開後也接得起來 */
   function knot(){
-    const top=lm.getBoundingClientRect().top,h=lm.offsetHeight;if(!h)return;
+    const top=lm.getBoundingClientRect().top,h=lm.offsetHeight,n=P.length;if(!h)return;
     const c=[...lm.querySelectorAll('.hd,.end')].map(e=>{const q=e.getBoundingClientRect();return q.top+q.height/2-top;}),y0=c[0],len=c[n]-y0,N=Math.round(len/30),x=34;
-    let s=K.rope(t=>[x,y0+len*t/N],N,(c[me-1]-y0)/len*N,{amp:6,turns:1,w:4.5,solid:true});
-    D.ROAD.forEach((r,i)=>{s+=K.medal(x,c[i],22,i+1===me?'now':r.st&&D.prog(r.st).done?'done':r.st?'next':'soon',String(i+1));});s+=K.medal(x,c[n],24,'end');
-    lm.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 60 '+h+'" aria-hidden="true">'+s+'</svg>');
+    let s=K.rope(t=>[x,y0+len*t/N],N,(c[here]-y0)/len*N,{amp:6,turns:1,w:4.5,solid:true});
+    P.forEach((r,i)=>{s+=K.medal(x,c[i],22,i===here?'now':r.total&&r.done===r.total?'done':'next',String(i+1));});s+=K.medal(x,c[n],24,'end');
+    lm.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 66 '+h+'" aria-hidden="true">'+s+'</svg>');
   }
+}
+/* 一課：跳出視窗挑題目；姿勢與呼吸是自己勾選 */
+function lesson(l){
+  if(l.coach&&!l.locked){OLM_COACH_UI(l.coach);return;}
+  O.sheet(l.name,(b,close)=>{
+    const p=t=>{const e=document.createElement('p');e.textContent=t;b.append(e);return e;};p(l.plain+'。');if(l.locked){p(l.lock);return;}
+    const g=document.createElement('div');g.className='oc-g';b.append(g);
+    if(l.checks){const ok=O.btn('都做到了',()=>{D.check(l.key);close();openMap();},'go'),bx=[];l.checks.forEach(t=>{const w=document.createElement('label'),c=document.createElement('input');w.className='ck';c.type='checkbox';c.checked=l.done;c.onchange=()=>{ok.disabled=bx.some(q=>!q.checked);};bx.push(c);w.append(c,t);g.append(w);});ok.disabled=!l.done;b.append(ok);return;}
+    l.items.forEach(x=>{const c=O.btn('',()=>{if(!O.hole){close();O.pick(()=>lesson(l));return;}location.href=x.url;});c.className+=' it';c.innerHTML='<span></span><i>'+(x.done?'✓':'›')+'</i>';c.firstChild.textContent=x.title;g.append(c);});
+  });
 }
 
 /* ===== 測程度：吹四小段，看從哪一站開始（題目和判定在 drills.js 的 test）===== */

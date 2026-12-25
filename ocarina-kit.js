@@ -154,7 +154,7 @@ function pick(done){
 /* 歌曲、學習羅盤頁的底部分頁，和首頁一樣（首頁的在 player-home2.js） */
 /* 「怎麼用」的燈泡（12/25 使用者：問號改成燈泡）：照其他圖例的線條和金色畫，不用 emoji */
 const BULB='<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" fill="none" stroke="#3A2A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 22c0-3-4-5-4-10a8 8 0 0 1 16 0c0 5-4 7-4 10z" fill="#E8BC58"/><path d="M12.500 25.500h7M14 29h4"/><path d="M16 22v-6l-2.500-2.500M16 16l2.500-2.500"/><path d="M4 5l-1.500-1M28 5l1.500-1M3.500 12H2M28.500 12H30" stroke="#C8963A"/></svg>';
-function how(b){b.innerHTML=BULB+'怎麼用';b.style.cssText+=';display:inline-flex;align-items:center;gap:4px;flex:none;min-height:44px;padding:0 4px;border:0;background:none;color:#6E5337;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer';return b;}
+function how(b){b.classList.add('oc-how');b.innerHTML=BULB+'怎麼用';b.style.cssText+=';display:inline-flex;align-items:center;gap:4px;flex:none;min-height:44px;padding:0 4px;border:0;background:none;color:#6E5337;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer';return b;}
 const CMP='<circle cx="16" cy="16" r="12.500"/><path d="M16 1.500v3M16 27.500v3M1.500 16h3M27.500 16h3"/><path d="M21.500 10.500L18 18l-7.500 3.500L14 14z" stroke="#C8963A" fill="#E8BC58"/><circle cx="16" cy="16" r="1.200" fill="currentColor"/>';   /* 學習羅盤 */
 function nav(cur){
   const c=document.createElement('style'),n=document.createElement('nav'),A=(k,t,u,ic)=>'<a href="'+u+(u.includes('#')?'':(u.includes('?')?'&':'?')+'b='+g.OLM_OCA.B)+'"'+(k===cur?' aria-current="page"':'')+'><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg>'+t+'</a>';
@@ -173,7 +173,9 @@ function nav(cur){
    練習紀錄都留著；沒打開時只把每日任務換回平常的三種基本功 */
 let ADV=false;try{ADV=sessionStorage.getItem('olm_adv')==='1';}catch(e){}
 function noAdv(){if(!ADV&&g.OLMSave.read('olm_day_v1').ph)g.OLMSave.patch('olm_day_v1',o=>{o.ph='';});}
-g.OLM_OCA={ADV,noAdv,B:24,nav,how,CMP,ART,ICON,tri,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
+/* 每一頁共用的字級（player-type.css）；改了要提高 ?v= */
+if(g.OLMSave.player()){document.documentElement.classList.add('ty');const l=document.createElement('link');l.rel='stylesheet';l.href='player-type.css?v=1';document.head.append(l);}
+g.OLM_OCA={ADV,noAdv,B:25,nav,how,CMP,ART,ICON,tri,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
   sheet,pick,btn,KINDS,get,set,guess,shift,sure,get auto(){return !!cur.hole&&cur.auto;},needs,rangeOf,keyName,hear,detect,
   get off(){return cur.hole?cur.off:0;},get hole(){return cur.hole;},get soloOnly(){return !!cur.hole&&cur.off<0;},
   label(){return cur.hole?KINDS[cur.hole].name+'・'+keyName(cur.off):'';}};

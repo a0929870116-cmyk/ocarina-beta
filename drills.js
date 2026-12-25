@@ -10,7 +10,7 @@ const h=s=>s.split('|').map(b=>b.trim().split(/\s+/).map(t=>t.includes(':')?t:t+
 /* 運指（12/24 使用者定的吹法；12/25 使用者要看得到五關）：一站五關，一關一組音，四個音一組、一拍吹完（16 分音符），同一組吹三次，第四拍停在第一個音。r4('1232')＝1232 1232 1232 1 */
 const r4=s=>s.split(' ').map(p=>{const n=p.match(/[#b]?\d'*/g).map(x=>x+':0.25').join(' ');return [n,n,n,n.split(':')[0]+':1'].join(' ');});
 const nice=p=>p.match(/[#b]?\d'*/g).map(x=>x[0]==='#'?'♯'+x.slice(1):x[0]==='b'?'♭'+x.slice(1):x).join('').replace(/'/g,'\u0307');   /* 高音的點疊在數字上 */
-const five=(st,start,ps)=>ps.split(' ').map((p,i)=>['scale',st,'第 '+(i+1)+' 關：'+nice(p),72,[h(Array(2).fill(p.match(/[#b]?\d'*/g).join(' ')).join(' '))[0],r4(p)[0]],start,p]);   /* 一關兩小節：先用半拍慢慢吹，再吹成 16 分音符 */
+const five=(st,start,ps)=>ps.split(' ').map((p,i)=>['scale',st,'運指 '+nice(p),72,[h(Array(2).fill(p.match(/[#b]?\d'*/g).join(' ')).join(' '))[0],r4(p)[0]],start,p]);   /* 一關兩小節：先用半拍慢慢吹，再吹成 16 分音符 */
 const KIND={scale:'運指',tongue:'運舌',long:'長音',song:'歌曲吹奏'};   /* 前三種合稱「基本訓練」（12/24 使用者定的名稱），一天只練一種 */
 /* songs：這一站輪流吹的歌（_e＝簡單版）；more：過站後改吹的普通版。都選 6 孔吹得到的，一天一首 */
 const STAGES=[
@@ -307,7 +307,7 @@ function readTip(){const o=load();o.n.tip=1;save(o);}
 /* 答小知識：i＝選第幾個。right 答對、again 可以再聽一次再選、ok 正確的是第幾個 */
 function answerTip(i){const t=tip(),o=load(),right=i===t.ok,again=!right&&!o.n.tq;if(again)o.n.tq=1;else o.n.tip=1;save(o);return {right,again,ok:t.ok};}
 function daily(){const o=load(),rd=third(o)==='read'?reading(o):null,[b,s]=plan(),t=tip(),I=x=>x.n>=x.need&&x.kind!=='note'?pick(x.kind,1):x.id,T=x=>x.coach?'陪練':S[I(x)].title;   /* 完成後，顯示今天吹過的那一題 */return [
-  {key:'base',name:'基本訓練',sub:b.kind==='note'?'你最近 '+load().nt.t+'，今天練這個':(b.coach?COACH[b.coach]:KIND[b.kind])+'：'+T(b),why:b.kind==='note'?load().nt.how:b.coach?CWHY[b.coach]:S[I(b)].why,coach:b.coach||'',note:b.kind==='note'?{t:load().nt.t,d:load().nt.how}:null,kind:b.kind,id:b.id,n:b.n,need:b.need,done:b.n>=b.need},
+  {key:'base',name:'基本訓練',sub:b.kind==='note'?'你最近 '+load().nt.t+'，今天練這個':(b.coach?COACH[b.coach]+'：':b.kind==='scale'?'':KIND[b.kind]+'：')+T(b),why:b.kind==='note'?load().nt.how:b.coach?CWHY[b.coach]:S[I(b)].why,coach:b.coach||'',note:b.kind==='note'?{t:load().nt.t,d:load().nt.how}:null,kind:b.kind,id:b.id,n:b.n,need:b.need,done:b.n>=b.need},
   {key:'song',name:'歌曲吹奏',sub:T(s),why:S[I(s)].learn||'',kind:'song',id:s.id,n:s.n,need:s.need,done:s.n>=s.need},
   rd?{key:'tip',name:'樂理小知識',sub:'看五線譜：'+rd.t,why:rd.d,kind:'read',id:rd.id,read:{t:rd.t,d:rd.d},n:o.n.read?1:0,need:1,done:!!o.n.read}
     :{key:'tip',name:'樂理小知識',sub:t.t,why:'',tip:t,n:t.done?1:0,need:1,done:t.done}];}

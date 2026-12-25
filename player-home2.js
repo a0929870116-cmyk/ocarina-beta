@@ -111,25 +111,20 @@ function fresh(L){
   if(f.length){FR=f;frT=Date.now();}
   return Date.now()-frT<1500?FR:[];   /* 一打開會連畫兩次，第二次也要照演 */
 }
-/* 每日任務上方的一行小字：今天約幾分鐘、這星期練了幾天（星期一起算）。只算有練的日子，不提連續、不提醒沒練 */
-const mins=()=>D.load().len===15?15:5,wk0=()=>{const d=new Date();d.setHours(12,0,0,0);return Math.round(d/864e5)-(d.getDay()+6)%7;},today=()=>{const d=new Date();d.setHours(12,0,0,0);return Math.round(d/864e5);};
-function week(L){
-  const t=today();let w=(OLMSave.read('olm_p2_v1').wd||[]).filter(x=>x>=wk0());
-  if(L.some(x=>x.done)&&!w.includes(t)){w=w.concat(t);OLMSave.patch('olm_p2_v1',o=>{o.wd=w;});}
-  return w.length;
-}
+/* 每日任務上方的一行小字：只寫今天約幾分鐘。不寫練了幾天（12/25 使用者：「幾關幾天好複雜」） */
+const mins=()=>D.load().len===15?15:5;
 const wkl=document.createElement('p');wkl.id='day-wk';wkl.style.cssText='margin:8px 0 0;font-size:15px;color:var(--ink-2);text-align:center';stars.after(wkl);
 function draw(){
-  const L=D.daily(),wn=week(L);wkl.textContent=(L.every(x=>x.done)?'':'今天約 '+mins()+' 分鐘')+(wn?(L.every(x=>x.done)?'':'・')+'這星期練了 '+wn+' 天':'');if(L.every(x=>x.done))glow();
+  const L=D.daily();wkl.textContent=(L.every(x=>x.done)?'':'今天約 '+mins()+' 分鐘');if(L.every(x=>x.done))glow();
   const F=fresh(L);
   dg.querySelector('.s3').innerHTML=L.map(x=>star(x.done)).join('');dg.querySelector('small').textContent=L.every(x=>x.done)?'今天完成了':'今天完成 '+L.filter(x=>x.done).length+'／3 項';
   const st=D.load().st||1,c=L.filter(x=>x.done).length,nx=L.find(x=>!x.done);
-  const me=D.site(st),up=D.prog(st).done&&D.after(st);road.innerHTML='<b></b><br><span></span>';road.firstChild.textContent=up?'第 '+me+' 站過關了！':'第 '+me+' 站，共 '+D.ROAD.length+' 站：'+D.ROAD[me-1].name;road.lastChild.textContent=up?'前往下一站：'+D.STAGES[up-1].name+' ›':'目標：'+D.ROAD[me-1].can+' ›';road.onclick=()=>{if(up){D.setStage(up);draw();}else{stopBlow();leave('today.html?map=1');}};$('wk-k').closest('.live').style.display='';stars.innerHTML=L.map((x,i)=>star(i<c,i<c&&i>=c-F.length)).join('');stars.setAttribute('aria-label','今天亮了 '+c+' 顆星，共 3 顆');$('wk-n').hidden=c<L.length;$('wk-n').textContent='完成今日任務';isle.hidden=c<L.length;if(!isle.hidden){const I=ISLES.find(x=>x.n===NEXT),j=Math.min(NEED,OLMSave.read(OLMSave.K.TEST).jar|0);isle.querySelector('p').textContent=!I?'十二座島都亮了':j>=NEED?I.name+'可以點亮了！':I.name+'又亮了一點（'+j+' / '+NEED+'）';pic(F.length>0);}
+  const me=D.site(st),up=D.prog(st).done&&D.after(st);road.innerHTML='<b></b><br><span></span>';road.firstChild.textContent=up?'第 '+me+' 站完成了！':'第 '+me+' 站，共 '+D.ROAD.length+' 站：'+D.ROAD[me-1].name;road.lastChild.textContent=up?'前往下一站：'+D.STAGES[up-1].name+' ›':'目標：'+D.ROAD[me-1].can+' ›';road.onclick=()=>{if(up){D.setStage(up);draw();}else{stopBlow();leave('today.html?map=1');}};$('wk-k').closest('.live').style.display='';stars.innerHTML=L.map((x,i)=>star(i<c,i<c&&i>=c-F.length)).join('');stars.setAttribute('aria-label','今天亮了 '+c+' 顆星，共 3 顆');$('wk-n').hidden=c<L.length;$('wk-n').textContent='完成今日任務';isle.hidden=c<L.length;if(!isle.hidden){const I=ISLES.find(x=>x.n===NEXT),j=Math.min(NEED,OLMSave.read(OLMSave.K.TEST).jar|0);isle.querySelector('p').textContent=!I?'十二座島都亮了':j>=NEED?I.name+'可以點亮了！':I.name+'又亮了一點（'+j+' / '+NEED+'）';pic(F.length>0);}
   const ul=$('wk-tasks');ul.innerHTML='';ul.setAttribute('aria-label','今天的三項練習');
   L.forEach(x=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='wk-item'+(x.done?' done':x===nx?' nx':'');
     b.innerHTML='<span class="r1"><span class="nm"></span><span class="pg"></span></span><span class="sub"></span>';
-    const nm=b.querySelector('.nm');nm.innerHTML=star(x.done,F.includes(x.key));nm.append(x.name+(x.done?'（完成）':''));b.querySelector('.pg').textContent=x.done?'':x.need>1&&x.n?'吹 '+x.n+' / '+x.need+' 遍':x===nx?'開始 ›':'';
-    const s=b.querySelector('.sub');s.textContent=x.sub.replace('：第',' 第');s.style.fontSize='15px';if(x===nx)b.setAttribute('aria-current','step');
+    const nm=b.querySelector('.nm');nm.innerHTML=star(x.done,F.includes(x.key));nm.append(x.name+(x.done?'（完成）':''));b.querySelector('.pg').textContent=x.done?'':x===nx?'開始 ›':'';
+    const s=b.querySelector('.sub');s.textContent=x.sub;s.style.fontSize='15px';if(x===nx)b.setAttribute('aria-current','step');
     b.onclick=()=>open(x);li.append(b);ul.append(li);});
 }
 const _r=window.renderProgress;window.renderProgress=function(){_r.apply(this,arguments);draw();light();};
@@ -142,7 +137,7 @@ function tour(){
   OLMTour.walk([
     {el:()=>document.querySelector('#v-map .atlas'),t:'嗨！這是星空地圖，\n練習會點亮每一座島。'},
     {el:()=>$('day-go'),t:'每天三項，從這裡開始。\n練完一項亮一顆星。'},
-    {el:()=>$('nav-road'),fixed:1,t:'學習羅盤看得到進度，\n也能測測你的程度。'},
+    {el:()=>$('nav-road'),fixed:1,t:'學習羅盤看你在哪一站、\n還要練習什麼。'},
     {el:()=>lamp,t:'忘記怎麼用，\n點燈泡再看一次。'}]);
 }
 lamp.onclick=lamp2.onclick=tour;

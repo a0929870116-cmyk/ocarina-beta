@@ -286,8 +286,8 @@ function readUi(){
 /* 運指五關：看得到全部，點了就能練 */
 function levels(){
   if(a.DAY!=='scale')return;const L=D2.levels();if(!L.length)return;
-  const r=document.createElement('div');r.id='p2lv';r.setAttribute('role','group');r.setAttribute('aria-label','運指五關');
-  L.forEach(x=>{const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';b.firstChild.textContent=x.t;b.lastChild.textContent=x.done?'✓ 吹過':x.today?'今天':'第 '+x.n+' 關';if(x.id===a.cfg.song)b.setAttribute('aria-current','true');else b.onclick=()=>{if(!a.run)location.replace(x.url);};r.append(b);});
+  const r=document.createElement('div');r.id='p2lv';r.setAttribute('role','group');r.setAttribute('aria-label','運指練習');
+  L.forEach(x=>{const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';b.firstChild.textContent=x.t;b.lastChild.textContent=x.done?'✓ 吹過':x.today?'今天':'還沒吹';if(x.id===a.cfg.song)b.setAttribute('aria-current','true');else b.onclick=()=>{if(!a.run)location.replace(x.url);};r.append(b);});
   $('taskCard').after(r);
 }
 let fixed=false;

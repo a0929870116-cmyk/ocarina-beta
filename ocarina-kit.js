@@ -167,7 +167,7 @@ function nav(cur){
   if(w&&h&&!w.hidden){const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:8px';h.before(r);r.append(h,how(w));h.style.flex='1';h.style.minWidth='0';}
   const t=h&&(h.parentNode.contains(w)?h.parentNode:h);if(t&&g.parent!==g)document.querySelectorAll('h1').forEach(x=>{(x===h?t:x).style.marginRight='48px';});   /* 右上角的音樂鈕不要壓到標題的金線 */
 }
-g.OLM_OCA={B:14,nav,how,CMP,ART,ICON,tri,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
+g.OLM_OCA={B:15,nav,how,CMP,ART,ICON,tri,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
   sheet,pick,btn,KINDS,get,set,guess,shift,sure,get auto(){return !!cur.hole&&cur.auto;},needs,rangeOf,keyName,hear,detect,
   get off(){return cur.hole?cur.off:0;},get hole(){return cur.hole;},get soloOnly(){return !!cur.hole&&cur.off<0;},
   label(){return cur.hole?KINDS[cur.hole].name+'・'+keyName(cur.off):'';}};

@@ -97,3 +97,5 @@
 - 測程度：入口在學習羅盤最上面，題目與判定在 `drills.js` 的 `test`；`song-practice.html?day=test` 只有正式吹、不給星星糖，結果頁是 `today.html?test=1`。
 - V 記號每半拍一筆、從小節的半拍線算，所以四個 16 分音符共用一個 V。
 - 完成一項時，首頁那顆星會演一次編織（`fresh()`，用 sessionStorage `olm_lit` 比對）；動畫都尊重「減少動態效果」。
+- 陪練畫面 `coach-ui.js`（`OLM_COACH_UI(kind, 結束後要做的事)`，畫在 today.html 的 `#vCoach`；網址 `today.html?coach=dbl|tri|vib`）。學習羅盤的進階按「從這裡開始」＝`setAdvanced(true)`，每日任務的基本訓練就會輪到陪練；選回別的站會關掉。
+- 指法圖 `fingering.js`（`OLM_FING.svg(孔數, 音)`）：指法紙條和點音看指法共用。`OK` 裡那種陶笛還是 false 就回 null，畫面不顯示；使用者核對過才改 true。圖的方向一律自己拿著看、吹嘴朝下。

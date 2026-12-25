@@ -93,4 +93,15 @@ return {
     await tap();assert.equal(await p.locator('#p2pop').count(),ok?1:0);if(ok){assert.equal(await p.isVisible('#p2ft'),false);await tap();assert.equal(await p.locator('#p2pop').count(),0);}
     assert.deepEqual(p.errs,[]);}
 },
+'陪練：雙吐進入中階才開放，直接選 BPM，精靈一小節、換你一小節，選順就記一天':async()=>{
+  const p=await L.phone(b,site,cloud,{init:flute});await p.addInitScript(()=>{Object.assign(sessionStorage,{olm_player:'1',olm_home:'2',olm_htour:'1'});});
+  await p.goto(p.base+'/today.html?map=1');await p.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(1);});await p.goto(p.base+'/today.html?map=1');
+  await p.click('[data-phase=adv]');assert.equal(await p.locator('.site .main').count(),0,'初心者不能把陪練排進每日');await p.click('[data-lesson=dbl]');assert.match(await p.textContent('.oc-box'),/走完初心者/);await p.click('.oc-x');
+  await p.evaluate(()=>{const D=OLM_DRILLS;OLMSave.patch('olm_day_v1',o=>{o.p=Object.assign(o.p||{},{1:{t:'x'},2:{t:'x'}});});});await p.goto(p.base+'/today.html?map=1');await p.click('[data-phase=adv]');await p.click('[data-lesson=dbl]');await p.click('.oc-b.go');
+  assert.match(await p.textContent('#vCoach'),/T/);await p.selectOption('#co-bpm','100');await p.click('#co-go .main');await p.waitForFunction(()=>/換你/.test(document.querySelector('#co-turn').textContent),null,{timeout:9000});await p.click('#co-go button:text("下一步")',{timeout:9000});
+  await p.selectOption('#co-bpm','100');await p.click('#co-go .main');await p.waitForFunction(()=>window.__g&&/換你/.test(document.querySelector('#co-turn').textContent),null,{timeout:9000});
+  await p.evaluate(()=>{const t=__fc.currentTime;__o.frequency.value=784;for(let i=0;i<4;i++){__g.gain.setValueAtTime(.4,t+i*.6+.02);__g.gain.setValueAtTime(0,t+i*.6+.5);}});
+  await p.waitForFunction(()=>/聽到/.test(document.querySelector('#co-msg').textContent),null,{timeout:9000});assert.match(await p.textContent('#co-msg'),/[34] 下/);
+  await p.click('.co-end');await p.click('.oc-box button:text-is("順")');await p.click('.oc-b.go');assert.deepEqual(await p.evaluate(()=>[OLM_COACH.info('dbl').days,OLM_COACH.info('dbl').step,OLM_COACH.info('dbl').bpm]),[1,2,100]);
+  await p.click('.site .main');await p.waitForURL(/game-test/);await p.goto(p.base+'/game-test.html#practice');await p.waitForSelector('.wk-item');assert.equal(await p.evaluate(()=>OLM_DRILLS.load().ph),'adv');assert.deepEqual(p.errs,[]);},
 };};

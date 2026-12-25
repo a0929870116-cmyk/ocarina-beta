@@ -87,6 +87,7 @@ function open(x){
 }
 function start(key){
   const x=D.daily().find(x=>x.key===key);
+  if(x.kind==='coach'){leave('today.html?coach='+x.coach);return;}   /* 進階：腹振音、雙吐、三吐的陪練 */
   stopBlow();try{sessionStorage.setItem('olm_why',JSON.stringify({id:x.id,t:x.note?x.note.d:''}));}catch(e){}   /* 練習頁上方會寫 */
   location.href='song-practice.html?song='+x.id+'&free=1&day='+x.kind+'&b='+B;
 }

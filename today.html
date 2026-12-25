@@ -132,6 +132,9 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
     <div class="lm" id="lm"></div>
   </section>
 
+  <!-- 陪練：雙吐、三吐、腹振音（coach-ui.js） -->
+  <section id="vCoach" hidden></section>
+
   <!-- 測程度的結果 -->
   <section id="vTest" hidden>
     <h1>你的程度</h1>
@@ -166,7 +169,9 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 </div>
 <script src="songs-core.js?v=4"></script>
 <script src="drills.js?v=11"></script>
-<script src="ocarina-kit.js?v=9"></script>
+<script src="coach.js?v=1"></script>
+<script src="ocarina-kit.js?v=10"></script>
+<script src="coach-ui.js?v=1"></script>   <!-- 陪練畫面 -->
 <script src="player-ui.js?v=2"></script>
 <script>
 (function(){
@@ -178,8 +183,9 @@ const S='fill="#E8BC58" stroke="#3A2A1A" stroke-width="2.4" stroke-linejoin="rou
 const ART={6:'<svg viewBox="0 0 120 84" aria-hidden="true"><path d="M52 14c0-6 16-6 16 0v8c18 3 28 14 28 28 0 17-16 28-36 28S24 67 24 50c0-14 10-25 28-28z" '+S+'/>'+H(47,42)+H(73,42)+H(45,59)+H(75,59)+'</svg>',
  12:'<svg viewBox="0 0 120 84" aria-hidden="true"><path d="M8 50c0-14 14-24 34-26l4-14 16 1-1 13c22 0 40 4 50 12 6 5 3 12-6 16-16 8-34 20-60 20C24 72 8 64 8 50z" '+S+'/>'+[[26,42],[38,38],[50,36],[62,36],[72,40],[82,42],[91,43],[99,44]].map(p=>H(p[0],p[1],3.4)).join('')+H(33,47,1.8)+H(67,47,1.8)+'</svg>'};
 const IC={long:'<path d="M5 17h24M25 12l5 5-5 5"/>',tongue:'<path d="M5 17h4M15 17h4M25 17h4" stroke-width="5"/>',scale:'<path d="M5 28h6v-7h6v-7h6V7h6"/>',song:'<path d="M12 26V9l15-3v16"/><ellipse cx="9" cy="26" rx="4" ry="3" fill="#3A2A1A"/><ellipse cx="24" cy="22" rx="4" ry="3" fill="#3A2A1A"/>'};
-const views=['vOca','vLevel','vMap','vTest','vDay'];
-function view(v){views.forEach(x=>{$(x).hidden=x!==v;});$('howBtn').hidden=v!=='vDay';if(v!=='vOca')stopHear();window.scrollTo(0,0);}
+const views=['vOca','vLevel','vCoach','vMap','vTest','vDay'];
+function view(v){views.forEach(x=>{$(x).hidden=x!==v;});$('howBtn').hidden=v!=='vDay';if(v!=='vOca')stopHear();if(v!=='vCoach')OLM_COACH_UI.close();window.scrollTo(0,0);}
+window.OLM_TODAY_VIEW=view;
 function mk(p,html,fn,on){const b=document.createElement('button');b.type='button';b.innerHTML=html;if(on!==undefined)b.setAttribute('aria-pressed',String(on));b.addEventListener('click',fn);p.appendChild(b);return b;}
 
 /* ===== 選陶笛 ===== */
@@ -239,8 +245,10 @@ function drawMap(sel){   /* sel＝展開的那一站；0＝展開沒有站的進
       const cur=x.sites.find(y=>y.site===sel)||x.sites.find(y=>y.here)||x.sites[0],w=document.createElement('div');w.className='two2 sites';box.append(w);
       x.sites.forEach(y=>{const c=mk(w,'<small>第 '+y.site+' 站'+(y.done?' ✓':'')+'</small>'+fl(y.name),()=>drawMap(y.site));c.dataset.site=y.site;c.setAttribute('aria-pressed',String(y===cur));});
       const p=document.createElement('div');p.className='pass';p.innerHTML=cur.goals.map(v=>'<span'+(v.n>=v.need?' class="ok"':'')+'>'+v.name+'<b>'+v.n+'／'+v.need+'</b><small>'+v.unit+'</small></span>').join('');box.append(p);
-      mk(box,cur.site===me&&D.load().st?'繼續練習':'從這裡開始',()=>{if(cur.st!==D.load().st&&(D.load().st||cur.site>1))D.setStage(cur.st);start();}).className='main';
+      mk(box,i===here&&cur.site===me&&D.load().st?'繼續練習':'從這裡開始',()=>{if(D.load().ph)D.setAdvanced(false);if(cur.st!==D.load().st&&(D.load().st||cur.site>1))D.setStage(cur.st);start();}).className='main';
     }
+    /* 進階沒有站：中階以上才能把陪練排進每日任務 */
+    else if(D.coachOpen('dbl'))mk(box,i===here?'繼續練習':'從這裡開始',()=>{if(i!==here)D.setAdvanced(true);start();}).className='main';
     /* 這一階段的課：還不能練的收成一行，不佔畫面 */
     const u=document.createElement('div');u.className='less';box.append(u);
     x.lessons.filter(l=>!l.soon&&!(l.coach&&!window.OLM_COACH_UI)).forEach(l=>{const c=mk(u,'<span><b></b><small></small></span><i></i>',()=>lesson(l));c.querySelector('b').textContent=l.name;c.querySelector('small').textContent=l.plain;c.lastChild.textContent=l.locked?'未開放':l.done?'✓':l.checks?'›':l.n+'／'+l.need;c.dataset.lesson=l.key;if(l.done)c.className='ok';});
@@ -258,7 +266,7 @@ function drawMap(sel){   /* sel＝展開的那一站；0＝展開沒有站的進
 }
 /* 一課：跳出視窗挑題目；姿勢與呼吸是自己勾選 */
 function lesson(l){
-  if(l.coach&&!l.locked){OLM_COACH_UI(l.coach);return;}
+  if(l.coach&&!l.locked){OLM_COACH_UI(l.coach,()=>openMap('adv'));return;}
   O.sheet(l.name,(b,close)=>{
     const p=t=>{const e=document.createElement('p');e.textContent=t;b.append(e);return e;};p(l.plain+'。');if(l.locked){p(l.lock);return;}
     const g=document.createElement('div');g.className='oc-g';b.append(g);
@@ -315,10 +323,10 @@ function how(b){$('how').hidden=!b;$('howBtn').setAttribute('aria-expanded',Stri
 $('howOk').addEventListener('click',()=>{how(false);OLMSave.patch('olm_elf_v1',o=>{o.tips=o.tips||{};o.tips.day=1;});});
 function leave(){stopHear();if(ONLY&&history.length>1){history.back();return;}location.href='game-test.html#practice';}
 if(HOME2&&(Q.get('map')||Q.get('test'))==='1')O.nav('road');
-$('back').addEventListener('click',()=>{if(!$('vOca').hidden&&step===2){toStep(1);return;}if(!$('vTest').hidden){openMap();return;}if(!$('vMap').hidden&&Q.get('map')==='1'){leave();return;}if(!ONLY&&O.hole&&D.load().st&&$('vDay').hidden){start();return;}leave();});
+$('back').addEventListener('click',()=>{if(!$('vOca').hidden&&step===2){toStep(1);return;}if(!$('vTest').hidden){openMap();return;}if(!$('vCoach').hidden){OLM_COACH_UI.close();hello();if(Q.get('coach'))leave();else openMap('adv');return;}if(!$('vMap').hidden&&Q.get('map')==='1'){leave();return;}if(!ONLY&&O.hole&&D.load().st&&$('vDay').hidden){start();return;}leave();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHear();});window.addEventListener('pagehide',stopHear);
 function hello(){try{if(window.parent!==window)window.parent.postMessage({type:'practice',on:false},'*');}catch(e){}}   /* 請外殼恢復背景音樂 */
-if(ONLY)openOca();else if(Q.get('map')==='1')openMap();else if(Q.get('test')==='1')openTest();else start();hello();
+if(ONLY)openOca();else if(Q.get('map')==='1')openMap();else if(Q.get('test')==='1')openTest();else if(Q.get('coach'))OLM_COACH_UI(Q.get('coach'),leave);else start();if(!Q.get('coach'))hello();
 window.addEventListener('pageshow',e=>{if(e.persisted){O.set({});if(!$('vDay').hidden)draw();hello();}});
 if(window.Sfx){Sfx.auto('#back','nav');Sfx.auto('.main:not(#hearBtn),.road,.lm button,.item,.pick button,.seg button,.sub,.oca','tap');}
 })();

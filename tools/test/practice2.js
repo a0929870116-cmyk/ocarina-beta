@@ -115,4 +115,12 @@ return {
   await p.goto(p.base+'/today.html?coach=vib');assert.equal(await p.isVisible('#vMap'),true);assert.equal(await p.isVisible('#vCoach'),false);
   await p.goto(p.base+'/game-test.html#practice');await p.waitForSelector('.wk-item');assert.notEqual(await p.evaluate(()=>OLM_DRILLS.daily()[0].kind),'coach');assert.deepEqual(await p.evaluate(()=>OLMSave.read('olm_day_v1').co.vib.days),['2026-12-24']);
   await p.goto(p.base+'/index.html?player=1&adv=1');await p.goto(p.base+'/today.html?map=1');await p.click('button[data-phase=adv]');assert.equal(await p.locator('[data-lesson=vib]').count(),1);assert.deepEqual(p.errs,[]);},
+'玩家：吹 Do 收音時背景音樂會停，結束後恢復，每日任務頁一直沒有音樂；音樂鈕不擋研究室的數量':async()=>{
+  const p=await L.phone(b,site,cloud,{init:flute});await p.addInitScript(()=>{sessionStorage.setItem('olm_htour','1');});await p.goto(p.base+'/index.html?player=1');await p.click('#enter');await L.inGame(p);await p.waitForFunction(()=>!BGM.paused);
+  const f=p.frames().find(x=>/game-test/.test(x.url()));await f.waitForFunction(()=>window.OLM_OCA);const paused=v=>p.waitForFunction(v=>BGM.paused===v,v,{timeout:8000});
+  
+  await f.evaluate(()=>{OLM_OCA.pick(()=>{});});await f.click('[data-hole="12"]');await f.click('[data-key=test]');await paused(true);await f.click('.oc-x');await paused(false);
+  await f.evaluate(()=>go('practice'));await paused(true);await f.evaluate(()=>{OLM_OCA.pick(()=>{});});await f.click('[data-hole="12"]');await f.click('[data-key=test]');await p.waitForFunction(()=>soundHold);await f.click('.oc-x');await p.waitForFunction(()=>!soundHold);await p.waitForTimeout(300);await paused(true);
+  await f.evaluate(()=>{location.href='bio-lab.html';});await p.waitForFunction(()=>/bio-lab/.test(document.querySelector('#gamefr').contentWindow.location.href)&&bgmBtn.style.marginTop==='44px');
+  assert.equal(await p.evaluate(()=>{const a=bgmBtn.getBoundingClientRect();return [...document.querySelector('#gamefr').contentDocument.querySelectorAll('.pill')].some(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>a.left&&r.left<a.right&&r.bottom>a.top&&r.top<a.bottom;});}),false);assert.deepEqual(p.errs,[]);},
 };};

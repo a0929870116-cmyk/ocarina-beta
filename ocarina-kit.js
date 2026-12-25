@@ -35,8 +35,10 @@ function detect(buf,sr){
 }
 /* 聽一個 Do：onLevel(0～1 穩定程度)；聽到穩定 0.8 秒的音 → resolve(off)；太高太低 → resolve(null)。回傳 {done,stop} */
 function hear(onLevel){
+  /* 收音時請外殼停背景音樂，不然會聽到自己的音樂 */
+  const quiet=on=>{try{if(g.parent!==g)g.parent.postMessage({type:'sound',ms:on?6e5:0},'*');}catch(e){}};quiet(true);
   let stream,ctx,raf=0,over=false,fin;
-  const stop=()=>{over=true;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close().catch(()=>{});stream=ctx=null;};
+  const stop=()=>{if(!over)quiet(false);over=true;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close().catch(()=>{});stream=ctx=null;};
   const done=(async()=>{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw {name:'SecurityError'};
     try{if(navigator.audioSession)navigator.audioSession.type='play-and-record';}catch(e){}
@@ -171,7 +173,7 @@ function nav(cur){
    練習紀錄都留著；沒打開時只把每日任務換回平常的三種基本功 */
 let ADV=false;try{ADV=sessionStorage.getItem('olm_adv')==='1';}catch(e){}
 function noAdv(){if(!ADV&&g.OLMSave.read('olm_day_v1').ph)g.OLMSave.patch('olm_day_v1',o=>{o.ph='';});}
-g.OLM_OCA={ADV,noAdv,B:18,nav,how,CMP,ART,ICON,tri,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
+g.OLM_OCA={ADV,noAdv,B:19,nav,how,CMP,ART,ICON,tri,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
   sheet,pick,btn,KINDS,get,set,guess,shift,sure,get auto(){return !!cur.hole&&cur.auto;},needs,rangeOf,keyName,hear,detect,
   get off(){return cur.hole?cur.off:0;},get hole(){return cur.hole;},get soloOnly(){return !!cur.hole&&cur.off<0;},
   label(){return cur.hole?KINDS[cur.hole].name+'・'+keyName(cur.off):'';}};

@@ -422,7 +422,7 @@ const $=s=>document.querySelector(s);
 function pvtodo(a){const e=$('#pvtodo');e.hidden=!a.length;e.textContent='此畫面待決定：'+a.join('；').replace(/待決定：|待確認：/g,'');$('.pv summary').textContent=a.length?'預覽切換 ●':'預覽切換'}
 /* 序章背景音樂：進入故事時淡入，離開時淡出；手機需點擊才能播放，所以右上角有開關 */
 const BGM=new Audio('assets/bgm/home.mp3');BGM.loop=true;BGM.preload='auto';BGM.volume=0;
-let bgmOn=true,bgmFade=null,practiceHold=false,inGame=false,introHold=false;
+let bgmOn=true,bgmFade=null,practiceHold=false,inGame=false,introHold=false,soundHold=0;
 const BGM_LOGIN=.55, BGM_GAME_RATIO=.7;   /* 登入／序章階段音量 .55；進入遊戲後再小聲 30％（×0.7）。想調整只改這兩個數字 */
 /* iPhone 的 Audio.volume 唯讀：改走 WebAudio 增益節點控制音量（設定音量沒生效時才啟用） */
 let bgmCtx=null,bgmGain=null;
@@ -435,9 +435,9 @@ const bgmTarget=()=>BGM_LOGIN*(inGame?BGM_GAME_RATIO:1);
 const bgmBtn=document.createElement('button');bgmBtn.type='button';bgmBtn.id='bgmbtn';bgmBtn.setAttribute('aria-label','音樂開關');bgmBtn.textContent='♪';document.body.appendChild(bgmBtn);
 function fadeTo(v,done){clearInterval(bgmFade);let n=0;bgmFade=setInterval(()=>{n++;const d=v-getV();if(Math.abs(d)<.03||n>20){setV(v);clearInterval(bgmFade);done&&done()}else setV(Math.max(0,Math.min(1,getV()+Math.sign(d)*.03)))},60)}
 function bgm(){bgmBtn.style.display=PLAYER&&inGame&&practiceHold?'none':'flex';   /* 開放版練習時本來就沒有音樂，按鈕不要擋住樂譜 */bgmBtn.classList.toggle('off',!bgmOn);
-  if(bgmOn&&!practiceHold&&!introHold){if(bgmCtx&&bgmCtx.state==='suspended'){try{bgmCtx.resume();}catch(e){}}const p=BGM.play();if(p&&p.catch)p.catch(()=>{});fadeTo(bgmTarget())}else{clearInterval(bgmFade);BGM.pause()}}
+  if(bgmOn&&!practiceHold&&!introHold&&!soundHold){if(bgmCtx&&bgmCtx.state==='suspended'){try{bgmCtx.resume();}catch(e){}}const p=BGM.play();if(p&&p.catch)p.catch(()=>{});fadeTo(bgmTarget())}else{clearInterval(bgmFade);BGM.pause()}}
 /* 手機瀏覽器不允許自動出聲：先嘗試播放，失敗就在第一次觸碰畫面時開始 */
-const bgmKick=()=>{if(bgmOn&&!practiceHold&&!introHold&&BGM.paused)bgm();else if(!BGM.paused)removeEventListener('pointerdown',bgmKick,true)};
+const bgmKick=()=>{if(soundHold)return;if(bgmOn&&!practiceHold&&!introHold&&BGM.paused)bgm();else if(!BGM.paused)removeEventListener('pointerdown',bgmKick,true)};
 addEventListener('pointerdown',bgmKick,true);
 addEventListener('keydown',bgmKick,true);
 bgmBtn.addEventListener('click',e=>{e.stopPropagation();bgmOn=!bgmOn;bgm()});bgm();
@@ -535,10 +535,12 @@ let storyFromGame=false;
 /* 別台裝置有新進度、存檔被換掉時：重新載入遊戲畫面（練習頁、3D 島正在用就先等，見 cloud-sync.js） */
 OLMSync.isBusy=()=>{try{return /(weekly-practice|song-practice)\.html|\/isle3d\//.test($('#gamefr').contentWindow.location.pathname);}catch(e){return false;}};
 OLMSync.onChange=()=>{const f=$('#gamefr'),s=f.getAttribute('src');if(s&&!GUEST)f.contentWindow.location.replace(new URL(s,location.href).href);};
+/* 開放版：研究室右上角有水晶碎片和食物的數量，音樂鈕往下移 */
+if(PLAYER)$('#gamefr').addEventListener('load',e=>{let lab=false;try{lab=/bio-lab\.html/.test(e.target.contentWindow.location.pathname);}catch(_){}bgmBtn.style.marginTop=lab?'44px':'';if(soundHold){clearTimeout(soundHold);soundHold=0;bgm();}});
 function setGameVisible(on){const f=$('#gamefr');f.hidden=!on;$('#app').style.visibility=on?'hidden':'visible';inGame=!!on;bgm();}
 function enterGame(){
   const f=$('#gamefr');
-  const want='game-test.html?n='+encodeURIComponent(USER)+(PLAYER?'':(SESSION&&!GUEST&&SESSION.note==='班級')?'&class=1':((SESSION&&!GUEST)?'':'&class=1&g=1'))+(/[?&]dev=1(&|$)/.test(location.search)?'&dev=1':'')+(PLAYER?'&b=18':'');   /* ?dev=1 測試捷徑一路帶進遊戲頁 */   /* 班級帳號：多一個「課堂」分頁並預設開在課堂；訪客（沒登入）也有課堂分頁體驗，但預設開在地圖（g=1）；學生帳號沒有 */
+  const want='game-test.html?n='+encodeURIComponent(USER)+(PLAYER?'':(SESSION&&!GUEST&&SESSION.note==='班級')?'&class=1':((SESSION&&!GUEST)?'':'&class=1&g=1'))+(/[?&]dev=1(&|$)/.test(location.search)?'&dev=1':'')+(PLAYER?'&b=19':'');   /* ?dev=1 測試捷徑一路帶進遊戲頁 */   /* 班級帳號：多一個「課堂」分頁並預設開在課堂；訪客（沒登入）也有課堂分頁體驗，但預設開在地圖（g=1）；學生帳號沒有 */
   if(f.getAttribute('src')!==want)f.setAttribute('src',want);
   setGameVisible(true);
 }
@@ -576,6 +578,8 @@ addEventListener('message',e=>{
        即使它回報「on:false」（停止收音、結束一輪）也不恢復；離開該頁後由下一頁（遊戲頁）自己回報 */
     let inSub=false;try{inSub=/(weekly-practice|song-practice)\.html/.test(f.contentWindow.location.pathname);}catch(_){}
     practiceHold=!!d.on||inSub;bgm();}
+  /* 吹 Do 收音時先停背景音樂（ms＝最久停多久，0＝恢復）；和 practice 分開記，每日任務頁本來就沒有音樂，不會被它打開 */
+  else if(d.type==='sound'){clearTimeout(soundHold);soundHold=d.ms>0?setTimeout(()=>{soundHold=0;bgm();},d.ms):0;bgm();}
   else if(d.type==='replay-story'||d.type==='replay-intro'){playIntro();}   /* 遊戲內「故事序章」：播開場影片 */
 });
 function fromHash(){const h=(location.hash||'').slice(1);show(h==='home'?'login':(h!=='story'&&T[h]?h:'splash'))}   /* 重新整理時不能直接跳到「登入成功」畫面（會繞過登入），改回登入頁；已登入的會看到「繼續冒險」 */

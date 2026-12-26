@@ -13,24 +13,29 @@ const F12={69:'111111111111',70:'111111111110',71:'111111111101',72:'11111111110
 const F3={69:[0,'1111','11','1111',1],70:[0,'1111','10','1111',1],71:[0,'1111','01','1111',1],72:[0,'1111','00','1111',1],73:[0,'1111','01','1110',1],74:[0,'1111','00','1110',1],75:[0,'1111','01','1100',1],76:[0,'1111','00','1100',1],77:[0,'1111','00','1000',1],78:[0,'1111','00','0010',1],79:[0,'1111','00','0000',1],80:[0,'1101','00','0010',1],81:[0,'1101','00','0000',1],82:[0,'1001','00','0010',1],83:[0,'1001','00','0000',1],84:[0,'0001','00','0000',1],85:[0,'0001','00','0010',0],86:[0,'0001','00','0000',0],87:[0,'0000','00','0000',0],
   88:[1,'0001','00','1111',0],89:[1,'0001','00','1110',0],90:[1,'0001','00','1101',0],91:[1,'0001','00','1100',0]};
 const T={6:F6,12:F12,99:F3},MOUTH=['吹左邊的吹口','吹中間的吹口'];
-function draw3(f){
-  const t=f[0]?'B':'A';
-  return g.OLM_OCA.tri(false,(k,i)=>k==='L'?+f[1][i]:k==='s1'?+f[2][i]:k===t?+f[3][i]:k==='T'?f[4]:k==='s2'&&f[0]?1:null,f[0]).replace('viewBox="0 0 170 156"','viewBox="0 -2 170 182"').replace('</svg>',tx(85,174,MOUTH[f[0]]).replace('font-size="11"','font-size="15"')+'</svg>');
+/* 和前一個音不同的孔，外面多一圈金色，眼睛才找得到要動哪一指（12/26 使用者） */
+const ring=(x,y,r)=>'<circle class="df" cx="'+x+'" cy="'+y+'" r="'+(r+3)+'" fill="none" stroke="'+INK+'" stroke-width="5"/><circle cx="'+x+'" cy="'+y+'" r="'+(r+3)+'" fill="none" stroke="#FFE27A" stroke-width="3"/>';
+function draw3(f,p){
+  const on=f=>{const t=f[0]?'B':'A';return (k,i)=>k==='L'?+f[1][i]:k==='s1'?+f[2][i]:k===t?+f[3][i]:k==='T'?f[4]:k==='s2'&&f[0]?1:null;},A=on(f),B=p&&p[0]===f[0]?on(p):null,TR=g.OLM_OCA.TRI;let q='';
+  if(B)for(const k in TR)TR[k].forEach((h,i)=>{if(A(k,i)!==B(k,i))q+=ring(h[0],h[1],k[0]==='s'?3.6:k==='T'?6:5);});
+  return g.OLM_OCA.tri(false,A,f[0]).replace('</svg>',q+'</svg>').replace('viewBox="0 0 170 156"','viewBox="0 -2 170 182"').replace('</svg>',tx(85,174,MOUTH[f[0]]).replace('font-size="11"','font-size="15"')+tx(20,138,'左拇指',12)+'</svg>');
 }
 function hole(x,y,r,v){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(v==='1'?INK:P)+'" stroke="'+INK+'" stroke-width="2"/>'+(v==='h'?'<path d="M'+x+' '+(y-r)+'a'+r+' '+r+' 0 0 0 0 '+2*r+'z" fill="'+INK+'"/>':'');}
 const tx=(x,y,t,z)=>'<text x="'+x+'" y="'+y+'" font-size="'+(z||11)+'" font-weight="700" text-anchor="middle" fill="'+INK+'">'+t+'</text>';
-function draw(n,f){
+function draw(n,f,p){
+  const df=(i,x,y,r)=>p&&p[i]!==f[i]?ring(x,y,r):'';
   if(n===6){
     /* 方向照教本：自己拿著看，吹嘴朝下（靠近自己）、上排中指、下排食指 */
-    const H=[[37,30,7.5],[73,30,6.5],[37,56,8],[73,56,7],[20,100,7.5],[90,100,7.5]];
-    return '<svg viewBox="0 0 110 122" aria-hidden="true"><path d="M46 78L48 97H62L64 78" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600" stroke-linejoin="round"/><ellipse cx="55" cy="43" rx="44" ry="37" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600"/>'+H.map((h,i)=>hole(h[0],h[1],h[2],f[i])).join('')+tx(55,117,'背面拇指')+'</svg>';
+    const H=[[37,30,7.5],[73,30,6.5],[37,56,8],[73,56,7],[14,96,7.5],[96,96,7.5]];
+    return '<svg viewBox="-6 3 122 122" aria-hidden="true"><path d="M46 78L48 97H62L64 78" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600" stroke-linejoin="round"/><ellipse cx="55" cy="43" rx="44" ry="37" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600"/>'+H.map((h,i)=>hole(h[0],h[1],h[2],f[i])+df(i,...h)).join('')+tx(14,121,'左拇指',12.5)+tx(96,121,'右拇指',12.5)+tx(55,113,'在背面',11)+'</svg>';
   }
   /* 12 孔：外形和孔位在 ocarina-kit.js 的 O12（使用者手繪）。左手由左到右＝食、中、無名、小；右手＝食、中、無名、小。
      F12 的資料左手先小指，所以左手要反過來讀。左手小孔在中指下方（靠吹嘴），右手小孔在中指上方（使用者 12/25 核對） */
   const O=g.OLM_OCA.O12,q=[...f.slice(0,4)].reverse().join('')+f.slice(4),NM='食中無小食中無小';
+  const q0=p&&[...p.slice(0,4)].reverse().join('')+p.slice(4),d2=(i,x,y,r)=>q0&&q0[i]!==q[i]?ring(x,y,r):'';
   return '<svg class="w" viewBox="4 -25 180 138" aria-hidden="true"><path d="'+O.d+'" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600" stroke-linejoin="round"/>'
-    +O.h.map((h,i)=>hole(h[0],h[1],h[2],q[i])).join('')+O.s.map((h,i)=>hole(h[0],h[1],3.6,q[10+i])).join('')+O.h.map((h,i)=>'<text x="'+h[0]+'" y="6" font-size="13" text-anchor="middle" fill="'+INK+'">'+NM[i]+'</text>').join('')
-    +tx(58,-11,'左手',14)+tx(137,-11,'右手',14)+hole(28,87,7,f[8])+hole(112,87,7,f[9])+tx(28,109,'左拇指',13)+tx(112,109,'右拇指',13)+tx(158,98,'在背面',13)+'</svg>';
+    +O.h.map((h,i)=>hole(h[0],h[1],h[2],q[i])+d2(i,...h)).join('')+O.s.map((h,i)=>hole(h[0],h[1],3.6,q[10+i])+d2(10+i,h[0],h[1],3.6)).join('')+O.h.map((h,i)=>'<text x="'+h[0]+'" y="6" font-size="13" text-anchor="middle" fill="'+INK+'">'+NM[i]+'</text>').join('')
+    +tx(58,-11,'左手',14)+tx(137,-11,'右手',14)+hole(28,87,7,f[8])+hole(112,87,7,f[9])+df(8,28,87,7)+df(9,112,87,7)+tx(28,109,'左拇指',13)+tx(112,109,'右拇指',13)+tx(158,98,'在背面',13)+'</svg>';
 }
-g.OLM_FING={OK,svg(n,m,any){const f=T[n]&&T[n][m];return f&&(OK[n]||any)?(n===99?draw3(f):draw(n,f)):null;}};
+g.OLM_FING={OK,svg(n,m,any,from){const f=T[n]&&T[n][m],p=from!=null&&T[n]?T[n][from]:null;return f&&(OK[n]||any)?(n===99?draw3(f,p):draw(n,f,p)):null;}   /* from＝前一個音：圈出要動的孔 */};
 })(window);

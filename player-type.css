@@ -40,4 +40,4 @@ html.ty .oc-x{font-family:'Noto Sans TC',system-ui,sans-serif;font-weight:500}
 html.ty .hi8{position:relative;display:inline-block}html.ty .hi8::after{content:"";position:absolute;left:50%;top:.12em;width:.17em;height:.17em;margin-left:-.085em;border-radius:50%;background:currentColor}
 html.ty #pageTitle .hi8::after{top:-.02em}
 html.ty #p2lvs .oc-b b{font:var(--t3)}html.ty #p2lvs .oc-b small{font:var(--t4);color:var(--ink-2)}html.ty #pageTitle #p2lv{font:var(--t3)}
-html.ty #p2f figcaption,html.ty #p2now b{line-height:24px;height:24px;overflow:visible}
+html.ty #p2now figcaption{font:var(--t3)}html.ty #p2f figcaption,html.ty #p2now figcaption{line-height:24px;height:24px;overflow:visible}

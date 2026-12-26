@@ -106,11 +106,13 @@ const ICON='<path d="M2.4 12.5C3.6 11.6 6.7 10.7 9.1 9.9C10.8 9.3 12.2 9.2 14.3 
 /* 開放版共用的跳出視窗：留在原來的頁面上。fill(內容框, 關閉) 畫內容；onClose 關掉時收尾 */
 function sheet(title,fill,onClose){
   if(!document.getElementById('oc-css')){const c=document.createElement('style');c.id='oc-css';c.textContent=
-    '.oc-bg{position:fixed;inset:0;z-index:90;background:rgba(20,14,10,.55);display:flex;align-items:center;justify-content:center;padding:16px}'
-    +'.oc-box{width:100%;max-width:420px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:#F9F0D6;color:#3A2A1A;border:3px solid #3A2A1A;border-radius:8px;box-shadow:inset 0 0 0 4px #F9F0D6,inset 0 0 0 5.5px #C8963A;padding:18px 18px 20px;font-size:17px;line-height:1.5}'
+    '.oc-bg{position:fixed;inset:0;z-index:90;background:rgba(20,14,10,.55);display:flex;align-items:flex-end;justify-content:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}'
+    +'.oc-box{width:100%;max-width:440px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;color:#3A2A1A;border:3px solid #3A2A1A;border-radius:10px;padding:18px 20px 22px;font-size:17px;line-height:1.5;box-shadow:inset 0 0 0 4px #FBF3DC,inset 0 0 0 5.5px #C8963A;background:'
+      +['10px 10px','calc(100% - 10px) 10px','10px calc(100% - 10px)','calc(100% - 10px) calc(100% - 10px)'].map(c=>'radial-gradient(circle at '+c+',#C8963A 0 3px,transparent 4px)').join(',')+',#FBF3DC}'
     +'.oc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.oc-top h2{margin:0;font-family:Iansui,"Noto Sans TC",sans-serif;font-weight:400;font-size:23px;line-height:1.3}'
     +'.oc-x{flex:none;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;color:inherit;cursor:pointer}.oc-box p{margin:0 0 12px}'
-    +'.oc-b{font:inherit;font-weight:700;color:#3A2A1A;min-height:52px;width:100%;padding:8px 10px;border:2.5px solid #3A2A1A;border-radius:8px;background:#F9F0D6;box-shadow:0 3px 0 rgba(58,42,26,.28);cursor:pointer}.oc-b:active{transform:translateY(2px)}.oc-b[aria-pressed=true]{background:#E8BC58}.oc-b.go{background:#2E5B46;color:#F6E7B4}.oc-b:disabled{opacity:.45}'
+    /* 選項沒有框，選到的是黃底；整個視窗只有一顆金色主按鈕（.go） */
+    +'.oc-b{font:inherit;font-weight:700;color:#3A2A1A;min-height:52px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:#F4E8C8;cursor:pointer}.oc-b:active{transform:translateY(2px)}.oc-b[aria-pressed=true]{background:#FFE08A}.oc-b.go{min-height:60px;border:2.5px solid #3A2A1A;border-radius:12px;background:#E8BC58;box-shadow:0 3px 0 #3A2A1A44}.oc-b.lk{display:flex;align-items:center;justify-content:center;gap:8px;background:none}.oc-b:disabled{opacity:.45}'
     +'.oc-g{display:grid;gap:10px;margin:0 0 12px}.oc-g.k3{grid-template-columns:repeat(3,1fr)}.oc-g.k2{grid-template-columns:1fr 1fr}.oc-g svg{display:block;width:100%;height:62px;margin-bottom:8px}'
     +'.oc-box select{width:100%;min-height:48px;font:inherit;color:#3A2A1A;background:#fff;border:2px solid #6E5337;border-radius:8px;padding:6px 10px}.oc-box label{display:grid;gap:6px;font-size:15px}.oc-ring{display:block;width:64px;height:64px;margin:0 auto 6px}.oc-pic svg{display:block;width:210px;max-width:80%;margin:-4px auto 6px}';document.head.append(c);}
   const bg=document.createElement('div'),box=document.createElement('div'),top=document.createElement('div'),h=document.createElement('h2'),x=document.createElement('button'),body=document.createElement('div'),back=document.activeElement;
@@ -119,23 +121,31 @@ function sheet(title,fill,onClose){
   x.onclick=close;bg.onclick=e=>{if(e.target===bg)close();};document.addEventListener('keydown',esc);top.append(h,x);box.append(top,body);bg.append(box);document.body.append(bg);box.tabIndex=-1;box.style.outline='none';box.focus({preventScroll:true});fill(body,close,h);return {close,body,title:h};
 }
 const btn=(t,f,c)=>{const b=document.createElement('button');b.type='button';b.className='oc-b'+(c?' '+c:'');b.innerHTML=t;b.onclick=f;return b;},par=t=>{const p=document.createElement('p');p.textContent=t;return p;};
-/* 換陶笛：①選幾孔 ②吹 Do，聽出什麼調。不離開原來的頁面；選完呼叫 done() */
+/* 換陶笛：幾孔、什麼調在同一個畫面選，按「選好了」才換；不知道什麼調就吹一個 Do。不離開原來的頁面；選完呼叫 done() */
+const EAR='<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.500v7h5l7 5.500V7l-7 5.500z"/><path d="M20.500 12a5.500 5.500 0 0 1 0 8M24.500 8.500a10.500 10.500 0 0 1 0 15"/></svg>';
 function pick(done){
   let hr=null;const stop=()=>{if(hr){hr.stop();hr=null;}};
-  sheet('你的陶笛是哪一種？',(b,close,h)=>{
-    const g1=document.createElement('div');g1.className='oc-g k3';[6,12,99].forEach(n=>{const x=btn(ART[n]+KINDS[n].name,()=>keys(n));x.dataset.hole=n;if(cur.hole===n)x.setAttribute('aria-pressed','true');g1.append(x);});b.append(g1);
-    /* 選調：C、F、G 直接選；不知道或其他調，按「測測看」吹 Do */
+  sheet('你的陶笛',(b,close,h)=>{
+    const now=n=>{const x=n&&cur.hole===n&&KEYS.find(([,k])=>((cur.off-k)%12+12)%12===0);return x?x[1]:null;};
+    keys(cur.hole||0);
     function keys(n){
-      h.textContent='是什麼調？';b.innerHTML='';const g2=document.createElement('div');g2.className='oc-g k2';g2.style.marginBottom=0;
-      KEYS.forEach(([t,k])=>{const off=guess(n,k),x=btn(t,()=>{set({hole:n,off,auto:1});close();if(done)done();});x.dataset.key=k;if(cur.hole===n&&((cur.off-k)%12+12)%12===0)x.setAttribute('aria-pressed','true');g2.append(x);});
-      const t=btn('測測看',()=>two(n));t.dataset.key='test';g2.append(t);b.append(g2);
+      h.textContent='你的陶笛';b.innerHTML='';let key=now(n);
+      const g1=document.createElement('div'),g2=document.createElement('div'),on=(x,v)=>x.setAttribute('aria-pressed',v?'true':'false');g1.className=g2.className='oc-g k3';
+      [6,12,99].forEach(v=>{const x=btn(ART[v]+KINDS[v].name,()=>{n=v;if(key===null)key=now(n);show();});x.dataset.hole=v;g1.append(x);});
+      KEYS.forEach(([t,k])=>{const x=btn(t,()=>{key=k;show();});x.dataset.key=k;g2.append(x);});
+      const t=btn('',()=>two(n),'lk');t.dataset.key='test';t.style.marginBottom='12px';
+      const ok=btn('選好了',()=>{if(!(n===cur.hole&&(key===null||key===now(n))))set({hole:n,off:guess(n,key),auto:1});close();if(done)done();},'go');ok.id='oc-ok';
+      function show(){const odd=n&&n===cur.hole&&key===null;   /* odd＝用吹的測出別的調（例如 D 調），三個按鈕都不是 */
+        g1.childNodes.forEach(x=>on(x,+x.dataset.hole===n));g2.childNodes.forEach(x=>{on(x,+x.dataset.key===key);x.disabled=!n;});
+        t.disabled=!n;t.innerHTML=EAR+(odd?'現在是 '+keyName(cur.off).trim()+'，再測一次':'不確定？吹 Do 測測看');ok.disabled=!n||(key===null&&!odd);}
+      b.append(g1,g2,t,ok);show();
     }
     function two(n){
       h.textContent='吹一個 Do';b.innerHTML='';
       const how=par(n===6?'正面和背面的孔都按住，吹一個長長的 Do。':'指孔全部按住，小孔（綠圈）不按，就是中央 1。吹長一點。'),msg=par('正在聽…');msg.setAttribute('role','status');msg.id='oc-msg';msg.style.cssText='font-weight:700;text-align:center';
       const ring=document.createElement('div');ring.innerHTML='<svg class="oc-ring" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="44" fill="none" stroke="#D9C494" stroke-width="9"/><circle id="oc-arc" cx="52" cy="52" r="44" fill="none" stroke="#C8963A" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 277" transform="rotate(-90 52 52)"/></svg>';
-      const again=btn('再聽一次',listen),ok=btn('就用這個',()=>{stop();set({hole:n,off,auto:0});close();if(done)done();},'go'),own=btn('自己選調',()=>{stop();keys(n);});let off=null;
-      again.hidden=true;again.style.marginBottom='12px';ok.disabled=true;ok.style.marginBottom='12px';
+      const again=btn('再聽一次',listen),ok=btn('就用這個',()=>{stop();set({hole:n,off,auto:0});close();if(done)done();},'go'),own=btn('自己選調',()=>{stop();keys(n);},'lk');let off=null;
+      again.hidden=true;again.style.marginBottom='12px';own.style.marginTop='4px';ok.disabled=true;
       const got=o=>{off=o;ok.disabled=false;};
       const pic=document.createElement('div');pic.className='oc-pic';pic.innerHTML=n===99?tri(false,k=>k==='B'||k==='C'||k==='s2'?null:TRI_DO(k)):art(n,n===12);b.append(how,pic,ring,msg,again,ok,own);
       async function listen(){
@@ -174,12 +184,12 @@ function nav(cur){
 let ADV=false;try{ADV=sessionStorage.getItem('olm_adv')==='1';}catch(e){}
 function noAdv(){if(!ADV&&g.OLMSave.read('olm_day_v1').ph)g.OLMSave.patch('olm_day_v1',o=>{o.ph='';});}
 /* 每一頁共用的字級（player-type.css）；改了要提高 ?v= */
-if(g.OLMSave.player()){document.documentElement.classList.add('ty');const l=document.createElement('link');l.rel='stylesheet';l.href='player-type.css?v=7';document.head.append(l);
+if(g.OLMSave.player()){document.documentElement.classList.add('ty');const l=document.createElement('link');l.rel='stylesheet';l.href='player-type.css?v=9';document.head.append(l);
   /* 高音的點用組合字元寫（1\u0307），換字型時點會跑到旁邊去壓到後面的 ♭，所以畫面上的一律換成 .hi8 */
   const dot=n=>{if(n.nodeType===3){const p=n.parentElement;if(!p||!n.data.includes('\u0307')||p.closest('svg,option,script,style,title'))return;const f=document.createDocumentFragment();n.data.split(/(\d\u0307)/).forEach(t=>{if(/^\d\u0307$/.test(t)){const e=document.createElement('span');e.className='hi8';e.textContent=t[0];f.append(e);}else if(t)f.append(t);});n.replaceWith(f);}
     else if(n.nodeType===1){const w=document.createTreeWalker(n,4),a=[];let x;while(x=w.nextNode())if(x.data.includes('\u0307'))a.push(x);a.forEach(dot);}};
   new MutationObserver(m=>m.forEach(x=>x.type==='characterData'?dot(x.target):x.addedNodes.forEach(dot))).observe(document.documentElement,{childList:true,subtree:true,characterData:true});if(document.body)dot(document.body);}
-g.OLM_OCA={ADV,noAdv,B:39,O12,nav,how,CMP,ART,ICON,tri,TRI,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
+g.OLM_OCA={ADV,noAdv,B:40,O12,nav,how,CMP,ART,ICON,tri,TRI,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
   sheet,pick,btn,KINDS,get,set,guess,shift,sure,get auto(){return !!cur.hole&&cur.auto;},needs,rangeOf,keyName,hear,detect,
   get off(){return cur.hole?cur.off:0;},get hole(){return cur.hole;},get soloOnly(){return !!cur.hole&&cur.off<0;},
   label(){return cur.hole?KINDS[cur.hole].name+'・'+keyName(cur.off):'';}};

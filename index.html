@@ -215,6 +215,8 @@ form{display:flex;flex-direction:column;gap:10px}
 #bgmbtn{display:flex;position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(16px,env(safe-area-inset-right,0px));width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;font:20px/1 var(--font-head);color:#f2cf7a;background:rgba(10,12,34,.55);border:1.5px solid rgba(242,207,122,.85);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer}
 #bgmbtn{transition:opacity .2s}#bgmbtn.away{opacity:0!important;pointer-events:none}
 #bgmbtn.off{opacity:.55;text-decoration:line-through}
+#bgmbtn.pl.off{opacity:.35!important}
+#bgmbtn.pl{top:calc(env(safe-area-inset-top,0px) + 24px);right:max(14px,env(safe-area-inset-right,0px));width:44px;height:44px;border:0;background:none;box-shadow:none;color:#3A2A1A;-webkit-backdrop-filter:none;backdrop-filter:none}#bgmbtn.pl svg{display:block;width:26px;height:26px}   /* 開放版四個分頁：和燈泡同一排的線條圖示 */
 .leaf .lorn{align-self:center;width:min(210px,64%);height:16px;color:#8a5f22;margin-bottom:5px;opacity:.9}
 .leaf h2{border-bottom:0;padding-bottom:0}
 .leaf .len{align-self:center;font-family:var(--font-rune);font-size:11px;letter-spacing:.5em;padding-left:.5em;color:#8a5f22;margin:3px 0 0;position:relative}
@@ -539,12 +541,13 @@ OLMSync.onChange=()=>{const f=$('#gamefr'),s=f.getAttribute('src');if(s&&!GUEST)
 /* 開放版：研究室右上角有水晶碎片和食物的數量，音樂鈕往下移 */
 if(PLAYER)$('#gamefr').addEventListener('load',e=>{let lab=false;try{lab=/bio-lab\.html/.test(e.target.contentWindow.location.pathname);}catch(_){}bgmBtn.style.marginTop=lab?'44px':'';
   /* 往下捲時讓開，不蓋住內容；回到最上面再出現 */
-  const w=e.target.contentWindow,up=()=>{let y=0;try{y=w.scrollY;}catch(_){}bgmBtn.classList.toggle('away',y>8);};up();try{w.addEventListener('scroll',up,{passive:true});}catch(_){}
+  const w=e.target.contentWindow,flat=()=>{let h=false;try{const d=w.document.documentElement.classList,b=w.document.body.classList;h=d.contains('home')||b.contains('has-nav');}catch(_){}if(bgmBtn.classList.contains('pl')!==h){bgmBtn.classList.toggle('pl',h);if(h)bgmBtn.innerHTML='<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13v8h5l6 5V8l-6 5zM22 13a6 6 0 0 1 0 8M26 9a12 12 0 0 1 0 16"/></svg>';else bgmBtn.textContent='♪';}};flat();try{new MutationObserver(flat).observe(w.document.documentElement,{attributes:true,attributeFilter:['class']});}catch(_){}
+  const up=()=>{let y=0;try{y=w.scrollY;}catch(_){}bgmBtn.classList.toggle('away',y>8);};up();try{w.addEventListener('scroll',up,{passive:true});}catch(_){}
   if(soundHold){clearTimeout(soundHold);soundHold=0;bgm();}});
 function setGameVisible(on){const f=$('#gamefr');f.hidden=!on;$('#app').style.visibility=on?'hidden':'visible';inGame=!!on;bgm();}
 function enterGame(){
   const f=$('#gamefr');
-  const want='game-test.html?n='+encodeURIComponent(USER)+(PLAYER?'':(SESSION&&!GUEST&&SESSION.note==='班級')?'&class=1':((SESSION&&!GUEST)?'':'&class=1&g=1'))+(/[?&]dev=1(&|$)/.test(location.search)?'&dev=1':'')+(PLAYER?'&b=39':'');   /* ?dev=1 測試捷徑一路帶進遊戲頁 */   /* 班級帳號：多一個「課堂」分頁並預設開在課堂；訪客（沒登入）也有課堂分頁體驗，但預設開在地圖（g=1）；學生帳號沒有 */
+  const want='game-test.html?n='+encodeURIComponent(USER)+(PLAYER?'':(SESSION&&!GUEST&&SESSION.note==='班級')?'&class=1':((SESSION&&!GUEST)?'':'&class=1&g=1'))+(/[?&]dev=1(&|$)/.test(location.search)?'&dev=1':'')+(PLAYER?'&b=40':'');   /* ?dev=1 測試捷徑一路帶進遊戲頁 */   /* 班級帳號：多一個「課堂」分頁並預設開在課堂；訪客（沒登入）也有課堂分頁體驗，但預設開在地圖（g=1）；學生帳號沒有 */
   if(f.getAttribute('src')!==want)f.setAttribute('src',want);
   setGameVisible(true);
 }

@@ -53,6 +53,7 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;
 </style>
 <script src="save-core.js?v=3"></script>
 <link rel="stylesheet" href="player-ui.css?v=5">
+<link rel="stylesheet" href="player-pages.css?v=1">
 <script>if(OLMSave.player())document.documentElement.classList.add('pl');</script>   <!-- 玩家入口的外觀 -->
 <script src="sfx.js"></script>
 <script src="wk-core.js?v=5"></script>
@@ -84,7 +85,7 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;
 </div>
 <script src="songs-core.js?v=4"></script>   <!-- 歌單只有歌名；樂譜點歌後才拿 -->
 <script src="drills.js?v=16"></script>   <!-- 推薦哪一首 -->
-<script src="ocarina-kit.js?v=33"></script>
+<script src="ocarina-kit.js?v=34"></script>
 <script src="player-ui.js?v=2"></script>
 <script src="songs-index.js?v=2"></script>
 <script src="songdb.js?v=2"></script>
@@ -124,19 +125,42 @@ function row(s,last){
   b.addEventListener('click',()=>open(s.id));li.appendChild(b);return li;
 }
 const HOME2=(()=>{try{return sessionStorage.getItem('olm_home')==='2';}catch(e){return false;}})();
-let cat='',opened='';
+let cat='',opened='',ver='';   /* opened＝放在上面框裡的那一首；ver＝選的譜 */
 /* 難度用小音符，1～5 個；不用星星，才不會和每日的三顆星混在一起 */
 const NOTE=on=>'<svg viewBox="0 0 12 18" width="12" height="18" aria-hidden="true"><path d="M8 13V2c1 2 3 2 3 5" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="5" cy="14" rx="3.6" ry="2.7" transform="rotate(-20 5 14)" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.3"/></svg>';
 const vers=s=>s.vers&&s.vers.length?s.vers:[{k:'normal',name:LV[Math.max(1,s.lv||1)-1],id:s.id,n:Math.min(5,(s.lv||1)*2-1),lo:s.lo,hi:s.hi}];
 /* 推薦的那一首：這一站還沒吹過的第一首，排最上面，旁邊寫為什麼先練它 */
 function rec(){const x=OLM_DRILLS.nextSong();return x&&Object.keys(CAT).find(k=>k===x||vers(CAT[k]).some(v=>v.id===x))||'';}
+/* 樂譜的第一句（約兩小節），只看得出旋律長什麼樣；記號和吹奏頁一樣：一個 V 一拍 */
+function phrase(id){
+  const g=OLM_SONGS.SONGS[id];if(!g||!g.bars)return '';
+  const N=[],per=g.ts[0];let b=0,k=0;
+  while(k<g.bars.length&&(k<2||b<per*2)&&b<per*2){if(k)N.push(null);g.bars[k].trim().split(/\s+/).forEach(t=>{const m=/^([#b]?)([0-7])('*)(,*):([\d.]+)/.exec(t);if(!m)return;N.push({a:m[1],d:m[2],hi:m[3].length,lo:m[4].length,l:+m[5]});b+=+m[5];});k++;}
+  const W=340,bars=N.filter(x=>!x).length,u=(W-16-bars*14)/b,z=Math.min(34,u*.86),y=46;let x=8,h='',beat=0;
+  const T=(t,cx,cy,s)=>'<text x="'+cx.toFixed(1)+'" y="'+cy.toFixed(1)+'" font-size="'+s.toFixed(1)+'" text-anchor="middle" fill="#3A2A1A" font-weight="700" font-family="\'OLM Acc\',\'Noto Sans TC\',sans-serif">'+t+'</text>',C=(cx,cy)=>'<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="2.200" fill="#3A2A1A"/>';
+  N.forEach(n=>{if(!n){h+='<path d="M'+(x+7).toFixed(1)+' '+(y-z*.8).toFixed(1)+'V'+(y+4)+'" stroke="#6E5337" stroke-width="1.800"/>';x+=14;return;}
+    const sm=n.l<1?.78:1,s=z*sm,cx=x+u*Math.min(1,n.l)/2;h+=T(n.d,cx,y,s);
+    if(n.a)h+=T(n.a==='#'?'♯':'♭',cx-s*.45,y-s*.3,s*.55);for(let i=0;i<n.hi;i++)h+=C(cx,y-s*.9-i*6);for(let i=0;i<n.lo;i++)h+=C(cx,y+7+i*6);
+    if(n.l<1)h+='<path d="M'+(cx-s*.32).toFixed(1)+' '+(y+4)+'h'+(s*.64).toFixed(1)+'" stroke="#3A2A1A" stroke-width="2"/>'+(n.l<=.25?'<path d="M'+(cx-s*.32).toFixed(1)+' '+(y+8)+'h'+(s*.64).toFixed(1)+'" stroke="#3A2A1A" stroke-width="2"/>':'');
+    if(n.l===1.5||n.l===.75)h+=C(cx+s*.48,y-s*.3);for(let i=1;i+1<=n.l;i++)h+='<path d="M'+(x+u*(i+.5)-z*.2).toFixed(1)+' '+(y-z*.35).toFixed(1)+'h'+(z*.4).toFixed(1)+'" stroke="#3A2A1A" stroke-width="2.800" stroke-linecap="round"/>';
+    x+=u*n.l;});
+  /* V 照拍子畫，經過小節線就往右讓 */
+  x=8;let at=0;N.forEach(n=>{if(!n){x+=14;return;}while(beat<at+n.l-1e-6){const a=x+(beat-at)*u;h+='<path d="M'+(a+u*.16).toFixed(1)+' 58L'+(a+u/2).toFixed(1)+' 69L'+(a+u*.84).toFixed(1)+' 58" fill="none" stroke="#A38A62" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';beat++;}at+=n.l;x+=u*n.l;});
+  return '<svg class="jp1" viewBox="0 0 '+W+' 74" role="img" aria-label="開頭的簡譜：'+N.filter(Boolean).map(n=>n.d).join(' ')+'">'+h+'</svg>';
+}
+const nts=n=>'<span class="nts" role="img" aria-label="難度 '+n+'，最難是 5">'+[1,2,3,4,5].slice(0,n).map(()=>NOTE(true)).join('')+'</span>';
+/* 上面的框：選好的這首、第一句譜、簡單或普通；精靈說為什麼先吹它或這首學什麼 */
+function chosen(last){
+  const s=CAT[opened],V=vers(s),v=V.find(x=>x.id===ver)||V.find(x=>x.id===Core.freeInfo().last)||V[0],need=OLM_OCA.needs(v.lo,v.hi);ver=v.id;
+  const why=s.id===rec()?'先用這首'+OLM_DRILLS.ROAD[OLM_DRILLS.site(OLM_DRILLS.load().st||1)-1].name+'。':s===last?'上次吹的就是這首。':s.learn?s.learn+'。':'想吹哪一首，就選哪一首。';
+  $('psay').lastChild.textContent=why;const p=$('pick');p.innerHTML='<div class="hd"><h2></h2>'+nts(v.n)+'</div>'+phrase(v.id)+'<div class="vs" role="group" aria-label="選一種譜"></div>';p.querySelector('h2').textContent=s.title;
+  const g=p.querySelector('.vs');V.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='ver';b.dataset.id=x.id;b.textContent=x.name;b.setAttribute('aria-pressed',String(x===v));b.onclick=()=>{ver=x.id;chosen(last);const f=$('pick').querySelector('.ver[data-id="'+x.id+'"]');if(f)f.focus({preventScroll:true});};g.append(b);});
+  const t=document.createElement('small');t.textContent=need?(need===12?'需要 12 孔':'需要複管'):/_e$/.test(v.id)?'只留主要的音':'';g.append(t);$('songGo').onclick=()=>open(ver);
+}
 function row2(s,last){
-  const li=document.createElement('li'),b=document.createElement('button'),V=vers(s),on=opened===s.id;b.type='button';b.className='song'+(last?' last':'');b.dataset.id=s.id;b.setAttribute('aria-expanded',String(on));
-  const n=document.createElement('span');n.className='n';n.textContent=s.title;const t=document.createElement('small');const why=s.id===rec()?'先用這首'+OLM_DRILLS.ROAD[OLM_DRILLS.site(OLM_DRILLS.load().st||1)-1].name:'';t.textContent=why||(last?'上次吹的':'');if(t.textContent)n.append(t);const m=document.createElement('span');m.className='s';m.setAttribute('role','img');m.setAttribute('aria-label','最簡單的難度 '+V[0].n);m.innerHTML=(on?'':[1,2,3,4,5].slice(0,V[0].n).map(()=>NOTE(true)).join(''))+'<i></i>';b.append(n,m);
-  b.onclick=()=>{opened=on?'':s.id;draw();const x=document.querySelector('.song[data-id="'+s.id+'"]');if(x)x.focus();};li.append(b);
-  if(on){const d=document.createElement('div');d.className='vers';let sel=V.find(v=>v.id===Core.freeInfo().last)||V[0];
-    V.forEach(v=>{const x=document.createElement('button'),need=OLM_OCA.needs(v.lo,v.hi);x.type='button';x.className='ver'+(v===sel?' on':'');x.dataset.id=v.id;x.innerHTML='<b></b><span role="img" aria-label="難度 '+v.n+'，最難是 5">'+[1,2,3,4,5].map(i=>NOTE(i<=v.n)).join('')+'</span><small></small>';x.firstChild.textContent=v.name;x.lastChild.textContent=need?(need===12?'需要 12 孔':'需要複管'):v.k!=='normal'&&/_e$/.test(v.id)?'只留主要的音':'';x.onclick=()=>open(v.id);d.append(x);});li.append(d);}
-  return li;
+  const li=document.createElement('li'),b=document.createElement('button'),V=vers(s);b.type='button';b.className='song';b.dataset.id=s.id;b.innerHTML='<span class="n"></span>'+nts(V[0].n);b.firstChild.textContent=s.title;
+  if(s===last){const t=document.createElement('small');t.textContent='上次吹的';b.firstChild.append(t);}
+  b.onclick=()=>{opened=s.id;ver='';draw();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('songGo').focus({preventScroll:true});};li.append(b);return li;
 }
 function render(){
   sortSongs();draw();
@@ -155,12 +179,16 @@ function draw(){
   if(!any){const li=document.createElement('li');li.className='empty';li.textContent='先登入，就能選歌來吹。';ul.appendChild(li);$('more').hidden=true;return;}
   const last=CAT[f.last];if(last)ul.appendChild(row(last,true));
   const a=songs[lv].filter(s=>s!==last);
-  if(Core.PLAYER&&HOME2){   /* 開放版：一個下拉選單選類別，一首一行；點開才選難度（使用者 12/24：下拉選單、太鼓達人的方式） */
-    const has=CATS.filter(c=>a.concat(last||[]).some(s=>s.cat===c[0]));if(cat&&!has.some(c=>c[0]===cat))cat='';
+  if(Core.PLAYER&&HOME2){   /* 開放版（12/26 新版面）：上面的框放選好的歌，下面是其他歌；類別用下拉選單 */
+    const A=last?[last].concat(a):a,first=rec();if(!CAT[opened])opened=first||(last||A[0]).id;
+    if(!$('pick')){ul.insertAdjacentHTML('beforebegin','<div class="pg-say" id="psay"><img src="assets/tour/elf.webp" alt=""><b></b></div><div class="pg-bx" id="pick"></div>');
+      const br=document.createElement('div'),go=document.createElement('button');br.className='pg-bar';go.type='button';go.id='songGo';go.innerHTML='<svg width="34" height="27" viewBox="0 7 32 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">'+OLM_OCA.ICON.replace('#C8963A','currentColor')+'</svg>開始吹';br.append(go);document.body.append(br);}
+    chosen(last);
+    const has=CATS.filter(c=>A.some(s=>s.cat===c[0]));if(cat&&!has.some(c=>c[0]===cat))cat='';ul.innerHTML='';
     const li=document.createElement('li');li.innerHTML='<div class="catsel"><select id="cat" aria-label="歌曲類別"></select></div>';const se=li.querySelector('select');se.add(new Option('全部歌曲',''));has.forEach(c=>se.add(new Option(c[1],c[0],false,c[0]===cat)));
-    se.onchange=()=>{cat=se.value;opened='';draw();$('cat').focus();};ul.prepend(li);
-    if(last)ul.children[1].remove();
-    const li2=document.createElement('li'),sl=document.createElement('ul');sl.className='songs';li2.append(sl);ul.append(li2);(last?[last].concat(a):a).filter(s=>!cat||s.cat===cat).sort((x,y)=>(y.id===rec())-(x.id===rec())).forEach(s=>sl.appendChild(row2(s,s===last)));$('more').hidden=true;return;
+    se.onchange=()=>{cat=se.value;draw();$('cat').focus({preventScroll:true});};
+    const li2=document.createElement('li'),sl=document.createElement('ul');sl.className='songs';li2.append(sl);ul.append(li,li2);
+    A.filter(s=>s.id!==opened&&(!cat||s.cat===cat)).sort((x,y)=>(y.id===first)-(x.id===first)).forEach(s=>sl.appendChild(row2(s,last)));$('more').hidden=true;return;
   }
   if(Core.PLAYER){   /* 玩家入口：依分類排，一眼看出有哪些種類 */
     CATS.forEach(c=>{const g=a.filter(s=>s.cat===c[0]);if(!g.length)return;const h=document.createElement('li');h.className='cat';h.innerHTML='<svg viewBox="-16 -16 32 32" aria-hidden="true">'+OLM_KNOT.tri(0,0,1,'#2E5B46',2)+'</svg>';h.append(c[1]);ul.appendChild(h);g.forEach(s=>ul.appendChild(row(s)));});
@@ -172,7 +200,7 @@ function draw(){
 $('more').addEventListener('click',()=>{all=true;draw();});
 /* 幫我選一首：在目前的難度裡，優先挑還沒吹過的 */
 $('dice').addEventListener('click',()=>{const a=songs[lv];if(!a.length)return;const f=a.filter(s=>!Core.freeStars(s.id)),p=f.length?f:a;open(p[Math.floor(Math.random()*p.length)].id);});
-if(HOME2)OLM_OCA.nav('song');   /* 開放版：底部分頁 */
+if(HOME2){OLM_OCA.nav('song');document.querySelector('h1').parentNode.classList.add('pg-h');}   /* 開放版：底部分頁 */
 $('back').addEventListener('click',()=>{if(history.length>1)history.back();else location.href='game-test.html#practice';});
 
 /* 使用解說：第一次自動展開（記在 olm_elf_v1.tips.free，預覽只記這個分頁） */
@@ -186,7 +214,7 @@ if(Core.PLAYER){if(!HOME2)OLM_OCA.how($('howBtn'));document.querySelector('h1').
 render();how(!seen()&&!Core.PLAYER);hello();
 window.addEventListener('pageshow',e=>{if(e.persisted){Core.reload();draw();hello();}});   /* 手機按返回可能拿到暫存的舊畫面 */
 window.OLMPick={render};   /* 歌曲晚一點才載入時，載完呼叫這個重畫 */
-if(window.Sfx){Sfx.auto('#back','nav');Sfx.auto('.song,.dice,.tabs button,.more','tap');}
+if(window.Sfx){Sfx.auto('#back','nav');Sfx.auto('.song,.ver,#songGo,.dice,.tabs button,.more','tap');}
 })();
 </script>
 </body>

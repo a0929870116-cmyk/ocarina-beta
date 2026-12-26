@@ -18,7 +18,6 @@ html.ty{--t1:400 26px/1.3 'OLM Acc',Iansui,'Noto Sans TC',system-ui,sans-serif;-
 html.ty h1,html.ty #map-h,html.ty #wk-h,html.ty .p2 #pageTitle{font:var(--t1)!important;color:var(--ink)!important}
 /* 大字 */
 html.ty .sec-head h2:not(#map-h):not(#wk-h),html.ty .oc-top h2,html.ty #site h2,html.ty #less h2,html.ty .main,html.ty .oc-b.go,html.ty .p2go .btn{font:var(--t2)!important;color:var(--ink)!important}
-html.ty .oc-b.go{color:var(--green-fg)!important}
 /* 內文 */
 html.ty .now p,html.ty .todo span:not(.vh),html.ty .less b,html.ty .songs .song .n,html.ty .songs .ver,html.ty .songs .ver b,html.ty .catsel,html.ty #uname,html.ty #road-go b,html.ty #wk-tasks .nm,html.ty #day-go b,html.ty #more-play button,html.ty .quick button,html.ty #p2elf b,html.ty .p2pace button,html.ty #p2now b,html.ty #p2set summary,html.ty #p2more summary,html.ty #p2test .btn,html.ty #p2test span,html.ty #nlBtn,html.ty #ocBtn,html.ty #p2f figcaption,html.ty #p2pop b{font:var(--t3)!important}
 html.ty #more-play button{line-height:46px!important}
@@ -41,3 +40,4 @@ html.ty .hi8{position:relative;display:inline-block}html.ty .hi8::after{content:
 html.ty #pageTitle .hi8::after{top:-.02em}
 html.ty #p2lvs .oc-b b{font:var(--t3)}html.ty #p2lvs .oc-b small{font:var(--t4);color:var(--ink-2)}html.ty #pageTitle #p2lv{font:var(--t3)}
 html.ty #p2now figcaption{font:var(--t3)}html.ty #p2f figcaption,html.ty #p2now figcaption{line-height:24px;height:24px;overflow:visible}
+@media (max-width:350px){html.ty .p2 #pageTitle{font-size:20px!important;white-space:nowrap}}   /* 最窄的手機：歌名留在一行，不壓到編織邊 */

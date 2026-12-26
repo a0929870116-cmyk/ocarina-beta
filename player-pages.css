@@ -1,0 +1,98 @@
+/* 開放版四個分頁共用的版面（12/26 使用者選「四頁都做」；規則見專案檔 open-ui/A譜架_設計檔/設計規則.md）。
+   每頁同一個骨架：標題列 .pg-h → 精靈一句話 .pg-say → 一個主框 .pg-bx → 其他東西直接放底色上 → 金色按鈕 .pg-bar 固定在分頁列上面。
+   只有 game-test.html（player-home2.js）、pick-song.html、today.html 載入；吹奏頁和學生版不受影響。字級一律用 player-type.css 的 --t1～--t4 */
+html.pl{--pg:#F0E3C2;--paper:#FBF3DC;--now:#FFE08A;--hair:#DDCB9E;--navh:calc(60px + env(safe-area-inset-bottom,0px))}
+html.pl body{background:var(--pg);padding-bottom:calc(var(--navh) + 112px)!important}
+html.pl body::before{display:none}
+.pg-h{display:flex;align-items:center;min-height:44px;padding-right:44px;margin:0 0 4px 10px!important}
+.pg-h h1,.pg-h h2{flex:1;min-width:0;margin:0!important;font:var(--t1)!important}
+html.pl .pg-h h1::after{display:none}
+html.pl .pg-h .oc-how{width:44px;height:44px;justify-content:center;padding:0!important;font-size:0!important}   /* 燈泡就好，字留給螢幕閱讀器 */
+.pg-h .oc-how svg{width:27px;height:27px}
+.pg-say{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 10px 10px}
+.pg-say img{flex:none;height:40px;width:auto}
+.pg-say b,.pg-say p{flex:1;min-width:0;margin:0;font:var(--t3)!important;color:var(--ink);text-wrap:balance}
+.pg-say button{flex:none;display:flex;align-items:center;gap:5px;min-height:44px;padding:0;border:0;background:none;font:var(--t3);color:var(--ink);cursor:pointer}
+html.pl .pg-bx{position:relative;display:block;margin:0;padding:10px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;box-shadow:0 3px 0 #3A2A1A33}
+html.pl .pg-bx::after{display:none}
+html.pl .pg-bx::before{content:"";position:absolute;inset:4px;border:1.5px solid #C8963A;border-radius:5px;pointer-events:none;
+  background:radial-gradient(circle at 5px 5px,#C8963A 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 5px) 5px,#C8963A 0 3px,transparent 4px),radial-gradient(circle at 5px calc(100% - 5px),#C8963A 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 5px) calc(100% - 5px),#C8963A 0 3px,transparent 4px)}
+/* 主按鈕：每頁一顆，永遠在分頁列上面同一個位置 */
+.pg-bar{position:fixed;left:0;right:0;bottom:var(--navh);z-index:20;padding:26px 24px 16px;pointer-events:none;background:linear-gradient(#F0E3C200,#F0E3C2 26px)}
+html.pl .pg-bar button{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:440px;height:64px;min-height:0;margin:0 auto;padding:0 12px;border:2.5px solid var(--ink);border-radius:12px;background:#E8BC58;box-shadow:0 3px 0 #3A2A1A44;font:var(--t2)!important;color:var(--ink)!important;cursor:pointer}
+.pg-bar button:active{transform:translateY(2px)}
+.pg-bar button>svg{flex:none}
+.pg-lk{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;border:0;background:none;font:var(--t4)!important;color:var(--ink-2)!important;cursor:pointer}
+/* 底部分頁：矮一點，現在這頁用上緣一條綠線，不加框 */
+html.pl .nav,html.pl .oc-nav{height:var(--navh);padding:0 8px env(safe-area-inset-bottom,0px)!important;background:#F7ECCF!important;border-top:1px solid #D9C494!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.pl .nav-in,html.pl .oc-nav div{gap:0!important}
+html.pl .nav button,html.pl .oc-nav a{position:relative;height:60px;min-height:0!important;border:0!important;border-radius:0!important;background:none!important;gap:2px!important;color:#7A6245!important}
+html.pl .nav button svg,html.pl .oc-nav svg{width:27px!important;height:27px!important}
+html.pl .nav button[aria-current],html.pl .oc-nav a[aria-current]{color:var(--ink)!important}
+html.pl .nav button[aria-current] svg,html.pl .oc-nav a[aria-current] svg{color:var(--green)}
+html.pl .nav button[aria-current]::before,html.pl .oc-nav a[aria-current]::before{content:"";position:absolute;top:-1px;left:50%;width:44px;height:3px;margin-left:-22px;border-radius:0 0 3px 3px;background:var(--green)}
+
+/* ── 星空地圖、每日任務（game-test.html） ── */
+html.pl.home body{padding-top:0;padding-left:0;padding-right:0}
+html.pl.home .wrap{gap:0;padding:0 14px}
+html.pl.home .wrap>.top{display:none}
+html.pl.home .wrap>.braid{width:calc(100% + 28px);margin:0 -14px 10px}   /* 商店、飛行船維持原本的頁首 */
+html.pl.home #v-map:not([hidden]),html.pl.home #v-practice:not([hidden]){display:block}
+html.pl #v-map .frame>.braid,#v-map .legend,#v-map .cell .q,#v-map .cell.fog .nm,#v-map .sec-head .rule,#v-practice .sec-head .rule{display:none}
+html.pl #v-map .pg-bx.frame{padding:11px}
+#v-map .atlas{border:0;border-radius:3px;overflow:hidden}
+#v-map .cell.fog::before{-webkit-backdrop-filter:grayscale(1) brightness(.72);backdrop-filter:grayscale(1) brightness(.72)}
+html.pl #v-map .cell .nm{bottom:1%;padding:0;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;font:var(--t3)!important;color:#FFF3CC;text-shadow:0 1px 4px #000,0 0 8px #000a}
+#v-map .quick{gap:0;margin:22px 0 0}
+#v-map .quick button{min-height:84px;border:0;background:none;box-shadow:none;gap:2px}
+#v-map .quick button svg{width:30px;height:30px}
+#v-map .walk{display:flex;align-items:center;margin:24px 10px 10px}.walk h2{flex:1;margin:0;font:var(--t2)!important}.walk span{display:flex;align-items:center;gap:6px;font:var(--t3)}.walk span svg{width:22px;height:22px}
+html.pl #more-play{gap:14px 12px;margin:0 10px}
+html.pl #more-play button{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;line-height:1.4!important}
+html.pl #more-play img{box-sizing:border-box;border:2px solid var(--ink);border-radius:10px;margin-bottom:4px}
+#day-go .s3{display:flex;gap:1px}#day-go .s3 svg{width:28px;height:28px}
+.oc-box .jarwrap{flex-direction:column;gap:12px;text-align:center}.oc-box .jarsvg{width:150px}.oc-box .jarinfo{align-items:center;gap:2px}.oc-box .jarinfo .big{margin:0;font:var(--t1)}.oc-box .jarinfo .big small{font:inherit;color:inherit}.oc-box .jarinfo p{margin:0}
+#v-practice .pg-bx{padding:10px}#v-practice .live,#v-practice .wk-tip{display:none!important}
+#v-practice .wk-tasks{margin:0;gap:0}
+#v-practice .wk-tasks li{position:relative}
+#v-practice .wk-tasks .rope{position:absolute;left:28px;top:71px;width:36px;height:42px;z-index:1;overflow:visible;pointer-events:none}
+html.pl #v-practice .wk-item{position:relative;display:grid;grid-template-columns:56px 1fr;grid-template-rows:auto auto;align-content:center;gap:0 14px;min-height:92px;padding:0 16px 0 18px;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--ink)!important}
+html.pl #v-practice .wk-item.nx{background:var(--now)}
+#v-practice .wk-item>.st{grid-row:1/3;align-self:center;line-height:0}#v-practice .wk-item>.st svg{width:54px;height:54px}
+html.pl #v-practice .wk-item .nm{display:block;align-self:end}
+html.pl #v-practice .wk-item .sub{align-self:start;color:var(--ink-2)!important}
+#day-isle{display:flex;align-items:center;gap:14px;margin:18px 10px 0}
+#day-isle .rg{flex:none;width:66px;height:66px;border:2.5px solid #C8963A;border-radius:50%;overflow:hidden}
+#day-isle .tx{flex:1;min-width:0}#day-isle p{margin:0!important;font:var(--t3)!important;text-wrap:balance}
+html.pl #road-go{display:block;width:auto;min-height:30px;padding:0;border:0;background:none;text-align:left;font:var(--t4)!important;color:var(--ink-2)!important;cursor:pointer}
+#v-practice:has(#game-box:not([hidden])) .pg-bar{display:none}
+
+/* ── 歌曲（pick-song.html） ── */
+html.pl body.has-nav{padding-top:0;padding-left:14px;padding-right:14px}
+html.pl body.has-nav .wrap::before{height:14px;margin:0 -14px 10px}
+html.pl body.has-nav .wrap{max-width:492px}
+#pick .hd{display:flex;align-items:center;gap:10px;padding:10px 10px 0}#pick h2{flex:1;min-width:0;margin:0;font:var(--t2);color:var(--ink)}
+.nts{flex:none;display:flex;gap:2px;color:var(--ink-2)}
+#pick .jp1{display:block;width:100%;height:auto;margin:6px 0 4px}
+#pick .vs{display:flex;align-items:center;gap:4px;padding:0 6px 6px}
+#pick .vs button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:none;font:var(--t3);color:var(--ink);cursor:pointer}#pick .vs button[aria-pressed=true]{background:var(--now)}
+#pick .vs small{flex:1;text-align:right;font:var(--t4);color:var(--ink-2)}
+html.pl .has-nav #list{gap:0;margin:0}
+html.pl .has-nav .catsel{margin:10px 10px 4px}
+html.pl .has-nav .catsel select{-webkit-appearance:none;appearance:none;width:auto;min-height:44px;padding:0 24px 0 0;border:0;border-radius:0;font:var(--t3);color:var(--ink);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%233A2A1A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 1.500L6 6l4.500-4.500'/%3E%3C/svg%3E") right center/13px 9px no-repeat;cursor:pointer}
+html.pl .has-nav .songs{margin:0 10px;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+html.pl .has-nav .songs>li,html.pl .has-nav .songs>li+li{border-top:1px solid var(--hair)}
+html.pl .has-nav .songs .song{min-height:52px;padding:0}
+
+/* ── 學習羅盤（today.html） ── */
+#vMap #site{padding:0;margin:0}
+#site .pg-bx{padding:10px 10px 12px;text-align:center}
+#site .dial{width:192px;margin:0 auto}
+html.pl #site h2{margin:2px 0 0;font:var(--t2)!important}html.pl #site h2 small{display:inline;margin-right:8px;font:var(--t4)!important;color:var(--ink-2)!important}
+#site .lbr{display:flex;align-items:center;justify-content:space-between;margin:2px 10px 0}#site .lb{margin:0}
+html.pl #site .todo{gap:0;margin:0}
+#site .todo i{width:50px;height:50px;margin:0 auto 2px;border:0;color:#7A6245}#site .todo .on i{background:var(--now);color:var(--ink)}
+html.pl #site .todo .on small{color:var(--ink)!important}
+#vMap .less{margin:20px 10px 0}
+@media (max-height:640px){#site .dial{width:164px}}
+@media (max-width:350px){.pg-bar{padding-left:14px;padding-right:14px}}

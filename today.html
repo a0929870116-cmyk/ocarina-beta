@@ -87,6 +87,7 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 </style>
 <script src="save-core.js?v=3"></script>
 <link rel="stylesheet" href="player-ui.css?v=5">
+<link rel="stylesheet" href="player-pages.css?v=1">
 <script>if(OLMSave.player())document.documentElement.classList.add('pl');</script>
 <script src="sfx.js"></script>
 <script src="wk-core.js?v=5"></script>
@@ -124,9 +125,9 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 
   <!-- 學習羅盤 -->
   <section id="vMap" hidden>
-    <h1><svg class="cmp" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#3A2A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="12.500"/><path d="M16 1.500v3M16 27.500v3M1.500 16h3M27.500 16h3"/><path d="M21.500 10.500L18 18l-7.500 3.500L14 14z" stroke="#C8963A" fill="#E8BC58"/><circle cx="16" cy="16" r="1.200" fill="currentColor"/></svg>學習羅盤</h1>
+    <div class="pg-h"><h1>學習羅盤</h1><button class="pg-lk" id="testGo" type="button"><svg width="20" height="20" viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M5 29h24M9 29V19M17 29V12M25 29V5"/></svg>測程度</button></div>
     <div id="lm"></div>
-    <div class="mapgo"><button id="allGo" type="button" aria-expanded="false" aria-controls="less">看全部課程</button><button id="testGo" type="button">測測我的程度</button></div>
+    <button class="pg-lk" id="allGo" type="button" aria-expanded="false" aria-controls="less">全部課程 ›</button>
     <div class="less" id="less" hidden></div>
     <div id="adv"></div>
   </section>
@@ -169,7 +170,7 @@ h2{font-family:var(--head);font-weight:400;font-size:21px;line-height:1.3;margin
 <script src="songs-core.js?v=4"></script>
 <script src="drills.js?v=16"></script>
 <script src="coach.js?v=1"></script>
-<script src="ocarina-kit.js?v=33"></script>
+<script src="ocarina-kit.js?v=34"></script>
 <script src="coach-ui.js?v=1"></script>   <!-- 陪練畫面 -->
 <script src="player-ui.js?v=2"></script>
 <script>
@@ -233,7 +234,7 @@ const PIN='<svg class="pin" viewBox="0 0 26 30" aria-hidden="true" stroke="#3A2A
 O.noAdv();
 /* 羅盤本身就是換站的地方：四站在上、右、下、左，指針指著正在看的那一站（12/25 使用者：「好擠好複雜，字數太多」）。
    第一屏只留：在哪一站、四個進度圈、一顆開始鈕；課程按了才展開 */
-let more=false,needle=0;
+let more=false,needle=0;const AG=$('allGo');   /* 每次重畫會搬到「需要練習」那一行的右邊 */
 const TICK='<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E8BC58" stroke="#3A2A1A" stroke-width="2"/><path d="M7.500 12.500l3 3 6-6.500" fill="none" stroke="#3A2A1A" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* 開始練習：直接去還沒打勾的那一項。先看今天的基本訓練，再看今天練了會有進展的（長音、吐音各一天），歌挑還沒吹過的 */
 function practice(cur){
@@ -247,34 +248,37 @@ function drawMap(sel){   /* sel＝第幾站，或階段的 key（初心者 new�
   const me=D.site(D.load().st||1),P=D.phases(),lm=$('lm'),SH=x=>x.key==='adv'&&!O.ADV,el=(p,t,c)=>{const e=document.createElement(t);if(c)e.className=c;p.append(e);return e;};
   let ph=P.find(x=>typeof sel==='string'?x.key===sel:x.sites.some(y=>y.site===sel));if(!ph||SH(ph))ph=P.find(x=>x.here&&!SH(x))||P[0];
   const cur=ph.sites.find(y=>y.site===sel)||ph.sites.find(y=>y.here)||ph.sites[0]||null,here=ph.here&&(!cur||cur.site===me),st=D.load().st,again=v=>()=>{drawMap(v);const b=lm.querySelector('[aria-pressed=true]');if(b)b.focus({preventScroll:true});};
-  lm.innerHTML='';const box=el(lm,'div','card site');box.id='site';
+  lm.innerHTML='';const box=el(lm,'div','site');box.id='site';
+  /* 精靈說目標（12/26 新版面） */
+  const t0=el(box,'div','now pg-say');t0.innerHTML='<img src="assets/tour/elf.webp" alt=""><p></p>';
   /* 羅盤 */
-  const top=el(box,'div','duo'),dial=el(top,'div','dial');dial.setAttribute('role','group');dial.setAttribute('aria-label','選一站');
+  const top=el(box,'div','pg-bx'),dial=el(top,'div','dial');dial.setAttribute('role','group');dial.setAttribute('aria-label','選一站');
   const to=cur?(cur.site-1)*90:needle;
   dial.innerHTML='<svg viewBox="0 0 220 220" aria-hidden="true" fill="none" stroke="#C8963A"><circle cx="110" cy="110" r="82" stroke-width="2"/><circle cx="110" cy="110" r="76" stroke-width="1.200"/><path d="M110 60v-8M110 168v-8M60 110h-8M168 110h-8M74.600 74.600l-5.600-5.600M145.400 145.400l5.600 5.600M145.400 74.600l5.600-5.600M74.600 145.400l-5.600 5.600" stroke-width="2" stroke-linecap="round"/><g class="nd" style="transform:rotate('+needle+'deg)" stroke="#3A2A1A" stroke-width="2.200" stroke-linejoin="round"><path d="M110 56L120 110H100Z" fill="#E8BC58"/><path d="M110 164L120 110H100Z" fill="#EFE1BF"/><circle cx="110" cy="110" r="5" fill="#3A2A1A"/></g></svg>';
   if(to!==needle){const d=((to-needle)%360+540)%360-180;needle+=d;requestAnimationFrame(()=>requestAnimationFrame(()=>{const n=dial.querySelector('.nd');if(n)n.style.transform='rotate('+needle+'deg)';}));}
   P.forEach(x=>x.sites.forEach(y=>{const on=y===cur,b=mk(dial,'<svg viewBox="0 0 48 48" aria-hidden="true">'+K.medal(24,24,20,on?'now':y.done?'done':'next',String(y.site)).replace('class="kn-now"','')+'</svg>'+(y.here&&!D.load().ph?PIN:''),again(y.site),on);b.dataset.site=y.site;b.setAttribute('aria-label','第 '+y.site+' 站：'+y.name+(y.done?'，過站了':'')+(y.here?'，你在這裡':''));}));
   /* 羅盤旁邊：在哪一站、下一步練什麼（別的站：這一站的代表歌）。按鈕寫的就是按下去會發生的事 */
-  const flat=t=>t.replace(/[♯♭]/g,'<span class="fl">$&</span>'),t0=el(top,'div','now'),h=el(t0,'h2');h.innerHTML='<small></small><span></span>';h.firstChild.textContent=ph.name;h.lastChild.innerHTML=flat(cur?cur.name:ph.goal);
+  const flat=t=>t.replace(/[♯♭]/g,'<span class="fl">$&</span>'),h=el(top,'h2');h.innerHTML='<small></small><span></span>';h.firstChild.textContent=ph.name;h.lastChild.innerHTML=flat(cur?cur.name:ph.goal);
   /* 這一頁只回答三件事（12/25 使用者：「我只要他們知道自己的目標、需要練習什麼、目前在哪，這樣就夠了」）。
      次數、格數、天數都不要寫在畫面上；過站條件在 drills.js 背後算，四項都練夠就出現「前往下一站」 */
   const up=here&&cur&&st&&cur.done&&D.after(st);
-  if(cur){const p=el(t0,'p');el(p,'small').textContent='目標';p.insertAdjacentHTML('beforeend',flat(cur.can));}
+  t0.lastChild.innerHTML=flat(cur?'目標：'+cur.can:ph.goal);
   let go=null;
   if(!cur){if(D.coachOpen('dbl'))go=[here?'去每日任務':'從這裡開始',()=>{if(!here)D.setAdvanced(true);start();}];}   /* 進階沒有站：只把陪練排進每日任務 */
   else if(!O.hole)go=['先選你的陶笛',()=>O.pick(()=>openMap(cur.site))];
   else if(!here||!st)go=['從這裡開始',()=>{if(D.load().ph)D.setAdvanced(false);if(cur.st!==D.load().st)D.setStage(cur.st);openMap();}];
   else if(up)go=['前往下一站',()=>{D.setStage(up);openMap();}];
   else if(cur.done)go=['選一首歌來吹',()=>{location.href='pick-song.html';}];
-  else go=['開始練習',()=>practice(cur)];
+  else{const f=cur.goals.find(x=>x.key===D.focus(cur.st));go=[!f?'開始練習':f.key==='song'?'開始吹歌':'開始練'+f.name,()=>practice(cur)];}
   /* 四個圖示只有兩種樣子：今天先練的那一個亮起來，其他都一樣。不打勾、不填色、不用深淺表示進度（12/25）。
      四項都練夠了：沒有「今天先練」，改說可以往下一站 */
-  if(cur){const fc=here&&!cur.done?D.focus(cur.st):'',lb=el(box,'p','lb'),r=el(box,'div','todo');r.setAttribute('role','list');lb.textContent=here&&cur.done?(up?'都練好了，可以往下一站':'四站都練好了'):'需要練習';
+  if(cur){const fc=here&&!cur.done?D.focus(cur.st):'',row=el(box,'div','lbr'),lb=el(row,'p','lb'),r=el(box,'div','todo');row.append(AG);r.setAttribute('role','list');lb.textContent=here&&cur.done?(up?'都練好了，可以往下一站':'四站都練好了'):'需要練習';
     cur.goals.forEach(v=>{const on=v.key===fc,q=el(r,'div',on?'on':'');q.setAttribute('role','listitem');q.dataset.goal=v.key;
-      q.innerHTML='<i><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[v.key].replace(/#3A2A1A/g,'currentColor')+'</svg></i><span></span>'+(fc?'<small>'+(on?'今天先練':'之後')+'</small>':'');q.children[1].textContent=v.name;});}
-  if(go)mk(box,go[0],go[1]).className='main';
+      q.innerHTML='<i><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[v.key].replace(/#3A2A1A/g,'currentColor')+'</svg></i><span></span>'+(on?'<small>今天先練</small>':'');q.children[1].textContent=v.name;});}
+  else box.append(AG);
+  if(go)mk(el(box,'div','pg-bar'),go[0],go[1]).className='main';
   /* 課程：按了才展開，一課一行；說明點進去才看得到。還不能練的只說有幾課 */
-  $('allGo').setAttribute('aria-expanded',String(more));$('allGo').onclick=()=>{more=!more;drawMap(sel);if(more)requestAnimationFrame(()=>$('less').scrollIntoView({block:'start',behavior:'smooth'}));};
+  AG.setAttribute('aria-expanded',String(more));AG.onclick=()=>{more=!more;drawMap(sel);if(more)requestAnimationFrame(()=>$('less').scrollIntoView({block:'start',behavior:'smooth'}));};
   document.body.classList.toggle('more',more);const u=$('less');u.hidden=!more;u.innerHTML='';
   const can=l=>!l.soon&&!(l.coach&&!window.OLM_COACH_UI),t=el(u,'h2');t.textContent=ph.name+'的課程';
   ph.lessons.filter(can).forEach(l=>{const c=mk(u,icOf(l)+'<b></b><i></i>',()=>lesson(l));c.querySelector('b').textContent=l.name;const n=c.lastChild;if(l.locked)n.textContent='未開放';else if(l.done)n.innerHTML=TICK+'<span class="vh">練好了</span>';else n.className='o';   /* 只有打勾或空圈，不寫幾分之幾 */

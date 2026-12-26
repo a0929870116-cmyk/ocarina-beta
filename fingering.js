@@ -27,7 +27,7 @@ function draw(n,f,p){
   if(n===6){
     /* 方向照教本：自己拿著看，吹嘴朝下（靠近自己）、上排中指、下排食指 */
     const H=[[37,30,7.5],[73,30,6.5],[37,56,8],[73,56,7],[14,96,7.5],[96,96,7.5]];
-    return '<svg viewBox="-6 3 122 122" aria-hidden="true"><path d="M46 78L48 97H62L64 78" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600" stroke-linejoin="round"/><ellipse cx="55" cy="43" rx="44" ry="37" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600"/>'+H.map((h,i)=>hole(h[0],h[1],h[2],f[i])+df(i,...h)).join('')+tx(14,121,'左拇指',12.5)+tx(96,121,'右拇指',12.5)+tx(55,113,'在背面',11)+'</svg>';
+    return '<svg viewBox="-6 3 122 122" aria-hidden="true"><path d="M46 78L48 97H62L64 78" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600" stroke-linejoin="round"/><ellipse cx="55" cy="43" rx="44" ry="37" fill="#E3AE4C" stroke="'+INK+'" stroke-width="2.600"/>'+H.map((h,i)=>hole(h[0],h[1],h[2],f[i])+df(i,...h)).join('')+tx(14,120,'左',13)+tx(96,120,'右',13)+tx(55,120,'背面拇指',12.5)+'</svg>';
   }
   /* 12 孔：外形和孔位在 ocarina-kit.js 的 O12（使用者手繪）。左手由左到右＝食、中、無名、小；右手＝食、中、無名、小。
      F12 的資料左手先小指，所以左手要反過來讀。左手小孔在中指下方（靠吹嘴），右手小孔在中指上方（使用者 12/25 核對） */

@@ -520,6 +520,7 @@ function describe(r){
   else{
     if(r.pitch==='high')tags.push({c:'mid',t:'音偏高 '+Math.round(Math.abs(r.cents))+' 音分'});
     else if(r.pitch==='low')tags.push({c:'mid',t:'音偏低 '+Math.round(Math.abs(r.cents))+' 音分'});
+    else if(r.pitch==='wrong'&&r.near)tags.push({c:'bad',t:r.near==='leak'?'偏高很多，手指可能沒按緊':'偏低很多，氣多送一點'});
     else if(r.pitch==='wrong')tags.push({c:'bad',t:'吹成 '+jpName(r.played)+'，應該是 '+jpName(e.midi)});
     if(r.timing==='early')tags.push({c:'mid',t:'拍子太早 '+Math.abs(r.terr).toFixed(2)+' 拍'});
     else if(r.timing==='late')tags.push({c:'mid',t:'拍子太晚 '+Math.abs(r.terr).toFixed(2)+' 拍'});
@@ -840,6 +841,11 @@ function showResult(res){
   else off.textContent='';
   const hs=res.filter(r=>r.sameHint&&!r.miss);
   if(s.counted&&hs.length)off.textContent=(off.textContent?off.textContent+' ':'')+'小提醒（不扣分）：'+hs.map(r=>'第 '+r.e.bar+' 小節 '+beatLabel(r.e.beatInBar)).join('、')+' 是同音連吹，沒聽出斷開，可以用舌頭輕輕「tu」一下。';
+  if(!Core.PLAYER&&window.OLM_FB){   /* 學生版：音不準怎麼改。一次只說一件事，有這句就先收起上面的小字（公開版走 coach()，不受影響） */
+    const rows=res.map(r=>({midi:r.e.midi,bar:r.e.bar,cents:r.cents,miss:r.miss,pitch:r.pitch})),b=OLM_FB.bias(rows),h=s.counted?OLM_FB.tuneHint(rows):null;
+    res.forEach((r,i)=>{r.near=OLM_FB.between(rows[i],b);});
+    $('fixBox').hidden=!h;$('fixGo').hidden=true;$('fixHow').style.setProperty('margin-bottom','0','important');if(h){$('fixHead').textContent=h.head;$('fixHow').textContent=h.how;off.textContent='';if(h.i>=0)res[h.i].e.notes.forEach(n=>n.hl.setAttribute('opacity',.55));}
+  }
   const ul=$('errList');ul.innerHTML='';
   if(!s.bad.length){const li=document.createElement('li');li.textContent='沒有要改的地方，繼續保持！';ul.appendChild(li);}
   s.bad.forEach((r,bi)=>{
@@ -855,6 +861,7 @@ function showResult(res){
   if(FREE&&s.bad.length>3){const b=document.createElement('button');b.type='button';b.className='btn alt';b.textContent='看全部 '+s.bad.length+' 個';
     b.addEventListener('click',()=>{ul.querySelectorAll('li').forEach(x=>{x.hidden=false;});b.parentNode.remove();});const li=document.createElement('li');li.style.cssText='border:0;background:none;padding:0';li.appendChild(b);ul.appendChild(li);}
   if(P2)P2ui.show(res);else $('resCard').scrollIntoView({behavior:'smooth',block:Core.PLAYER?'start':'nearest'});
+  if(!Core.PLAYER&&!$('fixBox').hidden)setTimeout(()=>$('resCard').scrollIntoView({behavior:'smooth',block:'start'}),0);   /* 等收音區收起來再捲，才會停在那一句 */
 }
 /* 開放版（自學者沒有老師在旁邊）：先講一件最該改的事——哪個音、怎麼改，再給「只練這裡」。
    從判分結果挑：吹錯音、漏音 → 偏高偏低 → 太早停 → 拍子 → 同音沒斷開。同一種錯挑出現最多次的那個音。 */
@@ -883,6 +890,7 @@ function firstFix(res){
   const T=r.pitch==='wrong'?[n+'吹成'+N(r.played),'看圖按好'+n+'，再吹一次。']:r.pitch==='high'?[n+'偏高一點','氣放輕一點。']:r.pitch==='low'?[n+'偏低一點','氣多送一點。']:r.short?[n+'太早停','吹滿 '+d+' 個 V。']:r.timing==='early'?[n+'早了一點','等拍子到了再吹。']:r.timing==='late'?[n+'晚了一點','跟著拍子，早一點吹。']:[n+'的開頭沒聽清楚','用「tu」輕輕開始。'];
   return {e:r.e,bar:r.e.bar,head:'第 '+r.e.bar+' 小節第 '+(B.indexOf(r)+1)+' 個音，'+T[0],how:T[1]};
 }
+if(!Core.PLAYER){const f=document.createElement('script');f.src='feedback.js?v=2';document.head.append(f);}   /* 只有學生版要載 */
 whole=null;   /* 「只練這裡」之前的範圍，吹完可以回去 */
 function coach(res,s){
   const a=s.counted?(P2?firstFix(res):advice(res)):null,box=$('fixBox'),nx=$('dayNext');

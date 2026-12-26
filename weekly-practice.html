@@ -57,11 +57,13 @@ ul.errs li b{font-weight:800}
 .vol{height:8px;border-radius:5px;background:#fff8;border:1.5px solid var(--ink-2);overflow:hidden;margin-top:6px}
 .vol i{display:block;height:100%;width:0;background:var(--green)}
 [hidden]{display:none!important}
+#fixBox{border:2.5px solid var(--ink);border-radius:14px;background:#fff8;padding:12px;margin:0 0 10px;text-align:center}
+#fixBox p{margin:0}#fixHead{font-size:19px;font-weight:700}#fixHow{margin:2px 0 0!important;font-size:16px}
 </style>
 <script src="save-core.js?v=3"></script>
 <script src="sfx.js"></script>
 <script src="wk-core.js?v=5"></script>
-<script src="feedback.js"></script>
+<script src="feedback.js?v=2"></script>
 <script src="acc.js?v=4"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="practice-set.js?v=1"></script>   <!-- 模式、速度、樂器、音量 -->
 <script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#stopBtn)','tap');}</script>
@@ -111,6 +113,7 @@ ul.errs li b{font-weight:800}
   <section class="card" id="resCard" hidden>
     <h2>這次的結果</h2>
     <div class="verdict" id="verdict"></div>
+    <div id="fixBox" hidden><p id="fixHead"></p><p id="fixHow"></p></div>
     <div class="sum">
       <div><b id="sPitch">–</b><span>音準正確</span></div>
       <div><b id="sBeat">–</b><span>節拍正確</span></div>
@@ -309,6 +312,7 @@ function describe(r){
   else{
     if(r.pitch==='high')tags.push({c:'mid',t:'音偏高 '+Math.round(Math.abs(r.cents))+' 音分'});
     else if(r.pitch==='low')tags.push({c:'mid',t:'音偏低 '+Math.round(Math.abs(r.cents))+' 音分'});
+    else if(r.pitch==='wrong'&&r.near)tags.push({c:'bad',t:r.near==='leak'?'偏高很多，手指可能沒按緊':'偏低很多，氣多送一點'});
     else if(r.pitch==='wrong')tags.push({c:'bad',t:'吹成 '+jpName(r.played)+'，應該是 '+jpName(n.midi)});
     if(r.timing==='early')tags.push({c:'mid',t:'拍子太早 '+Math.abs(r.terr).toFixed(1)+' 拍'});
     else if(r.timing==='late')tags.push({c:'mid',t:'拍子太晚 '+Math.abs(r.terr).toFixed(1)+' 拍'});
@@ -550,6 +554,10 @@ function showResult(res,r){
   const fb=$('fbTxt');let fbt='';
   try{if(s.counted&&r&&window.OLM_FB)fbt=OLM_FB.longNoteFeedback(r.frames,NOTES,r.S,r.beat,r.outLat);}catch(e){}
   fb.hidden=!fbt;fb.textContent=fbt?'🎵 吹奏小回饋：'+fbt:'';
+  /* 音不準怎麼改：一次只說一件事，有這句就先收起拍子和長音的小字 */
+  const rows=res.map(x=>({midi:x.n.midi,bar:x.n.bar+1,cents:x.cents,miss:x.miss,pitch:x.pitch})),b=OLM_FB.bias(rows),h=s.counted?OLM_FB.tuneHint(rows):null;
+  res.forEach((x,i)=>{x.near=OLM_FB.between(rows[i],b);});
+  $('fixBox').hidden=!h;if(h){$('fixHead').textContent=h.head;$('fixHow').textContent=h.how;off.textContent='';fb.hidden=true;if(h.i>=0)NOTES[h.i].hl.setAttribute('opacity',.55);}
   const ul=$('errList');ul.innerHTML='';
   if(!s.bad.length){const li=document.createElement('li');li.textContent='沒有要改的地方，繼續保持！';ul.appendChild(li);}
   s.bad.forEach(r=>{
@@ -561,7 +569,7 @@ function showResult(res,r){
     li.addEventListener('click',()=>selectNote(n.i));
     ul.appendChild(li);
   });
-  $('resCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+  setTimeout(()=>$('resCard').scrollIntoView({behavior:'smooth',block:h?'start':'nearest'}),0);   /* 等收音區收起來再捲；要改的音很多時，先看到最上面那一句 */
 }
 function selectNote(i){
   if(!lastRes||run)return;

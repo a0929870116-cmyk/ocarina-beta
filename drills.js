@@ -13,7 +13,9 @@ const nice=p=>p.match(/[#b]?\d'*/g).map(x=>x[0]==='#'?'♯'+x.slice(1):x[0]==='b
 /* 每站五組，前 NEED 組最常用、過站要練；後兩組想多練再練（12/26 使用者同意減量）。
    一組三小節：先一拍一個、順序打散，看到音就想指法（12/26 使用者：自學者卡在看到譜想指法比較慢）；再半拍；最後 16 分音符 */
 const mix=p=>{const n=p.match(/[#b]?\d'*/g);return [n[2],n[0],n[1],n[0]].map(x=>x+':1').join(' ');};
-const five=(st,start,ps)=>ps.split(' ').map((p,i)=>['scale',st,'運指 '+nice(p),72,[mix(p),h(Array(2).fill(p.match(/[#b]?\d'*/g).join(' ')).join(' '))[0],r4(p)[0]],start,p]);
+/* 標題寫「用到哪些音」，不寫順序（第一小節是打散的），寫法和 player-practice2.js 的 TN() 相同 */
+const used=t=>[...new Set(nice(t).match(/[♯♭]?\d\u0307*/g).map(x=>(/\u0307/.test(x)?'高音 ':'')+x.replace(/\u0307/g,'')))].join('、');
+const five=(st,start,ps)=>ps.split(' ').map((p,i)=>['scale',st,'運指 '+used(p),72,[mix(p),h(Array(2).fill(p.match(/[#b]?\d'*/g).join(' ')).join(' '))[0],r4(p)[0]],start,p]);
 const KIND={scale:'運指',long:'運氣',tongue:'運氣',read:'視譜',song:'歌曲吹奏'};   /* 前面都是「基本訓練」，一天只練一種。12/26 使用者：初學者只要運指、運氣（長音氣息＋吐音顆粒）、視譜（看譜＋拍子節奏） */
 /* songs：這一站輪流吹的歌（_e＝簡單版）；more：過站後改吹的普通版。都選 6 孔吹得到的，一天一首 */
 const STAGES=[

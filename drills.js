@@ -69,6 +69,13 @@ const LIST=D.map((d,i)=>{
   S[id]={id,title:d[2],ts:[4,4],tempo:d[3],start:d[5],bars:b,drill:d[0],stage:d[1],pat:d[6]||'',why:whyOf(id,d[6]),presets:[['全部',1,b.length]]};
   return S[id];
 });
+/* 中階三課（12/26）：連音、換氣排進運氣，附點和切分排進視譜，不多一個項目。first＝這一站先吹這一題；les＝哪一課。
+   slur＝弧線 [第幾小節,從第幾個音,到第幾個音]（都從 1 數，畫面畫弧線）；breath＝換氣記號 [第幾小節,第幾個音後面]；rhy.say＝精靈那一句 */
+[['xu1','tongue',4,'連音：兩個一組',60,q("5 6 5 6|6 7 6 7|7 1' 7 1'|1' 7 6 5|5:4"),'弧線裡只有第一個音吐舌，後面用手指換',{first:1,les:'slur',slur:[1,2,3,4].flatMap(b=>[[b,1,2],[b,3,4]]),rhy:{bar:1,from:0,to:1,dur:1,say:'兩個音，一口氣連著吹。'}}],
+  ['xu2','tongue',4,'連音：四個一組',60,h("5 6 7 1' 1' 7 6 5|6 7 1' 2' 2' 1' 7 6|1' 2' 3' 2' 1' 7 6 5|5:4"),'一條弧線四個音，氣不要停',{les:'slur',slur:[1,2,3].flatMap(b=>[[b,1,4],[b,5,8]]),rhy:{bar:1,from:0,to:3,dur:.5,say:'四個音，只吐第一個。'}}],
+  ['xp1','long',3,'換氣：兩小節一口氣',72,q("5 6 7 1'|7:3 0|6 7 1' 2'|1':3 0|2' 1' b7 6|5:3 0|5 #4 5 6|5:3 0"),'一句吹完再換氣，中間不停',{first:1,les:'phrase',ph:[[1,2],[3,4],[5,6],[7,8]],breath:[[2,1],[4,1],[6,1]],rhy:{bar:2,from:0,to:0,dur:3,say:'0 的那一拍，用嘴巴快快吸飽。'}}],
+  ['xp2','long',3,'換氣：沒有休息的地方',72,q("5 6 7 1'|7:4|6 7 1' 2'|1':4|2' 1' b7 6|5:4|5 #4 5 6|5:4"),'句尾的音早一點放掉，空出時間吸氣',{les:'phrase',ph:[[1,2],[3,4],[5,6],[7,8]],breath:[[2,1],[4,1],[6,1]],rhy:{bar:2,from:0,to:0,dur:4,say:'吹到第 4 拍，就提早放掉去吸氣。'}}]
+].forEach(x=>{S[x[0]]=Object.assign({id:x[0],title:x[3],ts:[4,4],tempo:x[4],bars:x[5],drill:x[1],stage:x[2],pat:'',why:x[6],presets:[['全部',1,x[5].length]]},x[7]);LIST.push(S[x[0]]);});
 /* 熟悉的歌換個調：練升降音不枯燥 */
 S.xmaryd={id:'xmaryd',title:'瑪莉有隻小綿羊（♯4 版）',ts:[4,4],tempo:90,drill:'song',stage:3,learn:'熟悉的歌，把 ♯4 用進去',presets:[['第一句',1,4],['全曲',1,8]].map(p=>['（'+p[0]+'）',p[1],p[2]]),
   bars:q('#4 3 2 3|#4 #4 #4:2|3 3 3:2|#4 6 6:2|#4 3 2 3|#4 #4 #4 #4|3 3 #4 3|2:4')};
@@ -141,9 +148,12 @@ const READ=[
   [4,'休半拍再吹','先休息半拍，後半拍才吹。','0:0.5 5:0.5 5 0:0.5 5:0.5 5|#4:2 5:2|0:0.5 6:0.5 b7 0:0.5 6:0.5 b7|6:4'],
   [4,'一拍半接半拍','數字旁邊的點，讓一拍變成一拍半。','5:1.5 #4:0.5 5:2|6:1.5 b7:0.5 6:2|5:1.5 6:0.5 b7 6|5:4']].forEach((x,i)=>{
   const id='xr'+x[0]+'ab'[i%2];S[id]={id,title:'打拍子：'+x[1],ts:[4,4],tempo:60,bars:q(x[3]),drill:'read',stage:0,presets:[['全部',1,4]]};READ.push({id,site:x[0],t:x[1],d:x[2]});});
+[['xr3c',3,'附點：一拍半接半拍','數字旁邊的點，多吹半拍，後面那個音等一下才吹。',"1':1.5 7:0.5 1':2|2':1.5 1':0.5 2':2|1':1.5 2':0.5 3' 2'|1':4"],
+  ['xr4c',4,'切分：短、長、短','長的音從後半拍開始，吹滿一拍再換。','5:0.5 6 5:0.5 #4:2|6:0.5 b7 6:0.5 5:2|5:0.5 6 b7:0.5 6 5|5:4']].forEach(x=>{
+  S[x[0]]={id:x[0],title:'打拍子：'+x[2],ts:[4,4],tempo:60,bars:q(x[4]),drill:'read',stage:0,les:'rhythm',first:1,presets:[['全部',1,4]]};READ.push({id:x[0],site:x[1],t:x[2],d:x[3]});});
 READ.forEach(x=>{S[x.id].why=x.d;});
 /* 這一站的視譜題：拍子、五線譜輪流 */
-const readList=st=>{const a=READ.filter(x=>x.site===site(st)),r=a.filter(x=>x.id[1]==='r'),w=a.filter(x=>x.id[1]==='w'),o=[];for(let i=0;i<Math.max(r.length,w.length);i++)[r[i],w[i]].forEach(x=>{if(x)o.push(x.id);});return o;};
+const readList=st=>{const a=READ.filter(x=>x.site===site(st)),r=a.filter(x=>x.id[1]==='r').sort((x,y)=>(S[y.id].first|0)-(S[x.id].first|0)),w=a.filter(x=>x.id[1]==='w'),o=[];for(let i=0;i<Math.max(r.length,w.length);i++)[r[i],w[i]].forEach(x=>{if(x)o.push(x.id);});return o;};
 function skipRead(){const o=load();if(base(o)==='read'&&!o.n.read&&!noteDay(o)){o.b=(o.b|0)+1;save(o);}}   /* 「今天先不看譜」：換成下一種基本訓練，過幾天再輪到 */
 
 /* 初心者的「指法熟悉」：一次認兩三個音，慢慢吹 */
@@ -153,20 +163,21 @@ function skipRead(){const o=load();if(base(o)==='read'&&!o.n.read&&!noteDay(o)){
    sites＝這一階段包含第幾站（ROAD 的順序）。lessons：每一課 name 名稱、plain 一句白話、can 練好了會怎樣、items 題目（函式，回傳歌曲代號）。
    by＝手機怎麼幫忙：note 每個音都聽得出對不對；self 聽不出來，跟著示範、自己勾選；coach 陪練，只說聽到什麼。
    soon＝還沒做，畫面標「準備中」、不能點。 */
-const drillOf=(k,...st)=>()=>LIST.filter(s=>s.drill===k&&st.includes(s.stage)).map(s=>s.id);
+const drillOf=(k,...st)=>()=>LIST.filter(s=>!s.les&&s.drill===k&&st.includes(s.stage)).map(s=>s.id);
 const PHASES=[
   {key:'new',name:'初心者',goal:'吹得穩、看得懂，吹完第一首歌',sites:[1,2],lessons:[
     {key:'scale',name:'運指',plain:'認得每個音怎麼按，再練 1232 這樣的一小組',can:'換音時手指不打結',by:'note',items:()=>['xf1','xf2','xf3'].concat(drillOf('scale',1,2)())},
     {key:'air',name:'運氣',plain:'長音吹穩不抖，再用舌尖把每個音點清楚',can:'音吹得穩，一顆一顆分得開',by:'note',items:()=>drillOf('long',1,2)().concat(drillOf('tongue',1,2)())},
     {key:'read',name:'視譜',plain:'看懂拍子節奏，也看懂五線譜',can:'沒聽過的歌，也能看著譜吹',by:'note',items:()=>READ.filter(x=>x.site<=2).map(x=>x.id)}]},
   {key:'mid',name:'中階',goal:'高音、升降音都順，歌吹得有起伏',sites:[3,4],lessons:[
-    {key:'high',name:'高音',plain:'高音 1 到高音 3，氣要多一點',can:'高音不會偏低',by:'note',items:()=>drillOf('long',4)().concat(drillOf('scale',4)())},
-    {key:'sharp',name:'升降音',plain:'♯ 高半個音，♭ 低半個音',can:'能吹的歌變多',by:'note',items:()=>drillOf('long',3)().concat(drillOf('scale',3)())},
-    {key:'tongue2',name:'高音吐音',plain:'吹高音和升降音時，也一個一個分清楚',can:'高音不會糊在一起',by:'note',items:drillOf('tongue',4,3)},
-    {key:'read2',name:'高音和升降音的五線譜',plain:'譜上比較高的音，還有 ♯、♭',can:'看譜的範圍更大',by:'note',items:()=>READ.filter(x=>x.site>2).map(x=>x.id)},
-    {key:'trip',name:'三連音',plain:'一拍平均吹三下，三吐的前一步',soon:1},{key:'slur',name:'連音',plain:'一口氣吹好幾個音，中間不吐舌',soon:1},{key:'three',name:'三種吹法',plain:'同一句，連著吹、吐得長、吐得短',soon:1},
-    {key:'phrase',name:'換氣與樂句',plain:'一句吹完再換氣',soon:1},{key:'dyn',name:'輕重與音準',plain:'吹大聲、小聲時，音不跑掉',soon:1},
-    {key:'rhythm',name:'附點與切分',plain:'長短不一樣的節奏',soon:1},{key:'minor',name:'小調音階',plain:'聽起來比較憂傷的音階（要 12 孔）',soon:1}]},
+    {key:'high',name:'高音',plain:'高音 1 到高音 3，氣要多一點',can:'高音不會偏低，也不會糊在一起',by:'note',items:()=>['long','tongue','scale'].flatMap(k=>drillOf(k,4)())},
+    {key:'sharp',name:'升降音',plain:'♯ 高半個音，♭ 低半個音',can:'能吹的歌變多',by:'note',items:()=>['long','tongue','scale'].flatMap(k=>drillOf(k,3)())},
+    {key:'slur',name:'連音',plain:'一口氣吹好幾個音，中間不吐舌',can:'旋律聽起來像在唱歌',by:'note',items:()=>['xu1','xu2']},
+    {key:'phrase',name:'換氣與樂句',plain:'一句吹完再換氣',can:'知道在哪裡吸氣，不會吹到一半沒氣',by:'note',items:()=>['xp1','xp2']},
+    {key:'rhythm',name:'附點與切分',plain:'長短不一樣的節奏',can:'一拍半、後半拍都數得出來',by:'note',items:()=>['xr3c','xr4b','xr4a','xr4c']},
+    {key:'read2',name:'高音和升降音的五線譜',plain:'譜上比較高的音，還有 ♯、♭',can:'看譜的範圍更大',by:'note',items:()=>READ.filter(x=>x.site>2&&x.id[1]==='w').map(x=>x.id)},
+    {key:'trip',name:'三連音',plain:'一拍平均吹三下，三吐的前一步',soon:1},{key:'three',name:'三種吹法',plain:'同一句，連著吹、吐得長、吐得短',soon:1},
+    {key:'dyn',name:'輕重與音準',plain:'吹大聲、小聲時，音不跑掉',soon:1},{key:'minor',name:'小調音階',plain:'聽起來比較憂傷的音階（要 12 孔）',soon:1}]},
   {key:'adv',name:'進階',goal:'讓歌有表情，吹出自己的味道',sites:[],lessons:[
     {key:'vib',name:'腹振音',plain:'用肚子推氣，長音像波浪一樣起伏',can:'長音聽起來有感情',by:'coach',coach:'vib'},
     {key:'dbl',name:'雙吐',plain:'T K T K 輪流，舌頭更快',can:'很快的同音也吹得清楚',by:'coach',coach:'dbl'},
@@ -314,7 +325,7 @@ function pick(kind,back){   /* back＝1：剛吹完的那一題 */
   const o=load(),st=o.st||1;
   if(kind==='song'){const G=STAGES[st-1],a=prog(st).done?G.more:G.songs;return a[((o.sg|0)+Math.max(0,(o.n.song|0)-(back|0)))%a.length];}
   if(kind==='air')kind=airNow(o.p[st]||{});
-  const a=kind==='read'?readList(st):LIST.filter(s=>s.drill===kind&&s.stage===st).map(s=>s.id);
+  const a=kind==='read'?readList(st):LIST.filter(s=>s.drill===kind&&s.stage===st).sort((x,y)=>(y.first|0)-(x.first|0)).map(s=>s.id);
   if(kind==='scale'){if(back&&a.includes(o.n.lv))return o.n.lv;const p=o.p[st]||{},L=p.L||{},k=a.findIndex((x,i)=>!L[i+1]);return a[k>=0?k:(p.r|0)%a.length];}   /* 先吹還沒吹過的關，五關都吹過就從頭輪 */
   const R=ring(o),z=R.length,k=(o.b|0)%z,had=((o.b|0)/z|0)*R.filter(x=>x===kind).length+R.slice(0,k).filter(x=>x===kind).length;   /* 這一種以前輪到過幾次 */
   return a[(Math.max(0,(o.n[kind]|0)-(back|0))+had)%a.length];}
@@ -328,10 +339,28 @@ function tip(){const o=load(),a=TIPS[o.st||1];return Object.assign({done:!!o.n.t
 function readTip(){const o=load();o.n.tip=1;save(o);}
 /* 答小知識：i＝選第幾個。right 答對、again 可以再聽一次再選、ok 正確的是第幾個 */
 function answerTip(i){const t=tip(),o=load(),right=i===t.ok,again=!right&&!o.n.tq;if(again)o.n.tq=1;else o.n.tip=1;save(o);return {right,again,ok:t.ok};}
+const T0=(x,b)=>x.S+b*x.beat+(x.outLat||0);
+/* 連音：看弧線裡換音的地方，音量有沒有掉下去（x.amps＝[{t,rms}]）。合成音實測：清楚的吐音掉到六成以下，連著吹的多半在八成左右。
+   很輕的吐音聽不出來，所以只說「聽起來」；介於中間就不說 */
+function slurSay(sg,x){
+  const A=x.amps||[],md=a=>a.sort((p,q)=>p-q)[a.length>>1],v=[];
+  sg.slur.forEach(([b,p,q])=>{const n=x.EV.filter(e=>e.bar===b);let k=0;const at=sg.bars[b-1].split(' ').map(t=>{const z=k;k+=g.OLM_SONGS.parseTok(t).dur;return z;});
+    for(let i=p;i<q;i++){const bt=(b-x.EV[0].bar)*4+at[i],e=n.find(z=>Math.abs(z.beat-bt)<.01);if(!e)continue;
+      const c=T0(x,bt),w=Math.min(.25,.35*e.dur*x.beat),F=x.frames.find(f=>f.t>c-.4*x.beat&&f.t<c+w&&f.m!=null&&Math.abs(f.m-e.midi)<=.6),t=F?F.t:null;if(t===null)continue;   /* 以真正換過去的時間為準 */
+      const near=A.filter(f=>Math.abs(f.t-t)<=w).map(f=>f.rms),all=A.filter(f=>Math.abs(f.t-t)<=w*2).map(f=>f.rms);if(near.length>5)v.push(Math.min(...near)/md(all));}});
+  if(v.length<4)return '';const cut=v.filter(z=>z<.62).length;
+  return cut*2>=v.length?'弧線裡還聽得到斷開，氣不要停，只動手指。':cut*5<=v.length?'弧線裡聽起來都連在一起了！':'';}
+/* 換氣：聽不出有沒有吸氣，只看一句中間有沒有停下來（0.25 秒以上沒聲音） */
+function phraseSay(sg,x){
+  let ok=0,bad=0;const b0=x.EV[0].bar;
+  sg.ph.forEach(([p,q])=>{const E=x.EV.filter(e=>e.bar>=p&&e.bar<=q);if(!E.length)return;const l=E[E.length-1],s=T0(x,(p-b0)*4),z=T0(x,l.beat+l.dur*.5),F=x.frames.filter(f=>f.m!=null&&f.t>=s-.2&&f.t<=z).map(f=>f.t);
+    if(F.length<(z-s)*12)return;let gap=0;for(let i=1;i<F.length;i++)gap=Math.max(gap,F[i]-F[i-1]);gap>=.25?bad++:ok++;});
+  if(ok+bad<2)return '';return bad?'有 '+bad+' 句中間停了一下，撐到句尾再換氣。':'每一句中間都沒有停，一口氣吹完了！';}
 /* 吹完給一句回饋，只說量得到的（12/26 使用者：自學者卡在不知道吹多長、不知道怎麼控制氣）。沒把握就回傳空字串，畫面用原本那句。
-   x＝{frames:[{t,m}],S 開始時間,beat 一拍幾秒,outLat,EV}，和 judge() 用的一樣。
+   x＝{song 題目代號,frames:[{t,m}],amps:[{t,rms}],S 開始時間,beat 一拍幾秒,outLat,EV}，和 judge() 用的一樣。
    長音：比較前段和後段的音高，看尾巴有沒有掉下去或飄上去。視譜的拍子題：看一拍半以上的音有沒有吹滿 */
 function feel(kind,x){
+  const sg=S[x.song]||{};if(sg.slur)return slurSay(sg,x);if(sg.ph)return phraseSay(sg,x);
   if(kind!=='long'&&kind!=='read')return '';
   const mid=a=>a.length?a.slice().sort((p,q)=>p-q)[a.length>>1]:null,L=[];
   x.EV.forEach((e,i)=>{if(e.dur<(kind==='long'?3:1.5))return;

@@ -85,6 +85,16 @@ return {
     if(/long/.test(q)){assert.equal(await p.getAttribute('[data-p=real]','aria-pressed'),'true');assert.notEqual(await p.evaluate(()=>OLMSave.read('olm_p2_v1').pace),'real','不改掉其他練習的設定');}
     await p.click('#goBtn');await p.waitForFunction(()=>__sp.run&&__sp.run.S&&window.__fc);await play(p,tail);await p.waitForSelector('.p2res:visible',{timeout:50000});assert.match(await p.textContent('.p2res'),re);assert.deepEqual(p.errs,[]);};
   await Promise.all([one('song=xl1a&day=long',-45,/尾巴變低/),one('song=xr1a&day=read',0,/都吹滿拍子/,'打拍子')]);},
+'玩家：連音弧線和換氣記號畫在對的地方；連著吹、斷開吹，精靈說的不一樣':async()=>{
+  const go=async(q)=>{const p=await open(q);await p.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(4);});await p.reload();await p.waitForSelector('#p2v');return p;};
+  const one=async(cut,re)=>{const p=await go('song=xu1&day=tongue');assert.equal(await p.getAttribute('[data-p=real]','aria-pressed'),'true');
+    assert.deepEqual(await p.evaluate(()=>[document.querySelectorAll('[data-slur]').length,__sp.R.slurs.map(l=>l.length+'').join(''),__sp.R.events.filter(e=>e.leg).every(e=>__sp.R.slurs.some(l=>l[0]===e.notes[0]))]),[16,'22222222',true]);
+    await p.click('#goBtn');await p.waitForFunction(()=>__sp.run&&__sp.run.S&&window.__fc);
+    await p.evaluate(cut=>{const r=__sp.run,off=__fc.currentTime-__sp.ctx.currentTime;__sp.R.events.forEach(e=>{const t=r.S+e.beat*r.beat+off,d=e.dur*r.beat;__o.frequency.setValueAtTime(440*Math.pow(2,(e.midi-69)/12),t);__g.gain.setValueAtTime(.4,t);if(cut||!e.leg)__g.gain.setValueAtTime(0,t+d-.1);});},cut);
+    await p.waitForSelector('.p2res:visible',{timeout:50000});assert.match(await p.textContent('.p2res'),re);assert.deepEqual(p.errs,[]);};
+  const br=async()=>{for(const id of ['xp1','xp2']){const p=await go('song='+id+'&day=long');assert.equal(await p.getAttribute('[data-p=real]','aria-pressed'),'true');
+    assert.deepEqual(await p.evaluate(()=>{const M=[...document.querySelectorAll('[data-breath]')],w=document.querySelector('#score').viewBox.baseVal.width;return [M.map(e=>e.dataset.breath).join(),M.every(e=>{const b=e.getBBox();return b.x+b.width<=w-2&&!__sp.R.notes.some(n=>{if(n.rest&&!n.num)return false;const q=n.num.getBBox();return q.width&&b.x<q.x+q.width&&q.x<b.x+b.width&&b.y<q.y+q.height*.8&&q.y+q.height*.2<b.y+b.height;});})];}),['2,2,4,4,6,6',true],id);assert.deepEqual(p.errs,[]);}};
+  await Promise.all([one(false,/都連在一起/),one(true,/聽得到斷開/),br()]);},
 '玩家：升降記號貼著自己的音，不會壓到前一個音':async()=>{const p=await open('song=gstar');await p.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(4);});
   for(const id of ['xs3a','xs3b','xs3c','xs3d','xs3e','pgreen','xs1b'])for(const staff of [0,1]){await p.goto(p.base+'/song-practice.html?free=1&day=scale&song='+id+(staff?'&view=staff':''));await p.waitForSelector('#p2v');
     const r=await p.evaluate(()=>{const N=__sp.R.notes,bad=[];let acc=0;const m=e=>{const b=e.getBBox();return b.x+b.width/2;};N.forEach((n,i)=>{const v=N[i-1];[[n.accS,n.head,v&&v.head],[n.accJ,n.num,v&&v.num]].forEach(([a,me,pv])=>{if(!a)return;acc++;if(!v||v.row!==n.row||!pv)return;const x=a.getBBox(),y=pv.getBBox();if(y.width&&x.x<y.x+y.width-.1)bad.push(i+' 重疊');if(Math.abs(m(a)-m(me))>=Math.abs(m(a)-m(pv)))bad.push(i+' 太遠');});});

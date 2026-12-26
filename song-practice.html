@@ -146,13 +146,13 @@ document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?f
 </div>
 <script src="songs-core.js?v=4"></script>   <!-- 解析程式＋訪客曲；教材樂譜登入後才從雲端讀 -->
 <script src="drills.js?v=15"></script>   <!-- 開放版的練習題與每天的練習單 -->
-<script src="ocarina-kit.js?v=27"></script>   <!-- 玩家的陶笛：孔數、調性 -->
-<script src="acc.js?v=4"></script>   <!-- 自動配和弦、合成伴奏 -->
+<script src="ocarina-kit.js?v=28"></script>   <!-- 玩家的陶笛：孔數、調性 -->
+<script src="acc.js?v=5"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="note-lesson.js?v=1"></script>   <!-- 看譜小教室：這首歌的音符各吹多長 -->
 <script src="practice-set.js?v=12"></script>   <!-- 模式、速度、樂器、音量 -->
 <script src="songdb.js?v=2"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
 <script src="fingering.js?v=6"></script>   <!-- 指法圖：指法紙條、點音看指法 -->
-<script src="player-practice2.js?v=17"></script>   <!-- 開放版練習頁預覽 -->
+<script src="player-practice2.js?v=18"></script>   <!-- 開放版練習頁預覽 -->
 <script>
 (function(){
 'use strict';
@@ -366,9 +366,22 @@ function drawScore(){
     }
   });
   if(P2&&P2ui)P2ui.drawV(el,svg);
+  if(P2)drawMarks(svg);
   if(P2&&!STAFF)R.notes.forEach(n=>[...n.g.children].forEach(x=>{if(x!==n.hl&&x!==n.num&&x!==n.badge&&x!==n.accJ&&!x.hasAttribute('data-j')&&+(x.getAttribute('cy')||x.getAttribute('y1')||0)<n.bottom+18)st(x);}));
   R.notes.forEach(n=>{n.gEl=n.g;n.g.addEventListener('click',()=>selectNote(n.i));});
   svg.setAttribute('viewBox',`0 0 ${W} ${rows.length*ROW_H+22}`);
+}
+/* 連音弧線、換氣記號（歌曲資料的 slur、breath，都從 1 數）：五線譜和簡譜各畫一份；弧線裡的音 leg＝示範時連著吹 */
+function drawMarks(svg){
+  const sg=R.song,at=(b,k)=>{const x=R.bars.find(y=>y.no===b);return x&&x.notes[k-1];},P=(d,o)=>el('path',Object.assign({d,fill:'none',stroke:'var(--ink)','stroke-width':2,'stroke-linecap':'round'},o),svg);
+  R.slurs=[];
+  (sg.slur||[]).forEach(([b,p,q])=>{const x=at(b,p),y=at(b,q);if(!x||!y)return;const L=R.notes.slice(x.i,y.i+1);R.slurs.push(L);
+    R.events.forEach(e=>{if(L.slice(0,-1).includes(e.notes[e.notes.length-1]))e.leg=true;});
+    if(x.row!==y.row)return;const arc=(y1,y2,h,o)=>P(`M ${x.x} ${y1} C ${x.x+(y.x-x.x)*.25} ${h} ${x.x+(y.x-x.x)*.75} ${h} ${y.x} ${y2}`,Object.assign({'data-slur':b},o));
+    const up=n=>Math.min(n.y,n.stem&&n.up?n.ey:n.y)-6;arc(up(x),up(y),Math.min(...L.map(up))-9,{'stroke-width':1.6,opacity:STAFF?1:.42});
+    if(!STAFF){const t=x.ty-(L.some(n=>n.oct>0)?29:23);arc(t,t,t-10);}});
+  (sg.breath||[]).forEach(([b,k])=>{const n=at(b,k);if(!n)return;const x=Math.min(W-9,n.bx+n.dur*n.u-3),c=(y,z,o)=>P(`M ${x} ${y} m ${-3*z} 0 a ${3*z} ${3*z} 0 1 1 ${5.6*z} ${1.4*z} q ${-.6*z} ${5*z} ${-5*z} ${7.500*z} q ${2.4*z} ${-3*z} ${2.2*z} ${-5.6*z} a ${3*z} ${3*z} 0 0 1 ${-2.8*z} ${-3.3*z} z`,Object.assign({fill:'var(--ink)',stroke:'none','data-breath':b},o));
+    c(n.top-9,1,{opacity:STAFF?1:.42});if(!STAFF)c(n.ty-19,1.25);});
 }
 function paintNote(n,color,badgeTxt){
   if(n.head){n.head.setAttribute('stroke',color);n.head.setAttribute('fill',n.dur>=2?'var(--vellum-2)':color);}

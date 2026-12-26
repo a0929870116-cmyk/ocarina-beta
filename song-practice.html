@@ -146,13 +146,13 @@ document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?f
 </div>
 <script src="songs-core.js?v=4"></script>   <!-- 解析程式＋訪客曲；教材樂譜登入後才從雲端讀 -->
 <script src="drills.js?v=14"></script>   <!-- 開放版的練習題與每天的練習單 -->
-<script src="ocarina-kit.js?v=25"></script>   <!-- 玩家的陶笛：孔數、調性 -->
+<script src="ocarina-kit.js?v=26"></script>   <!-- 玩家的陶笛：孔數、調性 -->
 <script src="acc.js?v=4"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="note-lesson.js?v=1"></script>   <!-- 看譜小教室：這首歌的音符各吹多長 -->
 <script src="practice-set.js?v=12"></script>   <!-- 模式、速度、樂器、音量 -->
 <script src="songdb.js?v=2"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
 <script src="fingering.js?v=6"></script>   <!-- 指法圖：指法紙條、點音看指法 -->
-<script src="player-practice2.js?v=16"></script>   <!-- 開放版練習頁預覽 -->
+<script src="player-practice2.js?v=17"></script>   <!-- 開放版練習頁預覽 -->
 <script>
 (function(){
 'use strict';
@@ -401,7 +401,7 @@ function detectPitch(buf,sr){
 }
 /* 玩家入口：依玩家的陶笛移調（ocarina-kit.js）。譜面、判分都用 C 調記譜音高；收到的音先減 OCT，放出去的伴奏與示範加 OCT。學生版固定 0 */
 const OCA=Core.PLAYER?OLM_OCA:null;let OCT=OCA?OCA.off:0;
-const DAY=FREE&&OCA&&new URLSearchParams(location.search).get('day')||'';   /* 每日練習的哪一項：long／tongue／scale／song */
+const DAY=FREE&&OCA&&new URLSearchParams(location.search).get('day')||'';   /* 每日練習的哪一項：long／tongue／scale／read／song */
 function median(a){const t=a.slice().sort((x,y)=>x-y);return t[Math.floor(t.length/2)];}
 
 /* ========== 評分（純函式，可用假資料測試） ==========
@@ -761,6 +761,7 @@ function finish(){
   if(r.listen){doneUi();notifyParent(true);return;}
   let res=judge(r.frames,r.amps,r.S,r.beat,r.outLat,r.tol,r.R.events);
   const d=octaveOff(res);if(d){r.frames.forEach(f=>{f.m-=d;});res=judge(r.frames,r.amps,r.S,r.beat,r.outLat,r.tol,r.R.events);}
+  if(P2)P2ui.keep(r);
   showResult(res);
   doneUi();
   notifyParent(false);

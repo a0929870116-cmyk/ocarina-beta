@@ -18,7 +18,7 @@ return {
 '玩家新練習頁：V 的數量等於拍數，半拍半個，精靈每首歌只說一句':async()=>{const want={gstar:[2,/2 個 V/],gmary:[4,/4 個 V/],gjoy:[1.5,/1\.5 個 V/],pgrace:[.5,/1 個 V/],pwind:[3,/休息/],pgreen:[3,/3 個 V/]};
   for(const id in want){const p=await open('song='+id);const r=await p.evaluate(()=>{const c={};document.querySelectorAll('[data-v]').forEach(e=>{c[e.dataset.v]=(c[e.dataset.v]||0)+1;});return {bad:__sp.R.notes.filter(n=>c[n.i]!==n.dur*2).length,rest:__sp.R.notes.filter(n=>n.rest).every(n=>document.querySelector('[data-v="'+n.i+'"]').getAttribute('stroke-dasharray')!=='none'),t:document.querySelector('#p2elf b').textContent,has:__sp.R.events.map(e=>e.dur),les:!!document.querySelector('.nl-dim,#nl')};});
     assert.equal(r.bad,0,id);assert.equal(r.rest,true,id);assert.match(r.t,want[id][1],id);assert.ok(r.has.includes(want[id][0]),id);assert.equal(r.t.split('。').length,2,'只有一句');
-    await p.click('[data-p=real]');assert.equal(await p.locator('[data-v]').count(),0,'正式吹預設收起');assert.deepEqual(p.errs,[]);await p.close();}},
+    await p.click('[data-p=real]');assert.ok(await p.locator('[data-v]').count()>0,'正式吹也看得到 V（精靈的話要對得上）');assert.deepEqual(p.errs,[]);await p.close();}},
 '玩家新首頁：練完一項亮一顆星，三顆就完成今日任務，隔天重來':async()=>{const p=await L.phone(b,site,cloud,{init:flute});await p.addInitScript(()=>{sessionStorage.setItem('olm_player','1');sessionStorage.setItem('olm_home','2');if(!window.__tour)sessionStorage.setItem('olm_htour','1');if(!window.__nomic)sessionStorage.setItem('olm_mic','1');});await p.goto(p.base+'/game-test.html#practice');
   await p.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(1);});await p.reload();const lit=()=>p.getAttribute('#day-stars','aria-label');assert.match(await lit(),/亮了 0 /);assert.equal(await p.locator('#wk-tasks .wk-item').count(),3);
   const rec=i=>p.evaluate(i=>{const x=OLM_DRILLS.daily()[i];for(let k=x.n;k<x.need;k++)OLM_DRILLS.record(x.kind,{pitch:1,beat:1});},i);
@@ -51,7 +51,7 @@ return {
   await p.goto(p.base+'/game-test.html#practice');const jar=()=>p.evaluate(()=>OLMSave.read('olm_test_v1').jar|0);assert.match(await p.textContent('#day-isle'),/又亮了一點/);const j=await jar();assert.ok(j>=2);await p.reload();assert.equal(await jar(),j);
   await p.click('#day-isle button');assert.equal(await p.isVisible('#v-map'),true);assert.deepEqual(p.errs,[]);},
 '玩家：16 分音符四個音共用一個 V，精靈的話也對':async()=>{const p=await open('song=xs1a&day=scale');const r=await p.evaluate(()=>{const n=__sp.R.notes,b=n.reduce((x,q)=>x+q.dur,0);return {v:document.querySelectorAll('[data-v]').length,b,six:n.some(q=>q.dur===.25),t:document.querySelector('#p2elf b').textContent};});
-  assert.equal(r.six,true);assert.equal(r.v,r.b*2);assert.match(r.t,/四個音，吹在一個 V/);assert.deepEqual(p.errs,[]);},
+  assert.equal(r.six,true);assert.equal(r.v,r.b*2);assert.match(r.t,/四個音，吹在一個 V|先一拍一個音/);assert.deepEqual(p.errs,[]);},
 '玩家：自己選調時差八度會自動換過去，慢練和正式吹都不算吹錯':async()=>{
   for(const [hole,key,want,slow] of [[12,0,12,true],[99,5,5,false],[12,7,-5,false]]){const p=await open('song=gstar&from=1&to=2');await p.evaluate(([h,k])=>{OLM_OCA.set({hole:h,off:OLM_OCA.guess(h,k),auto:1});},[hole,key]);await p.reload();
     await p.click(slow?'[data-p=slow]':'[data-p=real]');if(!slow)await solo(p);await p.click('#goBtn');
@@ -95,6 +95,12 @@ return {
   const br=async()=>{for(const id of ['xp1','xp2']){const p=await go('song='+id+'&day=long');assert.equal(await p.getAttribute('[data-p=real]','aria-pressed'),'true');
     assert.deepEqual(await p.evaluate(()=>{const M=[...document.querySelectorAll('[data-breath]')],w=document.querySelector('#score').viewBox.baseVal.width;return [M.map(e=>e.dataset.breath).join(),M.every(e=>{const b=e.getBBox();return b.x+b.width<=w-2&&!__sp.R.notes.some(n=>{if(n.rest&&!n.num)return false;const q=n.num.getBBox();return q.width&&b.x<q.x+q.width&&q.x<b.x+b.width&&b.y<q.y+q.height*.8&&q.y+q.height*.2<b.y+b.height;});})];}),['2,2,4,4,6,6',true],id);assert.deepEqual(p.errs,[]);}};
   await Promise.all([one(false,/都連在一起/),one(true,/聽得到斷開/),br()]);},
+'玩家：升降記號不佔一個中文字寬，運指小格的字不超出框；第一眼看得到譜和 V':async()=>{const p=await open('song=xs3a&day=scale');
+  for(const [w,h] of [[320,6],[375,12],[393,99]]){await p.setViewportSize({width:w,height:696});await p.evaluate(h=>{OLM_OCA.set({hole:h,off:0});OLM_DRILLS.setStage(3);OLMSave.patch('olm_p2_v1',o=>{o.pace='real';o.vh=1;});},h);await p.reload();await p.waitForSelector('#p2lv');await p.evaluate(()=>document.fonts.ready);
+    const r=await p.evaluate(()=>{const R=document.createRange(),c=document.createElement('canvas').getContext('2d');c.font="700 100px 'OLM Acc'";
+      return {acc:[c.measureText('♯').width,c.measureText('♭').width],over:[...document.querySelectorAll('#p2lv button')].filter(e=>{R.selectNodeContents(e.firstChild);const a=R.getBoundingClientRect(),b=e.getBoundingClientRect();return a.left<b.left+2||a.right>b.right-2;}).map(e=>e.textContent),sw:document.documentElement.scrollWidth-innerWidth,open:document.querySelector('#p2f').open,num:__sp.R.notes[0].num.getBoundingClientRect().bottom<document.querySelector('.p2go').getBoundingClientRect().top,v:document.querySelectorAll('[data-v]').length>0,left:Math.abs(document.querySelector('#p2ft').getBoundingClientRect().left-document.querySelector('#p2hint').getBoundingClientRect().left)<1&&getComputedStyle(document.querySelector('#p2ft')).textAlign!=='center'};});
+    assert.ok(r.acc.every(x=>x<62),'♯♭ 太寬 '+r.acc);assert.deepEqual([r.over,r.sw,r.open,r.num,r.v,r.left],[[],0,false,true,true,true],w+'');}
+  assert.match(await p.textContent('#p2elf'),/先一拍一個音/);assert.deepEqual(p.errs,[]);},
 '玩家：升降記號貼著自己的音，不會壓到前一個音':async()=>{const p=await open('song=gstar');await p.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(4);});
   for(const id of ['xs3a','xs3b','xs3c','xs3d','xs3e','pgreen','xs1b'])for(const staff of [0,1]){await p.goto(p.base+'/song-practice.html?free=1&day=scale&song='+id+(staff?'&view=staff':''));await p.waitForSelector('#p2v');
     const r=await p.evaluate(()=>{const N=__sp.R.notes,bad=[];let acc=0;const m=e=>{const b=e.getBBox();return b.x+b.width/2;};N.forEach((n,i)=>{const v=N[i-1];[[n.accS,n.head,v&&v.head],[n.accJ,n.num,v&&v.num]].forEach(([a,me,pv])=>{if(!a)return;acc++;if(!v||v.row!==n.row||!pv)return;const x=a.getBBox(),y=pv.getBBox();if(y.width&&x.x<y.x+y.width-.1)bad.push(i+' 重疊');if(Math.abs(m(a)-m(me))>=Math.abs(m(a)-m(pv)))bad.push(i+' 太遠');});});
@@ -106,7 +112,7 @@ return {
 '玩家新練習頁：還沒核對的指法不顯示；核對後，升降音有小紙條、點音符看得到怎麼按':async()=>{
   for(const ok of [false,true]){const p=await L.phone(b,site,cloud,{init:flute});await p.addInitScript(ok=>{Object.assign(sessionStorage,{olm_player:'1',olm_home:'2',olm_htour:'1',olm_mic:'1'});let F;Object.defineProperty(window,'OLM_FING',{get:()=>F,set:v=>{F=v;v.OK[6]=ok;}});},ok);
     await p.goto(p.base+'/game-test.html');await p.evaluate(()=>{OLM_OCA.set({hole:6,off:0});OLM_DRILLS.setStage(3);});await p.goto(p.base+'/song-practice.html?song=pgreen&free=1&day=song');await p.waitForSelector('#p2v');
-    assert.equal(await p.locator('#p2f figure:visible').count()>0,ok);const tap=()=>p.evaluate(()=>[...document.querySelectorAll('#score g')].filter(g=>/^2$/.test(g.textContent.trim()))[0].dispatchEvent(new MouseEvent('click',{bubbles:true})));
+    assert.equal(await p.isVisible('#p2f'),ok);if(ok){await p.click('#p2f summary');assert.ok(await p.locator('#p2f figure:visible').count()>0);}const tap=()=>p.evaluate(()=>[...document.querySelectorAll('#score g')].filter(g=>/^2$/.test(g.textContent.trim()))[0].dispatchEvent(new MouseEvent('click',{bubbles:true})));
     await tap();assert.equal(await p.locator('#p2pop').count(),ok?1:0);if(ok){assert.equal(await p.isVisible('#p2ft'),false);await tap();assert.equal(await p.locator('#p2pop').count(),0);}
     assert.deepEqual(p.errs,[]);}
 },

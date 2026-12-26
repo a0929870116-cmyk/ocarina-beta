@@ -17,14 +17,14 @@ css.textContent='#p2v{overflow:hidden;position:relative}#p2v svg{overflow:visibl
   +'#p2test{display:flex;align-items:center;gap:10px;margin-top:10px;min-height:46px}#p2test .btn{flex:none;width:auto;min-height:44px;padding:4px 14px;font-size:15px}#p2test span{font-size:17px;font-weight:700}'
   +'.p2 .st{opacity:.42}.p2{--ruby:var(--amber)}#p2more:not([open])>:not(summary){display:none}'   /* 顏色只留綠（對）和橘（要改） */
   +'#p2set summary,#p2more summary{font-size:17px;font-weight:800;min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}#p2set summary::-webkit-details-marker,#p2more summary::-webkit-details-marker{display:none}#p2set summary::after,#p2more summary::after{content:"＋";font-size:20px}#p2set[open] summary::after,#p2more[open] summary::after{content:"－"}';
-css.textContent+='.p2.on #p2ft{display:none}#p2f{margin:0 0 10px;padding:0 12px;border:2px solid var(--gold);border-radius:8px;background:#FFF8E2}.p2.on #p2f,#p2f[hidden]{display:none}#p2f summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700;cursor:pointer;list-style:none}#p2f summary::-webkit-details-marker{display:none}#p2f summary::after{content:"＋";font-size:20px}#p2f[open] summary::after{content:"－"}#p2f>div{display:flex;flex-wrap:wrap;gap:8px 16px;padding:0 0 10px}#p2f:not([open])>div{display:none}#p2f figure{margin:0;text-align:center}#p2f figcaption,#p2pop b{display:block;font-size:17px;font-weight:800;margin-bottom:2px}#p2f svg{height:84px}#p2f svg.w{height:auto;width:calc(50vw - 56px);max-width:190px}#p2f figure:has(.w){margin-right:-8px}#p2pop{position:absolute;z-index:60;padding:8px 14px;text-align:center;border:2.5px solid var(--ink);border-radius:8px;background:#FFF8E2;color:var(--ink);box-shadow:0 4px 0 #3A2A1A33}#p2pop svg{display:block;height:104px;margin:auto}#p2pop svg.w{height:150px}';
+css.textContent+='.p2.on #p2ft{display:none}#p2f{margin:0 0 10px;padding:0 12px;border:2px solid var(--gold);border-radius:8px;background:#FFF8E2}.p2.on #p2f,#p2f[hidden]{display:none}#p2f summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700;cursor:pointer;list-style:none}#p2f summary::-webkit-details-marker{display:none}#p2f summary::after{content:"＋";font-size:20px}#p2f[open] summary::after{content:"－"}#p2f>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;padding:0 0 10px}#p2f:not([open])>div{display:none}#p2f figure{margin:0;text-align:center}#p2f figcaption,#p2pop b{display:block;font-size:17px;font-weight:800;margin-bottom:2px}#p2f svg{height:84px}#p2f svg.w{height:auto;width:calc(50vw - 56px);max-width:190px}#p2f figure:has(.w){margin-right:-8px}#p2pop{position:absolute;z-index:60;padding:8px 14px;text-align:center;border:2.5px solid var(--ink);border-radius:8px;background:#FFF8E2;color:var(--ink);box-shadow:0 4px 0 #3A2A1A33}#p2pop svg{display:block;height:104px;margin:auto}#p2pop svg.w{height:150px}';
 css.textContent+='#p2now{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0 0;padding:8px 0 0;border-top:1.5px solid var(--line)}#p2now[hidden],#p2vh[hidden]{display:none}#p2now svg{height:126px;width:auto;max-width:72%}#p2now.tri svg{height:clamp(126px,calc(100vh - 535px),176px)}#p2vh{display:flex;align-items:center;gap:8px;margin:0 0 4px}#p2vh span{flex:1}#p2vh button{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;border:0;background:none;font:inherit;font-size:22px;color:inherit;cursor:pointer}#p2spd{margin:0}body.p2.on{min-height:calc(100vh + 160px)}#p2spd button{min-height:48px}.p2test .p2pace,.p2test #ctlCard,.p2test #p2l,.p2test #p2all,.p2test #p2elf i{display:none!important}.p2test .p2go{grid-template-columns:1fr}.p2read #p2l{display:block!important}.p2read .p2go{grid-template-columns:1fr 116px}#p2lv{margin:2px 0 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#p2lv button{font:inherit;color:var(--ink);min-height:54px;padding:4px 0;border:2px solid var(--ink-2);border-radius:8px;background:var(--vellum-2);cursor:pointer;line-height:1.3}#p2lv b{display:block;font-size:17px}#p2lv small{display:block;font-size:13px;color:var(--ink-2)}#p2lv .ex:not([aria-current]){background:none;border-color:var(--line)}#p2lv [aria-current]{border-color:var(--ink);background:var(--gold-hi)}#p2lv [aria-current] small{color:var(--ink)}.p2.on #p2lv{display:none}';document.head.append(css);document.body.classList.add('p2');
 
 /* 兩行的視窗：吹的時候自動換行。手指在譜上滑＝整頁往下滑（以前會卡在譜裡，滑不到最底）；想看後面，按「看整首譜」 */
 const sc=$('score'),v=document.createElement('div');v.id='p2v';sc.before(v);v.append(sc);
 /* 拍子的樣子：音符下面畫 V，一個 V 一拍。＼是前半拍、／是後半拍，所以半拍只有一筆；休止是虛線。寬度固定，吹到哪一筆就亮到哪一筆 */
 let vs=[];
-function vOn(){const o=OLMSave.read(KEY).v;return RHY||(o==null?pace==='slow'||REAL:!!o);}
+function vOn(){const o=OLMSave.read(KEY).v;return RHY||o==null||!!o;}   /* 精靈的話都用 V 說明長短，所以慢練、正式吹都畫；進階設定可以關掉 */
 function drawV(el,svg){
   vs=[];if(!vOn())return;
   /* 每半拍一筆，從小節的半拍線開始算：四個 16 分音符共用一個 V */
@@ -165,11 +165,11 @@ function vHint(){vh.hidden=!vOn()||!!OLMSave.read(KEY).vh;}
 function seenV(){vh.hidden=true;OLMSave.patch(KEY,o=>{o.vh=1;});}
 let slip=null,fpop=null,hintEl=null;
 function slipUi(){
-  if(!slip){slip=document.createElement('details');slip.id='p2f';slip.innerHTML='<summary>升降音怎麼按</summary><div></div>';slip.open=!OLMSave.read(KEY).fc;slip.ontoggle=()=>OLMSave.patch(KEY,o=>{o.fc=slip.open?0:1;});v.before(slip);}
+  if(!slip){slip=document.createElement('details');slip.id='p2f';slip.innerHTML='<summary>升降音怎麼按</summary><div></div>';slip.open=!!OLMSave.read(KEY).fo;slip.ontoggle=()=>OLMSave.patch(KEY,o=>{o.fo=slip.open?1:0;});   /* 預設收起：展開會把譜擠到按鈕後面（使用者 12/26 截圖） */v.before(slip);}
   const L=[];a.R.notes.forEach(n=>{if(!n.rest&&n.acc&&!L.some(x=>x.midi===n.midi)&&FG(n))L.push(n);});L.sort((x,y)=>x.midi-y.midi);
   slip.hidden=!L.length;
   /* 沒點過音符之前，譜的下面放一句提示 */
-  if(!hintEl){hintEl=document.createElement('p');hintEl.id='p2ft';hintEl.textContent='點一下音符，看手指怎麼放。';hintEl.style.cssText='margin:8px 0 0;font-size:16px;font-weight:700;text-align:center';v.after(hintEl);}
+  if(!hintEl){hintEl=document.createElement('p');hintEl.id='p2ft';hintEl.textContent='點一下音符，看手指怎麼放。';hintEl.style.cssText='margin:8px 0 0';v.after(hintEl);}
   hintEl.hidden=!!OLMSave.read(KEY).ft||!a.R.notes.some(n=>FG(n));slip.lastChild.innerHTML='';L.forEach(n=>{const f=document.createElement('figure');f.innerHTML='<figcaption></figcaption>'+FG(n);f.firstChild.textContent=a.STAFF?'譜上有 '+(n.acc>0?'♯':'♭')+' 的音':NM(n);slip.lastChild.append(f);});
 }
 function unpop(){if(fpop){fpop.remove();fpop=null;hl(null);}}
@@ -220,12 +220,13 @@ function help(b,h){b.style.cssText='margin-top:10px';$('p2set').append(b);h.styl
    [第幾小節, 音長, 句子]；練習題沒有指定，依題目裡的音長自動選一句 */
 const SAY={gstar:[2,2,'每句最後一個音，記得吹滿 2 個 V。'],gmary:[8,4,'句尾那個音最長，吹滿 4 個 V。'],gjoy:[4,1.5,'數字後面的點，代表吹 1.5 個 V。'],pgrace:[2,.5,'底下有線的兩個音，合起來吹 1 個 V。'],pwind:[4,3,'吹滿 3 個 V，遇到 0 就休息 1 個 V。'],pgreen:[8,3,'這句結尾的音，吹滿 3 個 V 就好。'],
   plondon:[1,1.5,'數字後面有點，吹 1.5 個 V。'],pminuet:[1,.5,'底下有線的音，兩個合起來 1 個 V。'],pcanon:[5,.5,'這裡每個音，都只吹半個 V。'],ptell:[2,.5,'短的音，兩個合起來 1 個 V。'],pauld:[2,1.5,'有點的音吹 1.5 個 V，再接半個。'],pscarb:[1,2,'先吹 2 個 V，再吹 1 個 V。'],prain:[1,.5,'兩個短音合起來，吹 1 個 V。'],pjingle:[1,2,'短、短、長，長的吹 2 個 V。'],psilent:[2,3,'這個音要吹滿 3 個 V。']};
-const AUTO={four:'四個音，吹在一個 V 裡。',half:'底下有線的音，只要吹半個 V。',tie:'弧線連起的兩個音，一口氣吹 8 個 V。',all4:'每個音都要吹滿 4 個 V。',long:n=>'最長的那個音，吹滿 '+n+' 個 V。'};
+const AUTO={mix:'先一拍一個音，再加快。',four:'四個音，吹在一個 V 裡。',half:'底下有線的音，只要吹半個 V。',tie:'弧線連起的兩個音，一口氣吹 8 個 V。',all4:'每個音都要吹滿 4 個 V。',long:n=>'最長的那個音，吹滿 '+n+' 個 V。'};
 function lesson(){
   const E=a.R.events,x=SAY[a.cfg.song],near=(d,bar)=>E.find(e=>e.dur===d&&e.bar===bar)||E.find(e=>e.dur===d);
   if(x){const e=near(x[1],x[0]);if(e)return {t:x[2],e};}
   const y=a.R.song&&a.R.song.rhy;if(y&&y.say){const L=E.filter(e=>e.bar===y.bar),e=L.find(e=>e.dur===y.dur)||L[0]||near(y.dur);if(e)return {t:y.say,e};}   /* 歌曲資料裡指定的那一個節奏 */
   const D=E.map(e=>e.dur),mx=Math.max(...D);
+  if(D.includes(.25)&&D[0]>=1)return {t:AUTO.mix,e:E[0]};   /* 運指：第一小節是打散的，一拍一個音 */
   if(D.includes(.25))return {t:AUTO.four,e:near(.25)};
   if(mx>=8)return {t:AUTO.tie,e:near(8)};
   if(D.includes(.5)&&(a.DAY==='tongue'||!D.some(d=>d>=2)))return {t:AUTO.half,e:near(.5)};

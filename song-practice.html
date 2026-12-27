@@ -76,7 +76,7 @@ ul.errs li b{font-weight:800}
 document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;700&display=swap"><style>.pl #pageTitle,.pl .pl-bar #goBtn{font-family:Iansui,"Noto Sans TC",sans-serif;font-weight:400}.pl .pl-bar #goBtn{font-size:23px}</style>');}</script>   <!-- 玩家入口的外觀 -->
 <script src="sfx.js"></script>
 <script src="wk-core.js?v=5"></script>
-<script src="play-stage.js?v=2"></script>   <!-- 學生版：吹奏中、吹完的畫面（開放版不啟用） -->
+<script src="play-stage.js?v=3"></script>   <!-- 學生版：吹奏中、吹完的畫面（開放版不啟用） -->
 <script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#stopBtn)','tap');}</script>
 </head>
 <body>
@@ -271,7 +271,7 @@ function drawScore(){
       const mx=x0;
       const y1=HID?tn-22:top,y2=HID?tn+5:bottom;if(!bar.part)el('line',{x1:mx-(isEnd?4:0),x2:mx-(isEnd?4:0),y1,y2,stroke:ink,'stroke-width':1.2},svg);
       if(isEnd)el('line',{x1:mx-0.5,x2:mx-0.5,y1,y2,stroke:ink,'stroke-width':3.6},svg);
-      if(!bar.from)el('text',{x:HID?mx-bw:mx-bw+3,y:HID?tn-27:top-6,'font-size':9,fill:ink2},svg,String(bar.no));   /* 小節號 */
+      if(!bar.from)el('text',{x:HID?mx-bw:STG?mx-bw-2.5:mx-bw+3,y:HID?tn-27:top-6,'font-size':9,fill:ink2},svg,String(bar.no));   /* 小節號 */
     });
   });
   /* 音符、休止、符桿、連桁 */

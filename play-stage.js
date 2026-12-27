@@ -1,5 +1,5 @@
 /* 學生版吹奏舞台（12/27，play-stage.js，全域 OLM_STG）：weekly-practice.html、song-practice.html 共用。
-   吹之前：一張譜＋一顆按鈕，設定收進「設定」。吹奏中：一次看兩行，吹準的音變成星星飛向正在點亮的島。
+   吹之前：一張譜＋一顆按鈕，設定收進「設定」。吹奏中：以樂譜為主，放得下幾行就放幾行（2～4），島縮小放下面，吹準的音變成星星飛過去。
    吹完：先看到島亮了多少，再只說一件要改的事；其他收在「看每個音」。
    只管畫面：判分、次數、星星糖都在原本的頁面和 wk-core.js。開放版（玩家）不使用。
    島的圖 assets/scene：i{島號}b.webp 原色、i{島號}a.webp 還沒亮的月光藍、sky.webp 夜空；由使用者的 12 島星空地圖裁出。
@@ -11,13 +11,13 @@ const RH=106;   /* 樂譜一行的高度，和兩頁的 ROW_H 相同 */
 const T={wait:n=>n===3?'吹完 3 次，這關就過了':'再吹 '+n+' 次，這關就過了',done:'這關過了！想吹還可以再吹',free:'選一段，吹吹看',freeStar:'吹完一首，就有星星糖',
   once:n=>'吹完第 '+n+' 次！',full:'全部都對！',one:'吹完一遍！',miss:'再試一次',good:'音準和拍子都對了',
   jar:'星星罐滿了！',go:'開始吹',again:n=>'吹第 '+n+' 次',more:'再吹一次',next:'下一個任務',map:'回地圖',lit:'去點亮島',fix:'去修好島',listen:'聽示範',set:'設定',all:'看每個音',less:'收起來',swap:'換一首',close:'好了'};
-let o=null,cur=null,hits=0,hit=[],before=null,row0=-1,vbFull='',rows=1,paintFn=null;
+let o=null,cur=null,hits=0,hit=[],before=null,row0=-1,vbFull='',rows=1,see=2,paintFn=null;
 
 const css=`
 html{background:#F0E3C2}
 .stg{background:#F0E3C2;padding:0;min-height:100vh;min-height:100dvh}
 .stg::before{content:"";position:fixed;z-index:5;left:0;right:0;top:0;height:calc(14px + env(safe-area-inset-top));background:var(--braid) 0 100%/28px 14px repeat-x #F0E3C2}
-.stg .wrap{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding:calc(22px + env(safe-area-inset-top)) 14px 0;position:relative}
+.stg .wrap{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding:calc(22px + env(safe-area-inset-top)) 8px 0;position:relative}
 .stg .wrap>*{flex:none}
 .stg .card{border-radius:10px}
 .stg #taskCard,.stg #protoNote,.stg #scoreH,.stg #resCard>h2,.stg #resCard .sum,.stg #liveBox,.stg #legend{display:none!important}
@@ -27,11 +27,11 @@ html{background:#F0E3C2}
 .stg-say{display:flex;align-items:center;gap:10px;margin:4px 10px 10px;min-height:44px;font-size:17px;font-weight:700;line-height:1.35}
 .stg-say img,.stg #fixBox img,.stg-tip img{height:44px;width:auto;flex:none}.stg-say span:first-of-type{flex:1}
 .stg-st{display:flex;gap:2px;flex:none}.stg-st svg{width:26px;height:26px;display:block}
-.stg #scoreCard{background:#FBF3DC;border:3px solid var(--ink);box-shadow:0 3px 0 #3A2A1A33;padding:14px 8px 8px;margin:0 0 14px;position:relative}
+.stg #scoreCard{background:#FBF3DC;border:3px solid var(--ink);box-shadow:0 3px 0 #3A2A1A33;padding:14px 7px 8px;margin:0 0 12px;position:relative}
 .stg #scoreCard::before{content:"";position:absolute;inset:4px;border:1.5px solid var(--gold);border-radius:5px;pointer-events:none;background:radial-gradient(circle at 5px 5px,var(--gold) 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 5px) 5px,var(--gold) 0 3px,transparent 4px),radial-gradient(circle at 5px calc(100% - 5px),var(--gold) 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 5px) calc(100% - 5px),var(--gold) 0 3px,transparent 4px)}
 .stg #scoreCard .segs{margin:4px 8px 6px;position:relative}.stg .segs button{border-width:1.5px}.stg .segs button[aria-pressed=false]{background:none}
 .stg .score rect{rx:8px}
-.stg #ctlCard{background:linear-gradient(#F0E3C200,#F0E3C2 16px);border:0;box-shadow:none;border-radius:0;margin:auto -14px 0;padding:16px 24px calc(8px + env(safe-area-inset-bottom));position:sticky;bottom:0;z-index:4}
+.stg #ctlCard{background:linear-gradient(#F0E3C200,#F0E3C2 16px);border:0;box-shadow:none;border-radius:0;margin:auto -8px 0;padding:16px 24px calc(8px + env(safe-area-inset-bottom));position:sticky;bottom:0;z-index:4}
 .stg .btn{border-radius:12px;box-shadow:0 3px 0 #3A2A1A44}
 .stg #goBtn,.stg #stgNext{min-height:62px;font:400 23px/1.2 Iansui,'Noto Sans TC',sans-serif}
 .stg #stopBtn,.stg #goBtn.sub{min-height:52px;font:700 17px/1.2 'Noto Sans TC',sans-serif;background:none;border:2px solid var(--ink-2);box-shadow:none;margin-top:0!important}
@@ -56,9 +56,9 @@ html{background:#F0E3C2}
 /* 吹奏中 */
 .stg-play #back,.stg-play h1,.stg-play .stg-say,.stg-play .segs,.stg-play .stg-act,.stg-play #inapp,.stg-play #mockNote{display:none!important}
 .stg-play .wrap{height:100vh;height:100dvh;min-height:0}
-.stg-play .stg-scene{display:block;flex:1 1 160px;min-height:120px}
-.stg-play #ctlCard{margin-top:0}
-.stg .nw{transform:scale(1.32);transform-box:fill-box;transform-origin:center 28%}
+.stg-play .stg-scene{display:block;flex:1 1 124px;min-height:96px;max-height:150px}
+.stg-play #scoreCard{margin-top:auto}.stg-play #ctlCard{margin-top:0;margin-bottom:auto}
+.stg-play .stg-elf{height:46%}.stg-play .stg-cd{padding:4px 18px 8px}.stg-play .stg-cd .count{font-size:42px}
 /* 吹完 */
 .stg-res .stg-scene{display:block;height:clamp(170px,33vh,270px);margin-bottom:10px;order:1}
 .stg-res .stg-hd{order:2}.stg-res #scoreCard{order:3}.stg-res #resCard{order:4}.stg-res #ctlCard{order:5}
@@ -144,16 +144,29 @@ function goText(t){if(!d.body.classList.contains('stg-res')||t)$('goBtn').textCo
 function begin(r){
   if(!vbFull)redraw();cur=null;hits=0;hit=[];before=isle();showIsle(before,before.p);
   d.body.classList.remove('stg-res','stg-all','stg-miss');d.body.classList.add('stg-play');$$('.stg-sfs').innerHTML='';$$('.stg-cd').hidden=false;$('stopBtn').textContent=r.listen?'停止':'先停下來';
-  $('stgNext').hidden=true;$('goBtn').classList.remove('sub');row0=-2;crop(rows>2?0:-1,2);scrollTo(0,0);
+  $('stgNext').hidden=true;$('goBtn').classList.remove('sub');row0=-2;scrollTo(0,0);see=fit();crop(rows>see?0:-1,see);
+}
+/* 扣掉上下和島最少要的高度，剩下的放得下幾行譜 */
+function fit(){
+  const s=$('score'),h=s.getBoundingClientRect(),px=h.width/vbFull.split(' ')[2]*RH,w=$$('.wrap');
+  const left=w.clientHeight-parseFloat(getComputedStyle(w).paddingTop)-$('ctlCard').offsetHeight-($('scoreCard').offsetHeight-h.height)-108;   /* 島 96＋間隔 12 */
+  for(let n=4;n>2;n--)if((n>=rows?+vbFull.split(' ')[3]:n*RH+10)/RH*px<=left)return n;
+  return 2;
+}
+/* 正在吹的數字放大：直接改字級，不用 transform（iPhone Safari 會把縮放的 SVG 文字畫到別的地方） */
+function big(n,on){
+  if(!n||n.rest)return;
+  const e=n.num;if(!e.dataset.fs)e.dataset.fs=e.getAttribute('font-size');
+  const f=+e.dataset.fs;e.setAttribute('font-size',on?f*1.32:f);e.setAttribute('dy',on?f*.26:0);
 }
 const rowOf=n=>Math.round((n.top-30)/RH);
 /* 換到下一個該吹的音：上一個吹準了就變綠、送一顆星星 */
 function at(n){
   if(n===cur)return;$$('.stg-cd').hidden=true;
-  if(cur){cur.num.classList.remove('nw');const a=hit.sort((x,y)=>x-y);if(a.length>=4&&Math.abs(a[a.length>>1])<=o.tol()){o.paint(cur,'var(--green)','');fly(cur);}}
+  if(cur){big(cur,0);const a=hit.sort((x,y)=>x-y);if(a.length>=4&&Math.abs(a[a.length>>1])<=o.tol()){o.paint(cur,'var(--green)','');fly(cur);}}
   dot(null);cur=n;hit=[];if(!n)return;
-  if(!n.rest)n.num.classList.add('nw');
-  if(rows>2)crop(Math.min(rowOf(n),rows-2),2);
+  big(n,1);
+  if(rows>see)crop(Math.min(rowOf(n),rows-see),see);
 }
 /* 光點＝現在吹出來的音：貼到音符上就是準 */
 let dotEl=null;
@@ -167,13 +180,14 @@ function pitch(n,c){if(cur&&n===cur){hit.push(c);dot(c);}}
 function quiet(){dot(null);}
 function fly(n){
   const S=$('stgScene').getBoundingClientRect(),a=n.num.getBoundingClientRect(),k=hits++,ang=k*2.4,rad=.30+.13*((k*7)%5)/5;
-  const x=.5+Math.cos(ang)*rad*1.02,y=.47+Math.sin(ang)*rad,put=()=>{if(k>=40)return;const e=mk('sf',STAR('#FFDF8A'));e.style.cssText='left:'+x*100+'%;top:'+y*100+'%;opacity:'+(.65+.35*((k*3)%4)/3);$$('.stg-sfs').append(e);};
+  let y=.47+Math.sin(ang)*rad;const x=.5+Math.cos(ang)*rad*1.02,top=S.top+10;if(x<.27&&y>.4)y=.14+.04*(k%4);   /* 不落在精靈身上 */
+  const put=()=>{if(k>=40)return;const e=mk('sf',STAR('#FFDF8A'));e.style.cssText='left:'+x*100+'%;top:'+y*100+'%;opacity:'+(.65+.35*((k*3)%4)/3);$$('.stg-sfs').append(e);};
   if(CALM||!Element.prototype.animate)return put();
-  const f=mk('stg-fly',STAR('#E8BC58','#3A2A1A'));f.style.left=a.left+a.width/2+'px';f.style.top=a.top+a.height/2+'px';d.body.append(f);
-  const dx=S.left+S.width*x-a.left-a.width/2,dy=S.top+S.height*y-a.top-a.height/2;
-  f.animate([{transform:'none'},{transform:'translate('+dx*.35+'px,-14px) scale(1.25)',offset:.3},{transform:'translate('+dx+'px,'+dy+'px) scale(.6)'}],{duration:750,easing:'ease-in'}).onfinish=()=>{f.remove();put();isleEl.classList.remove('hi');void isleEl.offsetWidth;isleEl.classList.add('hi');};
+  const f=mk('stg-fly',STAR('#E8BC58','#3A2A1A'));f.style.left=a.left+a.width/2+'px';f.style.top=top+'px';d.body.append(f);
+  const dx=S.left+S.width*x-a.left-a.width/2,dy=S.top+S.height*y-top;   /* 從島的上緣出發，不飛過樂譜 */
+  f.animate([{transform:'none'},{transform:'translate('+dx*.35+'px,-4px) scale(1.1)',offset:.3},{transform:'translate('+dx+'px,'+dy+'px) scale(.6)'}],{duration:750,easing:'ease-in'}).onfinish=()=>{f.remove();put();isleEl.classList.remove('hi');void isleEl.offsetWidth;isleEl.classList.add('hi');};
 }
-function end(){dot(null);if(cur)cur.num.classList.remove('nw');cur=null;d.body.classList.remove('stg-play');if(!d.body.classList.contains('stg-res'))idle();else if(paintFn)paintFn();}
+function end(){dot(null);big(cur,0);cur=null;d.body.classList.remove('stg-play');if(!d.body.classList.contains('stg-res'))idle();else if(paintFn)paintFn();}
 
 /* r：{counted,perfect,note（要改的那個音，可無）,paint(all)} */
 function result(r){

@@ -76,6 +76,7 @@ ul.errs li b{font-weight:800}
 document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;700&display=swap"><style>.pl #pageTitle,.pl .pl-bar #goBtn{font-family:Iansui,"Noto Sans TC",sans-serif;font-weight:400}.pl .pl-bar #goBtn{font-size:23px}</style>');}</script>   <!-- 玩家入口的外觀 -->
 <script src="sfx.js"></script>
 <script src="wk-core.js?v=5"></script>
+<script src="play-stage.js?v=1"></script>   <!-- 學生版：吹奏中、吹完的畫面（開放版不啟用） -->
 <script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#stopBtn)','tap');}</script>
 </head>
 <body>
@@ -170,6 +171,7 @@ const GOAL=TASK?TASK.T:20;
 const FREE=!TASK&&new URLSearchParams(location.search).get('free')==='1'&&!!SONGS[new URLSearchParams(location.search).get('song')];
 /* 段落名稱：「m1–4（第一句）」→「第一句」；沒有名字的 →「第 5–8 小節」 */
 /* 開放版練習頁預覽（12/24，首頁網址帶 home=2 才開）：一次看兩行、慢練等你吹對、正式吹不停、吹的當下只有音符變色。使用者選的 1A 2C 3A；做法在 player-practice2.js */
+const STG=!Core.PLAYER&&(TASK||FREE)?window.OLM_STG:null;   /* 學生版的吹奏舞台：play-stage.js */
 const P2=FREE&&Core.PLAYER&&(()=>{try{return sessionStorage.getItem('olm_home')==='2';}catch(e){return false;}})();
 function segName(p){const m=/（(.+)）/.exec(p[0]);return m?m[1].split('，')[0]:'第 '+p[1]+'–'+p[2]+' 小節';}
 
@@ -285,7 +287,7 @@ function drawScore(){
       const gEl=el('g',{'data-i':n.i,style:'cursor:pointer'},svg);
       n.g=gEl;
       const hw=P2&&n.dur<.5?8:13;const ha=P2&&!n.rest&&n.acc?(n.dur<.5?9:10):0;n.hl=el('rect',{class:'hl',x:x-hw-ha,y:HID?bottom+13:top-14,width:hw*2+ha,height:HID?ROW_H-14:ROW_H-6,rx:HID?6:8,fill:'var(--gold-hi)',opacity:0},gEl);
-      const ty=n.ty=bottom+(STAFF?20:P2?41:38),FS=P2?(n.dur<.5?(n.dz?21:17):25):15;
+      const ty=n.ty=bottom+(STAFF?20:P2?41:38),FS=P2?(n.dur<.5?(n.dz?21:17):25):STG?19:15;
       if(n.rest){
         const my=bottom-16*SK;
         if(n.dur>=4)el('rect',{x:x-6,y:top+8*SK,width:12,height:4,fill:ink},gEl);
@@ -330,12 +332,12 @@ function drawScore(){
         }
       }
       n.num=el('text',{x:x,y:ty,'font-size':P2&&n.dur<1&&n.u<46?FS*.82:FS,'font-weight':800,'text-anchor':'middle',fill:ink},gEl,STAFF?'':String(n.deg));   /* 一行 6 拍時半拍的數字縮小，才不會黏在一起 */
-      n.accJ=n.acc&&!STAFF?el('text',{x:x-(P2?(n.dz?(n.dur<.5?10.5:13):n.dur<1||n.u<46?11.5:13):9.5),y:ty-(P2?4:0),'font-size':P2?(n.dur<.5||n.dur<1&&!n.dz?12:n.dz?16:14):12,'font-weight':800,'text-anchor':'middle',fill:ink},gEl,n.acc>0?'♯':'♭'):null;
+      n.accJ=n.acc&&!STAFF?el('text',{x:x-(P2?(n.dz?(n.dur<.5?10.5:13):n.dur<1||n.u<46?11.5:13):STG?10.5:9.5),y:ty-(P2?4:0),'font-size':P2?(n.dur<.5||n.dur<1&&!n.dz?12:n.dz?16:14):12,'font-weight':800,'text-anchor':'middle',fill:ink},gEl,n.acc>0?'♯':'♭'):null;
       const nl=STAFF?0:durMarks(n,x,ty,gEl,ink);
       if(STAFF);
       else if(n.oct===-1)el('circle',{cx:x,cy:ty+5+nl*3.5,r:1.7,fill:ink},gEl);
-      if(n.oct>=1&&!STAFF)el('circle',{cx:x,cy:ty-(P2?22.5:15),r:1.7,fill:ink},gEl);
-      if(n.oct>=2&&!STAFF)el('circle',{cx:x,cy:ty-(P2?28:21),r:1.7,fill:ink},gEl);
+      if(n.oct>=1&&!STAFF)el('circle',{cx:x,cy:ty-(P2?22.5:STG?18.5:15),r:1.7,fill:ink},gEl);
+      if(n.oct>=2&&!STAFF)el('circle',{cx:x,cy:ty-(P2?28:STG?23.5:21),r:1.7,fill:ink},gEl);
       n.badge=el('text',{x:BV?(n.dz?x+4:x+8):x,y:BV?(n.dz?ty-15:ty-14):ty+22,'font-size':P2?14:10.5,'font-weight':800,'text-anchor':BV?'start':'middle',fill:ink2},gEl,'');
       if(n.tieNext)ties.push(n);
     });
@@ -648,7 +650,7 @@ function applyRange(){
   if(cfg.to-cfg.from+1>MAX_BARS)cfg.to=cfg.from+MAX_BARS-1;
   R=build(cfg.song,cfg.from,cfg.to);
   $('from').value=cfg.from;$('to').value=cfg.to;$('rangeMax').textContent='（共 '+max+' 小節）';
-  drawScore();if(P2ui)P2ui.top();renderP();OLM_SET.song(cfg.song,SONGS[cfg.song].tempo,TASK&&TASK.speed,SONGS[cfg.song].start);
+  drawScore();if(P2ui)P2ui.top();renderP();if(STG&&STG.on)STG.redraw();OLM_SET.song(cfg.song,SONGS[cfg.song].tempo,TASK&&TASK.speed,SONGS[cfg.song].start);
   $('resCard').hidden=true;lastRes=null;
 }
 function fillSongUi(){
@@ -702,7 +704,7 @@ async function startRun(){
   $('goBtn').hidden=true;$('stopBtn').hidden=false;$('goBtn').disabled=false;
   ['tol','song','preset','from','to'].forEach(id=>$(id).disabled=true);segLock(true);OLM_SET.lock(true);
   setLive(useAcc?'前奏':'預備',listen?'':useAcc?'先聽前奏，倒數完再吹':'聽 4 拍，第 5 拍開始吹');['gauge','gText'].forEach(id=>$(id).hidden=listen||P2);$('volBar').parentNode.hidden=listen||P2;if(P2)P2ui.begin();$('stopBtn').textContent=P2?'先停下來':listen?'⏹ 停止':'⏹ 中途停止（這次不算）';
-  notifyParent(true);
+  notifyParent(true);if(STG)STG.begin(run);
   loop();
 }
 function segLock(b){$('segs').querySelectorAll('button,select').forEach(x=>{x.disabled=b;});}
@@ -714,7 +716,7 @@ function keepAwake(on){
   if(!on){if(awake)awake.release().catch(()=>{});awake=null;return;}
   if(!awake&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(run)awake=w;else w.release();}).catch(()=>{});
 }
-function doneUi(){if(P2)P2ui.end();keepAwake(false);$('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;unlockCtl();}
+function doneUi(){if(P2)P2ui.end();keepAwake(false);$('liveBox').hidden=true;$('stopBtn').hidden=true;$('goBtn').hidden=false;unlockCtl();if(STG)STG.end();}
 function stopRun(){
   window.Sfx&&Sfx.mic(false);
   if(run){run.done=true;killClicks(run);run=null;}
@@ -746,7 +748,7 @@ function loop(){
   if(bi>=r.ci&&pos<r.TB){
     const cur=noteAt(r,pos);const id=cur?cur.i:-1;
     if(id!==r.lastHl){r.lastHl=id;r.R.notes.forEach(n=>n.hl.setAttribute('opacity',cur&&n===cur?.55:0));
-      if(P2)P2ui.at(cur);
+      if(STG)STG.at(cur);if(P2)P2ui.at(cur);
       else if(cur)setLive(cur.rest?'·':jpNum(cur),'第 '+cur.bar+' 小節'+(cur.rest?'（休止）':''));}
   }
   const ft=now-1024/ctx.sampleRate-(ctx.baseLatency||0);
@@ -767,9 +769,9 @@ function loop(){
   if(voiced&&bi>=r.ci&&pos<r.TB){
     const m=median(r.hist),nr=Math.round(m);
     const tb=(now-r.outLat-0.1-r.S)/r.beat,tn=r.R.events.find(e=>tb>=e.beat&&tb<e.beat+e.dur);
-    if(tn){showGauge((m-tn.midi)*100,nr);r.gT=now;}
+    if(tn){showGauge((m-tn.midi)*100,nr);if(STG)tn.notes.forEach(n=>STG.pitch(n,(m-tn.midi)*100));r.gT=now;}
   }
-  if(r.gT&&now-r.gT>0.35){$('gNeedle').style.opacity=.15;$('gText').textContent=' ';r.gT=0;}
+  if(r.gT&&now-r.gT>0.35){$('gNeedle').style.opacity=.15;$('gText').textContent=' ';if(STG)STG.quiet();r.gT=0;}
   if(P2){P2ui.lit(pos);if(!r.listen)P2ui.paint(r,pos);}
   if(now>=r.S+(r.TB+0.6)*r.beat){finish();}
 }
@@ -799,7 +801,7 @@ function octaveOff(res){
 
 /* ========== 結果顯示 ========== */
 function showResult(res){
-  lastRes=res;document.querySelector('#resCard .sum').hidden=false;
+  lastRes=res;document.querySelector('.sum').hidden=false;
   const s=summarize(res);
   res.forEach(r=>{const c=colorOf(r),b=badgeOf(r);r.e.notes.forEach((n,k)=>paintNote(n,c,k===0?b:''));});
   R.notes.forEach(n=>n.hl.setAttribute('opacity',0));
@@ -860,6 +862,9 @@ function showResult(res){
   });
   if(FREE&&s.bad.length>3){const b=document.createElement('button');b.type='button';b.className='btn alt';b.textContent='看全部 '+s.bad.length+' 個';
     b.addEventListener('click',()=>{ul.querySelectorAll('li').forEach(x=>{x.hidden=false;});b.parentNode.remove();});const li=document.createElement('li');li.style.cssText='border:0;background:none;padding:0';li.appendChild(b);ul.appendChild(li);}
+  if(STG){   /* 吹完先只標一個要改的音，按「看每個音」才全部標出來 */
+    const on=R.notes.filter(n=>+n.hl.getAttribute('opacity')>0),fix=on.length?on:$('fixBox').hidden&&s.bad.length?s.bad[0].e.notes:[];
+    STG.result({counted:s.counted,perfect:s.perfect,note:fix[0],paint:all=>res.forEach(r=>{const c=colorOf(r),b=badgeOf(r);r.e.notes.forEach((n,k)=>{const f=fix.includes(n);paintNote(n,all?c:f?'var(--amber)':c==='var(--green)'?c:'var(--ink)',all&&k===0?b:'');n.hl.setAttribute('opacity',!all&&f?.55:0);});})});return;}
   if(P2)P2ui.show(res);else $('resCard').scrollIntoView({behavior:'smooth',block:Core.PLAYER?'start':'nearest'});
   if(!Core.PLAYER&&!$('fixBox').hidden)setTimeout(()=>$('resCard').scrollIntoView({behavior:'smooth',block:'start'}),0);   /* 等收音區收起來再捲，才會停在那一句 */
 }
@@ -935,7 +940,7 @@ function leave(){
 }
 $('back').addEventListener('click',leave);
 const HINT={follow:'聽完前奏，倒數完再吹。戴耳機會判得更準。',acc:'聽完前奏，倒數完再吹。戴耳機會判得更準。',solo:'先聽 4 拍，再開始吹。',listen:''};
-OLM_SET.mount($('setBox'),m=>{if(P2)return;$('goBtn').textContent=Core.PLAYER?RUNLBL[m].replace(/^\S+\s/,''):RUNLBL[m];if(FREE){const h=document.querySelector('#ctlCard > .hint');h.textContent=HINT[m];h.hidden=!HINT[m];}});
+OLM_SET.mount($('setBox'),m=>{if(P2)return;if(STG&&STG.on){STG.goText();return;}$('goBtn').textContent=Core.PLAYER?RUNLBL[m].replace(/^\S+\s/,''):RUNLBL[m];if(FREE){const h=document.querySelector('#ctlCard > .hint');h.textContent=HINT[m];h.hidden=!HINT[m];}});
 if(FREE){   /* 自己選歌：四項設定直接列出，不放「進階」（音準容許固定用預設 ±40） */
   $('setBox').querySelector('label[for=psMode]').textContent='吹法';
   document.querySelector('#ctlCard .adv').hidden=true;$('ctlCard').classList.add('free');
@@ -978,6 +983,9 @@ if(FREE){
   $('pageTitle').textContent=SONGS[cfg.song].title;$('taskName').hidden=document.querySelector('#taskCard .bar').hidden=true;$('back').textContent=P2?'←':DAY?'← 每日任務':'← 換一首';if(P2)$('back').setAttribute('aria-label',DAY?'回到每日任務':'換一首');
   document.title='陶笛失落地圖｜自己選歌吹：'+SONGS[cfg.song].title;
 }
+if(STG){STG.mount({free:FREE,title:TASK?TASK.name:SONGS[cfg.song].title,tol:()=>parseFloat($('tol').value),paint:paintNote,
+  count:()=>TASK?(Core.taskDone(Core.P,TASK)?3:Math.min(3,Core.P.part[TASK.id]|0)):Core.freeStars(cfg.song),runs:()=>TASK?Core.P.part[TASK.id]|0:0,candyOn:()=>Core.freeInfo().on,
+  go:u=>{notifyParent(false);stopRun();closeMic();location.href=u;}});STG.redraw();}
 
 /* 玩家入口：開始鈕固定在畫面下緣；吹新的歌之前，先看「看譜小教室」。
    歌曲：每首第一次自動打開。練習題：只有出現沒看過的長度才打開。之後按樂譜右上的「音符吹多長」隨時可看。看過的記在 olm_day_v1.nl */
@@ -999,6 +1007,6 @@ if(OCA&&FREE){
 window.__sp={get run(){return run;},advice,TASK,Core,showResult,judge,summarize,describe,detectPitch,ampOnsets,get ctx(){return ctx;},get R(){return R;},get cfg(){return cfg;},applyRange,build,SONGS,drawScore};
 })();
 </script>
-<script src="tour.js?v=7"></script>   <!-- 新手導覽 -->
+<script src="tour.js?v=8"></script>   <!-- 新手導覽 -->
 </body>
 </html>

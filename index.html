@@ -437,7 +437,7 @@ const setV=v=>{try{if(bgmGain)bgmGain.gain.value=v;else BGM.volume=v;}catch(e){}
 const bgmTarget=()=>BGM_LOGIN*(inGame?BGM_GAME_RATIO:1);
 const bgmBtn=document.createElement('button');bgmBtn.type='button';bgmBtn.id='bgmbtn';bgmBtn.setAttribute('aria-label','音樂開關');bgmBtn.textContent='♪';document.body.appendChild(bgmBtn);
 function fadeTo(v,done){clearInterval(bgmFade);let n=0;bgmFade=setInterval(()=>{n++;const d=v-getV();if(Math.abs(d)<.03||n>20){setV(v);clearInterval(bgmFade);done&&done()}else setV(Math.max(0,Math.min(1,getV()+Math.sign(d)*.03)))},60)}
-function bgm(){bgmBtn.style.display=PLAYER&&inGame&&practiceHold?'none':'flex';   /* 開放版練習時本來就沒有音樂，按鈕不要擋住樂譜 */bgmBtn.classList.toggle('off',!bgmOn);
+function bgm(){bgmBtn.style.display=inGame&&practiceHold?'none':'flex';   /* 練習時本來就沒有音樂，按鈕不要擋住樂譜 */bgmBtn.classList.toggle('off',!bgmOn);
   if(bgmOn&&!practiceHold&&!introHold&&!soundHold){if(bgmCtx&&bgmCtx.state==='suspended'){try{bgmCtx.resume();}catch(e){}}const p=BGM.play();if(p&&p.catch)p.catch(()=>{});fadeTo(bgmTarget())}else{clearInterval(bgmFade);BGM.pause()}}
 /* 手機瀏覽器不允許自動出聲：先嘗試播放，失敗就在第一次觸碰畫面時開始 */
 const bgmKick=()=>{if(soundHold)return;if(bgmOn&&!practiceHold&&!introHold&&BGM.paused)bgm();else if(!BGM.paused)removeEventListener('pointerdown',bgmKick,true)};

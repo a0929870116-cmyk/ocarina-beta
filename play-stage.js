@@ -58,7 +58,7 @@ html{background:#F0E3C2}
 .stg-play .wrap{height:100vh;height:100dvh;min-height:0}
 .stg-play .stg-scene{display:block;flex:1 1 160px;min-height:120px}
 .stg-play #ctlCard{margin-top:0}
-.stg .nw{transform:scale(1.42);transform-box:fill-box;transform-origin:center 78%}
+.stg .nw{transform:scale(1.32);transform-box:fill-box;transform-origin:center 28%}
 /* 吹完 */
 .stg-res .stg-scene{display:block;height:clamp(170px,33vh,270px);margin-bottom:10px;order:1}
 .stg-res .stg-hd{order:2}.stg-res #scoreCard{order:3}.stg-res #resCard{order:4}.stg-res #ctlCard{order:5}

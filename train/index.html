@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>音符小火車</title>
-<meta name="description" content="給國小低年級的節拍小遊戲。火車的一個座位就是一拍，請啾啾鳥、陶笛精靈、毛球精靈、小飛龍上車，坐幾個位子就唱幾拍，火車的快慢就是音樂的速度，最後學會看簡譜的拍子。A 3D rhythm game for young children: one train seat is one beat, and bigger passengers take more seats.">
+<meta name="description" content="音符小火車，給國小低年級的 3D 節拍小遊戲。先認識四位乘客各要坐幾個位子，再看亮起的位子找乘客；也可以自由坐、闖關、編一首歌。A 3D rhythm game: one train seat is one beat, with an intro to which passenger takes how many seats.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -53,6 +53,8 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 #again{min-width:54px;padding:0 13px}
 @media(min-aspect-ratio:11/10){#tray{grid-template-columns:minmax(300px,440px) auto;justify-content:center;align-items:center;column-gap:28px;padding:10px 20px 14px}#q{grid-column:1/3}.acts{width:auto}#who{grid-row:2/4}#keys{width:auto;min-width:330px}#keys[hidden]+.acts{grid-row:2/4}}
 @media(max-width:374px){.acts .btn{min-width:0;padding:0 13px}#spd button{width:38px}}
+/* 認識乘客：一拍一個 V */
+.vee{stroke:#b8925a77;stroke-width:4}.vee .v{stroke:#a63d2a;stroke-width:5;stroke-dasharray:1;stroke-dashoffset:1}#strip .vee{height:74%;max-width:92%}#help .cut i{width:17px}#help .cut i+i{border-left-style:dashed}#strip .want{background:#e6bb6b;border-style:solid;color:var(--ink)}#strip .want>span:has(b+b){grid-template-columns:1fr 1fr}#strip .want b+b{border-left:2px dashed var(--ink);width:100%;height:100%;display:grid;place-items:center}
 /* 編一首歌：上方四節小車廂＝四小節的譜 */
 #cars{position:fixed;left:16px;right:16px;top:70px;height:46px;display:flex;gap:5px}#cars button{flex:1 1 0;display:flex;padding:0 2px;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;font-size:16px;line-height:1;letter-spacing:0;overflow:hidden}#cars button[aria-pressed=true]{background:#e6bb6b;box-shadow:0 0 0 2px var(--gold)}#cars span{display:flex;align-items:center;justify-content:space-around;height:100%}#cars span.no::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold)}#cars .hf{font-size:12px;position:relative}#cars .hf::after{content:"";position:absolute;left:12%;right:12%;top:50%;margin-top:9px;height:1.5px;background:var(--ink)}#cars b{font-weight:500}
 #cars u{text-decoration:none;display:flex;align-items:center}#cars .dt{font-size:13px}#cars .dt u+u{border-bottom:1.5px solid var(--ink);padding-bottom:2px;margin-top:3px}
@@ -103,7 +105,7 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 </section>
 <div id="start" class="cover"><a id="back" class="plate" href="../ocarina-playground.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>遊樂場</a><div class="plate">
   <h1>音符小火車</h1><p class="sub">坐幾個位子，就唱幾拍</p><div class="rule"><i></i></div>
-  <div class="menu"><button class="btn main" data-m="free" disabled>自由坐<small>先玩玩看</small></button><button class="btn" data-m="quest" disabled>闖關<small id="lvT"></small></button><button class="btn" data-m="make" disabled>編一首歌<small>自己選音</small></button></div>
+  <div class="menu"><button class="btn main" data-m="meet" disabled>認識乘客<small>第一次玩</small></button><button class="btn" data-m="free" disabled>自由坐<small>隨意玩玩</small></button><button class="btn" data-m="quest" disabled>闖關<small id="lvT"></small></button><button class="btn" data-m="make" disabled>編一首歌<small>自己選音</small></button></div>
 </div></div>
 <div id="end" class="cover" hidden><div class="plate">
   <h1 id="endH"></h1><p class="sub" id="endT"></p><div class="rule"><i></i></div>
@@ -116,6 +118,8 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
   <div class="demo" data-h="quest" hidden><div><span class="go"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>開車</span></div></div><p data-h="quest" hidden>坐滿了就開車，看看對不對</p>
   <div class="demo" data-h="make" hidden><div><span class="key">3</span></div><div><img src="img/p1.webp" alt=""></div></div><p data-h="make" hidden>選一個音，再請乘客上車</p>
   <div class="demo" data-h="make" hidden><div><span class="cars"><i>1</i><i>2</i><i>3</i><i>1</i></span></div></div><p data-h="make" hidden>四節車廂，連成一首歌</p>
+  <div class="demo" data-h="meet" hidden><div><img src="img/p1.webp" alt=""><span><i></i></span></div><div><img src="img/p2.webp" alt=""><span><i></i><i></i></span></div></div><p data-h="meet" hidden>看看誰要坐幾個位子</p>
+  <div class="demo" data-h="meet" hidden><div><img src="img/ph.webp" alt=""><span class="cut"><i></i><i></i></span></div></div><p data-h="meet" hidden>一隻坐半個，兩隻剛好坐滿</p>
   <button id="ok" class="btn main">知道了</button>
 </div><div id="teller" class="teller"><img src="img/elf.webp" alt="陶笛精靈"></div></div>
 <div id="fail" class="cover" hidden><div class="plate"><p>這台裝置開不了 3D 畫面，請換一個瀏覽器試試。</p></div></div>
@@ -123,6 +127,6 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 <script src="three.min.js"></script>
 <script src="kit.js?v=3d4abd69"></script>
 <script src="world.js?v=e15a234e"></script>
-<script src="game.js?v=6845f446"></script>
+<script src="game.js?v=1fe5bc1f"></script>
 </body>
 </html>

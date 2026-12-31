@@ -122,6 +122,11 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
 .ros{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:13px;color:var(--mute)}.ros summary{cursor:pointer;min-height:32px;display:flex;align-items:center}.ros textarea{width:100%;margin:6px 0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:13px;padding:8px;user-select:text;-webkit-user-select:text}.ros small{margin-left:8px}
 .dimp small{grid-column:1/-1;color:var(--mute);font-size:12px}
 
+/* 遊樂場星星糖：一格＝今天的一顆 */
+.pcandy{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin:0 0 10px;font-size:15px;line-height:1.5}
+.pcandy span{display:flex;gap:2px}.pcandy svg{width:22px;height:22px}.pcandy .off path{fill:none;stroke:var(--mute);opacity:.55}
+.drop .dcd{display:flex;align-items:center;gap:8px;color:var(--fg);font-size:17px;font-weight:700}.drop .dcd svg{width:30px;height:30px;flex:none}
+
 /* stage */
 .bar{display:flex;align-items:center;gap:8px}
 .bar .back{width:44px;height:44px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:18px;flex:none}
@@ -174,7 +179,6 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
         <h1>陶笛遊樂場</h1>
         <p class="sub" id="prog" style="color:var(--accent);margin:6px 0 0;font-weight:700"></p>
         <p class="sub" id="hubMsg" style="color:var(--accent);margin:6px 0 0;min-height:1.4em"></p>
-        <p class="sub">十個小遊戲，把平常要練的音階、視譜、氣息變成想再玩一次的東西。</p>
       </div>
       <div class="tools">
         <button class="tbtn" id="dashBtn" hidden>老師後台</button>
@@ -183,6 +187,7 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
         <button class="snd" id="snd" aria-label="聲音開關">🔊</button>
       </div>
     </div>
+    <div class="pcandy" id="pcandy" hidden></div>
     <div id="legacy" hidden>
     <div class="gate" id="gate"><b>怎麼開始？</b><div class="chips"><button class="btn" id="gcode">輸入編號・記錄進度</button><button class="btn ghost" id="gguest">訪客試玩</button></div><small>訪客可以先玩玩看，但不會記錄；用編號可以累積星星，在家練習還能複製代碼給老師。</small></div>
     <div class="who"><label for="myname">我的編號</label><input id="myname" maxlength="4" inputmode="numeric" list="names" placeholder="輸入老師給你的 4 位數編號" autocomplete="off"><datalist id="names"></datalist><small id="syncst"></small>
@@ -218,6 +223,7 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
   </section>
 </div>
 <script src="save-core.js?v=3"></script>
+<script src="play-candy.js?v=1"></script>
 <script src="isle-art.js"></script>
 <script src="songs-core.js?v=4"></script>
 <script src="songdb.js?v=2"></script>
@@ -323,9 +329,10 @@ function arcSettle(wrong){
   out.left=Math.max(0,ARC_DAY_CAP-(A.n|0));
   return out;
 }
+function candyHTML(r){if(!r)return '';return r.got?'<div class="dcd">'+OLMPlay.ICON+'<span>'+OLMPlay.text(r)+'</span></div>':'<div class="dn">'+OLMPlay.text(r)+'</div>';}
 function dropHTML(d){
   if(!d)return '';
-  let h='<div class="drop"><div class="dw">這次答錯 '+d.wrong+' 次</div>';
+  let h='<div class="drop">'+candyHTML(d.candy)+'<div class="dw">這次答錯 '+d.wrong+' 次</div>';
   if(d.items.length){
     h+='<div class="dgems">'+d.items.map(it=>'<span class="dg">'+(window.ISLE_ART?ISLE_ART.crystal(it.n,30):'◆')+'<span>'+it.name+' ×1</span></span>').join('')+'</div>';
     h+='<div class="dn">'+(d.want>=2&&d.items.length>=2?'全對，多掉一顆稀有水晶碎片！':'獲得水晶碎片！')+'到「飛行船」提煉升級。</div>';
@@ -509,6 +516,7 @@ const api={
       Track.add(gdef.id,gdef.name.replace(/（.*）/,''),res.stars,res.stats);}
       const w=(typeof res.wrong==='number')?res.wrong:({3:0,2:1})[res.stars];   /* 沒有答錯次數的遊戲（長音養龍、指法衝刺）：3★＝0 錯、2★＝1 錯、1★＝3 錯 */
       res.drop=arcSettle(w===undefined?3:Math.max(0,Math.round(w)));
+      res.drop.candy=OLMPlay.give(gdef.id);   /* 星星糖不看對錯，玩完就給（規則在 play-candy.js） */
     }
     if(res.stars>0)Snd.sfx('win');
     showResult(res);
@@ -894,6 +902,8 @@ function renderHub(){
   const done=GAMES.filter(g=>save.stars[g.id]).length;
   const gt=$('#gate');
   $('#prog').textContent='已通關 '+done+' / '+GAMES.length+' 款'+((!save.name&&gt&&gt.dataset.guest)?'・訪客試玩中（不記錄）':'');
+  const pc=OLMPlay.info(),pe=$('#pcandy');pe.hidden=!pc.on;
+  if(pc.on)pe.innerHTML='<span role="img" aria-label="今天拿到 '+pc.today+' 顆星星糖，最多 '+pc.day+' 顆">'+Array.from({length:pc.day},(_,k)=>k<pc.today?OLMPlay.ICON:OLMPlay.ICON.replace('<svg','<svg class="off"')).join('')+'</span>'+(pc.left?'玩完一次 +'+OLMPlay.CFG.each+'，每款每天 '+OLMPlay.CFG.times+' 次':OLMPlay.text({got:0,why:'day'}));
   const tot=save.total,lit=Math.min(8,Math.floor(tot/5));
   $('#jarSub').textContent=(save.streak>1?'連續練習 '+save.streak+' 天 · ':'')+'累積 '+tot+' 顆星';
   $('#jarTitle').textContent=lit>=8?'釉色全部收集完成':'再 '+(5-tot%5)+' 顆星點亮下一個釉色';

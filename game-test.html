@@ -722,7 +722,7 @@ if(B2){$('ship-tabs').hidden=false;$('shop-back').hidden=false;
   $('nav-in').style.gridTemplateColumns='repeat('+(CLASS_MODE0()?4:3)+',minmax(0,1fr))';
   document.querySelectorAll('#ship-tabs [data-st]').forEach(b=>b.addEventListener('click',()=>{SHIP_TAB=b.dataset.st;openShip();}));}
 function CLASS_MODE0(){return new URLSearchParams(location.search).get('class')==='1';}
-function closeClassArc(){const o=$('classArc');if(o.hidden)return;o.hidden=true;$('classArcFrame').src='about:blank';try{$('class-frame').contentWindow.postMessage({type:'class-arc-closed'},'*');}catch(err){}}
+function closeClassArc(){const o=$('classArc');if(o.hidden)return;o.hidden=true;$('classArcFrame').src='about:blank';jarLater();try{$('class-frame').contentWindow.postMessage({type:'class-arc-closed'},'*');}catch(err){}}
 window.addEventListener('message',e=>{
   const d=e.data;
   if(d&&d.type==='class-arc-open'&&e.source===$('class-frame').contentWindow&&/^[\w-]{1,40}$/.test(d.id||'')){$('classArcFrame').src='ocarina-playground.html?class=1&game='+encodeURIComponent(d.id);$('classArc').hidden=false;return;}
@@ -739,6 +739,7 @@ const PLAYER=OLMSave.player();
 if(PLAYER){
   document.querySelector('.hello small').textContent='進度存在這支手機';
 }
+try{if(CLASS_MODE&&new URLSearchParams(location.search).get('g')!=='1')sessionStorage.setItem('olm_class','1');else sessionStorage.removeItem('olm_class');}catch(e){}   /* 給 play-candy.js 分辨班級帳號 */
 const VIEWS=['map','practice','shop','ship','isle','dex','class','fix','songs'];
 if(CLASS_MODE){$('nav-class').hidden=false;$('nav-in').classList.add('cls');
   /* 課堂：拿掉每週練習與動態樂譜，只留星空試煉（導覽改稱「小遊戲」） */
@@ -1232,6 +1233,7 @@ function closeGame(){
   const f=$('game-frame');if(f&&f.getAttribute('src')){f.removeAttribute('src');}
   const bx=$('game-box');if(bx)bx.hidden=true;
   const ob=$('game-open');if(ob)ob.hidden=false;
+  jarLater();
 }
 $('game-open').addEventListener('click',()=>{
   stopBlow();
@@ -1661,11 +1663,15 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
   if(PEND.length)setTimeout(()=>playOpen(PEND.shift()),300);
 })();
 /* 別頁改了存檔（星空試煉金幣、飛船測試工具）：同步金幣；星星罐滿了或開島數變了就重載（重載時結算開島） */
+/* 遊樂場正開著：先讓孩子看完結果，關掉遊戲再重載開島 */
+let JAR_WAIT=false;
+function playing(){return !$('classArc').hidden||!$('game-box').hidden;}
+function jarLater(){if(!JAR_WAIT)return;setTimeout(()=>{if(JAR_WAIT&&!playing()){JAR_WAIT=false;location.reload();}},0);}
 window.addEventListener('storage',e=>{
   if(e.key!==null&&e.key!==OLMSave.key(SVK))return;
   renderCoins();
   const v=rdSave();
-  if(!OPEN_Q&&B2Q<0&&(((v.jar|0)>=NEED&&(B2?FIX<12:OPEN<MAXOPEN))||(v.open!=null&&(v.open|0)!==OPEN)||(B2&&v.fix!=null&&(v.fix|0)!==FIX)))location.reload();
+  if(!OPEN_Q&&B2Q<0&&(((v.jar|0)>=NEED&&(B2?FIX<12:OPEN<MAXOPEN))||(v.open!=null&&(v.open|0)!==OPEN)||(B2&&v.fix!=null&&(v.fix|0)!==FIX))){if(playing())JAR_WAIT=true;else location.reload();}
   else{syncJar();drawShop(shopG);}
 });
 show(location.hash.slice(1)||(CLASS_MODE&&new URLSearchParams(location.search).get('g')!=='1'?'class':PLAYER&&sessionStorage.getItem('olm_home')!=='2'?'practice':''));   /* 訪客體驗課堂（g=1）預設開在地圖 */

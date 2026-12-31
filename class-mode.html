@@ -314,6 +314,7 @@ button{font-family:inherit;color:inherit}
  </symbol>
 </defs></svg>
 <script src="save-core.js?v=3"></script>
+<script src="play-candy.js?v=1"></script>
 <div id="intro" class="hide" role="dialog" aria-label="前情提要">
  <button type="button" class="cb skip" id="introSkip"><svg viewBox="0 0 112 48" aria-hidden="true"><defs><linearGradient id="cbg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe48a"/><stop offset="1" stop-color="#d4a63a"/></linearGradient></defs><rect x="2" y="2" width="108" height="44" rx="18" fill="url(#cbg1)" stroke="#4a2f1a" stroke-width="3.5"/><rect x="8" y="8" width="96" height="32" rx="12" fill="none" stroke="#fff3a8" stroke-width="2"/><g fill="none" stroke="#4a2f1a" stroke-width="2.2"><circle cx="10.5" cy="26" r="5"/><circle cx="17.5" cy="26" r="5"/><circle cx="14" cy="20.5" r="5"/><circle cx="94.5" cy="26" r="5"/><circle cx="101.5" cy="26" r="5"/><circle cx="98" cy="20.5" r="5"/></g><g fill="none" stroke="#a8447f" stroke-width="1.2"><circle cx="10.5" cy="26" r="5"/><circle cx="17.5" cy="26" r="5"/><circle cx="14" cy="20.5" r="5"/><circle cx="94.5" cy="26" r="5"/><circle cx="101.5" cy="26" r="5"/><circle cx="98" cy="20.5" r="5"/></g></svg><span>略過</span></button>
  <div class="pic" id="introPic"></div>
@@ -415,7 +416,7 @@ const A = [{"name": "毛球精靈", "island": "第 1 島・星光草原", "isle"
 const ISLES = A.map(a=>a.isle);
 const ISLE_N = A.map(a=>parseInt((a.island.match(/第\s*(\d+)\s*島/)||[0,1])[1],10));
 const ELEM=[['stardust','星塵'],['moonwater','月光水'],['rainbow','彩虹絲'],['cloud','雲絮'],['glowdew','螢光露'],['lantern','燈籠火'],['core','星核砂'],['seaglass','海玻璃'],['note','音符晶'],['aurora','極光冰'],['peak','星峰石'],['ruby','城堡紅玉']];
-const CAP = {candy:24, cry:6}, JAR_MAX=79;
+const CAP = {candy:OLMPlay.CFG.classDay, cry:6}, JAR_MAX=79;
 const KEY='olm_class_v1', ARC='olm_arcade_v1', SHIP='olm_ship_v1', TEST='olm_test_v1';
 const HP = 5;
 const CARD_CANDY=4, CARD_CRY=1, WIND_LOSS=5;
@@ -557,6 +558,7 @@ function save(){C.ts=Date.now();OLMSave.write(KEY,C);}
 /* 重開時：上次停在某張卡中途，10 分鐘內回到那張卡（防不小心重整）；超過 10 分鐘（或沒有時間紀錄）一律回牌堆 */
 if(C.phase!=='idle'&&!(C.ts>0&&Date.now()-C.ts<10*60e3)){C.phase='idle';C.drop=null;C.wind=null;C.card=-1;}
 const S = {fw:0,fh:0,busy:false, mode:'rand', force:'', forceAnimal:-1};
+function usedAll(){return C.used+OLMPlay.info().today;}   /* 本班今日星星糖＝抽卡＋遊樂場 */
 function arcN(){const a=OLMSave.read(ARC);return a.day===dayStr()?(a.n|0):0;}
 function vines5(a){
   const v=a.vines;
@@ -565,7 +567,7 @@ function vines5(a){
 function drawLabel(){ return C.n>0 ? '再抽一張卡' : '抽一張卡'; }
 function sessTxt(){ $('sess').querySelector('b').textContent=C.n; }
 function meters(){
-  const cu=Math.min(C.used,CAP.candy), cr=Math.min(arcN(),CAP.cry);
+  const cu=Math.min(usedAll(),CAP.candy), cr=Math.min(arcN(),CAP.cry);
   $('mCandy').style.width=(cu/CAP.candy*100)+'%'; $('mCandyT').textContent=cu+'／'+CAP.candy;
   $('mCry').style.width=(cr/CAP.cry*100)+'%'; $('mCryT').textContent=cr+'／'+CAP.cry;
   try{ helpBtn(); }catch(e){}
@@ -760,7 +762,7 @@ function finishRescue(){
 /* 掉落：寫進班級存檔（星星糖→罐、水晶碎片→飛船背包；水晶碎片每日上限與星空試煉共用） */
 function giveDrop(o){
   const candy=o.candy+o.candyBonus, cry=o.cry+o.cryBonus;
-  const candyOk = Math.min(candy, Math.max(0,CAP.candy-C.used));
+  const candyOk = Math.min(candy, Math.max(0,CAP.candy-usedAll()));
   const cryOk = Math.min(cry, Math.max(0,CAP.cry-arcN()));
   const open = Math.max(1,Math.min(12,(OLMSave.read(TEST).open|0)||3));
   const shipIsle = (OLMSave.read(SHIP).isle|0);
@@ -830,12 +832,12 @@ function openArc(id){
 function closeArc(){
   if($('arcOv').classList.contains('hide')) return;
   $('arcOv').classList.add('hide'); $('arcFrame').src='about:blank';
-  idle('挑戰結束，水晶碎片會依成績自動入帳');
+  idle('挑戰結束，獎勵已經收好了');
 }
 addEventListener('message',function(e){
   if(!e.data) return;
   if(e.data.type==='arcade-close') closeArc();
-  else if(e.data.type==='class-arc-closed') idle('星空試煉結束，水晶碎片會依成績自動入帳');   /* 外層全螢幕層關閉 */
+  else if(e.data.type==='class-arc-closed') idle('挑戰結束，獎勵已經收好了');   /* 外層全螢幕層關閉 */
 });
 $('ship').onclick=()=>{ try{parent.postMessage({type:'class-go',v:'ship'},'*');}catch(e){} };
 $('jarGo').onclick=()=>{ try{parent.postMessage({type:'class-go',v:'map'},'*');}catch(e){} };   /* 地圖頁同一頁有星空地圖與星星罐 */
@@ -845,7 +847,8 @@ A.forEach((a,k)=>{ const b=document.createElement('button'); b.className='chip';
 $('mode').onchange=e=>S.mode=e.target.value;
 $('force').onchange=e=>{S.force=e.target.value;};
 $('newLesson').onclick=()=>{ C.help=0; save(); helpBtn(); $('newLesson').textContent='已恢復「老師幫幫我」1 次'; };
-$('resetDay').onclick=()=>{ if(!confirm('重設今天？已抽張數、本班今日星星糖會歸零（已發出的獎勵不會收回）。'))return; C=fresh(C.size); save(); idle(); };
+$('resetDay').onclick=()=>{ if(!confirm('重設今天？已抽張數、本班今日星星糖會歸零（已發出的獎勵不會收回）。'))return; C=fresh(C.size); OLMPlay.reset(); save(); idle(); };
+addEventListener('storage',function(e){ if(e.key===null||/olm_arcade_v1$/.test(e.key)) meters(); });   /* 在「小遊戲」分頁玩也會更新 */
 try{ $('clsName').textContent=decodeURIComponent(new URLSearchParams(location.search).get('n')||'')||'—'; }catch(e){}
 function rep(){try{parent.postMessage({type:'class-h',h:document.documentElement.scrollHeight},'*');}catch(e){}}
 try{new ResizeObserver(rep).observe(document.body);}catch(e){}

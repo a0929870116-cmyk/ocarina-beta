@@ -136,12 +136,13 @@
     function click(at, hi) { bell(hi ? 2093 : 1568, at, .16); drum(at, true, hi ? .2 : .12); }
     function stop() { hush(); run = null; ui(); strip(); }
     const hush = () => { if (!ac) return; const o = bus; o.gain.setTargetAtTime(0, ac.currentTime, .03); bus = ac.createGain(); bus.connect(ac.destination); bus.connect(rev); };
+    const candy = () => { if (window.OLMPlay) OLMPlay.done('train'); }; // 網站上才有：玩完給星星糖（../play-candy.js）
     function whistle() { [[8, 0, .22], [8, .3, .42]].forEach(q => { tone(q[0], q[1], q[2], .07); tone(5, q[1], q[2], .06); }); }
     function runTick() {
       if (!run) return; const b = (now() - run.t0) / run.beat, L = run.who === 'target' ? run.list : S.seats, end = run.who === 'meet' ? run.list[0].d : S.nb;
       const bn = Math.floor(b + .12 / run.beat); if (bn > run.n && bn < 0) { run.n = bn; const k = bn + S.nb; if (k >= 0) { click(Math.max(0, run.t0 + bn * run.beat - now()), !k); [...$('q').querySelectorAll('i')].forEach((e, x) => e.classList.toggle('on', x <= k)); } }
       if (bn > run.n && bn < end && bn >= 0) { if (!bn && $('q').querySelector('.pre')) say(run.who === 'song' ? '聽聽看，這是你編的歌' : '坐幾個位子，就唱幾拍'); run.n = bn; const dl = Math.max(0, run.t0 + bn * run.beat - now()); drum(dl, bn === 0, bn ? .11 : .2); L.forEach(p => { if (p.at === bn) sing(p.k, dl, run.beat, p.n, p.m); }); if (!calm) puffAt(); }
-      run.b = b; if (S.mode === 'meet') { if (b >= end) { run = null; S.done = true; ui(); } } else if (b >= S.nb) { const nx = run.who === 'song' ? S.cars.findIndex((c, k) => k > S.car && c.length) : 0; if (run.who === 'free' && --run.left <= 0) { run = null; whistle(); say('唱完兩次，到站了'); ui(); } else if (run.who === 'free' || (run.who === 'song' && nx > 0)) { if (nx > 0) turn(nx, true); run.t0 += S.nb * run.beat; run.n = -1; run.b = b - S.nb; } else if (run.who === 'song') { run = null; [5, 8].forEach((n, k) => bell(n, k * .14, .08)); burst(); say('到站了，這是你編的歌'); ui(); } else { const w = run.who; run = null; w === 'mine' ? judge() : listened(); ui(); } } strip2();
+      run.b = b; if (S.mode === 'meet') { if (b >= end) { run = null; S.done = true; ui(); } } else if (b >= S.nb) { const nx = run.who === 'song' ? S.cars.findIndex((c, k) => k > S.car && c.length) : 0; if (run.who === 'free' && --run.left <= 0) { run = null; whistle(); say('唱完兩次，到站了'); ui(); } else if (run.who === 'free' || (run.who === 'song' && nx > 0)) { if (nx > 0) turn(nx, true); run.t0 += S.nb * run.beat; run.n = -1; run.b = b - S.nb; } else if (run.who === 'song') { run = null; [5, 8].forEach((n, k) => bell(n, k * .14, .08)); burst(); const all = S.cars.every(c => c.length); say(!all && window.OLMPlay && OLMPlay.can('train') ? '到站了，四節都有人才有星星糖' : '到站了，這是你編的歌'); if (all) candy(); ui(); } else { const w = run.who; run = null; w === 'mine' ? judge() : listened(); ui(); } } strip2();
     }
     function speed(k) { S.spd = k; if (run) { const b = (now() - run.t0) / run.beat; run.beat = 60 / BPM[k]; run.t0 = now() - b * run.beat; } if (S.mode === 'free') say('火車快或慢，座位都一樣'); ui(); }
 
@@ -161,13 +162,13 @@
       if (S.ans) { S.solved = true; S.q++; [1, 3, 5, 8].forEach((n, x) => bell(n, x * .08, .05)); later(() => S.q >= NQ ? met() : quiz(), (KIND[k].d + (two ? 5 : 2.6)) * 1000); } strip(); ui();
     }
     function quiz() { stop(); clear(); S.solved = S.done = false; let k; do k = pick(['h', '1', '2', '4']); while (k === S.ans); S.ans = k; strip(); ui(); layout(); say(MQ[k]); }
-    function met() { S.solved = false; $('end').hidden = false; $('tray').hidden = $('strip').hidden = $('cards').hidden = true; $('endH').textContent = '你認識大家了'; $('endT').textContent = '你知道誰要坐幾個位子'; $('endN').textContent = '自由坐'; whistle(); }
+    function met() { S.solved = false; $('end').hidden = false; $('tray').hidden = $('strip').hidden = $('cards').hidden = true; $('endH').textContent = '你認識大家了'; $('endT').textContent = '你知道誰要坐幾個位子'; $('endN').textContent = '自由坐'; whistle(); candy(); }
     function listened() { say('換你請乘客上車'); }
     function judge() {
       const a = ord(S.seats), b = S.target; if (sig(S.seats) === b.map(p => p.k).join('')) { S.solved = true; S.q++; say(pick(['答對了，我們一起出發', '大家都坐對位子了'])); [1, 3, 5, 8].forEach((n, k) => bell(n, k * .1, .1)); burst(); strip(); ui(); later(() => S.q >= NQ ? finish() : ask(), 2600); return; }
       let k = 0; while (a[k] && b[k] && a[k].k === b[k].k) k++; S.bad = a[k] ? a[k].at : -1; say(S.mode === 'listen' ? '這裡不太一樣，再聽一次' : '這裡不太一樣，再看看'); drum(0, false, .2); strip();
     }
-    function finish() { S.solved = false; $('end').hidden = false; $('tray').hidden = $('strip').hidden = $('cards').hidden = true; $('endT').textContent = { listen: '你聽得出誰坐了火車', read: '你看得懂簡譜的拍子了', notes: '你認識音符家族了' }[S.mode]; const v = LV.indexOf(S.mode); store.set('ocarina-train-lv', (v + 1) % 3); $('endH').textContent = v < 2 ? `第 ${v + 1} 關到站了` : '三關都到站了'; $('endN').textContent = v < 2 ? `第 ${v + 2} 關` : '編一首歌'; whistle(); }
+    function finish() { S.solved = false; $('end').hidden = false; $('tray').hidden = $('strip').hidden = $('cards').hidden = true; $('endT').textContent = { listen: '你聽得出誰坐了火車', read: '你看得懂簡譜的拍子了', notes: '你認識音符家族了' }[S.mode]; const v = LV.indexOf(S.mode); store.set('ocarina-train-lv', (v + 1) % 3); $('endH').textContent = v < 2 ? `第 ${v + 1} 關到站了` : '三關都到站了'; $('endN').textContent = v < 2 ? `第 ${v + 2} 關` : '編一首歌'; whistle(); candy(); }
     /* 闖關：聽一聽 → 看簡譜 → 看音符，下次從還沒過的那關接著玩 */
     const LV = ['listen', 'read', 'notes'], LVN = ['聽一聽', '看簡譜', '看音符'], level = () => { const n = +store.get('ocarina-train-lv'); return n === 1 || n === 2 ? n : 0; }, menu = () => $('lvT').textContent = `第 ${level() + 1} 關 ${LVN[level()]}`;
     // 說明分三種：整個遊戲、闖關、編歌，各在第一次自動跳出

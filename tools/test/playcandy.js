@@ -1,0 +1,32 @@
+/* 遊樂場星星糖（play-candy.js）：規則、結算畫面、小火車、課堂 */
+const L=require('./lib'),assert=require('assert');
+exports.tests=(b,site)=>{
+const open=async(u,seed)=>{const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,timezoneId:'Asia/Taipei'}),p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+  await p.route(/^https:/,r=>r.abort());await p.goto(site.url+'/save-core.js');await p.evaluate(s=>{for(const k in s)localStorage[k]=JSON.stringify(s[k]);},seed||{});await p.goto(site.url+u);return p;};
+const jar=p=>p.evaluate(()=>OLMSave.read('olm_test_v1').jar|0),give=(p,a)=>p.evaluate(a=>a.map(x=>{const r=OLMPlay.give(x);return r.got||r.why;}),a);
+const day=p=>p.evaluate(()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();});
+/* 往後撥 n 天 */
+const later=(p,n)=>p.evaluate(n=>{const D=Date,o=n*864e5;window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+o);}static now(){return D.now()+o;}};},n);
+return {
+'遊樂場星星糖：同一款一天三次、一天 12 顆，隔天重算':async()=>{const p=await open('/ocarina-playground.html',{olm_test_v1:{jar:5}});
+  assert.deepEqual(await give(p,['fall','fall','fall','fall','fly','train','train','ninja','fall']),[2,2,2,'again',2,2,2,'day','day']);assert.equal(await jar(p),17);
+  for(let i=0;i<3;i++){await later(p,1);assert.deepEqual(await give(p,['a','a','a','b','b','b','c']),[2,2,2,2,2,2,'day']);}assert.deepEqual(p.errs,[]);},
+'遊樂場星星糖：課堂和抽卡合計 24 顆':async()=>{const p=await open('/class-mode.html');const d=await day(p);
+  await p.evaluate(d=>{OLMSave.write('olm_class_v1',{size:20,day:d,n:5,used:19,phase:'idle',ts:Date.now(),intro:1});OLMSave.patch('olm_arcade_v1',{cd:{d:'x',n:0,g:{}}});},d);await p.reload();
+  assert.deepEqual(await give(p,['fall','fly','ear','echo']),[2,2,1,'day']);await p.evaluate(()=>meters());assert.equal(await p.textContent('#mCandyT'),'24／24');
+  await p.evaluate(()=>giveDrop({candy:4,candyBonus:0,cry:0,cryBonus:0,title:'x',kind:'card'}));assert.equal(await jar(p),5);assert.deepEqual(p.errs,[]);},
+'遊樂場星星糖：結算畫面給三次，示範不給，公開版不給':async()=>{const p=await open('/ocarina-playground.html');if(await p.isVisible('#gguest'))await p.click('#gguest');
+  const end=demo=>p.evaluate(demo=>{const O=__og,g=O.GAMES.find(x=>x.id==='ear');O.openGame(g,demo);document.querySelector(demo?'#seeDemo':'#go')?.click();O.getCur().state='run';O.api.finish({stars:1,wrong:9,stats:[]});return document.querySelector('#ov').textContent;},demo);
+  assert(!/星星糖/.test(await end(true)));assert.match(await end(false),/星星糖 \+2，放進星星罐/);for(const n of [2,3])assert.match(await end(false),/\+2/);assert.match(await end(false),/換別款/);assert.equal(await jar(p),6);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/end.png'});
+  await p.evaluate(()=>__og.goHub());assert.match(await p.getAttribute('#pcandy span','aria-label'),/拿到 6 顆/);if(process.env.SHOT){await p.waitForTimeout(700);await p.screenshot({path:process.env.SHOT+'/hub.png'});}assert.deepEqual(p.errs,[]);
+  assert.equal(await p.evaluate(()=>{sessionStorage.setItem('olm_player','1');return OLMPlay.give('fly');}),null);},
+'遊樂場星星糖：小火車四節都有人才給':async()=>{const p=await open('/train/index.html',{'olm_set_ocarina-train-make':1});await p.waitForFunction(()=>window.train&&!document.querySelector('[data-m=make]').disabled);if(await p.isVisible('#ok'))await p.click('#ok');
+  await p.click('[data-m=make]');await p.click('#spd [data-s="2"]');
+  const sing=async()=>{await p.click('#drive');await p.waitForFunction(()=>/到站了/.test(document.getElementById('q').textContent),null,{timeout:60000});return p.textContent('#q');};
+  await p.click('#who [data-k="4"]');assert.match(await sing(),/四節都有人才有星星糖/);assert.equal(await jar(p),0);
+  for(const c of [2,3,4]){await p.click(`#cars button:nth-child(${c})`);await p.click('#who [data-k="4"]');}
+  assert.match(await sing(),/你編的歌/);assert.equal(await jar(p),2);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/train.png'});await sing();assert.equal(await jar(p),4);assert.deepEqual(p.errs,[]);},
+'遊樂場星星糖：罐子滿了，關掉遊戲才開島':async()=>{const p=await open('/game-test.html?n=x#practice',{olm_test_v1:{jar:39,open:3,coins:0}});await p.waitForTimeout(500);await p.evaluate(()=>{window.__k=1;document.getElementById('game-open').click();});
+  await p.waitForFunction(()=>document.getElementById('game-frame').contentWindow.OLMPlay);await p.evaluate(()=>document.getElementById('game-frame').contentWindow.OLMPlay.give('fall'));await L.T(800);
+  assert.equal(await p.evaluate(()=>window.__k),1,'玩的時候不能重載');await p.evaluate(()=>closeGame());await p.waitForFunction(()=>!window.__k&&window.OLMSave&&(OLMSave.read('olm_test_v1').open|0)===4,null,{timeout:15000});assert.equal(await jar(p),1);assert.deepEqual(p.errs,[]);},
+};};

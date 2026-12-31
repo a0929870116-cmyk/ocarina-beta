@@ -392,5 +392,5 @@ void main(){vec2 p=vec2(u.x*3.*${wide.toFixed(1)},u.y-wt*.9);float r=n(p*vec2(1.
     });
     return out;
   }
-  return { mat, mesh, blob, eyes, ISLES, edge, bump, build, boy, elf, glow, V, starGeo, canvas, tex, kit, at, inst, ground, path, scatter };
+  return { mat, mesh, blob, eyes, ISLES, edge, bump, build, boy, elf, glow, V, starGeo, canvas, tex, kit, at, inst, ground, path, scatter, strokes, turf, trunk, lanterns, shafts, fur, sway, hook, bark };
 })();

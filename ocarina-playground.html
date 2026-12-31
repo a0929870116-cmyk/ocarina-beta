@@ -227,6 +227,7 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
 <script src="isle-art.js"></script>
 <script src="songs-core.js?v=4"></script>
 <script src="songdb.js?v=2"></script>
+<script src="book-quiz.js?v=1"></script>   <!-- 課本出題：老師替學生選了冊別，題目就從那一冊出 -->
 <script>
 (function(){
 'use strict';
@@ -1906,6 +1907,7 @@ const RPATS=[
   [[0,1,2,2.5],[0,.5,1,2],[0,1,1.5,2]],
   [[0,.5,1,1.5,2],[0,1,1.5,2,2.5],[0,.5,1,2,2.5]]]];
 const RNB=[4,2,3];
+function bookNote(){const b=window.OLMBook&&OLMBook.get();return b?'　題目：'+b.name:'';}   /* 有綁課本時，畫面上寫題目出自哪一冊 */
 /* 每一拍是一個格子：整拍的音符放在格子左半、半拍的音符放在格子右半，音符一定在格子裡面 */
 function cellX(x0,cw,p){const f=Math.floor(p+1e-6);return x0+f*cw+((p-f)<.25?.27:.68)*cw;}
 /* 畫節奏譜：四分音符 ♩（實心加符桿）、八分音符 ♪（符尾，兩個連在一起用符槓）、二分音符（空心） */
@@ -1919,7 +1921,8 @@ function drawRhythmRow(c,pat,xOf,y,colFn,sc,N){
     c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2*sc;c.lineCap='round';
     c.beginPath();c.ellipse(x,y,rx,ry,-.35,0,6.2832);
     if(d[i]>=2)c.stroke();else c.fill();
-    c.beginPath();c.moveTo(x+rx-1,y-1);c.lineTo(x+rx-1,y-sl);c.stroke();
+    if(d[i]===1.5||d[i]===3){c.beginPath();c.arc(x+rx+5*sc,y+1,2*sc,0,6.2832);c.fill();}
+    if(d[i]<4){c.beginPath();c.moveTo(x+rx-1,y-1);c.lineTo(x+rx-1,y-sl);c.stroke();}
     if(d[i]===.5&&!bm[i]){c.beginPath();c.moveTo(x+rx-1,y-sl);c.quadraticCurveTo(x+rx+13*sc,y-sl+7*sc,x+rx+7*sc,y-sl+16*sc);c.stroke();}
     if(bm[i]===1){c.lineWidth=4*sc;c.beginPath();c.moveTo(x+rx-1,y-sl+1);c.lineTo(xOf(pat[i+1])+rx-1,y-sl+1);c.stroke();}
     c.restore();
@@ -1935,7 +1938,7 @@ GAMES.push({id:'rhythm',name:'節奏鼓手',tag:'節奏 · 拍點',color:'#ff7a5
     {label:'拍號',choices:[['4/4 拍（4 格）'],['2/4 拍（2 格）'],['3/4 拍（3 格）']],val:0}],state:'intro'};
   const BPMS=[60,90,110];
   const R=6,T0=.9,Q2=8;
-  let N=4,RP=RPATS[0],mode,beat,r,pat,rt,tg,sched,clicked,played,phase,resT,sumAcc,perfN,goodN,missN,extraN,msg,pulse,fb;
+  let N=4,RP=RPATS[0],book='',mode,beat,r,pat,rt,tg,sched,clicked,played,phase,resT,sumAcc,perfN,goodN,missN,extraN,msg,pulse,fb;
   // 聽節奏選譜
   let q2,cards,ci2,tries2,first2,wrong2,ph2,rt2,clk2,pl2,pb,shake2,msg2,badK,tq,dmAt,demoWrong;
   function at(t,fn){sched.push({t,fn});}
@@ -1967,7 +1970,7 @@ GAMES.push({id:'rhythm',name:'節奏鼓手',tag:'節奏 · 拍點',color:'#ff7a5
     msg=acc>=.9?'太準了！':acc>=.6?'不錯，再穩一點':'再聽一次，數拍子';
     api.sfx(acc>=.6?'good':'miss');
     phase='result';resT=999;
-    api.gate(()=>{resT=0;},r+1>=R?'看成績 ▶':'下一輪 ▶',msg);
+    api.gate(()=>{resT=0;},r+1>=R?'看成績 ▶':'下一輪 ▶',msg+(pat.src?'　'+pat.src:''));
   }
   /* ---- 玩法 2：聽節奏選譜 ---- */
   function listen2(){rt2=0;clk2=[];pl2=[];pb=true;}
@@ -1992,7 +1995,7 @@ GAMES.push({id:'rhythm',name:'節奏鼓手',tag:'節奏 · 拍點',color:'#ff7a5
     if(k===ci2){
       if(tries2===0)first2++;
       ph2='ok';msg2='答對了！';api.sfx('good');
-      api.gate(()=>{q2++;if(q2>=Q2)fin2();else nextQ2(true);},q2+1>=Q2?'看成績 ▶':'下一題 ▶',msg2);
+      api.gate(()=>{q2++;if(q2>=Q2)fin2();else nextQ2(true);},q2+1>=Q2?'看成績 ▶':'下一題 ▶',msg2+(cards[ci2].src?'　'+cards[ci2].src:''));
     }else{
       tries2++;wrong2++;shake2=1;badK=k;api.sfx('miss');
       msg2=tries2>=2?'答案是第 '+(ci2+1)+' 張':'再聽一次，找找看';
@@ -2004,7 +2007,7 @@ GAMES.push({id:'rhythm',name:'節奏鼓手',tag:'節奏 · 拍點',color:'#ff7a5
     return{ch,cards:[0,1,2].map(i=>({x:20,y:84+i*(ch+10),w:W-40,h:ch})),rep:{x:W/2-70,y:34,w:140,h:36}};
   }
   g.reset=function(){
-    mode=this.options[0].val;beat=60/BPMS[this.options[1].val];N=RNB[this.options[2].val];RP=RPATS[this.options[2].val];
+    mode=this.options[0].val;beat=60/BPMS[this.options[1].val];N=RNB[this.options[2].val];RP=(window.OLMBook&&OLMBook.onsets(N))||RPATS[this.options[2].val];book=RP===RPATS[this.options[2].val]?'':bookNote();
     sched=[];pulse=0;shake2=0;
     if(mode===0){r=0;sumAcc=0;perfN=goodN=missN=extraN=0;nextRound();}
     else{q2=0;first2=0;wrong2=0;demoWrong=false;nextQ2();}
@@ -2062,7 +2065,7 @@ GAMES.push({id:'rhythm',name:'節奏鼓手',tag:'節奏 · 拍點',color:'#ff7a5
   };
   function drawListen(c,W,H){
     c.fillStyle='#F9F0D6';c.fillRect(0,0,W,H);c.textAlign='center';
-    c.fillStyle='#6E5337';c.font='14px '+FONT;c.fillText('聽節奏（前 '+N+' 拍是節拍器），選出對的譜',W/2,22);
+    c.fillStyle='#6E5337';c.font='14px '+FONT;c.fillText('聽節奏（前 '+N+' 拍是節拍器），選出對的譜'+book,W/2,22);
     const L=lay2(),rp=L.rep;
     c.fillStyle='#ff7a59';rr(c,rp.x-pulse*4,rp.y-pulse*2,rp.w+pulse*8,rp.h+pulse*4,18);c.fill();
     c.fillStyle='#3A2A1A';c.font='700 15px '+FONT;c.fillText(pb?'♪ 播放中…':'🔊 再聽一次',W/2,rp.y+24);
@@ -2090,7 +2093,7 @@ GAMES.push({id:'rhythm',name:'節奏鼓手',tag:'節奏 · 拍點',color:'#ff7a5
     c.fillStyle='#F9F0D6';c.fillRect(0,0,W,H);c.textAlign='center';
     const x0=24,x1=W-24,y=H*.36,span=x1-x0,bx=b=>x0+b/(2*N)*span,cw=span/(2*N),sc0=cw<48?.85:1;
     c.fillStyle='#6E5337';c.font='14px '+FONT;
-    c.fillText(phase==='play'&&rt<T0?'準備…':'先聽，再換你',W/2,28);
+    c.fillText(phase==='play'&&rt<T0?'準備…':'先聽，再換你'+book,W/2,28);
     // 兩小節底板
     [0,1].forEach(h=>{c.fillStyle=h?'rgba(255,122,89,.14)':'rgba(255,255,255,.06)';rr(c,bx(h*N)+2,y-52,span/2-4,104,12);c.fill();
       c.fillStyle=h?'#ff9a7a':'#6E5337';c.font='700 13px '+FONT;c.fillText(h?'換你':'聽',bx(h*N+N/2),y-60);});
@@ -2722,6 +2725,8 @@ GAMES.push({id:'fixsong',name:'修好走音的歌',tag:'讀譜 · 聽音',color:
   function taskPool(){const out=[];
     try{const sid=sessionStorage.getItem('olm_live_sid');const c=OLMSave.read('olm_tasks_v1');
       if(sid&&c.sid===sid&&Array.isArray(c.tasks))c.tasks.forEach(t=>{if(t.type==='song'&&S&&S.SONGS[t.song])out.push({song:t.song,from:t.from||1,to:t.to||S.SONGS[t.song].bars.length,task:1});});}catch(e){}
+    const bk=!out.length&&S&&window.OLMBook&&OLMBook.get();   /* 沒有歌曲任務：改用學生的課本 */
+    if(bk)bk.songs.forEach(id=>out.push({song:id,from:1,to:S.SONGS[id].bars.length,book:bk.name}));
     if(!out.length&&S)Object.keys(S.SONGS).forEach(id=>{const sg=S.SONGS[id];if(sg.sk||sg.custom||!sg.presets)return;const p=sg.presets[0];out.push({song:id,from:p[1],to:p[2]});});
     return out;}
   function makeQ(){
@@ -2762,7 +2767,7 @@ GAMES.push({id:'fixsong',name:'修好走音的歌',tag:'讀譜 · 聽音',color:
       tm.at(cur.b.totalBeats*60/cur.bpm+.8,()=>api.gate(advance,q+1>=Q?'看成績 ▶':'下一題 ▶','修好了！「'+cur.sg.title+'」第 '+cur.tgt.bar+' 小節'));}
     else{wrongs++;shake=1;api.sfx('miss');msg='不小心選錯了，再聽一次';api.toneF(advMidiF(cur.tgt.midi),.6);}}
   function advance(){q++;if(q>=Q){const st=advStars(wrongs);
-    api.finish({wrong:wrongs,stars:st,title:st===3?'耳朵和眼睛都很準！':'完成！',stats:[['一次就找到',first+'/'+Q],['答錯次數',wrongs]],note:'用的歌：'+[...new Set(pool.map(p=>S.SONGS[p.song].title))].slice(0,3).join('、')+(pool[0]&&pool[0].task?'（本週任務）':'')});}
+    api.finish({wrong:wrongs,stars:st,title:st===3?'耳朵和眼睛都很準！':'完成！',stats:[['一次就找到',first+'/'+Q],['答錯次數',wrongs]],note:'用的歌：'+[...new Set(pool.map(p=>S.SONGS[p.song].title))].slice(0,3).join('、')+(pool[0]&&pool[0].task?'（本週任務）':pool[0]&&pool[0].book?'（'+pool[0].book+'）':'')});}
     else nextQ();}
   g.reset=function(){pool=taskPool();q=0;tm=advTimer();pt=advTimer();wrongs=0;first=0;shake=0;deliber=false;playI=-1;nextQ();};
   g.down=function(){};g.up=function(){};
@@ -2806,24 +2811,26 @@ GAMES.push({id:'dictate',name:'旋律聽寫',tag:'聽音 · 記譜',color:'#4f9b
  make(api){
   const g={options:[{label:'長度',choices:[['3 個音'],['4 個音']],val:0},{label:'範圍',choices:[['簡單：Do Re Mi Sol'],['全部八個音']],val:0}],state:'intro'};
   const Q=6;
-  let len,easy,q,mel,ans,phase,tm,pt,wrongs,first,tries,msg,shake,playI,deliber,bad;
-  function make(){const pool=easy?[0,1,2,4]:[0,1,2,3,4,5,6,7];const m=[pick(pool)];
+  let bank,bag,cq,book,len,easy,q,mel,ans,phase,tm,pt,wrongs,first,tries,msg,shake,playI,deliber,bad;
+  function make(){cq=null;if(bank){if(!bag.length)bag=bank.slice();cq=bag.splice(Math.floor(Math.random()*bag.length),1)[0];return cq.m;}   /* 課本裡真的有的樂句，一輪內不重複 */
+    const pool=easy?[0,1,2,4]:[0,1,2,3,4,5,6,7];const m=[pick(pool)];
     while(m.length<len){let n;do{n=pick(pool);}while(n===m[m.length-1]||Math.abs(n-m[m.length-1])>4);m.push(n);}return m;}
-  function playIt(){pt.clear();playI=-1;mel.forEach((n,i)=>pt.at(.3+i*.75,()=>{playI=i;api.tone(n,.6);}));pt.at(.3+mel.length*.75,()=>playI=-1);}
+  function span(k){return cq?cq.d.slice(0,k).reduce((a,b)=>a+b,0)*.75:k*.75;}   /* 課本的樂句照原本的長短播，才聽得出是哪首歌 */
+  function playIt(){pt.clear();playI=-1;mel.forEach((n,i)=>pt.at(.3+span(i),()=>{playI=i;api.tone(n,(span(i+1)-span(i))*.8);}));pt.at(.3+span(mel.length),()=>playI=-1);}
   function nextQ(){mel=make();ans=[mel[0]];phase='ask';tries=0;msg='';bad=[];api.score((q+1)+'/'+Q);playIt();
-    if(api.demo){const wr=q===1&&!deliber;if(wr)deliber=true;let t=mel.length*.75+1;
+    if(api.demo){const wr=q===1&&!deliber;if(wr)deliber=true;let t=span(mel.length)+1;
       for(let i=1;i<mel.length;i++){const k=(wr&&i===mel.length-1)?(mel[i]+1)%8:mel[i];tm.at(t,()=>{api.press(k);tm.at(.15,()=>api.release(k));});t+=.8;}
       if(wr){tm.at(t+3.6,()=>{for(let i=ans.length;i<mel.length;i++){const k=mel[i];tm.at((i-ans.length+1)*.8,()=>{api.press(k);tm.at(.15,()=>api.release(k));});}});}}}
   function check(){
     bad=ans.map((a,i)=>a!==mel[i]?i:-1).filter(i=>i>=0);
     if(!bad.length){phase='ok';if(tries===0)first++;msg='完全正確！';api.sfx('good');api.burst(api.W/2,api.H*.35,'#4f9be0',18);
-      tm.at(.4,()=>mel.forEach((n,i)=>tm.at(i*.4,()=>api.tone(n,.35))));tm.at(2,()=>api.gate(advance,q+1>=Q?'看成績 ▶':'下一題 ▶','完全正確！'));}
+      tm.at(.4,()=>mel.forEach((n,i)=>tm.at(i*.4,()=>api.tone(n,.35))));tm.at(2,()=>api.gate(advance,q+1>=Q?'看成績 ▶':'下一題 ▶','完全正確！'+(cq?cq.src:'')));}
     else{tries++;wrongs++;shake=1;api.sfx('miss');
       if(tries>=3){phase='show';msg='正解是：'+mel.map(n=>NOTES[n].n).join(' ');tm.at(1.6,()=>api.gate(advance,q+1>=Q?'看成績 ▶':'下一題 ▶',msg));}
       else{msg='紅色的格子不對，再聽一次';tm.at(1.2,()=>{ans=ans.filter((a,i)=>i<bad[0]);playIt();});}}}
   function advance(){q++;if(q>=Q){const st=advStars(wrongs);api.finish({wrong:wrongs,stars:st,title:st===3?'耳朵超準！':'完成！',stats:[['一次就對',first+'/'+Q],['答錯次數',wrongs]],
     note:easy?'換「全部八個音」挑戰 Fa、La、Si。':len===3?'換「4 個音」，記得更長的旋律。':'再玩一次，越來越快聽出來。'});}else nextQ();}
-  g.reset=function(){len=this.options[0].val?4:3;easy=this.options[1].val===0;q=0;tm=advTimer();pt=advTimer();wrongs=0;first=0;shake=0;deliber=false;playI=-1;bad=[];nextQ();};
+  g.reset=function(){len=this.options[0].val?4:3;easy=this.options[1].val===0;bank=window.OLMBook&&OLMBook.melodies(len,easy);bag=[];book=bank?bookNote():'';q=0;tm=advTimer();pt=advTimer();wrongs=0;first=0;shake=0;deliber=false;playI=-1;bad=[];nextQ();};
   g.down=function(i){api.tone(i,.35);if(phase!=='ask'||ans.length>=mel.length)return;ans.push(i);bad=[];if(ans.length===mel.length)tm.at(.4,check);};
   g.up=function(){};
   g.tap=function(x,y){const W=api.W,H=api.H;if(y>H*.62&&y<H*.62+48&&x>W/2-70&&x<W/2+70)playIt();
@@ -2831,7 +2838,7 @@ GAMES.push({id:'dictate',name:'旋律聽寫',tag:'聽音 · 記譜',color:'#4f9b
   g.update=function(dt){tm.tick(dt);pt.tick(dt);shake=Math.max(0,shake-dt*3);};
   g.draw=function(c,W,H){c.fillStyle='#F9F0D6';c.fillRect(0,0,W,H);c.textAlign='center';
     c.fillStyle='#3A2A1A';c.font='700 16px '+FONT;c.fillText('聽旋律，用下面的音鍵填格子',W/2,30);
-    c.fillStyle='#6E5337';c.font='12px '+FONT;c.fillText('第一個音已經幫你填好',W/2,50);
+    c.fillStyle='#6E5337';c.font='12px '+FONT;c.fillText('第一個音已經幫你填好'+book,W/2,50);
     const n=mel.length,cw=Math.min(76,(W-40)/n-10),x0=(W-(n*cw+(n-1)*10))/2,y0=H*.22;
     for(let i=0;i<n;i++){const x=x0+i*(cw+10),sx=bad.indexOf(i)>=0?Math.sin(shake*40)*4*shake:0,has=i<ans.length;
       c.fillStyle=playI===i?'#ffe9a8':bad.indexOf(i)>=0?'#f3c4c4':phase==='ok'?'#c9f0e4':'#fff8e6';rr(c,x+sx,y0,cw,cw*1.25,14);c.fill();
@@ -2916,7 +2923,7 @@ GAMES.push({id:'rhythmlab',name:'節奏工坊',tag:'節奏 · 拼圖',color:'#c2
   const g={options:[{label:'難度',choices:[['看＋聽'],['只用聽的']],val:0}],state:'intro'};
   const Q=6,CARDS=[['q',1,'四分音符','X'],['e2',1,'兩個八分','X̲X̲'],['h',2,'二分音符','X -'],['qr',1,'四分休止','0'],['dh',3,'附點二分','X - -'],['w',4,'全音符','X - - -']];
   const PAT=[['q','q','q','q'],['h','q','q'],['q','q','h'],['e2','q','e2','q'],['q','e2','q','qr'],['h','h'],['dh','q'],['q','qr','q','qr'],['e2','e2','h'],['q','e2','e2','q'],['w'],['qr','q','e2','q'],['h','e2','q'],['q','dh']];
-  let easy,q,tgt,ans,phase,tm,pt,wrongs,first,tries,msg,shake,playI,deliber,lastP;
+  let pats,book,easy,q,tgt,ans,phase,tm,pt,wrongs,first,tries,msg,shake,playI,deliber,lastP;
   const dur=t=>CARDS.find(x=>x[0]===t)[1],sum=a=>a.reduce((s,t)=>s+dur(t),0);
   function playSeq(seq,mark){pt.clear();const tm=pt;playI=-1;const sp=.6;let b=0;
     for(let k=0;k<4;k++)tm.at(.2+k*sp,()=>api.click(k===0));   /* 先數一小節拍子 */
@@ -2926,7 +2933,7 @@ GAMES.push({id:'rhythmlab',name:'節奏工坊',tag:'節奏 · 拼圖',color:'#c2
       else tm.at(st,()=>{playI=mark?i:-1;});
       b+=dur(t);});
     tm.at(.2+(4+b)*sp,()=>playI=-1);}
-  function nextQ(){let p;do{p=pick(PAT);}while(p===lastP);lastP=p;tgt=p;ans=[];phase='ask';tries=0;msg='';api.score((q+1)+'/'+Q);playSeq(tgt,false);
+  function nextQ(){let p;do{p=pick(pats);}while(p===lastP);lastP=p;tgt=p;ans=[];phase='ask';tries=0;msg='';api.score((q+1)+'/'+Q);playSeq(tgt,false);
     if(api.demo){const wr=q===1&&!deliber;if(wr)deliber=true;let t=5.5;
       const seq=wr?['q','q','q','q']:tgt;if(wr&&tgt.join()===seq.join())seq.reverse();
       seq.forEach(c=>{tm.at(t,()=>addCard(c));t+=.7;});
@@ -2935,7 +2942,7 @@ GAMES.push({id:'rhythmlab',name:'節奏工坊',tag:'節奏 · 拼圖',color:'#c2
     ans.push(t);msg='';api.click(false);if(sum(ans)===4)tm.at(.3,check);}
   function check(){phase='play';playSeq(ans,true);const ok=ans.join()===tgt.join(),T=.2+8*.6+.3;
     tm.at(T,()=>{if(ok){phase='ok';if(tries===0)first++;msg='和題目一模一樣！';api.sfx('good');api.burst(api.W/2,api.H*.3,'#c27be0',18);
-        tm.at(1,()=>api.gate(advance,q+1>=Q?'看成績 ▶':'下一題 ▶','拼對了！'));}
+        tm.at(1,()=>api.gate(advance,q+1>=Q?'看成績 ▶':'下一題 ▶','拼對了！'+(tgt.src||'')));}
       else{tries++;wrongs++;shake=1;api.sfx('miss');
         if(tries>=3){phase='show';msg='正解在上面，聽聽看';ans=tgt.slice();tm.at(.5,()=>playSeq(tgt,true));tm.at(6,()=>api.gate(advance,q+1>=Q?'看成績 ▶':'下一題 ▶','下一題加油'));}
         else{phase='ask';msg='拍子對了，但節奏和題目不一樣，再聽一次';ans=[];tm.at(.6,()=>playSeq(tgt,false));}}});}
@@ -2944,7 +2951,7 @@ GAMES.push({id:'rhythmlab',name:'節奏工坊',tag:'節奏 · 拼圖',color:'#c2
   function lay(){const W=api.W,H=api.H,cw=(W-40)/3,ch=Math.min(70,H*.11),y0=H-ch*2-30;
     return{bar:{x:16,y:H*.3,w:W-32,h:H*.16},play:{x:W/2-110,y:H*.5,w:100,h:42},undo:{x:W/2+10,y:H*.5,w:100,h:42},
       cards:CARDS.map((c,i)=>({x:14+(i%3)*(cw+6),y:y0+Math.floor(i/3)*(ch+8),w:cw,h:ch,c}))};}
-  g.reset=function(){easy=this.options[0].val===0;q=0;tm=advTimer();pt=advTimer();wrongs=0;first=0;shake=0;deliber=false;playI=-1;lastP=null;nextQ();};
+  g.reset=function(){easy=this.options[0].val===0;pats=(window.OLMBook&&OLMBook.cards())||PAT;book=pats===PAT?'':bookNote();q=0;tm=advTimer();pt=advTimer();wrongs=0;first=0;shake=0;deliber=false;playI=-1;lastP=null;nextQ();};
   g.down=function(){};g.up=function(){};
   g.tap=function(x,y){const L=lay(),inR=r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h;
     if(inR(L.play)&&phase==='ask')return playSeq(tgt,false);
@@ -2952,7 +2959,7 @@ GAMES.push({id:'rhythmlab',name:'節奏工坊',tag:'節奏 · 拼圖',color:'#c2
     L.cards.forEach(r=>{if(inR(r))addCard(r.c[0]);});};
   g.update=function(dt){tm.tick(dt);pt.tick(dt);shake=Math.max(0,shake-dt*3);};
   g.draw=function(c,W,H){const L=lay();c.fillStyle='#F9F0D6';c.fillRect(0,0,W,H);c.textAlign='center';
-    c.fillStyle='#3A2A1A';c.font='700 16px '+FONT;c.fillText('聽節奏，用節奏卡拼出這一小節（4 拍）',W/2,28);
+    c.fillStyle='#3A2A1A';c.font='700 16px '+FONT;c.fillText('聽節奏，用節奏卡拼出這一小節（4 拍）',W/2,28);if(book){c.fillStyle='#6E5337';c.font='12px '+FONT;c.fillText(book.trim(),W/2,48);}
     if(easy){c.fillStyle='#6E5337';c.font='700 20px '+FONT;c.fillText('題目：| '+tgt.map(t=>CARDS.find(x=>x[0]===t)[3]).join('  ')+' |',W/2,H*.2);}
     else{c.fillStyle='#6E5337';c.font='13px '+FONT;c.fillText('（只用聽的，可以按「再聽一次」）',W/2,H*.2);}
     const B=L.bar,sx=Math.sin(shake*40)*4*shake;c.fillStyle='#fff8e6';rr(c,B.x+sx,B.y,B.w,B.h,12);c.fill();

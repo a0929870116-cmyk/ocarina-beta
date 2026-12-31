@@ -20,12 +20,23 @@ return {
   assert(!/星星糖/.test(await end(true)));assert.match(await end(false),/星星糖 \+2，放進星星罐/);for(const n of [2,3])assert.match(await end(false),/\+2/);assert.match(await end(false),/換別款/);assert.equal(await jar(p),6);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/end.png'});
   await p.evaluate(()=>__og.goHub());assert.match(await p.getAttribute('#pcandy span','aria-label'),/拿到 6 顆/);if(process.env.SHOT){await p.waitForTimeout(700);await p.screenshot({path:process.env.SHOT+'/hub.png'});}assert.deepEqual(p.errs,[]);
   assert.equal(await p.evaluate(()=>{sessionStorage.setItem('olm_player','1');return OLMPlay.give('fly');}),null);},
-'遊樂場星星糖：小火車四節都有人才給':async()=>{const p=await open('/train/index.html',{'olm_set_ocarina-train-make':1});await p.waitForFunction(()=>window.train&&!document.querySelector('[data-m=make]').disabled);if(await p.isVisible('#ok'))await p.click('#ok');
+'遊樂場星星糖：小火車四節都有人才給':async()=>{const p=await open('/train/index.html',{'olm_set_ocarina-train-make':1});await p.waitForFunction(()=>window.train&&!document.querySelector('[data-m=make]').disabled);await p.evaluate(()=>{train.halt();setInterval(()=>train.update(.05),50);});if(await p.isVisible('#ok'))await p.click('#ok');
   await p.click('[data-m=make]');await p.click('#spd [data-s="2"]');
   const sing=async()=>{await p.click('#drive');await p.waitForFunction(()=>/到站了/.test(document.getElementById('q').textContent),null,{timeout:60000});return p.textContent('#q');};
   await p.click('#who [data-k="4"]');assert.match(await sing(),/四節都有人才有星星糖/);assert.equal(await jar(p),0);
   for(const c of [2,3,4]){await p.click(`#cars button:nth-child(${c})`);await p.click('#who [data-k="4"]');}
   assert.match(await sing(),/你編的歌/);assert.equal(await jar(p),2);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/train.png'});await sing();assert.equal(await jar(p),4);assert.deepEqual(p.errs,[]);},
+'遊樂場星星糖：小火車認識乘客、闖關、自由坐也給，各自算次數':async()=>{const p=await open('/train/index.html',{'olm_set_ocarina-train-open':1,'olm_set_ocarina-train-meet':1,'olm_set_ocarina-train-quest':1});await p.waitForFunction(()=>window.train&&!document.querySelector('[data-m=meet]').disabled);await p.evaluate(()=>{train.halt();setInterval(()=>train.update(.05),50);});if(await p.isVisible('#ok'))await p.click('#ok');
+  const games=()=>p.evaluate(()=>OLMSave.read('olm_arcade_v1').cd?.g||{}),end=()=>p.isVisible('#end'),S=()=>p.evaluate(()=>({q:train.S.q,solved:train.S.solved,ans:train.S.ans,t:(train.S.target||[]).map(x=>x.k),run:!!train.run}));
+  await p.click('[data-m=meet]');await p.click('#drive');
+  for(let q=0;q<3;q++){await p.waitForFunction(q=>train.S.q===q&&train.S.ans&&!train.S.solved,q,{timeout:30000});await p.click(`#who [data-k="${(await S()).ans}"]`);}
+  await p.waitForSelector('#end:not([hidden])',{timeout:30000});assert.deepEqual(await games(),{'train-meet':1});await p.click('#homeB',{force:true}).catch(()=>{});await p.evaluate(()=>train.home());
+  await p.click('[data-m=quest]');
+  for(let q=0;q<3;q++){await p.waitForFunction(q=>train.S.q===q&&train.S.target&&!train.S.solved&&!train.S.seats.length,q,{timeout:30000});await p.waitForTimeout(700);await p.waitForFunction(()=>!train.run,null,{timeout:30000});for(const k of (await S()).t)await p.click(`#who [data-k="${k}"]`);await p.click('#drive');}
+  await p.waitForSelector('#end:not([hidden])',{timeout:40000});assert.deepEqual(await games(),{'train-meet':1,'train-quest':1});assert.equal(await jar(p),4);
+  await p.evaluate(()=>train.home());await p.click('[data-m=free]');await p.click('#who [data-k="2"]');await p.click('#spd [data-s="2"]');
+  const ride=async()=>{await p.click('#drive');await p.waitForFunction(()=>/到站了/.test(document.getElementById('q').textContent),null,{timeout:40000});return p.textContent('#q');};
+  assert.match(await ride(),/坐滿才有星星糖/);assert.equal(await jar(p),4);await p.click('#who [data-k="2"]');assert.match(await ride(),/唱完兩次/);assert.equal(await jar(p),6);assert.equal((await games())['train-free'],1);assert.deepEqual(p.errs,[]);},
 '遊樂場星星糖：罐子滿了，關掉遊戲才開島':async()=>{const p=await open('/game-test.html?n=x#practice',{olm_test_v1:{jar:39,open:3,coins:0}});await p.waitForTimeout(500);await p.evaluate(()=>{window.__k=1;document.getElementById('game-open').click();});
   await p.waitForFunction(()=>document.getElementById('game-frame').contentWindow.OLMPlay);await p.evaluate(()=>document.getElementById('game-frame').contentWindow.OLMPlay.give('fall'));await L.T(800);
   assert.equal(await p.evaluate(()=>window.__k),1,'玩的時候不能重載');await p.evaluate(()=>closeGame());await p.waitForFunction(()=>!window.__k&&window.OLMSave&&(OLMSave.read('olm_test_v1').open|0)===4,null,{timeout:15000});assert.equal(await jar(p),1);assert.deepEqual(p.errs,[]);},

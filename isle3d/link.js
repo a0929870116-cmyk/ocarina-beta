@@ -33,7 +33,8 @@
     else if (avg < (cap ? .036 : .0195) && lv && ++good >= need) { good = 0; rose = 0; set(LV[--lv]); } else if (avg >= (cap ? .036 : .0195)) good = 0;
   }
   /* 影子不用每格重畫：平常隔一格，手機吃力時隔兩格 */
-  function shade(r) { r.shadowMap.autoUpdate = false; if (fr++ < 4 || fr % (lv ? 3 : 2) === 0) r.shadowMap.needsUpdate = true; }
+  /* 隔格重畫時影子會慢一格，落在主角自己身上就一閃一閃像在抖，所以主角身上不接影子（地上的影子照舊） */
+  function shade(r) { var b = window.game && game.boy; if (b && !b.userData.calm) { b.userData.calm = 1; b.traverse(function (m) { if (m.isMesh) m.receiveShadow = false; }); } r.shadowMap.autoUpdate = false; if (fr++ < 4 || fr % (lv ? 3 : 2) === 0) r.shadowMap.needsUpdate = true; }
   window.ISLE3D = { pace: pace, shade: shade, stages: [], reach: function (d) { return d; }, aim: function (d) { return Math.min(d, 2); }, more: function (d) { return d < 3; }, max: MAX, built: MAX,   /* 12/31 起：過關橋就通，不用等 2D 地圖開下一島（2D 開島仍只看星星罐） */
     isle: isle, store: store, bridgeTip: function () { return '第 ' + (MAX + 1) + ' 島的橋還在蓋'; } };
 

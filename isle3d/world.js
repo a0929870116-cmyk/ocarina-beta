@@ -69,7 +69,7 @@ float gust=sin(wt*1.5+instanceMatrix[3].x*.55+instanceMatrix[3].z*.35)+.4*sin(wt
     for (let i = 0; i < p.count; i++) { const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r, f = 1 + amp * (Math.sin(x * 5 + k) * Math.sin(y * 5 + k * 2) + Math.sin(z * 6 + k)); p.setXYZ(i, x * r * f, y * r * f * sy, z * r * f); }
     g.computeVertexNormals(); return g;
   }
-  const glowTex = tex(canvas(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }));
+  const glowTex = (() => { const n = 128, d = new Uint8Array(n * n * 4).fill(255); for (let k = 0; k < n * n; k++) { const r = Math.min(1, Math.hypot(k % n - 63.5, (k / n | 0) - 63.5) / 63.5); d[k * 4 + 3] = Math.round(255 * (r < .25 ? 1 - r * 2 : .5 * (1 - r) / .75)); } const t = new T.DataTexture(d, n, n, T.RGBAFormat); t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return t; })();
   function glow(color, size, op = .8) { const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false })); s.scale.setScalar(size); return s; }
   function starShape(R, r, n = 5) { const s = new T.Shape(); for (let i = 0; i < n * 2; i++) { const a = Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); return s; }
   const starGeo = (R, d) => { const g = new T.ExtrudeGeometry(starShape(R, R * .5), { depth: d, bevelEnabled: true, bevelSize: R * .1, bevelThickness: R * .1, bevelSegments: 3 }); g.center(); return g; };

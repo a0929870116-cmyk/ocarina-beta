@@ -45,7 +45,7 @@
     wall(-3.9, 2.2, .6); out(k).labels.push({ i: i, x: -3.9, z: 2.2, h: 1.7, r: 2.1, n: '螢光蕨', f: 9, id: 'glowfern' });
     /* 螢火蟲：五位合唱團員，和一大群小光點 */
     for (j = 1; j <= 5; j++) { var b = bug(g, .95), p = AT(j); b.n = j; b.g.position.set(p[0], p[1], p[2]); b.y = p[1]; bugs.push(b); }
-    ISLE3D.pal.targets.push.apply(ISLE3D.pal.targets, bugs.map(function (b) { return { g: b.g, mid: .5, tap: function () { game.wake(); b.lit = 1.6; game.tone(b.n, 0, .6, .18); } }; }));
+    ISLE3D.pal.targets.push.apply(ISLE3D.pal.targets, bugs.map(function (b) { return { g: b.g, mid: .5, tap: function () { game.wake(); b.lit = 1.6; game.tone(b.n + UP, 0, .6, .18); } }; }));
     var pts = []; for (j = 0; j < 70; j++) { var a = rnd(0, 6.283), r = Math.sqrt(Math.random()) * 9; pts.push([Math.cos(a) * r, rnd(.4, 3.6), Math.sin(a) * r]); } swarm = K.flies(g, pts, '#d9f06a', 170); W.shafts(g, [[-1.6, 4.4, -6.5, 1.8, .14], [2.6, 4.6, -5.6, 1.5, .12]]);
     /* 會跟孩子玩的螢火蟲 */
     pet = bug(g, 1.15); pet.g.position.set(1.7, 0, 1.6); out(k).isles[i].pet = pet.g; var lab = d.label({ x: 1.7, z: 1.6, h: 1.7, r: 2.5, n: '螢火蟲', f: 10, pet: pet.g, id: 'firefly', act: '螢火蟲接龍', spot: { run: function () { d.P.open(); } } });
@@ -60,24 +60,25 @@
   function starry(g) { if (!sg) { var L = []; for (var n = 0; n < 40; n++) { var e = n / 40 * 10, m = e | 0, f = e - m, P = function (m) { var a = Math.PI / 2 + m * Math.PI / 5, r = m % 2 ? .8 : 1.9; return [Math.cos(a) * r, Math.sin(a) * r]; }, a = P(m), b = P(m + 1); var s = W.glow('#ffe98a', .55, 0); s.position.set(-.2 + a[0] + (b[0] - a[0]) * f, 4.9 + a[1] + (b[1] - a[1]) * f, -6); g.add(s); L.push(s); } sg = L; } K.anim(6.5, function (u) { sg.forEach(function (s, n) { s.material.opacity = Math.max(0, Math.min(1, u * 9 - n / 14, (1 - u) * 6)) * (.75 + .25 * Math.sin(u * 40 + n)); }); }); }
 
   /* ---------- 接龍 ---------- */
+  var UP = 0, KEY5 = function () { return [1, 2, 3, 4, 5].map(function (n) { return n + UP; }); };   /* UP：這一局往上移幾個音；螢火蟲還是五隻，只是換音 */
   var seq = [], at = 0, ph = '', miss = 0, last = -1, len0 = 2, showT = 0;
-  function sing(P) { ph = 'cue'; at = 0; paint(P); P.say(P.n ? '多一個音，聽聽看' : '聽螢火蟲唱'); var g = P.lv === 2 ? .52 : .66; seq.forEach(function (n, q) { P.later(function () { bugs[n - 1].lit = 1; game.tone(n, 0, g * .9, .24); showT = q + 1; paint(P); }, .35 + q * g); }); P.later(function () { ph = 'go'; P.say(ISLE3D.mic() ? '換你，照順序吹' : '換你，照順序接回去'); next(P); }, .35 + seq.length * g + .15); }
+  function sing(P) { ph = 'cue'; at = 0; paint(P); P.say(P.n ? '多一個音，聽聽看' : '聽螢火蟲唱'); var g = P.lv === 2 ? .52 : .66; seq.forEach(function (n, q) { P.later(function () { bugs[n - 1 - UP].lit = 1; game.tone(n, 0, g * .9, .24); showT = q + 1; paint(P); }, .35 + q * g); }); P.later(function () { ph = 'go'; P.say(ISLE3D.mic() ? '換你，照順序吹' : '換你，照順序接回去'); next(P); }, .35 + seq.length * g + .15); }
   function next(P) { P.note = ph === 'go' ? seq[at] : 0; P.hint(P.lv === 0 && ph === 'go' || miss > 1 ? seq[at] : 0); paint(P); }
   function paint(P) { P.slots(seq.map(function (n, q) { var ok = ph !== 'cue' && q < at, see = ok || P.lv === 0 || ph === 'cue' && P.lv < 2 && q < showT || miss > 1 && q === at; return '<b class="' + (ok ? 'ok' : ph === 'go' && q === at ? 'now' : '') + '">' + (see ? ISLE3D.key(n) : '?') + '</b>'; }).join('')); }
   var d = {
     n: 5, name: '山谷河流', x: -2, z: -117, R: 10.5, star: [-3.6, -.9], spot: [-.2, 2.6], lane: [[.4, 7], [-.3, 1], [-.8, -2.3], [-.8, -5.4], [.2, -7]], view: { look: [0, -2.4], tall: [0, 4.6, 9.3, .35], wide: [.2, 3.3, 7.4, .5] }, mood: { sky: '#c6cdee', fog: '#8792c4', sun: 1.35, tint: '#ffd9b0', hemi: .34 },
     title: '螢火蟲接龍', pic: 'spot-isle5.jpg', help: ['螢火蟲唱一句，你照順序接回去。', '接對了，句子會變長一點。'], icon: 'M12 3a4 4 0 014 4v6a4 4 0 01-8 0V7a4 4 0 014-4zM8 9L4 6M16 9l4-3M8 13h8', keys: [1, 2, 3, 4, 5], total: 4,
     build: build,
-    start: function (P) { var q; do q = Math.random() * TUNES.length | 0; while (q === last); last = q; P.tune = TUNES[q]; len0 = P.lv === 2 ? 3 : 2; seq = P.tune.slice(0, len0); at = 0; miss = 0; showT = 0; ph = 'cue'; paint(P); P.say('聽螢火蟲唱'); bugs.forEach(function (b) { b.lit = 0; b.off = 0; }); },
+    start: function (P) { var q; do q = Math.random() * TUNES.length | 0; while (q === last); last = q; UP = ISLE3D.span(5); P.keys(KEY5()); P.tune = TUNES[q].map(function (n) { return n + UP; }); len0 = P.lv === 2 ? 3 : 2; seq = P.tune.slice(0, len0); at = 0; miss = 0; showT = 0; ph = 'cue'; paint(P); P.say('聽螢火蟲唱'); P.upped = false; bugs.forEach(function (b) { b.lit = 0; b.off = 0; }); },
     cue: function (P) { sing(P); },
     press: function (P, v) {
-      var b = bugs[v - 1]; b.lit = .8; if (ph !== 'go') return;
+      var b = bugs[v - 1 - UP]; if (!b) return; b.lit = .8; if (ph !== 'go') return;
       if (v !== seq[at]) { miss++; b.shake = .5; P.say(miss > 1 ? '跟著亮框的音走' : '差一點，再聽一次'); if (miss === 1) P.later(function () { if (ph === 'go') sing(P); }, .8); else next(P); return; }
-      at++; miss = 0; if (at < seq.length) return next(P); ph = 'wait'; P.hint(0); paint(P); P.note = 0; P.say('山谷也跟著唱'); var s = seq.slice(); s.forEach(function (n, q) { P.later(function () { game.tone(n, 0, .5, .09); bugs[n - 1].lit = .7; }, .7 + q * .36); }); game.burst(P.at(0, 2, -2.4), 24);
+      at++; miss = 0; if (at < seq.length) return next(P); ph = 'wait'; P.hint(0); paint(P); P.note = 0; P.say('山谷也跟著唱'); var s = seq.slice(); s.forEach(function (n, q) { P.later(function () { game.tone(n, 0, .5, .09); bugs[n - 1 - UP].lit = .7; }, .7 + q * .36); }); game.burst(P.at(0, 2, -2.4), 24);
       P.later(function () { if (!P.step()) return; seq = P.tune.slice(0, len0 + P.n); showT = 0; sing(P); }, 1.1 + s.length * .36);
     },
     endText: '整座山谷一起唱', endTime: 4.2,
-    end: function (P, u) { var s = P.star(), n = Math.floor(u * 4.2 / .5); if (P.sung !== n && P.tune[n]) { P.sung = n; game.tone(P.tune[n], 0, .6, .2); game.bell(P.tune[n], .22, .07); } bugs.forEach(function (b, q) { var a = q * 1.2566 + u * 7, r = 1.5 * (1 - u * .4), e = ease(u * 2.4), p = AT(b.n); b.lit = 1; b.g.position.set(p[0] + (s.x + 2 + Math.cos(a) * r - p[0]) * e, p[1] + (1.9 + u * .7 - p[1]) * e, p[2] + (s.z + 117 + Math.sin(a) * r - p[2]) * e); }); if (u >= 1) P.sung = -1; },
+    end: function (P, u) { var s = P.star(), n = Math.floor(u * 4.2 / .5); if (P.sung !== n && P.tune[n]) { P.sung = n; game.tone(P.tune[n], 0, .6, .2); game.bell(P.tune[n], .22, .07); } bugs.forEach(function (b, q) { var a = q * 1.2566 + u * 7, r = 1.5 * (1 - u * .4), e = ease(u * 2.4), p = AT(b.n); b.lit = 1; b.g.position.set(p[0] + (s.x + 2 + Math.cos(a) * r - p[0]) * e, p[1] + (1.9 + u * .7 - p[1]) * e, p[2] + (s.z + 117 + Math.sin(a) * r - p[2]) * e); }); if (u >= 1 && P.sung !== -1) { P.sung = -1; if (!P.upped) { P.upped = true; ISLE3D.spanUp(5); } } },
     live: function (k, dt, t) {
       var P = d.P; fall.material.map.offset.y -= -dt * .9; mist.forEach(function (m, n) { m.scale.setScalar(1.2 + .3 * Math.sin(t * 2 + n * 2)); }); swarm.material.uniforms.k.value += ((d.done ? 1 : .45) - swarm.material.uniforms.k.value) * dt;
       bugs.forEach(function (b) { b.lit = Math.max(0, b.lit - dt * 1.5); b.shake = Math.max(0, b.shake - dt); flap(b, t, Math.min(1, b.lit)); if (P.scene !== 'end') { var p = AT(b.n), q = Math.min(1, dt * 3); b.g.position.x += (p[0] - b.g.position.x) * q + (b.shake ? Math.sin(t * 45) * .03 : 0); b.g.position.y += (p[1] + Math.sin(t * 1.7 + b.n) * .07 + Math.min(1, b.lit) * .16 - b.g.position.y) * Math.min(1, dt * 6); b.g.position.z += (p[2] - b.g.position.z) * q; } b.g.rotation.y = Math.sin(t * .7 + b.n) * .2; });

@@ -96,15 +96,18 @@
     + '.guiding .stg{visibility:hidden}@media(orientation:landscape){.stg{width:min(820px,calc(100% - 24px));bottom:12px;display:grid;grid-template-columns:auto 1fr auto 44px 44px;gap:0 10px;align-items:center;padding:8px 14px 12px}.stg[hidden]{display:none}.stg .top{display:contents}.stg .top>button{margin:0}.stg .pr{order:1;margin:0}.stg .q{order:2;margin:0;text-align:left}.stg .sl{order:3;margin:0;min-height:48px}.stg .hp{order:4}.stg .cl{order:5}.stg .ky{order:6;grid-column:1/-1;margin-top:8px}}@media(orientation:landscape) and (min-height:600px){.stg .ky .btn{height:92px;font-size:36px}.stg .q{font-size:26px}.stg .sl b{width:54px;height:56px;font-size:27px}}@media(max-height:480px){.stg .ky .btn{height:46px;font-size:20px}.stg .q{font-size:17px}.stg .sl{min-height:40px}.stg .sl b{height:38px;width:36px;font-size:18px}.stg .pr svg{width:18px;height:18px}.stg .ky{margin-top:4px}.stg{padding:4px 12px 8px;bottom:8px}}';
   document.head.appendChild(css);
 
+  function keysHtml(L) { return L.map(function (n) { return '<button type="button" class="btn" data-v="' + n + '">' + ISLE3D.key(n) + '</button>'; }).join(''); }
   ISLE3D.addIsle = function (d) {
     var N = d.n - 1; if (d.n > MAX || W.ISLES.length !== N) return; var KEY = 'ocarina3d-i' + d.n, I = { name: d.name, x: d.x, z: d.z, R: d.R, star: d.star }; W.ISLES.push(I); D[N] = d; d.i = N; d.done = ISLE3D.store.getItem(KEY) == 1; d.glow = d.done ? 1 : 0; d.candy = d.candy || 'isle' + d.n;
     var box = document.createElement('section'); box.className = 'stg plate'; box.hidden = true; box.setAttribute('aria-label', d.title);
     box.innerHTML = '<div class="top"><span class="pr" role="img"></span><button type="button" class="hp" aria-label="怎麼玩"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 113.700 2.200c-.8.4-1.200.9-1.200 1.800M12 16.800v.1"/></svg></button><button type="button" class="cl" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="q" aria-live="polite"></div><div class="sl"></div><div class="ky"><button type="button" class="btn re" aria-label="再聽一次"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>'
-      + (d.one ? '<button type="button" class="btn one" data-v="' + d.one + '">' + d.oneText + '</button>' : d.keys.map(function (n) { return '<button type="button" class="btn" data-v="' + n + '">' + ISLE3D.key(n) + '</button>'; }).join('')) + '</div>'; document.body.appendChild(box); var q = function (s) { return box.querySelector(s); };
+      + (d.one ? '<button type="button" class="btn one" data-v="' + d.one + '">' + d.oneText + '</button>' : keysHtml(d.keys)) + '</div>'; document.body.appendChild(box); var q = function (s) { return box.querySelector(s); };
     var how = document.createElement('div'); how.id = 'help' + (d.n + 2); how.className = 'cover ihelp'; how.hidden = true; how.setAttribute('role', 'dialog'); how.setAttribute('aria-label', d.title + '怎麼玩'); how.innerHTML = '<div class="plate"><div class="pic"><img src="g-isle' + d.n + '.webp" alt="" width="780" height="450"></div><p>' + d.help[0] + '</p><p>' + d.help[1] + '</p><button type="button" class="btn main">知道了</button></div>'; document.body.appendChild(how); (ISLE3D.helps = ISLE3D.helps || []).push(how.id);
 
     var P = d.P = { on: false, hold: false, note: 0, max: d.one ? 9 : Math.max.apply(null, d.keys), any: !!d.one, panel: box, lv: 0, n: 0, total: d.total || 4, scene: '', t: 0 }, stop = null, t0 = 0, timers = [];
     P.busy = function () { return P.scene === 'end' || !how.hidden; };
+    if (!d.one) P.fit = d.keys;
+    P.keys = function (L) { d.keys = P.fit = L; P.max = Math.max.apply(null, L); var k = q('.ky'); k.querySelectorAll('[data-v]').forEach(function (b) { b.remove(); }); k.insertAdjacentHTML('beforeend', keysHtml(L)); };   /* 換成另外幾個音 */
     P.say = function (t) { q('.q').textContent = t; };
     P.slots = function (h) { q('.sl').innerHTML = h; };
     P.later = function (f, s) { timers.push({ f: f, t: s }); };
@@ -132,7 +135,7 @@
     var ky = q('.ky'); ky.addEventListener('pointerdown', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { } P.press(+b.dataset.v); });
     ['pointerup', 'pointercancel', 'lostpointercapture', 'keyup'].forEach(function (k) { ky.addEventListener(k, function () { if (!ISLE3D.mic()) P.letGo(); }); }); ky.addEventListener('contextmenu', function (e) { e.preventDefault(); }); addEventListener('blur', function () { P.letGo(); });
     ky.addEventListener('keydown', function (e) { var b = e.target.closest('[data-v]'); if (b && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); if (!e.repeat) P.press(+b.dataset.v); } });
-    addEventListener('keydown', function (e) { if (!P.on) return; if (e.key === 'Escape') { e.stopImmediatePropagation(); if (how.hidden) P.close(); else how.querySelector('button').click(); } else if (!d.one && d.keys.indexOf(+e.key) >= 0 && !e.repeat) P.press(+e.key); }, true);
+    addEventListener('keydown', function (e) { if (!P.on) return; if (e.key === 'Escape') { e.stopImmediatePropagation(); if (how.hidden) P.close(); else how.querySelector('button').click(); } else if (!d.one && d.keys.indexOf(ISLE3D.typed(e)) >= 0 && !e.repeat) P.press(ISLE3D.typed(e)); }, true);
     $('again').addEventListener('click', function () { d.done = false; ISLE3D.store.setItem(KEY, 0); });
     d.make = function (g) { out.isles[N].pet = new T.Group(); d.k = { g: g, i: N, out: out, wall: function (x, z, r) { return K.wall(N, x, z, r); } }; d.build(d.k); };
     d.label = function (o) { o.i = N; out.labels.push(o); return o; };

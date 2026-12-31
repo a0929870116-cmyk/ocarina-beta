@@ -139,6 +139,23 @@ i0 = world.index("out.moss = ['#f07a76'"); i1 = world.index("wall(i, 3.3, 1.4, .
 game = sub(game, 'renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * quality)', 'renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.max(1, Math.sqrt(1.7e6 / (w * h)))) * quality)')
 game = sub(game, 'function draw() { renderer.setRenderTarget(rtA);', 'function draw() { ISLE3D.shade(renderer); renderer.setRenderTarget(rtA);')
 game = sub(game, 'sun.shadow.mapSize.set(2048, 2048)', "{ const q = matchMedia('(pointer:coarse)').matches ? 1024 : 2048; sun.shadow.mapSize.set(q, q); }")
+# 光暈貼圖直接給數字，不經過畫布（iPhone 的畫布在很淡的地方會變成紫紅雜點）
+i0 = world.index('  const glowTex = '); i1 = world.index('\n', i0)
+world = world[:i0] + "  const glowTex = (() => { const n = 128, d = new Uint8Array(n * n * 4).fill(255); for (let k = 0; k < n * n; k++) { const r = Math.min(1, Math.hypot(k % n - 63.5, (k / n | 0) - 63.5) / 63.5); d[k * 4 + 3] = Math.round(255 * (r < .25 ? 1 - r * 2 : .5 * (1 - r) / .75)); } const t = new T.DataTexture(d, n, n, T.RGBAFormat); t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return t; })();" + world[i1:]
+# 高音 2～4
+game = sub(game, 'a: 1174.66, b: 1318.51 }', '9: 1174.66, 10: 1318.51, 11: 1396.91, a: 1174.66, b: 1318.51 }')
+# 擋鏡頭的東西：進出的界線拉開一點，站在界線上才不會一直縮放
+game = sub(game, 'u > .15 && u < .93 && Math.abs(hv.x - lx) < h.r)', 'u > .15 && u < .93 && Math.abs(hv.x - lx) < h.r + (h.on ? .35 : 0))')
+game = sub(game, 'h.k = (h.k === undefined ? 1 : h.k) + ((on', 'h.on = on; h.k = (h.k === undefined ? 1 : h.k) + ((on')
+# 主角晃動：夾在兩個障礙物（或障礙物和島邊）中間時，原本每格被推來推去。改成多推幾次；真的擠不進去就留在上一格的位置，速度也跟著停
+# 走到第 5 島以後的島邊，會被彈回第 4 島的島邊、下一格又彈回來，畫面一直閃（原本只認得 S.done 以內的島）
+game = sub(game, 'if (i <= S.done && d < best)', 'if (i <= Math.max(S.done, ISLE3D.reach(S.done)) && d < best)')
+game = sub(game, 'function fix(p) {', '''function fix(p) {
+      for (let n = 0; n < 8; n++) { const x = p.x, z = p.z; push(p); if (Math.abs(p.x - x) + Math.abs(p.z - z) < .002) break; }
+      const k = p.ok, bad = world.obstacles.some(o => Math.hypot(p.x - o.x, p.z - o.z) < o.r + .36); if (bad && k && Math.hypot(p.x - k[0], p.z - k[1]) < 1.5) { p.x = k[0]; p.z = k[1]; } else if (!bad) p.ok = [p.x, p.z];
+    }
+    function push(p) {''')
+game = sub(game, 'pos.x += vel.x * dt; pos.z += vel.z * dt; fix(pos); }', 'const x0 = pos.x, z0 = pos.z; pos.x += vel.x * dt; pos.z += vel.z * dt; fix(pos); if (dt > .001) { const ax = (pos.x - x0) / dt, az = (pos.z - z0) / dt; if (Math.hypot(ax, az) < Math.hypot(vel.x, vel.z) * .98) { vel.x = ax; vel.z = az; } } }')
 # 花草模型留下名字，grow.js 才分得出草和花
 world = sub(world, "im.castShadow = !name.startsWith('Grass');", "im.name = name; im.isFlower = m === 'Flowers'; im.castShadow = !/^(Grass|Flower|Clover|Pebble)/.test(name);")
 for name, t in (('world.js', world), ('kit.js', kit)):

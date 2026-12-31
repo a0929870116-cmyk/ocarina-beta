@@ -7,20 +7,24 @@
    播放任何聲音時都不收音（heard()），免得把示範音當成答案。game.js 由 tools/isle3d-sync.py 換成呼叫這裡。 */
 (function () {
   'use strict';
-  var KEY = 'ocarina3d-in', DO = ['', 'Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si', 'Do'];
+  var KEY = 'ocarina3d-in', DO = ['', 'Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si', 'Do', 'Re', 'Mi', 'Fa'];   /* 8～11 是高音 1～4，簡譜上面加一點 */
   var PC = { 0: 1, 2: 2, 4: 3, 5: 4, 7: 5, 9: 6, 11: 7 }, PRESS = 0, BLOW = 1, EAR = 2;
   var RIGHT = 180, WRONG = 480, LOST = 300, TAIL = 450;   /* 毫秒：吹對多久算數、吹錯多久才算錯、長音斷多久算停、聲音播完後再等多久才收音 */
   var $ = function (id) { return document.getElementById(id); };
   var mode = Math.max(0, Math.min(2, ISLE3D.store.getItem(KEY) | 0)), stream = null, src = null, an = null, buf = null, blew = false, quiet = 0, asking = false;
   if (mode === BLOW) mode = PRESS;   /* 麥克風每次都要由孩子自己打開 */
 
-  function num(n) { return n === 8 ? '1\u0307' : n; }
-  ISLE3D.nm = ISLE3D.key = function (n) { return num(n) + '<small>' + (DO[n] || '') + '</small>'; };
+  function num(n) { return n > 7 ? n - 7 + '\u0307' : n; }
+  ISLE3D.nm = ISLE3D.key = function (n) { return (n > 7 ? '<span class="hi8">' + (n - 7) + '</span>' : n) + '<small>' + (DO[n] || '') + '</small>'; };
   ISLE3D.say = function (n) { return num(n) + ' ' + DO[n]; };
   ISLE3D.paint = function (c, n, x, y, px, line) {   /* px：數字大小；line：要不要描邊 */
     var f = '"Noto Serif TC",serif', one = function (s, size, dy) { c.font = '600 ' + size + 'px ' + f; if (line) c.strokeText(s, x, y + dy); c.fillText(s, x, y + dy); };
-    c.textAlign = 'center'; c.textBaseline = 'middle'; one(num(n), px, -px * .2); one(DO[n], px * .5, px * .5);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; one(n > 7 ? n - 7 : n, px, -px * .2); if (n > 7) { c.beginPath(); c.arc(x, y - px * .72, px * .085, 0, 7); if (line) c.stroke(); c.fill(); } one(DO[n], px * .5, px * .5);
   };
+  ISLE3D.typed = function (e) { var k = e.key.length === 1 ? '1234567890-'.indexOf(e.key) : -1; return k + 1; };   /* 電腦鍵盤：1～7，再往右 8 9 0 - 是高音 1～4；沒有就是 0 */
+  /* 關卡的音域：一次還是五個音，每過一次就換高一點的五個（1～5 → 3～7 → 5～高2 → 7～高4），全部玩過就隨機。回傳要往上加幾個音 */
+  ISLE3D.span = function (k) { var n = ISLE3D.store.getItem('ocarina3d-up' + k) | 0; return 2 * (n < 4 ? n : Math.random() * 4 | 0); };
+  ISLE3D.spanUp = function (k) { ISLE3D.store.setItem('ocarina3d-up' + k, Math.min(4, (ISLE3D.store.getItem('ocarina3d-up' + k) | 0) + 1)); };
   ISLE3D.ear = function () { return mode === EAR; };
   ISLE3D.mic = function () { return !!stream; };
   ISLE3D.blew = function () { return blew; };
@@ -29,7 +33,7 @@
   ISLE3D.session = function () { return stream || asking ? 'play-and-record' : 'playback'; };
 
   var css = document.createElement('style');
-  css.textContent = '.btn small,#slots small,#rslots small{font-size:.58em;line-height:1;opacity:.75;letter-spacing:0}#hold{gap:7px}#opts .btn[data-v]:has(small){font-size:23px}#rkeys .btn{flex-direction:column;gap:3px;line-height:1.1;letter-spacing:0}#opts .btn[data-v]:has(small){flex-direction:column;letter-spacing:0}#rkeys .btn{font-size:23px}#opts .btn[data-v]:has(small){line-height:1.1;gap:3px;padding:0 6px}'
+  css.textContent = '.hi8{position:relative;display:inline-block}.hi8:before{content:"";position:absolute;left:50%;top:-.1em;width:.17em;height:.17em;margin-left:-.085em;border-radius:50%;background:currentColor}.btn small,#slots small,#rslots small{font-size:.58em;line-height:1;opacity:.75;letter-spacing:0}#hold{gap:7px}#opts .btn[data-v]:has(small){font-size:23px}#rkeys .btn{flex-direction:column;gap:3px;line-height:1.1;letter-spacing:0}#opts .btn[data-v]:has(small){flex-direction:column;letter-spacing:0}#rkeys .btn{font-size:23px}#opts .btn[data-v]:has(small){line-height:1.1;gap:3px;padding:0 6px}'
     + '#rslots b,#slots b{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:21px;line-height:1;letter-spacing:0}#slots b{width:46px;height:46px}'
     + '#mode{position:absolute;right:0;bottom:calc(100% + 10px);display:flex;padding:4px;z-index:2}#mode button{height:44px;padding:0 12px;border:0;background:none;color:var(--ink);font-size:16px;border-radius:2px;white-space:nowrap}#mode button[aria-pressed=true]{background:var(--ink);color:var(--paper)}#mode .blow{min-width:82px;order:-1}#mode .blow.on{background:var(--gold)!important;color:var(--ink)!important}'
     + '#mode.free{position:fixed;right:auto;left:50%;bottom:auto;top:140px;transform:translateX(-50%)}'
@@ -98,7 +102,7 @@
 
   /* 與 pitch-test.html 的 detectPitch 相同 */
   function detect(b, sr) {
-    var n = b.length, lo = Math.max(2, Math.floor(sr / 2200)), hi = Math.min(n - 2, Math.floor(sr / 180)), f = new Float32Array(hi + 2), lag, i;
+    var n = b.length, lo = Math.max(2, Math.floor(sr / 3300)), hi = Math.min(n - 2, Math.floor(sr / 180)), f = new Float32Array(hi + 2), lag, i;
     for (lag = lo - 1; lag <= hi + 1; lag++) { var c = 0, m = 0; for (i = 0; i < n - lag; i++) { var x = b[i], y = b[i + lag]; c += x * y; m += x * x + y * y; } f[lag] = m > 0 ? 2 * c / m : 0; }
     var peaks = [], neg = false, mx = -1, at = -1;
     for (lag = lo; lag <= hi; lag++) { var v = f[lag]; if (v <= 0) { if (at >= 0) { peaks.push(at); at = -1; mx = -1; } neg = true; continue; } if (!neg) continue; if (v > mx) { mx = v; at = lag; } }
@@ -131,9 +135,9 @@
   function sing(v) { var g = game, s = g.song, now = g.songBeat(), w = [.36, .3, .25][g.S.lv]; if (s.notes.some(function (n) { return !n.s && n.n === v && Math.abs(n.b - now) < w; })) { blew = true; try { g.hit(v); } finally { blew = false; } } }
   function judge(v, ms) {
     var g = game, S = g.S, z = S.quiz;
-    if (pal()) { if (armed && v < 6 && ms > 120) { act(function () { ISLE3D.pal.press(v); }); held = true; ok = performance.now(); } return; }
+    if (pal()) { if (armed && ms > 120) { act(function () { ISLE3D.pal.press(v); }); held = true; ok = performance.now(); } return; }
     var H = ISLE3D.now;   /* 第 4 島以後的關卡（ISLE3D.now）：吹對的音很快就算，吹別的音要穩一點才算；any＝什麼音都可以，只看長短 */
-    if (H && H.on) { if (H.hold || !armed || v > H.max) return; if (H.any ? ms > 60 : v === H.note ? ms > 120 : ms > WRONG) { act(function () { H.press(v); }); if (H.hold) { held = true; ok = performance.now(); } } return; }
+    if (H && H.on) { if (H.hold || !armed || (H.fit ? H.fit.indexOf(v) < 0 : v > H.max)) return; if (H.any ? ms > 60 : v === H.note ? ms > 120 : ms > WRONG) { act(function () { H.press(v); }); if (H.hold) { held = true; ok = performance.now(); } } return; }
     if (g.care.on) { if (!g.care.hold && armed && v === g.care.note && ms > 120) { g.press(); if (g.care.hold) { held = true; armed = false; } } return; }
     if (g.ride.on) { if (v < 7 && ms > 100 && v !== g.ride.n) act(function () { g.rideNote(v); }); return; }   /* 騎龍：吹哪個音就飛到哪個高度，不用斷開 */
     if (!armed || ms < (z && z.q && z.q.move ? 120 : RIGHT)) return;
@@ -147,6 +151,15 @@
   function pal() { var P = ISLE3D.pal; return P && P.on; }   /* 走近角色時的音鍵（pal.js）：不判對錯，也不問要不要開麥克風 */
   function holder() { var H = ISLE3D.now; return pal() ? ISLE3D.pal : H && H.on ? H : game.care; }   /* 現在是誰在等長音：雲羊或小龍 */
   function let_(q) { var H = ISLE3D.now; if (pal()) ISLE3D.pal.letGo(); else if (H && H.on) H.letGo(q); else game.letGo(q); }
+  /* 分高低八度。關卡的五個音不會重複音名，直接對到那個音，大小陶笛都能吹。
+     和角色玩時有 11 個音，要真的分高低：先當作中音陶笛，聽到更高或更低的音就換成小支或大支的來算 */
+  var root = 72;
+  function octave(v, m) {
+    if (!v) return 0; var H = ISLE3D.now, k;
+    if (pal()) { while (m > root + 18.5) root += 12; while (m < root - 3.5) root -= 12; return m > root + 11.5 && v < 5 ? v + 7 : v; }
+    if (H && H.on && H.fit) for (k = 0; k < H.fit.length; k++) if ((H.fit[k] - 1) % 7 + 1 === v) return H.fit[k];
+    return v;
+  }
   function listen(now) {
     var sg = game.song; if (now < quiet && !held && !sg) { reset(); show(null); return; }
     an.getFloatTimeDomainData(buf); var s = 0; for (var i = 0; i < buf.length; i++) s += buf[i] * buf[i]; var rms = Math.sqrt(s / buf.length);
@@ -154,7 +167,7 @@
     if (rms < peak * .45) { armed = true; fired = 0; peak = rms; hist = []; cur = 0; since = now; }   /* 收尾變小聲：從頭算起，餘音不會被當成第二下 */ peak = Math.max(rms, peak * .985);
     if (r && r.clarity >= .85) {
       hist.push(69 + 12 * Math.log2(r.freq / 440)); if (hist.length > 5) hist.shift(); if (hist.length < 3) return;
-      m = hist.slice().sort(function (a, b) { return a - b; })[hist.length >> 1]; v = PC[((Math.round(m) % 12) + 12) % 12] || 0; last = now; mid = m;
+      m = hist.slice().sort(function (a, b) { return a - b; })[hist.length >> 1]; v = octave(PC[((Math.round(m) % 12) + 12) % 12] || 0, m); last = now; mid = m;
     } else if (now - last > 70) { hist = []; armed = true; fired = 0; }
     else return;
     if (v !== cur) { if (v && cur && fired && v !== fired) armed = true; cur = v; since = now; }   /* 換了音就算新的一個；同一個音要斷開 */

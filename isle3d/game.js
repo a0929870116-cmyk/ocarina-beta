@@ -25,7 +25,7 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*k;c=aces(c*.74);float l
     function draw() { ISLE3D.shade(renderer); renderer.setRenderTarget(rtA); renderer.render(scene, cam); const w = rtB.width, h = rtB.height; blit(pBright, rtA, rtB, .25 / w, .25 / h); for (let k = 1; k < 3; k++) { blit(pBlur, rtB, rtC, k / w, 0); blit(pBlur, rtC, rtB, 0, k / h); } pOut.uniforms.b.value = rtB.texture; blit(pOut, rtA, null); }
 
     /* ----- 聲音：接近陶笛的圓潤音色，加上殘響 ----- */
-    let ac, bus, music; const FREQ = { 1: 523.25, 2: 587.33, 3: 659.25, 4: 698.46, 5: 783.99, 6: 880, 7: 987.77, 8: 1046.5, a: 1174.66, b: 1318.51 };
+    let ac, bus, music; const FREQ = { 1: 523.25, 2: 587.33, 3: 659.25, 4: 698.46, 5: 783.99, 6: 880, 7: 987.77, 8: 1046.5, 9: 1174.66, 10: 1318.51, 11: 1396.91, a: 1174.66, b: 1318.51 };
     // iPhone 側邊開靜音時也要有聲音：改成「播放」類別；舊 iPhone 循環播一段無聲音檔
     let quiet, before = null; addEventListener('pagehide', () => { if (quiet) quiet.pause(); (before || []).forEach(([a, t]) => { try { a.type = t; } catch (e) { } }); before = null; });
     function loud() {
@@ -67,10 +67,14 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*k;c=aces(c*.74);float l
     const onIsle = (x, z, m = .75) => W.ISLES.findIndex((s, i) => i <= ISLE3D.reach(S.done) && Math.hypot(x - s.x, z - s.z) < W.edge(i, Math.atan2(z - s.z, x - s.x)) - m);
     function onBridge(x, z) { for (const b of world.bridges) { if (!b.open) continue; const dx = b.b.x - b.a.x, dz = b.b.z - b.a.z, L = dx * dx + dz * dz, t = Math.max(0, Math.min(1, ((x - b.a.x) * dx + (z - b.a.z) * dz) / L)), cx = b.a.x + dx * t, cz = b.a.z + dz * t, d = Math.hypot(x - cx, z - cz); if (d < 1.7 && t > 0 && t < 1) return { cx, cz, d, t }; } }
     function fix(p) {
+      for (let n = 0; n < 8; n++) { const x = p.x, z = p.z; push(p); if (Math.abs(p.x - x) + Math.abs(p.z - z) < .002) break; }
+      const k = p.ok, bad = world.obstacles.some(o => Math.hypot(p.x - o.x, p.z - o.z) < o.r + .36); if (bad && k && Math.hypot(p.x - k[0], p.z - k[1]) < 1.5) { p.x = k[0]; p.z = k[1]; } else if (!bad) p.ok = [p.x, p.z];
+    }
+    function push(p) {
       for (const o of world.obstacles) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), r = o.r + .38; if (d < r && d > .001) { p.x = o.x + dx / d * r; p.z = o.z + dz / d * r; } }
       if (onIsle(p.x, p.z) >= 0) return; const b = onBridge(p.x, p.z);
       if (b) { if (b.d > .75) { p.x = b.cx + (p.x - b.cx) * .75 / b.d; p.z = b.cz + (p.z - b.cz) * .75 / b.d; } return; }
-      let k = 0, best = 1e9; W.ISLES.forEach((s, i) => { const d = Math.hypot(p.x - s.x, p.z - s.z); if (i <= S.done && d < best) { best = d; k = i; } });
+      let k = 0, best = 1e9; W.ISLES.forEach((s, i) => { const d = Math.hypot(p.x - s.x, p.z - s.z); if (i <= Math.max(S.done, ISLE3D.reach(S.done)) && d < best) { best = d; k = i; } });
       const s = W.ISLES[k], a = Math.atan2(p.z - s.z, p.x - s.x), r = W.edge(k, a) - .76; p.x = s.x + Math.cos(a) * r; p.z = s.z + Math.sin(a) * r;
     }
     function height(x, z) { const i = onIsle(x, z, 0); const b = onBridge(x, z), hb = b ? Math.sin(b.t * Math.PI) * 1.1 : 0; if (i < 0) return hb; const s = W.ISLES[i]; return Math.max(hb, W.bump(x - s.x, z - s.z)); }
@@ -499,7 +503,7 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*k;c=aces(c*.74);float l
 
     /* ----- 不擋視線：星星或燈柱擋在鏡頭和男孩中間時，先縮起來 ----- */
     const hiders = world.isles.map(o => ({ o: o.star.parent, r: 1.25 })).concat(world.poles.map(o => ({ o, r: .55 }))), hv = new T.Vector3();
-    function hideTick(dt) { { const h = !S.playing || !!S.quiz || !!S.talk; if ($('guide').hidden !== h) $('guide').hidden = h; } hiders.forEach(h => { h.o.getWorldPosition(hv); const u = (cam.position.z - hv.z) / Math.max(.1, cam.position.z - pos.z), lx = cam.position.x + (pos.x - cam.position.x) * u, on = S.playing && !S.quiz && (care.on ? hv.distanceTo(cam.position) < 11 : u > .15 && u < .93 && Math.abs(hv.x - lx) < h.r); h.k = (h.k === undefined ? 1 : h.k) + ((on ? 0 : 1) - (h.k === undefined ? 1 : h.k)) * Math.min(1, dt * 7); h.o.scale.set(1, Math.max(.02, h.k), 1); const vis = h.k > .06 && !ring.on; if (h.o.visible !== vis) h.o.visible = vis; }); }
+    function hideTick(dt) { { const h = !S.playing || !!S.quiz || !!S.talk; if ($('guide').hidden !== h) $('guide').hidden = h; } hiders.forEach(h => { h.o.getWorldPosition(hv); const u = (cam.position.z - hv.z) / Math.max(.1, cam.position.z - pos.z), lx = cam.position.x + (pos.x - cam.position.x) * u, on = S.playing && !S.quiz && (care.on ? hv.distanceTo(cam.position) < 11 : u > .15 && u < .93 && Math.abs(hv.x - lx) < h.r + (h.on ? .35 : 0)); h.on = on; h.k = (h.k === undefined ? 1 : h.k) + ((on ? 0 : 1) - (h.k === undefined ? 1 : h.k)) * Math.min(1, dt * 7); h.o.scale.set(1, Math.max(.02, h.k), 1); const vis = h.k > .06 && !ring.on; if (h.o.visible !== vis) h.o.visible = vis; }); }
 
     /* ----- 陶笛精靈說明：說明打開時站出來，用和毛球精靈一樣的輕短音說話 ----- */
     const GUIDES = ['help', 'help2', 'help3', 'help4', 'help5', 'tour'].concat($('help6') ? 'help6' : [], ISLE3D.helps || []), CHIRPS = [5, 6, 8], calmText = matchMedia('(prefers-reduced-motion:reduce)').matches; let vOn = true, sayT = 0; try { vOn = ISLE3D.store.getItem('ocarina3d-voice') !== '0'; } catch (e) { }
@@ -571,7 +575,7 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*k;c=aces(c*.74);float l
       let ix = input.x + (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), iz = input.y + (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0); const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; } if (!S.playing || S.quiz || S.talk || !$('end').hidden || !$('help2').hidden || !$('tour').hidden || sweep || hopTo || (cross && cross.row >= 0)) ix = iz = 0;
       if (S.spot && (S.quiz || S.talk)) { pos.x += (S.spot[0] - pos.x) * Math.min(1, dt * 4); pos.z += (S.spot[1] - pos.z) * Math.min(1, dt * 4); } else if (!S.quiz && !S.talk) S.spot = null;
       vel.x += (ix * 5.6 - vel.x) * Math.min(1, dt * 10); vel.z += (iz * 5.6 - vel.z) * Math.min(1, dt * 10);
-      if (!sweep && !hopTo && !(cross && cross.row >= 0)) { pos.x += vel.x * dt; pos.z += vel.z * dt; fix(pos); } else vel.set(0, 0, 0); const wy = waterTick(dt), sp = Math.min(1, Math.hypot(vel.x, vel.z) / 5.6); if (sp > .08) face = lerpA(face, Math.atan2(vel.x, vel.z), Math.min(1, dt * 12)); walk += dt * 11 * sp;
+      if (!sweep && !hopTo && !(cross && cross.row >= 0)) { const x0 = pos.x, z0 = pos.z; pos.x += vel.x * dt; pos.z += vel.z * dt; fix(pos); if (dt > .001) { const ax = (pos.x - x0) / dt, az = (pos.z - z0) / dt; if (Math.hypot(ax, az) < Math.hypot(vel.x, vel.z) * .98) { vel.x = ax; vel.z = az; } } } else vel.set(0, 0, 0); const wy = waterTick(dt), sp = Math.min(1, Math.hypot(vel.x, vel.z) / 5.6); if (sp > .08) face = lerpA(face, Math.atan2(vel.x, vel.z), Math.min(1, dt * 12)); walk += dt * 11 * sp;
       if (sp > .5 && S.playing && !S.moved) { S.moved = 1; setTimeout(() => { if ($('tip').textContent.startsWith('拖曳')) $('tip').hidden = true; }, 1500); }
       if (jv || jy > 0) { jv -= 17 * dt; jy += jv * dt; if (jy <= 0) { jy = 0; jv = 0; } }
       const foc = S.quiz || S.talk; if (foc) { const p = foc.at; face = lerpA(face, Math.atan2(p.x - pos.x, p.z - pos.z), dt * 6); }

@@ -1,5 +1,5 @@
 /* isle3d/pal.js：和島上角色互動（手寫檔，不會被同步蓋掉）。12/31 先用在第 4 島，喜歡再補到前三島與之後的島。
-   不收音也完整能玩：走近就出現 1～5 音鍵；按哪個音，角色就用不同的動作回應（音低打滾、音高跳起來），按住會跟著變胖飄起來。
+   不收音也完整能玩：走近就出現 1～高音 4 共 11 個音鍵；按哪個音，角色就用不同的動作回應（音低打滾、音高跳起來），按住會跟著變胖飄起來。
    直接點角色：從一整袋反應裡抽，抽完才重來，所以不會連著一樣。互動幾次後，牠會帶路去看一個藏起來的小驚喜。
    在家想用吹的，音鍵上方有「用吹的」，不會自己跳出來問。這裡不判對錯、不給糖、不存檔。
    PAL.add({ i 島, label 圖鑑標籤, g 模型, home [x,z], wall 障礙, mid 身體中心高度, treats [{ at:[x,z], say, run() }] }) */
@@ -22,6 +22,13 @@
     side: [1, function (u, o) { o.x = sin(u * PI2) * .6; o.y = Math.abs(sin(u * PI2 * 1.5)) * .35; o.rz = -.25 * Math.cos(u * PI2) * up(u); }],
     high: [1.2, function (u, o) { o.y = up(u) * 1.7; o.q = 1 + .15 * up(u); }],
     flip: [1.1, function (u, o) { o.y = up(u) * 1.35; o.rx = -PI2 * ease(u); }],
+    cart: [1.2, function (u, o) { o.rz = -PI2 * ease(u); o.x = sin(PI2 * u) * .8; o.y = up(u) * .7; }],
+    bounce: [1.5, function (u, o) { o.y = Math.abs(sin(u * Math.PI * 3)) * (.4 + u * .9); o.q = 1 + .12 * sin(u * Math.PI * 6); }],
+    twist: [1.3, function (u, o) { o.y = up(u) * 1.7; o.ry = PI2 * 3 * ease(u); }],
+    rocket: [1.6, function (u, o, p) { o.q = u < .2 ? 1 - .35 * sin(u * 5 * Math.PI / 2) : 1 + .22 * up((u - .2) / .8); o.y = u < .2 ? 0 : up((u - .2) / .8) * 2.3; if (u > .2 && !p.f) { p.f = 1; puff(p, 18); } }],
+    loop: [1.6, function (u, o) { var a = PI2 * ease(u); o.x = sin(a) * .85; o.y = (1 - Math.cos(a)) * 1.05; o.rz = -a; }],
+    float: [2, function (u, o) { var k = Math.min(1, u * 4) * Math.min(1, (1 - u) * 3); o.y = 1.7 * ease(k); o.rz = .35 * sin(u * 16) * k; o.x = .5 * sin(u * 8) * k; }],
+    twirl: [1.8, function (u, o, p) { o.y = up(u) * 2.1; o.ry = PI2 * 2 * u; o.s = 1 + .18 * up(u); if (u > .5 && !p.f) { p.f = 1; game.burst(spot(p, 2.4), 34); } }],
     sneeze: [1.5, function (u, o, p) { o.rx = u < .5 ? -.3 * ease(u * 2) : .35 * (1 - ease((u - .5) * 2)); o.s = 1 + (u < .5 ? .25 * ease(u * 2) : -.08 * up((u - .5) * 2)); if (u > .5 && !p.f) { p.f = 1; puff(p, 40); game.tone(5, 0, .08, .12); game.tone(2, .07, .18, .12); } }],
     shy: [2, function (u, o) { var k = Math.min(1, u * 5) * Math.min(1, (1 - u) * 5); o.ry = Math.PI * k + .5 * sin(u * 12) * k; o.q = 1 - .18 * k; }],
     balloon: [3, function (u, o, p) { o.s = 1 + .4 * Math.min(1, u * 4) * (u < .8 ? 1 : (1 - u) * 5); o.y = 1.5 * ease(u * 2.2) * (u < .8 ? 1 : 1 - ease((u - .8) * 5)); o.rz = .12 * sin(u * 14); if (u > .8 && !p.f) { p.f = 1; puff(p, 24); } }],
@@ -29,7 +36,7 @@
     sing: [1.6, function (u, o, p) { o.rx = -.16 * up(u); o.y = Math.abs(sin(u * Math.PI * 3)) * .12; if (!p.f) { p.f = 1; var n = [[1, 3, 5], [5, 3, 1], [3, 5, 3], [2, 4, 2]][Math.random() * 4 | 0]; n.forEach(function (v, k) { game.tone(v, k * .4, .32, .13); }); notes(p, 3); } }],
     doze: [3.4, function (u, o) { var k = Math.min(1, u * 5) * Math.min(1, (1 - u) * 8); o.q = 1 - .25 * k; o.rx = .2 * k; o.s = 1 + .07 * sin(u * 20) * k; }]
   };
-  var PITCH = [null, ['roll', 'flop'], ['wiggle', 'stomp'], ['spin', 'nod'], ['hop', 'side'], ['high', 'flip']].map(function (a) { return a && bag(a); });
+  var PITCH = [null, ['roll', 'flop'], ['wiggle', 'stomp'], ['spin', 'nod'], ['hop', 'side'], ['high', 'flip'], ['bounce', 'cart'], ['twist', 'side'], ['rocket', 'flip'], ['loop', 'twist'], ['float', 'rocket'], ['twirl', 'loop']].map(function (a) { return a && bag(a); });
 
   function spot(p, h) { return new T.Vector3(W.ISLES[p.i].x + p.x, (h || p.mid) + .2, W.ISLES[p.i].z + p.z); }
   function puff(p, n) { game.burst(spot(p), n); }
@@ -48,9 +55,9 @@
   PAL.press = function (v) {
     var p = cur; if (!PAL.on || PAL.hold || !p) return; game.wake(); PAL.hold = true; PAL.note = v; t0 = clock; stop = ISLE3D.mic() ? null : game.voice(v);
     var b = box.querySelector('[data-v="' + v + '"]'); if (b) b.classList.add('down'); notes(p, 1);
-    seq.push(v); if (seq.length > 5) seq.shift(); var s = seq.join('');
-    if (/12345$/.test(s)) { seq = []; act(p, 'balloon'); game.burst(spot(p, 2.4), 60); [1, 3, 5, 8].forEach(function (n, k) { game.bell(n, .3 + k * .12, .1); }); }
-    else if (/54321$/.test(s)) { seq = []; act(p, 'doze'); } else act(p, PITCH[v]());
+    seq.push(v); if (seq.length > 5) seq.shift(); var s = seq.join();
+    if (/1,2,3,4,5$/.test(s)) { seq = []; act(p, 'balloon'); game.burst(spot(p, 2.4), 60); [1, 3, 5, 8].forEach(function (n, k) { game.bell(n, .3 + k * .12, .1); }); }
+    else if (/5,4,3,2,1$/.test(s)) { seq = []; act(p, 'doze'); } else if (/8,9,10,11$/.test(s)) { seq = []; act(p, 'twirl'); game.burst(spot(p, 2.6), 70); [8, 9, 10, 11].forEach(function (n, k) { game.bell(n, .3 + k * .12, .1); }); } else act(p, PITCH[v]());
   };
   PAL.letGo = function () {
     if (stop) { stop(); stop = null; } if (box) box.querySelectorAll('.down').forEach(function (b) { b.classList.remove('down'); }); if (!PAL.hold) return; PAL.hold = false; var p = cur; if (!p) return;
@@ -61,15 +68,15 @@
 
   /* 音鍵：和關卡裡同一種，只在走近角色時出現 */
   var css = document.createElement('style');
-  css.textContent = '#pal{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(440px,calc(100% - 20px));display:flex;gap:6px;padding:9px;z-index:1}#pal .btn{flex:1;min-width:0;height:72px;padding:0;flex-direction:column;gap:3px;line-height:1.1;letter-spacing:0;font-size:28px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#pal .btn.down{background:var(--gold)}'
-    + 'body.palling #act{bottom:112px;left:auto;right:10px;transform:none}body.palling #act:active{transform:translateY(2px)}body.palling #jump{bottom:190px}.guiding #pal{visibility:hidden}#pal #mode{bottom:calc(100% + 8px);right:auto;left:0}@media(min-width:900px) and (min-height:600px){#pal{width:620px}#pal .btn{height:96px;font-size:40px}body.palling #act{bottom:142px;right:calc(50% - 310px)}}@media(max-height:480px){#pal{width:min(400px,52%)}#pal .btn{height:52px;font-size:22px}body.palling #act{bottom:14px;right:104px}}';
-  document.head.appendChild(css); box = document.createElement('div'); box.id = 'pal'; box.className = 'plate'; box.hidden = true; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '按音鍵跟牠玩'); box.innerHTML = [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" class="btn" data-v="' + n + '">' + ISLE3D.key(n) + '</button>'; }).join(''); document.body.appendChild(box); PAL.panel = box;
+  css.textContent = '#pal{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(440px,calc(100% - 20px));display:grid;grid-template-columns:repeat(7,1fr);gap:6px 5px;padding:9px;z-index:1}#pal .btn{grid-row:2;min-width:0;height:66px;padding:0;flex-direction:column;gap:3px;line-height:1.1;letter-spacing:0;font-size:26px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#pal .btn.hi{grid-row:1}#pal .btn.down{background:var(--gold)}'
+    + 'body.palling #act{bottom:180px;left:auto;right:10px;transform:none}body.palling #act:active{transform:translateY(2px)}body.palling #jump{bottom:252px}.guiding #pal{visibility:hidden}#pal #mode{bottom:calc(100% + 8px);right:auto;left:0}@media(orientation:portrait) and (max-width:899px){#pal #mode{position:static;grid-row:1;grid-column:5/8;box-shadow:none;border:0;outline:0;background:none;padding:0;align-items:center}#pal #mode:before,#pal #mode:after{display:none}#pal #mode button{flex:1;min-width:0;padding:0;font-size:15px;height:48px}body.palling #act{bottom:172px}}@media(min-width:900px) and (min-height:600px),(max-height:480px){#pal{grid-template-columns:repeat(11,1fr)}#pal .btn,#pal .btn.hi{grid-row:1}}@media(min-width:900px) and (min-height:600px){#pal{width:min(1080px,calc(100% - 40px))}#pal .btn{height:96px;font-size:40px}body.palling #act{bottom:142px;right:20px}body.palling #jump{bottom:214px}}@media(max-height:480px){#pal{width:min(640px,74%);bottom:10px;padding:7px}#pal .btn{height:54px;font-size:22px}body.palling #act{bottom:92px;right:10px}body.palling #jump{bottom:12px;right:12px}}';
+  document.head.appendChild(css); box = document.createElement('div'); box.id = 'pal'; box.className = 'plate'; box.hidden = true; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '按音鍵跟牠玩'); box.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (n) { return '<button type="button" class="btn' + (n > 7 ? ' hi' : '') + '" data-v="' + n + '">' + ISLE3D.key(n) + '</button>'; }).join(''); document.body.appendChild(box); PAL.panel = box;
   box.addEventListener('pointerdown', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { } PAL.press(+b.dataset.v); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (k) { box.addEventListener(k, function () { if (!ISLE3D.mic()) PAL.letGo(); }); }); box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   box.addEventListener('keydown', function (e) { var b = e.target.closest('[data-v]'); if (b && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); if (!e.repeat) PAL.press(+b.dataset.v); } });
-  addEventListener('keydown', function (e) { if (PAL.on && +e.key >= 1 && +e.key <= 5 && !e.repeat) PAL.press(+e.key); }); addEventListener('keyup', function (e) { if (PAL.hold && !ISLE3D.mic() && (+e.key || e.key === ' ' || e.key === 'Enter')) PAL.letGo(); }); addEventListener('blur', function () { PAL.letGo(); });
+  addEventListener('keydown', function (e) { if (PAL.on && ISLE3D.typed(e) && !e.repeat) PAL.press(ISLE3D.typed(e)); }); addEventListener('keyup', function (e) { if (PAL.hold && !ISLE3D.mic() && (ISLE3D.typed(e) || e.key === ' ' || e.key === 'Enter')) PAL.letGo(); }); addEventListener('blur', function () { PAL.letGo(); });
   /* 點角色 */
-  var c = document.getElementById('c'), dn = null, fw = 0, hidElf = false, v3 = new T.Vector3(), v4 = new T.Vector3(); PAL.targets = [];
+  var c = document.getElementById('c'), dn = null, fw = 0, side = 1, sideP = null, cp = null, lp = null, hidElf = false, v3 = new T.Vector3(), v4 = new T.Vector3(); PAL.targets = [];
   c.addEventListener('pointerdown', function (e) { dn = [e.clientX, e.clientY, performance.now()]; });
   c.addEventListener('pointerup', function (e) {
     var d = dn, S = window.game && game.S; dn = null; if (!d || !S || !S.playing || S.quiz || S.talk || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 14 || performance.now() - d[2] > 400) return; var best = null, bd = 1;
@@ -93,7 +100,7 @@
       } else p.yaw = turn(p.yaw, Math.atan2(bx - p.x, bz - p.z), dt * 3);
       if (step) { o.y += Math.abs(sin(clock * 9)) * .16; o.rz = sin(clock * 9) * .07; }
       if (p.a) { var A = R[p.a.n]; p.a.t += dt; var u = p.a.t / A[0]; if (u >= 1) p.a = null; else A[1](u, o, p); }
-      var h = PAL.hold && cur === p && clock - t0 > .55; p.fat += ((h ? 1 : 0) - p.fat) * Math.min(1, dt * (h ? 1.1 : 3)); p.fly += ((h ? .3 + PAL.note * .27 : 0) - p.fly) * Math.min(1, dt * (h ? 1.6 : 3.4));   /* 按住：變胖，音越高飄越高 */
+      var h = PAL.hold && cur === p && clock - t0 > .55; p.fat += ((h ? 1 : 0) - p.fat) * Math.min(1, dt * (h ? 1.1 : 3)); p.fly += ((h ? .3 + Math.min(5, PAL.note) * .27 + Math.max(0, PAL.note - 5) * .05 : 0) - p.fly) * Math.min(1, dt * (h ? 1.6 : 3.4));   /* 按住：變胖，音越高飄越高 */
       o.s *= 1 + p.fat * .35; o.y += p.fly + p.fat * sin(clock * 5) * .05;
       var g = p.g, s = p.size * o.s, m = p.mid * s, cy = Math.cos(o.rz) * Math.cos(o.rx);   /* 以身體中心打滾，不是以腳 */
       g.rotation.set(o.rx, (o.turn === undefined ? p.yaw : o.turn) + o.ry, o.rz); g.scale.set(s * (2 - o.q) , s * (o.q + bob), s * (2 - o.q));
@@ -104,9 +111,9 @@
     /* 鏡頭：靠近一點、轉到側面，看得到孩子和角色；看小驚喜時把驚喜也放進畫面 */
     var fp = near && near.p, sh = null; if (free) L.forEach(function (p) { if (p.lead && p.lead.run && p.lead.st === 'show') { sh = p.lead.t.see; fp = p; } });
     if (sh) { hidElf = true; game.elf.visible = false; } else if (hidElf) { hidElf = false; game.elf.visible = game.boy.visible = true; }   /* 看驚喜時，擋在鏡頭前的先讓開 */
-    fw += ((fp ? 1 : 0) - fw) * Math.min(1, dt * 2.5); if (fp) { var J = W.ISLES[fp.i], tall = innerHeight > innerWidth, bX = game.pos.x - J.x, bZ = game.pos.z - J.z, tx = sh ? sh[0] : fp.x, tz = sh ? sh[1] : fp.z, sd = tx >= bX ? 1 : -1, mx = (tx + bX) / 2, mz = (tz + bZ) / 2, K = Math.min(1, dt * 14 * fw);
+    fw += ((fp ? 1 : 0) - fw) * Math.min(1, dt * 2.5); if (fp) { var J = W.ISLES[fp.i], tall = innerHeight > innerWidth, bX = game.pos.x - J.x, bZ = game.pos.z - J.z, tx = sh ? sh[0] : fp.x, tz = sh ? sh[1] : fp.z, sd = side = fp !== sideP || Math.abs(tx - bX) > .7 ? (tx >= bX ? 1 : -1) : side, mx = (tx + bX) / 2, mz = (tz + bZ) / 2, K = 1 - Math.exp(-dt * 9 * fw); sideP = fp; if (cp) { cam.position.copy(cp); look.copy(lp); } else { cp = cam.position.clone(); lp = look.clone(); }   /* 接著自己上一格的鏡頭走；和 game.js 的鏡頭互相拉的話，每格時間長短不一就會抖 */
       var q = sh && sh[4] || (tall ? 5.2 : 4.4); if (sh) { cam.position.lerp(v4.set(J.x + tx + Math.sin(sh[2]) * q, 2.3, J.z + tz + Math.cos(sh[2]) * q), K); look.lerp(v4.set(J.x + tx, sh[3] || .75, J.z + tz), K); game.boy.visible = game.boy.position.distanceTo(cam.position) > 4.8; }   /* see：[x, z, 從哪個方向看, 看多高, 離多遠] */
-      else { cam.position.lerp(v4.set(J.x + mx + sd * 1.9, 2.7, J.z + Math.max(tz, bZ) + (tall ? 5 : 4)), K); look.lerp(v4.set(J.x + mx, tall ? -.15 : .45, J.z + mz), K); } }
+      else { cam.position.lerp(v4.set(J.x + mx + sd * 1.9, 2.7, J.z + Math.max(tz, bZ) + (tall ? 5 : 4)), K); look.lerp(v4.set(J.x + mx, (tall ? -.15 : .45) + Math.min(1.8, fp.fly * .95), J.z + mz), K); } cp.copy(cam.position); lp.copy(look); } else cp = lp = null;
     var on = !!near; if (PAL.on !== on || cur !== (near && near.p)) { if (PAL.hold) PAL.letGo(); cur = near ? near.p : null; PAL.on = on; box.hidden = !on; document.body.classList.toggle('palling', on); seq = []; }
   };
 })();

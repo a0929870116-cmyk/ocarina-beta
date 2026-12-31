@@ -20,6 +20,11 @@ const BOOKS=[
   {id:'s4d',name:'S4 下'},
   {id:'s5d',name:'S5 下'},
   {id:'s6d',name:'S6 下'},
+  {id:'a',name:'A 冊（1A）'},
+  {id:'b',name:'B 冊（2B）'},
+  {id:'c',name:'C 冊（3C）'},
+  {id:'d',name:'D 冊（4D）'},
+  {id:'e',name:'E 冊（5E）'},   /* A～E 冊的歌從後台匯入（id 例 a01），不在下面的 SONGS 登記：匯入後後台會自動補進選單 */
   {id:'f',name:'F 冊（新曲）'}
 ];
 const SONGS=[

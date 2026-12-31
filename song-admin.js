@@ -105,10 +105,10 @@ function html() {
 }
 function fileBtn(text, cls) { return '<label class="b ' + (cls || '') + ' sgfile" style="display:inline-block;flex-direction:row;border:1px solid var(--green);border-radius:8px;padding:7px 14px;' + (cls === 'ghost' ? 'background:#fff;color:var(--green)' : 'background:var(--green);color:#fff') + '">' + text + '<input id="sgFile" type="file" accept=".musicxml,.xml,.mxl" style="display:none"></label>'; }
 function listHtml() {
-  var tasks = X.tasksAll(), books = {};
+  var tasks = X.tasksAll(), books = {}, drafts = {};
   S.docs.slice().sort(function (a, b) { return String(b.updated || '').localeCompare(String(a.updated || '')); }).forEach(function (d) {
     var used = tasks.filter(function (t) { return t.song === d.id; }).length, pub = d.published !== false;
-    var bk = d.book || 'f'; (books[bk] = books[bk] || []).push('<div class="card"><div><b style="font-size:16px">' + esc(d.title) + '</b> <span class="chip ' + (pub ? 'g' : 'a') + '">' + (pub ? '已發布' : '草稿') + '</span> <span class="chip n">' + esc(bookName(d.book || 'f')) + (d.no ? ' ' + esc(d.no) : '') + '</span>'
+    var bk = d.book || 'f'; if (!pub) drafts[bk] = (drafts[bk] || 0) + 1; (books[bk] = books[bk] || []).push('<div class="card"><div><b style="font-size:16px">' + esc(d.title) + '</b> <span class="chip ' + (pub ? 'g' : 'a') + '">' + (pub ? '已發布' : '草稿') + '</span> <span class="chip n">' + esc(bookName(d.book || 'f')) + (d.no ? ' ' + esc(d.no) : '') + '</span>'
       + '<div class="muted">' + d.bars.length + ' 小節　·　' + (d.levels || []).length + ' 個常用段落　·　♩=' + esc(d.tempo || '—') + (d.part ? '　·　' + esc(d.part) : '') + (used ? '　·　<b>' + used + ' 個學生任務使用中</b>' : '') + '</div></div>'
       + '<div class="row" style="margin-top:8px"><button class="b sm" data-act="sgEdit" data-id="' + esc(d.id) + '">編輯段落／預覽</button>'
       + '<button class="b ghost sm" data-act="sgPub" data-id="' + esc(d.id) + '">' + (pub ? '取消發布' : '發布') + '</button>'
@@ -116,7 +116,8 @@ function listHtml() {
   });
   /* 依冊別收合，歌多了也不用一直捲 */
   var rows = IDX().BOOKS.map(function (b) { return b.id; }).concat(Object.keys(books)).filter(function (b, i, a) { return books[b] && a.indexOf(b) === i; }).map(function (b) {
-    return '<details data-book="' + esc(b) + '"' + (S.docs.length <= 5 || OPEN[b] ? ' open' : '') + ' style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">' + esc(bookName(b)) + '（' + books[b].length + ' 首）</summary>' + books[b].join('') + '</details>';
+    return '<details data-book="' + esc(b) + '"' + (S.docs.length <= 5 || OPEN[b] ? ' open' : '') + ' style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">' + esc(bookName(b)) + '（' + books[b].length + ' 首' + (drafts[b] ? '，草稿 ' + drafts[b] + ' 首' : '') + '）</summary>'
+      + (drafts[b] ? '<div class="row" style="margin:0 0 10px"><button class="b sm" data-act="sgPubBook" data-v="' + esc(b) + '"' + (S.pubing ? ' disabled' : '') + '>' + (S.pubing ? '發布中… ' + S.pubing.done + '／' + S.pubing.all : '發布這一冊的 ' + drafts[b] + ' 首草稿') + '</button></div>' : '') + books[b].join('') + '</details>';
   }).join('');
   return upHtml() + '<div class="card"><h2>🎼 新增樂譜</h2><p class="muted" style="margin-top:0">用 Sibelius 等軟體匯出 MusicXML（.musicxml／.xml／.mxl）上傳，系統轉成簡譜並自動切常用段落；確認後按「發布」，到「指派每週任務」就能選這首歌。</p>'
     + (S.err ? '<div class="sgerr">' + esc(S.err) + '</div>' : '')
@@ -336,6 +337,17 @@ function click(act, el) {
       var on = dd.published === false;
       if (!on && usedBy(id).length) return X.toast('有 ' + usedBy(id).length + ' 個學生任務正在用這首歌，請先改掉那些任務再取消發布', 'err');
       return X.AD().setSongPublished(id, on).then(reload).then(function () { X.toast(on ? '已發布 ✅' : '已取消發布', 'ok'); render(); }, fail);
+    }
+    case 'sgPubBook': {       /* 整冊發布：直接用已讀到的內容存，不逐首重讀雲端（省額度） */
+      var list = S.docs.filter(function (x) { return x.published === false && (x.book || 'f') === v; });
+      if (!list.length || S.pubing) return;
+      return X.confirm('發布整冊', '<p>把「' + esc(bookName(v)) + '」的 ' + list.length + ' 首草稿都發布？發布後就能指派給學生。</p>', '發布 ' + list.length + ' 首', function () {
+        S.pubing = { done: 0, all: list.length }; OPEN[v] = true; render();
+        var c = Promise.resolve(), bad = '';
+        list.forEach(function (x) { c = c.then(function () { return X.AD().saveSong(Object.assign({}, x, { published: true })); }).then(function () { S.pubing.done++; render(); }); });
+        return c.catch(function (e) { bad = '發布到第 ' + (S.pubing.done + 1) + ' 首時停住：' + (e.message || e) + '。前面的已發布，再按一次會接著做。'; })
+          .then(reload).then(function () { S.pubing = null; X.toast(bad || '已發布 ' + list.length + ' 首 ✅', bad ? 'err' : 'ok'); render(); });
+      }, false);
     }
     case 'sgDel': {
       var d2 = S.docs.filter(function (x) { return x.id === id; })[0]; if (!d2) return;

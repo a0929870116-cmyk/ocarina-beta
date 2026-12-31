@@ -74,6 +74,7 @@
     + '#gom .gtop button{position:static;width:44px;height:44px;margin:0;padding:10px;border:0;outline-width:0;background:none;box-shadow:none}#gom .gtop button:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}#gom .gtop svg{width:24px;height:24px;display:block}'
     + '#gol{display:grid;grid-template-columns:1fr 1fr;gap:12px}#gol button{padding:0;border:0;background:none;text-align:center;font-size:17px;line-height:1.4;letter-spacing:.02em}#gol button:active{transform:translateY(2px)}'
     + '#gol img{display:block;width:100%;aspect-ratio:14/9;object-fit:cover;border-radius:10px;margin-bottom:5px}'
+    + '#gol .gonext{grid-column:1/-1;height:48px;padding:0 14px;border:1px solid var(--gold);background:var(--gold);color:#3A2A1A}'
     + '@media(max-width:360px){#compass{transform:scale(.56)}#gol{gap:8px}#gol button{font-size:15px;letter-spacing:0}}'
     + '@media(max-height:480px),(min-width:560px){#gol{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-height:480px){#gol img{aspect-ratio:auto;height:110px}}';
   document.head.appendChild(css2);
@@ -116,8 +117,8 @@
   ISLE3D.next = function () { return trail[0] || goal; };
   var told = false;
   function edgeTip() {   /* 走到星星橋的位置，橋卻還沒通：說清楚為什麼 */
-    var p = game.pos, i = ISLE3D.max - 1, I = W.ISLES[i], end = I && Math.hypot(p.x - I.x, p.z - I.z) > I.R - 3 && p.z < I.z - I.R * .7;
-    if (end && !told && game.S.playing) game.tip(game.S.done > i ? ISLE3D.bridgeTip() : '點亮這座島，橋就會出現', 3600); told = end;
+    var p = game.pos, i = game.S.done < 1 ? 0 : ISLE3D.max - 1, I = W.ISLES[i], end = I && Math.hypot(p.x - I.x, p.z - I.z) > I.R - 3 && p.z < I.z - I.R * .7;
+    if (end && !told && game.S.playing) game.tip(game.S.done > i ? ISLE3D.bridgeTip() : !i && game.S.heard ? '先去石陣吹完歌，橋就會出現' : '點亮這座島，橋就會出現', 3600); told = end;
     game.world.isles[0].g.visible = p.z > -23;   /* 走到第 2 島後，背後的第 1 島看不到，先不畫 */
   }
   ISLE3D.lead = function (dt) { edgeTip(); var h = ISLE3D.hideTick(dt); if (h) return h;   /* 每格呼叫一次：收星星、判斷到了沒，回傳精靈該站的位置 */
@@ -137,6 +138,10 @@
       var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<img alt=""><span></span>';
       b.querySelector('img').src = q.s.pic; b.querySelector('span').textContent = q.s.name; b.onclick = function () { goTo(q); }; L.appendChild(b);
     });
+    if (places()[1] && places()[1].s.isle === 1 && game.S.done > 0 && ISLE3D.max > 1) {   /* 第 1 島過關後，帶到星星橋頭 */
+      var A = game.world.bridges[0].a, g = document.createElement('button'); g.type = 'button'; g.className = 'btn main gonext'; g.textContent = '過星星橋，去第 2 島';
+      g.onclick = function () { goTo({ x: A.x, z: A.z + .6, s: { star: 1 } }); }; L.prepend(g);
+    }
     if (places()[1] && places()[1].s.isle === 1) {   /* 捉迷藏只在第 1 島 */
       var h = document.createElement('button'), playing = ISLE3D.hiding(); h.type = 'button'; h.innerHTML = '<img src="spot-hide.jpg" alt=""><span></span>'; h.querySelector('span').textContent = playing ? '不找了' : '精靈捉迷藏';
       h.onclick = function () { close(); clear(); if (playing) ISLE3D.hideStop(); else ISLE3D.hideAsk(); }; L.appendChild(h);

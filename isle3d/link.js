@@ -24,14 +24,17 @@
   };
   /* 畫質跟著手機速度走：每 2 秒看一次平均。連 24 張都不到才降一級，順了 6 秒就調回來；剛載入 3 秒和偶爾一卡不算。
      調回來又馬上變慢，就等久一點再試（30 秒、1 分、2 分…），免得畫面一直忽清楚忽模糊。 */
-  var LV = [1, .85, .72, .6], lv = 0, sum = 0, cnt = 0, grace = 3, good = 0, need = 3, rose = 99;
+  var LV = [1, .85, .72, .6], lv = 0, sum = 0, cnt = 0, grace = 2, good = 0, need = 3, rose = 99, was = 0, cap = false, fr = 0;
   function pace(raw, set) {
-    if (raw > .25) return; if (grace > 0) { grace -= raw; return; } sum += raw; cnt++; if (sum < 2) return;
+    if (raw > .25) return; if (grace > 0) { grace -= raw; return; } sum += raw; cnt++; if (sum < 1.5) return;
     var avg = sum / cnt; sum = cnt = 0; rose++;
-    if (avg > .042 && lv < 3) { if (rose < 4) need = Math.min(120, Math.max(15, need * 2)); good = 0; set(LV[++lv]); }
-    else if (avg < .036 && lv && ++good >= need) { good = 0; rose = 0; set(LV[--lv]); } else if (avg >= .036) good = 0;
+    if (!cap && lv === 3 && avg > .03 && avg < .036 && avg > was * .92) { cap = true; good = 0; set(LV[lv = 0]); return; }   /* 降到底還是剛好 30 格：是手機省電模式，不是畫不動，畫質還回去 */
+    if (avg > (cap ? .042 : .0265) && lv < 3) { if (rose < 4) need = Math.min(120, Math.max(15, need * 2)); if (!lv) was = avg; good = 0; set(LV[++lv]); }
+    else if (avg < (cap ? .036 : .0195) && lv && ++good >= need) { good = 0; rose = 0; set(LV[--lv]); } else if (avg >= (cap ? .036 : .0195)) good = 0;
   }
-  window.ISLE3D = { pace: pace, stages: [], reach: function (d) { return d; }, aim: function (d) { return Math.min(d, 2); }, more: function (d) { return d < 3; }, max: MAX, built: MAX,   /* 12/31 起：過關橋就通，不用等 2D 地圖開下一島（2D 開島仍只看星星罐） */
+  /* 影子不用每格重畫：平常隔一格，手機吃力時隔兩格 */
+  function shade(r) { r.shadowMap.autoUpdate = false; if (fr++ < 4 || fr % (lv ? 3 : 2) === 0) r.shadowMap.needsUpdate = true; }
+  window.ISLE3D = { pace: pace, shade: shade, stages: [], reach: function (d) { return d; }, aim: function (d) { return Math.min(d, 2); }, more: function (d) { return d < 3; }, max: MAX, built: MAX,   /* 12/31 起：過關橋就通，不用等 2D 地圖開下一島（2D 開島仍只看星星罐） */
     isle: isle, store: store, bridgeTip: function () { return '第 ' + (MAX + 1) + ' 島的橋還在蓋'; } };
 
   /* 星星糖（12/31）：過關時 game.js、hide.js 呼叫，規則在 ../play-candy.js（每關一天 3 次、每次 +2、一天 12 顆，和遊樂場共用）。

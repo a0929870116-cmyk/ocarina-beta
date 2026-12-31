@@ -29,14 +29,15 @@
   var gWool, gCurl, gFace, gLeg, gEar, gNap;
   function lamb(parent, s) {
     if (!gWool) { gWool = new T.SphereGeometry(.44, 22, 15); var p = gWool.attributes.position; for (var k = 0; k < p.count; k++) { var x = p.getX(k) / .44, y = p.getY(k) / .44, z = p.getZ(k) / .44, f = 1 + .07 * (Math.sin(x * 7) * Math.sin(y * 7 + 1) + Math.sin(z * 8)); p.setXYZ(k, x * .44 * f * 1.02, y * .41 * f, z * .5 * f); } gWool.computeVertexNormals(); gCurl = new T.SphereGeometry(.17, 13, 9); gFace = W.blob(.2, .015, .98, 20); gLeg = new T.CapsuleGeometry(.055, .14, 4, 10); gEar = new T.SphereGeometry(.09, 12, 8); gEar.scale(1.5, .5, .8); gNap = new T.TorusGeometry(.04, .011, 6, 12, Math.PI); }
-    var g = new T.Group(), body = new T.Group(), wool = W.mat('#fff4e6', N, { emissive: '#3a2c36', map: null }), skin = W.mat('#7f97bd', N, { roughness: .75 }), hoof = W.mat('#4d5a7c', N), dark = new T.MeshBasicMaterial({ color: '#27304a' }); g.scale.setScalar(s); parent.add(g); g.add(body); body.position.y = .5;
+    var g = new T.Group(), body = new T.Group(), wool = W.mat('#fff4e6', N, { emissive: '#3a2c36', map: null }), skin = W.mat('#98a8c8', N, { roughness: .75 }), hoof = W.mat('#4d5a7c', N), dark = new T.MeshBasicMaterial({ color: '#27304a' }); g.scale.setScalar(s); parent.add(g); g.add(body); body.position.y = .5;
     W.mesh(gWool, wool, body); W.fur(gWool, '#fff4e6', N, body, .13, 8);
     var head = new T.Group(); head.position.set(0, .13, .47); body.add(head); W.mesh(gFace, skin, head); W.mesh(gCurl, wool, head, 0, .17, -.03); W.fur(gCurl, '#fff4e6', N, head, .08, 4, 0, .17, -.03);
     [-1, 1].forEach(function (q) { var e = W.mesh(gEar, skin, head, q * .25, .04, -.03); e.rotation.z = q * -.35; var ck = W.mesh(new T.SphereGeometry(.045, 10, 8), W.mat('#f29aa8', N), head, q * .12, -.055, .15); ck.scale.z = .4; ck.castShadow = false; });
-    var ms = W.mesh(new T.SphereGeometry(.085, 14, 10), W.mat('#a9bcda', N), head, 0, -.075, .155); ms.scale.set(1.15, .8, .6); ms.castShadow = false; var no = W.mesh(new T.SphereGeometry(.024, 10, 8), dark, head, 0, -.045, .21); no.scale.set(1.3, .8, .6); no.castShadow = false;
+    var ms = W.mesh(new T.SphereGeometry(.085, 14, 10), W.mat('#bccbe2', N), head, 0, -.075, .155); ms.scale.set(1.15, .8, .6); ms.castShadow = false; var no = W.mesh(new T.SphereGeometry(.024, 10, 8), dark, head, 0, -.045, .21); no.scale.set(1.3, .8, .6); no.castShadow = false;
     var open = new T.Group(), nap = new T.Group(); head.add(open, nap); W.eyes(open, .085, .035, .168, .034);
     [-1, 1].forEach(function (q) { var n = W.mesh(gNap, dark, nap, q * .085, .04, .18); n.rotation.z = Math.PI; n.castShadow = false; });
     [[.17, .19], [-.17, .19], [.17, -.2], [-.17, -.2]].forEach(function (p) { W.mesh(gLeg, skin, body, p[0], -.4, p[1]); W.mesh(new T.CylinderGeometry(.06, .068, .07, 10), hoof, body, p[0], -.5, p[1]); });
+    SPECIES.bake(open); SPECIES.bake(head, [open, nap]); body.children.forEach(function (m) { if (m.material === wool) m.userData.keep = true; }); SPECIES.bake(body, [head]);
     return { g: g, body: body, head: head, open: open, nap: nap, wool: wool };
   }
 
@@ -89,20 +90,17 @@
     var F = W.scatter(i, 63, busy); [['Flower_3_Group', '#ffffff', .4], ['Flower_4_Group', '#d9c4ff', .38], ['Clover_1', '#ffffff', .5]].forEach(function (n, q) { kit(n[0], F.filter(function (_, k) { return k % 3 === q; }).map(function (p) { return at(p.x, p.z, n[2] * rnd(.85, 1.15)); }), n[1]); });
     kit('Bush_Common_Flowers', [at(-7.9, .2, .75), at(7.6, -3.6, .8), at(5.7, 5.9, .6)], '#cfe8c4'); kit('Bush_Common', [at(-3.6, -5.7, .62), at(3.7, -5.7, .6), at(8, 1.9, .7), at(-5.6, 5.9, .5)], '#ffb8d4', true); kit('Mushroom_Common', [at(-7.3, 2.1, 1), at(4.7, 1.9, 1), at(-6.9, -2.9, 1.1), at(3.1, 6.6, .9)], '#ffe0ea');
     kit('Rock_Medium_1', [at(-3.4, 1.4, .2, 1, -.05), at(7.4, -5, .32, 2, -.06), at(4.2, 3.9, .17, 0, -.04)]); kit('Rock_Medium_3', [at(-7.3, -3.9, .3, 1, -.06), at(2.6, 7.9, .2, 2, -.04), at(-2.6, 8.2, .22, 0, -.05)]); kit('Pebble_Round_1', W.scatter(i, 16, function (x, z) { return !lane(x, z, .8); }).map(function (p) { return at(p.x, p.z, rnd(.3, .55)); }));
-    /* 毛球花：一圈細毛，不是光滑的球 */
-    var fluff = W.tex(W.canvas(128, 128, function (c) { c.lineCap = 'round'; for (var k = 0; k < 150; k++) { var a = Math.random() * 6.283, r = rnd(34, 60), v = rnd(200, 255) | 0; c.strokeStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; c.lineWidth = rnd(1.5, 3); c.beginPath(); c.moveTo(64, 64); c.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, rnd(1.5, 3.4), 0, 7); c.fill(); } }));
-    var B = W.scatter(i, 40, busy); B.forEach(function (p) { p.h = rnd(.34, .62); }); W.inst(new T.CylinderGeometry(.014, .022, 1, 5), W.mat('#5f9a6c', i), B.map(function (p) { return { x: p.x, y: p.y + p.h / 2, z: p.z, s: 1, sy: p.h }; }), g, null);
-    ['#ff8fb0', '#ffcf62', '#86bff5', '#b995f0'].forEach(function (c, k) { var L = []; B.forEach(function (p, j) { if (j % 4 !== k) return; var s = rnd(.34, .46); [[0, 0], [0, 1.047], [0, 2.094], [1.571, 0]].forEach(function (r) { L.push({ x: p.x, y: p.y + p.h + .1, z: p.z, s: s, rx: r[0], ry: r[1] + p.x }); }); }); W.inst(tuftG, W.sway(flat(W.mat(c, i, { map: fluff, alphaTest: .4, side: T.DoubleSide, emissive: new T.Color(c).multiplyScalar(.16) })), '.03'), L, g, null); });
+    /* 雲絮花：散在草地上的小棵（照圖鑑） */
+    SPECIES.plant(g, function (o) { SPECIES.cottonFlower(o, i, 1, true); }, W.scatter(i, 34, busy).map(function (p) { return at(p.x, p.z, rnd(.42, .68)); }));
     /* 可以觀察的一大叢雲絮花 */
-    tufts = new T.Group(); tufts.position.set(-4.3, W.bump(-4.3, 3.7), 3.7); g.add(tufts); var CB = []; [[0, 0, 1.05], [.55, .3, .72], [-.5, .25, .8], [.1, .62, .55], [-.25, -.4, .66]].forEach(function (p) { W.mesh(new T.CylinderGeometry(.022, .04, p[2], 7), W.mat('#5f9a6c', i), tufts, p[0], p[2] / 2, p[1]); for (var j = 0; j < 5; j++) CB.push({ x: p[0] + Math.cos(j * 1.257) * .13, y: p[2] + .03, z: p[1] + Math.sin(j * 1.257) * .13, s: .13 }); W.mesh(W.blob(.1, .05, .9, 12), W.mat('#ff9dba', i, { emissive: '#4a1c2c' }), tufts, p[0], p[2] + .12, p[1]); [-1, 1].forEach(function (q) { var l = W.mesh(new T.SphereGeometry(.15, 10, 6), W.mat('#79b583', i), tufts, p[0] + q * .11, p[2] * .35, p[1]); l.scale.set(1, .16, .45); l.rotation.z = q * .5; }); });
-    cloud(tufts, CB, '#fffaf4', '#d3b4e4', 5); wall(-4.3, 3.8, .7); out.labels.push({ i: i, x: -4.3, z: 3.7, h: 1.7, r: 2.2, n: '雲絮花', f: 7, id: 'cotton' });
+    tufts = new T.Group(); tufts.position.set(-4.3, W.bump(-4.3, 3.7), 3.7); g.add(tufts); [[0, 0, 1.25], [.62, .3, .9], [-.58, .28, .95], [.12, .66, .72], [-.28, -.45, .8]].forEach(function (p) { var h = SPECIES.cottonFlower(tufts, i, p[2]); h.position.set(p[0], 0, p[1]); h.rotation.y = p[0] * 3; }); SPECIES.bake(tufts); wall(-4.3, 3.8, .7); out.labels.push({ i: i, x: -4.3, z: 3.7, h: 1.7, r: 2.2, n: '雲絮花', f: 7, id: 'cotton' });
     /* 飄過的小雲 */
     for (k = 0; k < 5; k++) { var o = new T.Group(); cloud(o, [[0, 0, 0, .5], [.5, -.06, 0, .36], [-.5, -.05, .05, .38], [.18, .2, 0, .34]].map(function (p) { return { x: p[0], y: p[1], z: p[2], s: p[3] }; }), '#fff4f0', '#bda8e4', 8); o.position.set(rnd(-10, 10), rnd(3.6, 5.8), rnd(-9, 2)); o.scale.setScalar(rnd(.7, 1.3)); g.add(o); puffs.push({ o: o, v: rnd(.12, .3), y: o.position.y }); }
     /* 煙囪的小煙圈 */
     smoke.forEach(function (s) { for (var j = 0; j < 3; j++) { var m = W.glow('#ffffff', .5, .4); m.material.blending = T.NormalBlending; s.g.add(m); wisps.push({ m: m, s: s, t: j / 3 }); } });
-    /* 五隻睡著的羊，和一隻醒著的羊（繫著鈴鐺，會跟孩子玩、也會帶路） */
+    /* 五隻睡著的羊，和一隻醒著的羊（咬著一朵小花，會跟孩子玩、也會帶路） */
     for (k = 0; k < 5; k++) { var s = lamb(g, 1), p = ROW(k); s.g.position.set(p.x, W.bump(p.x, p.z), p.z); s.g.rotation.y = .12 * (2 - k); s.k = k; s.x = p.x; s.z = p.z; s.y0 = W.bump(p.x, p.z); s.up = done ? 1 : 0; s.fat = done ? 1 : 0; s.shake = 0; s.pulse = 0; s.tag = tagSprite(); s.tag.position.y = 1.62; s.g.add(s.tag); s.w = { x: IS.x + p.x, z: IS.z + p.z, r: done ? -9 : .6 }; out.obstacles.push(s.w); sheep.push(s); }
-    var pet = lamb(g, .92), rb = W.mesh(new T.TorusGeometry(.2, .035, 8, 24), W.mat('#e2574f', i), pet.body, 0, -.02, .36), bl = W.mesh(new T.SphereGeometry(.07, 14, 10), W.mat('#ffd05a', i, { roughness: .3, emissive: '#6a3c00' }), pet.body, 0, -.2, .5); rb.rotation.x = .35; bl.castShadow = false; pet.g.position.set(1.9, 0, 1.5); pet.nap.visible = false; out.isles[N].pet = pet.g;
+    var pet = lamb(g, .92), fl = new T.Group(); fl.position.set(.12, -.13, .2); fl.rotation.set(1.1, 0, -.5); pet.head.add(fl); for (k = 0; k < 6; k++) { var pt = W.mesh(SPECIES.petal(.12, .085, .02, .2, .9), W.mat('#ff9fbe', i, { side: T.DoubleSide, emissive: '#4a1c30' }), fl); pt.rotation.y = k * 1.047; } W.mesh(new T.SphereGeometry(.03, 9, 7), W.mat('#ffd86a', i), fl, 0, .015, 0); W.mesh(new T.CylinderGeometry(.008, .008, .2, 5), W.mat('#6fa05c', i), fl, 0, -.09, 0); SPECIES.bake(fl); pet.g.position.set(1.9, 0, 1.5); pet.nap.visible = false; out.isles[N].pet = pet.g;
     var lab = { i: i, x: 1.9, z: 1.5, h: 1.7, r: 2.6, n: '小雲羊', f: 8, pet: pet.g, id: 'sheep', act: '叫醒雲羊', spot: { run: open } }; out.labels.push(lab);
     baby = lamb(g, .42); baby.nap.visible = false; baby.g.position.set(-3.35, -.8, 4.75); baby.g.visible = false; baby.t = 0;   /* 藏在雲絮花後面的小小羊 */
     rainbow = new T.Group(); rainbow.position.set(6.3, .1, -2.3); rainbow.rotation.y = -.7; g.add(rainbow); ['#f07a76', '#f8a95c', '#fbdc6c', '#8fd08a', '#77b9ec', '#b492e2'].forEach(function (c, k) { var m = new T.Mesh(new T.TorusGeometry(1.5 - k * .1, .05, 8, 40, Math.PI), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false })); rainbow.add(m); }); rainbow.visible = false; rainbow.t = 0;
@@ -119,7 +117,7 @@
     if (!tagT[n]) tagT[n] = W.tex(W.canvas(128, 128, function (g) { g.fillStyle = '#F4ECD8'; g.strokeStyle = '#B8925A'; g.lineWidth = 5; g.beginPath(); g.arc(64, 64, 56, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#3B2F24'; if (n) ISLE3D.paint(g, n, 64, 64, 64); else { g.font = '600 78px "Noto Serif TC",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 64, 68); } }));
     return tagT[n];
   }
-  var build = W.build; W.build = function () { out = build.apply(this, arguments); ISLE3D.stages[N] = { n: 4, z: IS.z, get done() { return done; }, title: '吹飽雲羊', pic: 'spot-sheep.jpg', spot: SPOT, candy: 'isle4-sheep', lane: [[-.3, 1], [-.5, -3], [-.8, -7]] }; return out; };
+  var build = W.build; W.build = function () { out = build.apply(this, arguments); ISLE3D.stages[N] = { make: function () { if (!built) { built = true; scenery(); } }, n: 4, z: IS.z, get done() { return done; }, title: '吹飽雲羊', pic: 'spot-sheep.jpg', spot: SPOT, candy: 'isle4-sheep', lane: [[-.3, 1], [-.5, -3], [-.8, -7]] }; return out; };
 
   /* ---------- 面板 ---------- */
   var css = document.createElement('style');
@@ -212,7 +210,7 @@
   ISLE3D.growTick = function (dt, cam, look) {
     tick0(dt, cam, look); clock += dt; var S = game.S, I = out.isles[N];
     var br = out.bridges[N - 1]; if (S.done > 2 && !br.open) br.open = true; if (S.done < 3 && br.open) { br.open = false; br.t = 0; }
-    if (!I.g.visible) return; if (!built) { built = true; scenery(); I = out.isles[N]; } if (P.on) step(dt);   /* 走近才蓋 */
+    if (!I.g.visible) return; if (!built) { ISLE3D.stages[N].make(); I = out.isles[N]; } if (P.on) step(dt);   /* 走近才蓋 */
     if (done) { I.starMat.color.set('#ffd566'); I.starMat.emissive.set('#a86a14'); I.starGlow.material.opacity = .62; I.beam.material.opacity = 0; } else I.beam.material.opacity = .06;
     sheep.forEach(function (s) {
       s.shake = Math.max(0, s.shake - dt * 1.4); s.pulse = Math.max(0, s.pulse - dt * 1.1); var br_ = Math.sin(clock * 1.7 + s.k * 1.3) * (s.up ? .02 : .045), f = 1 + s.fat * .32 + br_ + Math.sin(s.pulse * Math.PI) * .14, e = ease(s.up);

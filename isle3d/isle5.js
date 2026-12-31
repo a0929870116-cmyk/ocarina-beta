@@ -3,22 +3,12 @@
 (function () {
   'use strict';
   if (!window.THREE || !window.World || !ISLE3D.addIsle) return;
-  var T = window.THREE, W = window.World, K = ISLE3D.craft, rnd = K.rnd, ease = K.ease, near = K.near, bugs = [], fern = null, swarm = null, pet = null, frog = null, echo = null;
+  var T = window.THREE, W = window.World, K = ISLE3D.craft, rnd = K.rnd, ease = K.ease, near = K.near, bugs = [], fern = null, swarm = null, pet = null, echo = null;
   var RV = [[-3.9, -5.6], [-2.9, -4.3], [-.4, -3.7], [2.3, -3], [4.3, -.6], [3.9, 2.2], [4.9, 5], [7.4, 8.1]], WD = 1.7;
   var TUNES = [[1, 2, 3, 5, 3, 1], [5, 3, 1, 2, 3, 5], [3, 5, 5, 3, 2, 1], [1, 3, 2, 4, 3, 5], [5, 4, 3, 4, 5, 1]];
   var AT = function (n) { return [(n - 3) * 1.02, .95 + n * .34, -2.5 - Math.abs(n - 3) * .1]; };
 
-  /* 螢火蟲：圓滾滾的小身體、透明翅膀、會亮的尾巴 */
-  function bug(parent, s, tint) {
-    var g = new T.Group(), b = new T.Group(); g.scale.setScalar(s); parent.add(g); g.add(b); b.position.y = .5; var skin = W.mat('#6b4a3a', 4, { roughness: .6 }), face = W.mat('#ffdcae', 4), dark = new T.MeshBasicMaterial({ color: '#2a1a14' });
-    W.mesh(W.blob(.27, .01, .96, 20), skin, b, 0, .1, .1); W.mesh(W.blob(.215, .01, .92, 18), face, b, 0, .09, .185); W.fur(new T.SphereGeometry(.27, 20, 14, 0, 6.283, 0, 1.2), '#8a614a', 4, b, .05, 4, 0, .1, .08); W.eyes(b, .09, .13, .385, .042);
-    [-1, 1].forEach(function (q) { var c = W.mesh(new T.SphereGeometry(.04, 10, 8), W.mat('#f5988c', 4), b, q * .15, .04, .355); c.scale.z = .4; c.castShadow = false; var an = W.mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(q * .08, .32, .12), new T.Vector3(q * .12, .5, .16), new T.Vector3(q * .24, .54, .22)), 10, .013, 6), dark, b); an.castShadow = false; W.mesh(new T.SphereGeometry(.036, 10, 8), W.mat('#ffd76a', 4, { emissive: '#a87a10' }), b, q * .24, .54, .22); });
-    var mo = W.mesh(new T.SphereGeometry(.03, 10, 8), W.mat('#a8503f', 4), b, 0, .015, .395); mo.scale.set(1.2, .7, .5);
-    var tl = W.mat(tint || '#d2ff7a', 4, { emissive: tint || '#8be03a', emissiveIntensity: .5, map: null, roughness: .4 }), t = W.mesh(W.blob(.27, .01, .95, 20), tl, b, 0, -.06, -.26); t.scale.set(1, 1, 1.25);
-    var gl = W.glow(tint || '#b8f25a', 1.7, .3); gl.position.set(0, -.05, -.3); b.add(gl); var wm = new T.MeshBasicMaterial({ color: '#e8f6ff', transparent: true, opacity: .5, side: T.DoubleSide, depthWrite: false }), wings = [-1, 1].map(function (q) { var a = new T.Group(); a.position.set(q * .1, .27, -.06); b.add(a); var w = new T.CircleGeometry(.27, 20); w.scale(.55, 1.25, 1); w.translate(0, .3, 0); var m = new T.Mesh(w, wm); m.rotation.set(-.6, 0, q * -.75); a.add(m); return [a, q]; });
-    [-.09, .09].forEach(function (x) { W.mesh(new T.CapsuleGeometry(.03, .06, 3, 8), dark, b, x, -.2, .12); });
-    return { g: g, b: b, tail: tl, gl: gl, wings: wings, lit: 0, shake: 0 };
-  }
+  var bug = function (parent, s) { return SPECIES.bug(parent, s, 4); };
   function flap(o, t, v) { o.wings.forEach(function (w) { w[0].rotation.z = w[1] * (.15 + .4 * Math.abs(Math.sin(t * 24 + o.g.id))); }); o.tail.emissiveIntensity = .45 + 1.7 * v; o.gl.material.opacity = .28 + .65 * v; o.gl.scale.setScalar(1.6 + 1.8 * v); }
 
   function build(k) {
@@ -51,20 +41,21 @@
     W.ferns(g, i, [[-6.2, 2.4, 1.5], [-5.5, 6.2, 1.3], [-7.9, 2.5, 1.4], [6.3, 2.2, 1.3], [6.4, 6.6, 1.2], [-2.6, 8.6, 1.1], [-5.8, -1, 1.2], [6.2, .2, 1.2], [3, 8.4, 1], [-6.7, 6.3, 1.4], [8.3, 5.4, 1.2], [-4.7, -2.3, 1]]);
     kit('Bush_Common_Flowers', [at(-7.8, 5.9, .8), at(7.1, 5.9, .7), at(-5.4, .8, .5)]); kit('Bush_Common', [at(-8.9, 1.8, .7), at(8.8, .9, .65), at(4.6, 8, .55)], '#a8cf98'); kit('Plant_1_Big', [at(-6.8, 3.5, .22), at(6.8, 3.6, .2)]);
     /* 可以觀察的螢光蕨：捲曲的新芽，會跟著音跳 */
-    fern = new T.Group(); fern.position.set(-3.9, W.bump(-3.9, 2.2), 2.2); g.add(fern); W.ferns(fern, i, []); W.kit(fern, i, 'Fern_1', [{ x: 0, y: -.05, z: 0, s: .3, ry: 1 }, { x: .25, y: -.05, z: -.3, s: .22, ry: 3 }], '#7fd6a0'); fern.buds = [[0, .1, 1.25], [.42, .25, .95], [-.45, .15, 1.05], [.15, .5, .72], [-.22, -.35, .85]].map(function (p) { var h = new T.Group(); h.position.set(p[0], 0, p[1]); h.rotation.y = rnd(-.6, .6); fern.add(h); var P = []; for (var n = 0; n <= 30; n++) { var u = n / 30; if (u < .55) P.push(new T.Vector3(.04 * Math.sin(u * 5), u / .55 * p[2], 0)); else { var w = (u - .55) / .45, a = w * 9, r = .17 * (1 - w * .8); P.push(new T.Vector3(.17 - Math.cos(a) * r, p[2] + Math.sin(a) * r, 0)); } } W.mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P), 60, .03, 7), W.mat('#4fae74', i, { emissive: '#1c8a5c', emissiveIntensity: .8 }), h); var b = W.mesh(new T.SphereGeometry(.07, 12, 10), W.mat('#b6ffd0', i, { emissive: '#3fe0a0', emissiveIntensity: 1.6 }), h, .15, p[2], 0); b.castShadow = false; var q = W.glow('#6dffc0', 1, .4); q.position.set(.15, p[2], 0); h.add(q); h.q = q; return h; });
+    fern = new T.Group(); fern.position.set(-3.9, W.bump(-3.9, 2.2), 2.2); g.add(fern); W.kit(fern, i, 'Fern_1', [{ x: 0, y: -.05, z: 0, s: .3, ry: 1 }, { x: .25, y: -.05, z: -.3, s: .22, ry: 3 }], '#5fae78'); [[.95, .5], [.8, .8], [.9, .45], [.75, .9], [.9, .6], [.7, .95], [.85, .7], [.7, .9]].forEach(function (p, n) { SPECIES.frond(fern, i, Math.sin(n * .785) * .12, Math.cos(n * .785) * .12, p[0] * 1.15, n * .785, p[1]); }); SPECIES.bake(fern); SPECIES.plant(g, function (o) { SPECIES.bud(o, i, 0, 0, 1, 0); SPECIES.bud(o, i, .22, .16, .72, 2); SPECIES.bud(o, i, -.2, .14, .58, 4); }, [[-5.4, 2.7], [-5.9, 5.6], [-7.4, 3.2], [6.1, 1.7], [6, 6], [-2.4, 7.9], [-5.3, -1.6], [2.7, 7.8], [5.7, -.4], [-4.2, 5.2], [1.6, -5.9], [7.7, 4.9]].map(function (p) { return at(p[0], p[1], rnd(.62, .9)); })); fern.buds = [[0, .1, 1.25], [.42, .25, .95], [-.45, .15, 1.05], [.15, .5, .72], [-.22, -.35, .85]].map(function (p) { var h = SPECIES.bud(fern, i, p[0], p[1], p[2], rnd(-.6, .6)); SPECIES.bake(h); var q = W.glow('#6dffc0', 1, .4); q.position.set(.15, p[2], 0); h.add(q); h.q = q; return h; });
     wall(-3.9, 2.2, .6); out(k).labels.push({ i: i, x: -3.9, z: 2.2, h: 1.7, r: 2.1, n: '螢光蕨', f: 9, id: 'glowfern' });
     /* 螢火蟲：五位合唱團員，和一大群小光點 */
     for (j = 1; j <= 5; j++) { var b = bug(g, .95), p = AT(j); b.n = j; b.g.position.set(p[0], p[1], p[2]); b.y = p[1]; bugs.push(b); }
     ISLE3D.pal.targets.push.apply(ISLE3D.pal.targets, bugs.map(function (b) { return { g: b.g, mid: .5, tap: function () { game.wake(); b.lit = 1.6; game.tone(b.n, 0, .6, .18); } }; }));
     var pts = []; for (j = 0; j < 70; j++) { var a = rnd(0, 6.283), r = Math.sqrt(Math.random()) * 9; pts.push([Math.cos(a) * r, rnd(.4, 3.6), Math.sin(a) * r]); } swarm = K.flies(g, pts, '#d9f06a', 170); W.shafts(g, [[-1.6, 4.4, -6.5, 1.8, .14], [2.6, 4.6, -5.6, 1.5, .12]]);
-    /* 會跟孩子玩的螢火蟲（圍著小紅巾） */
-    pet = bug(g, 1.15, '#ffe06a'); pet.g.position.set(1.7, 0, 1.6); var sc = W.mesh(new T.TorusGeometry(.2, .045, 8, 22), W.mat('#d8453b', i), pet.b, 0, -.09, .12); sc.rotation.x = 1.45; out(k).isles[i].pet = pet.g; var lab = d.label({ x: 1.7, z: 1.6, h: 1.7, r: 2.5, n: '螢火蟲', f: 10, pet: pet.g, id: 'firefly', act: '螢火蟲接龍', spot: { run: function () { d.P.open(); } } });
+    /* 會跟孩子玩的螢火蟲 */
+    pet = bug(g, 1.15); pet.g.position.set(1.7, 0, 1.6); out(k).isles[i].pet = pet.g; var lab = d.label({ x: 1.7, z: 1.6, h: 1.7, r: 2.5, n: '螢火蟲', f: 10, pet: pet.g, id: 'firefly', act: '螢火蟲接龍', spot: { run: function () { d.P.open(); } } });
     ISLE3D.pal.add({ i: i, label: lab, g: pet.g, size: 1.15, home: [1.7, 1.6], wall: wall(1.7, 1.6, .45), mid: .6, y: .14, treats: [
       { at: [-2.7, 2.7], see: [-3.9, 2.2, .35], say: '螢光蕨會跟著音跳舞', run: function () { K.tune([1, 3, 2, 4, 3, 5, 3, 1], .32, 1); fern.t = 6; } },
-      { at: [1.9, 3.3], see: [3.7, 2.6, -.55], say: '河裡的青蛙也想唱', run: function () { frogs()(6.5); [1, 1, 3, 1, 1, 5].forEach(function (n, q) { game.tone(n, .4 + q * .45, .16, .16); }); } },
+      { at: [1.9, 3.3], see: [3.7, 2.6, -.55], say: '螢火蟲寶寶學發光', run: function () { babies().forEach(function (f, q) { f(6.6 - q * .3); }); K.tune([5, 6, 8, 5, 6, 8], .4, 1); K.anim(6.6, function (u) { babies.L.forEach(function (o, q) { flap(o, clockOf(), .5 + .5 * Math.sin(u * 26 + q * 1.5)); }); }); } },
       { at: [-1.2, -1.5], see: [-.2, -6, .03, 3.4, 8.5], say: '光點排成一顆星星', run: function () { starry(g); K.tune([1, 3, 5, 8, 5, 8], .3, 1); } }] });
-    function frogs() { return frog = frog || function () { var f = new T.Group(), sk = W.mat('#7ec86a', i, { roughness: .6 }); f.position.set(3.65, 0, 2.5); f.rotation.y = -.75; g.add(f); W.mesh(W.blob(.34, .02, .8, 18), sk, f, 0, .3, 0); W.mesh(W.blob(.26, .01, .7, 14), W.mat('#f3f0c0', i), f, 0, .23, .13); [-1, 1].forEach(function (q) { W.mesh(new T.SphereGeometry(.11, 12, 10), sk, f, q * .17, .57, .1); W.mesh(new T.CapsuleGeometry(.07, .2, 4, 8), sk, f, q * .33, .12, .08).rotation.x = 1.2; }); W.eyes(f, .17, .59, .19, .05); W.mesh(new T.CylinderGeometry(.55, .55, .05, 22, 1, false, .3, 5.8), W.mat('#4f9f62', i), f, 0, .02, 0); return K.pop(f, -.8, .16); }(); }
+    function babies() { return babies.f = babies.f || (babies.L = [[3.1, 2.3], [3.75, 2.75], [4.4, 2.5]].map(function (p) { var o = bug(g, .55); o.g.position.set(p[0], 0, p[1]); o.g.rotation.y = -.5; return o; })).map(function (o) { return K.pop(o.g, -.9, .35); }); }
   }
+  function clockOf() { return performance.now() / 1000; }
   var fall = null, mist = [], lamps = [], sg = null; function out() { return game.world; }
   function starry(g) { if (!sg) { var L = []; for (var n = 0; n < 40; n++) { var e = n / 40 * 10, m = e | 0, f = e - m, P = function (m) { var a = Math.PI / 2 + m * Math.PI / 5, r = m % 2 ? .8 : 1.9; return [Math.cos(a) * r, Math.sin(a) * r]; }, a = P(m), b = P(m + 1); var s = W.glow('#ffe98a', .55, 0); s.position.set(-.2 + a[0] + (b[0] - a[0]) * f, 4.9 + a[1] + (b[1] - a[1]) * f, -6); g.add(s); L.push(s); } sg = L; } K.anim(6.5, function (u) { sg.forEach(function (s, n) { s.material.opacity = Math.max(0, Math.min(1, u * 9 - n / 14, (1 - u) * 6)) * (.75 + .25 * Math.sin(u * 40 + n)); }); }); }
 

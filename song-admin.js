@@ -122,7 +122,7 @@ function listHtml() {
   return upHtml() + '<div class="card"><h2>🎼 新增樂譜</h2><p class="muted" style="margin-top:0">用 Sibelius 等軟體匯出 MusicXML（.musicxml／.xml／.mxl）上傳，系統轉成簡譜並自動切常用段落；確認後按「發布」，到「指派每週任務」就能選這首歌。</p>'
     + (S.err ? '<div class="sgerr">' + esc(S.err) + '</div>' : '')
     + '<div class="row">' + fileBtn('＋ 上傳 MusicXML') + '<label class="b ghost sgfile" style="display:inline-block;flex-direction:row;border:1px solid var(--green);border-radius:8px;padding:7px 14px;background:#fff;color:var(--green)">＋ 匯入簡譜資料檔（.json）<input id="sgImp" type="file" accept=".json,application/json" style="display:none"></label></div>'
-    + '<p class="muted">簡譜資料檔：由 PDF 簡譜轉好的檔案（一個檔可以有好幾首）。匯入後先存成草稿，請逐首按「編輯段落／預覽」核對，再發布。</p></div>'
+    + '<p class="muted">簡譜資料檔：由 PDF 簡譜轉好的檔案（一個檔可以有好幾首），也可以直接把檔案拖進這一頁。匯入後先存成草稿，請逐首按「編輯段落／預覽」核對，再發布。</p></div>'
     + '<h2 style="font-size:16px;color:var(--green)">雲端的歌曲</h2><div class="sglist">' + (rows || '<div class="card muted">還沒有歌曲。按上面「上傳 MusicXML」開始。</div>') + '</div>';
 }
 /* 對應索引：該冊「還沒建檔」的歌（目前這首自己對應的也列出），加「新歌」 */
@@ -360,7 +360,7 @@ function change(ev) {
   var t = ev.target; if (!t || !t.id) return;
   var w = S.wiz;
   if (t.id === 'sgFile') { var f = t.files && t.files[0]; if (f) { readFields(); onFile(f); } return; }
-  if (t.id === 'sgImp') { var fi = t.files && t.files[0]; if (fi) fi.text().then(function (tx) { S.imp = impParse(tx, fi.name); S.err = ''; }).catch(function (e) { S.err = e.message; }).then(render); return; }
+  if (t.id === 'sgImp') { var fi = t.files && t.files[0]; if (fi) fi.text().then(function (tx) { S.imp = impParse(tx, fi.name); S.err = ''; X.toast('讀到 ' + S.imp.rows.length + ' 首，請按下面的「存成草稿」', 'ok'); }).catch(function (e) { S.err = e.message; }).then(render); return; }
   if (t.dataset && t.dataset.imp != null && S.imp) { S.imp.rows[+t.dataset.imp].on = t.checked; return render(); }
   if (!w) return;
   if (t.id === 'sgBook') { readFields(); w.book = t.value; w.mapId = ''; return render(); }
@@ -380,6 +380,11 @@ function init(ctx, el) {
   X = ctx; root = el;
   root.addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b && /^sg[A-Z]/.test(b.dataset.act)) click(b.dataset.act, b); });
   root.addEventListener('change', change);
+  /* 選檔視窗開著時清單剛好重畫，原本的 input 會離開畫面，change 傳不到 root：改由 input 自己處理 */
+  root.addEventListener('click', function (e) { var t = e.target; if (t && t.type === 'file') { t.value = ''; t.onchange = function () { if (!root.contains(t)) change({ target: t }); }; } });
+  /* 也可以把 .json 直接拖進這一頁 */
+  root.addEventListener('dragover', function (e) { e.preventDefault(); });
+  root.addEventListener('drop', function (e) { e.preventDefault(); var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f && !S.wiz && /\.json$/i.test(f.name)) change({ target: { id: 'sgImp', files: [f] } }); });
   root.addEventListener('toggle', function (e) { var b = e.target.dataset && e.target.dataset.book; if (b) OPEN[b] = e.target.open; }, true);
 }
 function show() { if (!S.docs && !S.loading) { S.loading = true; reload().then(function () { S.loading = false; render(); }); } render(); }

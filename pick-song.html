@@ -87,7 +87,7 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;
 <script src="drills.js?v=16"></script>   <!-- 推薦哪一首 -->
 <script src="ocarina-kit.js?v=34"></script>
 <script src="player-ui.js?v=2"></script>
-<script src="songs-index.js?v=2"></script>
+<script src="songs-index.js?v=4"></script>
 <script src="songdb.js?v=2"></script>
 <script>
 (function(){
@@ -100,9 +100,9 @@ try{const o=JSON.parse(sessionStorage.getItem(SS)||'{}');if(LV[o.lv])lv=o.lv;all
 /* 難度表（由易到難排好）：高音、16 分音符、升降記號、短音比例、長度各加分，0～1 簡單、2～3 中等、4 以上挑戰。
    登入後才下載樂譜，選歌時手機上沒有音符資料，所以先算好寫在這裡；表上沒有的歌（老師後來上傳的）放「中等」最後。 */
 const LEVEL=[
-  's1u01 s1u03 s1u04 s1u06 s1d06 s2u02 s2u03 s2d03 s2d05 s2d09 s3u05 s1d07 s1u05 s1d08 s1d05 s4d03 s3u01 s1u02 s3u03 s2d08 s2d10 s1d02 s4u08 s4u09 s1d09 s3d03 s5u09 s2u01',
-  's1u07 s3d06 s2d06 s3u04 s2u07 s1d10 s3d01 s1d04 s4u07 s6u09 s6d02 s4d10 s1d01 s2d02 s2d01 s4d01 s6d01 s4u10 s3u02 s1d03 s2d04 s2d07 s3d08 s3d11 s6u02 s5d06 s6u08 s3d09 s5d01 s3d05 s3d07 s3u06 s3d04 s4u03 s4d07 s4d08 s5d04 s4u05 s6d05',
-  's3d10 s4d02 s3u07 s3u10 s3d02 s4u02 s5d08 s3u09 s6u01 s5u03 s5u06 s3u08 s5u01 pig s4u01 s4u06 s3u11 s2u09 s6d07 s4d05 s5d07 s4d09 s5d09 s5u07 s6u03 s6d08 s5u04 s5d02 s5u02 s2u06 s5u05 s5u10 s6u10 s4u04 s5d05 s6u04 s6d04 s6u06 s4d04 s5d10 s6d06 s6u07 s5d03 s6d09 s5u08 s6u05 s4d06 s6d03 star'];
+  'a01 a08 a03 a09 a02 b02 s1u01 s1u03 b01 s1u04 s1u06 s1d06 c08 b08 s2u02 a04 s2u03 b14 s3u05 s2d03 b03 s2d05 s2d09 s1d07 a14 s1u05 a05 s1d08 s1d05 s3u01 b05 s4d03 s1u02 c01 a11 s3u03 s2d08 s2d10 a13 s1d02 s4u08 c03 c07 s4u09 s1d09 c11 s3d03 s5u09 b06 b13 b09 c09 s2u01',
+  's1u07 a06 b10 s3d06 s3u04 c04 s2d06 b11 b04 s2u07 b07 s1d10 d01 s3d01 s1d04 s4u07 s6u09 d04 s6d02 s4d10 a07 s1d01 c02 s2d02 c05 s2d01 s4d01 b15 c06 s3u02 b12 s6d01 s4u10 d03 d08 s1d03 s2d04 c10 s2d07 s3d08 s3d11 s6u02 d02 s5d06 s6u08 c12 s3d09 s5d01 s3d05 s3d07 s3u06 a12 s3d04 d07 s4u03 d11 s4d07 c15 s4d08 s5d04 s4u05 e02 s6d05 e09',
+  's3d10 s4d02 s3u07 s3u10 s3d02 s4u02 s5d08 s3u09 s6u01 b16 s5u03 d10 d05 s5u06 s3u08 d09 s5u01 d13 pig e12 s4u01 s4u06 e01 s3u11 s2u09 s6d07 s4d05 s5d07 d14 s4d09 d06 s5d09 e07 s5u07 c14 s6u03 s6d08 s5u04 e11 s5d02 s5u02 e03 c13 s2u06 a10 s5u05 s5u10 e05 s6u10 s4u04 s5d05 s6u04 s6d04 s6u06 s4d04 e13 s5d10 s6d06 s6u07 d12 e08 s5d03 s6d09 e04 s5u08 s6u05 e06 s4d06 star s6d03 e10'];
 const RANK={};LEVEL.forEach((t,i)=>t.split(' ').forEach((id,k)=>{RANK[id]=[i,k];}));
 const CAT={};
 function catalog(){return OLM_SONGS.catalog?OLM_SONGS.catalog():Object.values(OLM_SONGS.SONGS);}   /* catalog()：能吹的曲目（登入＝全部，訪客＝訪客曲） */
@@ -121,6 +121,8 @@ function row(s,last){
   b.innerHTML='<span class="n"></span><span class="s" role="img"><b></b></span>';
   const n=b.querySelector('.n');n.textContent=s.title;if(Core.PLAYER&&!last&&s.by){const t=document.createElement('small');const need=OLM_OCA.needs(s.lo,s.hi);t.textContent=s.by+'・'+LV[Math.max(1,s.lv)-1]+(need?'・'+(need===12?'需要 12 孔':'需要複管'):'');n.append(t);}
   if(last){const t=document.createElement('small');t.textContent='上次吹的';n.prepend(t);}
+  /* 同名的歌（例：S 冊和 A 冊都有）在歌名後面寫冊別，才分得出來 */
+  if(!Core.PLAYER&&Object.values(CAT).some(x=>x.id!==s.id&&x.title===s.title)){const t=document.createElement('small'),bk=((window.OLM_SONG_INDEX||{}).BOOKS||[]).find(x=>x.id===s.book);t.textContent=bk?bk.name.replace(/（.*/,''):'';n.append(' ',t);}
   const st=b.querySelector('.s');st.setAttribute('aria-label',k+' 顆星');st.firstChild.textContent='★'.repeat(k);st.append('☆'.repeat(Core.FREE_STAR-k));
   b.addEventListener('click',()=>open(s.id));li.appendChild(b);return li;
 }

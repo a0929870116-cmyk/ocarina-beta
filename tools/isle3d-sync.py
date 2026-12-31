@@ -23,7 +23,8 @@ game = game.replace('localStorage.', 'ISLE3D.store.')
 game = sub(game, 'if (world.bridges[i]) world.bridges[i].open = true; } if (S.done) spawn(S.done);',
            'if (world.bridges[i]) world.bridges[i].open = i + 1 < ISLE3D.max; } if (S.done) spawn(ISLE3D.isle - 1);')
 # 從地圖直接進第 2 島時，前一座當作走過（只在這次有效，沒過關不會存）
-game = sub(game, 'if (S.done === 3) S.done = 0;', 'if (S.done === 3) S.done = 0; S.done = Math.max(S.done, ISLE3D.isle - 1);')
+# 三座都亮過就一直亮著，不歸零（要重來按結尾的「重玩」）
+game = sub(game, 'if (S.done === 3) S.done = 0;', 'S.done = Math.max(S.done, ISLE3D.isle - 1);')
 game = sub(game, 'world.bridges[i].open = true; gotShard(i);', 'world.bridges[i].open = i + 1 < ISLE3D.max; gotShard(i);')
 game = sub(game, "tip('星星橋亮了', 4000)", "tip(S.done < ISLE3D.max ? '星星橋亮了' : ISLE3D.bridgeTip(), 4000)")
 game = sub(game, "if (S.done < 3) T_.push(['cs',", "if (S.done < ISLE3D.max) T_.push(['cs',")
@@ -80,6 +81,14 @@ game = sub(game, 'window.game = { bell,', 'window.game = { ringUi, careUi, wake,
 game = sub(game, 'lit[i] += ((on ? 1 : base) - lit[i])', 'lit[i] += (ISLE3D.lit(i, on ? 1 : base) - lit[i])')
 game = sub(game, 'advTick(dt); cam.lookAt(look);', 'advTick(dt); ISLE3D.growTick(dt, cam, look); cam.lookAt(look);')
 game = sub(game, 'songBeat, hit, bell,', 'songBeat, hit, quietUi, caption, bell,')
+# 過關給星星糖（見 link.js 的 candy、../play-candy.js）；每一關一個固定代號
+game = sub(game, 'let rewT; function award(z) {', "let rewT; function award(z) { ISLE3D.candy(['isle1-stone', 'isle2-star', 'isle3-star'][z.star]);")
+game = sub(game, 'S.crossed = true; cross = null;', "S.crossed = true; cross = null; ISLE3D.candy('isle2-river');")
+game = sub(game, 'function rideDone() {', "function rideDone() { ISLE3D.candy('isle3-ride');")
+# 騎龍也能用吹的：開麥克風時，穿過圈圈不出聲，才不會蓋掉下一個音
+game = sub(game, 'bell(g.n, 0, .13); burst(p.g.position, 16);', 'if (!ISLE3D.mic()) bell(g.n, 0, .13); burst(p.g.position, 16);')
+game = sub(game, 'drum(0, false, .18); if (S.lv)', 'if (!ISLE3D.mic()) drum(0, false, .18); if (S.lv)')
+game = sub(game, 'ride.n = n; tone(n, 0, .45, .22);', 'ride.n = n; if (!ISLE3D.blew()) tone(n, 0, .45, .22);')
 # 第 1 島放大，出發點往後退
 game = sub(game, 'pos = new T.Vector3(0, 0, 6.4)', 'pos = new T.Vector3(0, 0, 10.4)')
 game = sub(game, 'ePos = new T.Vector3(1.2, 0, 7.2)', 'ePos = new T.Vector3(1.2, 0, 11.2)')
@@ -99,6 +108,8 @@ world = sub(world, "'Grass_Wispy_Tall', scatter(i, 26,", "'Grass_Wispy_Tall', sc
 world = sub(world, 'turf(g, i, 6000,', 'turf(g, i, 10000,')
 world = sub(world, 'concat(scatter(i, 60, av))', 'concat(scatter(i, 90, av))')
 world = sub(world, 'falls(g, i, 1.944, 1.3);', 'falls(g, i, 2.835, 1.3);')
+# 第 2 島有一棵松樹正好擋住往第 3 島的橋頭，往旁邊移
+world = sub(world, '[-1.8, -8.2, 1.05]', '[2.2, -8.2, 1.05]')
 # 花草模型留下名字，grow.js 才分得出草和花
 world = sub(world, "im.castShadow = !name.startsWith('Grass');", "im.name = name; im.isFlower = m === 'Flowers'; im.castShadow = !name.startsWith('Grass');")
 for name, t in (('world.js', world), ('kit.js', kit)):
@@ -111,7 +122,7 @@ html = (src / 'index.html').read_text('utf-8')
 if 'localStorage' in html:
     sys.exit('停止：index.html 直接用了 localStorage。')
 html = sub(html, '<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>',
-           f'<script src="../save-core.js?v=3"></script>\n<script src="link.js?v={tag(link)}"></script>\n<script src="three.min.js"></script>')
+           f'<script src="../save-core.js?v=3"></script>\n<script src="../play-candy.js?v=1"></script>\n<script src="link.js?v={tag(link)}"></script>\n<script src="three.min.js"></script>')
 for name, t in (('kit.js', kit), ('world.js', world), ('game.js', game)):
     html = sub(html, f'<script src="{name}"></script>', f'<script src="{name}?v={tag(t)}"></script>')
 

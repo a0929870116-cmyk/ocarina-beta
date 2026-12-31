@@ -80,6 +80,7 @@
     game.elf.visible = false; if (game.S.talk) return { x: spot[0], z: spot[1] };
     if (t > 1.2 && dist() < FIND) {
       n++; wait = 2.2; meter(false); game.elf.visible = true; game.jump(); game.burst(new T.Vector3(spot[0], 1.2, spot[1]), 26); [1, 3, 5, 8].forEach(function (f, j) { game.bell(f, j * .1, .1); });
+      if (n === ROUNDS) ISLE3D.candy('isle1-hide');
       game.tip(n < ROUNDS ? '找到了！第 ' + n + ' 次' : '三次都找到，耳朵真厲害', n < ROUNDS ? 2000 : 4000);
     } else if (t > next) sing(dist());
     return { x: spot[0], z: spot[1] };

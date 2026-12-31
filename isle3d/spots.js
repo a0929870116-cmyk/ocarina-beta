@@ -30,7 +30,7 @@
   var build = W.build;
   W.build = function (scene) {
     var out = build.apply(this, arguments);
-    if (ISLE3D.built < 3) out.isles[2].g.visible = false;   /* 還去不了的第 3 島先不畫，省手機效能 */
+    out.isles[2].g.visible = false;   /* 第 3 島走近了才畫（見 edgeTip），省手機效能 */
     /* 第 1 島放大後，外圈補上樹和花叢 */
     var g0 = out.isles[0].g, put = function (n, L, tint) { W.kit(g0, 0, n, L.map(function (p) { return W.at(p[0], p[1], p[2], p[0], -.1); }), tint); };
     var TR = [[-11.4, -5.6, .95], [11.2, -5.2, 1], [-11.8, 1, .8], [12, 2, .85], [-6.6, -11, .95], [6.4, -11.2, 1], [11.6, 7, .62], [-11.6, 7, .62]];
@@ -109,7 +109,7 @@
     for (var k = 1; k <= n; k++) {
       var c = { x: p.x + (q.x - p.x) * k / n, z: p.z + (q.z - p.z) * k / n };
       game.world.obstacles.forEach(function (o) { var a = c.x - o.x, b = c.z - o.z, e = Math.hypot(a, b) || .01, r = o.r + .6; if (o.r > 0 && e < r) { c.x = o.x + a / e * r; c.z = o.z + b / e * r; } });
-      c.g = star(k - 1); c.g.visible = true; var I = W.ISLES[c.z < -16 ? 1 : 0]; c.y = W.bump(c.x - I.x, c.z - I.z) + .72; c.g.position.set(c.x, c.y, c.z); c.n = SONG[(k - 1) % SONG.length]; trail.push(c);
+      c.g = star(k - 1); c.g.visible = true; var I = W.ISLES[c.z < -44 ? 2 : c.z < -16 ? 1 : 0]; c.y = W.bump(c.x - I.x, c.z - I.z) + .72; c.g.position.set(c.x, c.y, c.z); c.n = SONG[(k - 1) % SONG.length]; trail.push(c);
     }
     game.tip('跟著星星走，碰碰看', 3200);
   }
@@ -117,9 +117,10 @@
   ISLE3D.next = function () { return trail[0] || goal; };
   var told = false;
   function edgeTip() {   /* 走到星星橋的位置，橋卻還沒通：說清楚為什麼 */
-    var p = game.pos, i = game.S.done < 1 ? 0 : ISLE3D.max - 1, I = W.ISLES[i], end = I && Math.hypot(p.x - I.x, p.z - I.z) > I.R - 3 && p.z < I.z - I.R * .7;
-    if (end && !told && game.S.playing) game.tip(game.S.done > i ? ISLE3D.bridgeTip() : !i && game.S.heard ? '先去石陣吹完歌，橋就會出現' : '點亮這座島，橋就會出現', 3600); told = end;
-    game.world.isles[0].g.visible = p.z > -23;   /* 走到第 2 島後，背後的第 1 島看不到，先不畫 */
+    var p = game.pos, S = game.S, i = S.done, I = i < ISLE3D.max - 1 && W.ISLES[i], end = I && Math.hypot(p.x - I.x, p.z - I.z) > I.R - 3 && p.z < I.z - I.R * .7;
+    if (end && !told && game.S.playing) game.tip(!i && S.heard ? '先去石陣吹完歌，橋就會出現' : '點亮這座島，橋就會出現', 3600); told = end;
+    var all = game.ride.on || game.ride.wind || game.fin.on, v = game.world.isles;   /* 騎龍和結尾會看到三座島；平常只畫附近的 */
+    v[0].g.visible = all || p.z > -23; v[2].g.visible = all || p.z < -20;
   }
   ISLE3D.lead = function (dt) { edgeTip(); var h = ISLE3D.hideTick(dt); if (h) return h;   /* 每格呼叫一次：收星星、判斷到了沒，回傳精靈該站的位置 */
     if (!goal) return null; clock += dt; var p = game.pos, S = game.S;
@@ -138,10 +139,11 @@
       var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<img alt=""><span></span>';
       b.querySelector('img').src = q.s.pic; b.querySelector('span').textContent = q.s.name; b.onclick = function () { goTo(q); }; L.appendChild(b);
     });
-    if (places()[1] && places()[1].s.isle === 1 && game.S.done > 0 && ISLE3D.max > 1) {   /* 第 1 島過關後，帶到星星橋頭 */
-      var A = game.world.bridges[0].a, g = document.createElement('button'); g.type = 'button'; g.className = 'btn main gonext'; g.textContent = '過星星橋，去第 2 島';
-      g.onclick = function () { goTo({ x: A.x, z: A.z + .6, s: { star: 1 } }); }; L.prepend(g);
-    }
+    var S = game.S, p = game.pos, n = p.z > -16 ? 0 : p.z > -44 ? 1 : 2, big = function (t, f) { var g = document.createElement('button'); g.type = 'button'; g.className = 'btn main gonext'; g.textContent = t; g.onclick = f; L.prepend(g); };
+    if (S.done > n && n + 1 < ISLE3D.max) big('過星星橋，去第 ' + (n + 2) + ' 島', function () {   /* 過關後，帶到星星橋頭 */
+      var B = game.world.bridges[n], x = B.b.x - B.a.x, z = B.b.z - B.a.z, d = Math.hypot(x, z); goTo({ x: B.a.x - x / d * .6, z: B.a.z - z / d * .6, s: { star: 1 } });
+    });
+    if (n === 2 && S.done > 2) big('再騎一次龍', function () { close(); clear(); game.wake(); game.openRide(); });
     if (places()[1] && places()[1].s.isle === 1) {   /* 捉迷藏只在第 1 島 */
       var h = document.createElement('button'), playing = ISLE3D.hiding(); h.type = 'button'; h.innerHTML = '<img src="spot-hide.jpg" alt=""><span></span>'; h.querySelector('span').textContent = playing ? '不找了' : '精靈捉迷藏';
       h.onclick = function () { close(); clear(); if (playing) ISLE3D.hideStop(); else ISLE3D.hideAsk(); }; L.appendChild(h);

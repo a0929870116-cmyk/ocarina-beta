@@ -5,9 +5,9 @@
    測不到：真手機的麥克風、喇叭、iPhone 切換 App 的行為。 */
 const os=require('os'),L=require('./lib'),want=process.argv[2]||'';
 (async()=>{
-  const save=require('./save'),prac=require('./practice'),player=require('./player'),today=require('./today'),p2=require('./practice2');
+  const save=require('./save'),prac=require('./practice'),player=require('./player'),book=require('./book'),today=require('./today'),p2=require('./practice2');
   const site=await L.serve(),b=await L.chromium.launch({args:prac.args}),cloud=new L.Cloud();
-  const all=Object.entries(Object.assign({},Object.fromEntries(Object.entries(prac.tests(b,site,cloud)).filter(x=>!x[0].includes('音不準'))),save.tests(b,site,cloud),Object.fromEntries(Object.entries(player.tests(b,site,cloud)).filter(x=>x[0].includes('3D'))))).filter(x=>x[0].includes(want)),n0=all.length;let bad=0,n=n0;
+  const all=Object.entries(Object.assign({},Object.fromEntries(Object.entries(prac.tests(b,site,cloud)).filter(x=>!x[0].includes('音不準'))),save.tests(b,site,cloud),book.tests(b,site,cloud),Object.fromEntries(Object.entries(player.tests(b,site,cloud)).filter(x=>x[0].includes('3D'))))).filter(x=>x[0].includes(want)),n0=all.length;let bad=0,n=n0;
   const go=(all,one)=>Promise.all(Array.from({length:one?1:Math.max(2,Math.min(4,os.cpus().length))},async()=>{
     while(all.length){const [name,fn]=all.shift();
       try{await fn();console.log('✓ '+name);}catch(e){bad++;console.log('✗ '+name+'\n   '+String(e.message).slice(0,400));}if(one)for(const c of one.contexts())await c.close();}}));

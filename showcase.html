@@ -41,7 +41,7 @@ th{color:var(--ink-2);font-weight:600}
 small{color:var(--ink-2)}
 </style></head><body>
 <h1>陶笛失落地圖</h1>
-<p class="sub">最終呈現（測試版）｜2026/12/30 更新｜所有頁面都在同一個網址下，可直接玩、可收音</p>
+<p class="sub">最終呈現（測試版）｜2026/12/31 更新｜所有頁面都在同一個網址下，可直接玩、可收音</p>
 
 <div class="card warn" id="inapp"><b>請改用 Safari／Chrome 開啟。</b><br>你現在可能在 LINE／Facebook／Instagram 內建瀏覽器，這類瀏覽器常常擋住麥克風。點右上角選單，選「用瀏覽器開啟」。</div>
 
@@ -85,6 +85,7 @@ if(/Line\/|FBAN|FBAV|Instagram|Messenger|Threads/i.test(navigator.userAgent)) do
 /* ---------- 模組清單 ---------- */
 var MODS=[
  {g:'最新（12/22～12/31）',items:[
+  {u:'ocarina-playground.html?v=book1',p:'bookquiz',t:'遊樂場題目跟課本綁定',d:'後台替每班選一冊，登入後旋律聽寫、節奏遊戲就從那一冊出題。訪客看到的是原本的題目。',s:'beta'},
   {u:'game-test.html?open=1&v=i13#map',p:'isle',t:'3D 島・過關後直接走到第 2 島',d:'點亮石陣後星星橋就會亮，不用先在地圖開第 2 島。找不到橋就按「關卡」→「過星星橋，去第 2 島」。只看不存。',mic:1,s:'beta'},
   {u:'train/index.html?v=3',p:'train',t:'音符小火車・先認識乘客（新版）',d:'新增「認識乘客」：看誰要坐幾個位子，再玩猜猜看。自由坐和編歌多了附點和休止符。遊樂場「節奏與旋律」也能進去。',s:'live'},
   {u:'song-practice.html?song=gstar&free=1&v=28',p:'stage',t:'吹奏新畫面・吹準就讓島亮起來（學生版）',d:'吹奏中以樂譜為主，吹準的音變綠，島多一顆星。吹完先看島亮了多少，再說一個要改的音。',mic:1,s:'beta'},

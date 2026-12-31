@@ -24,7 +24,7 @@
   /* 今天的狀況：left＝今天還能拿幾顆 */
   function info(){
     var c=box(),cls=isClass(),day=CFG.day-c.n,lim=cls?CFG.classDay-classUsed()-c.n:day;
-    return {on:!S.player(),cls:cls,today:c.n,day:CFG.day,left:Math.max(0,Math.min(day,lim)),games:c.g};
+    return {on:!(S.player&&S.player()),cls:cls,today:c.n,day:CFG.day,left:Math.max(0,Math.min(day,lim)),games:c.g};
   }
   /* 玩完一款。回傳 null（不適用）或 {got, why:'again'|'day'|'', cls} */
   function give(id){

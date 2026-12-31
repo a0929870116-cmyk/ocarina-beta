@@ -14,6 +14,7 @@
      type 'drill'（教材，weekly-practice.html）或 'song'（歌曲＋小節範圍，song-practice.html）；欄位同 wk-core.js 的 TASKS
      speed 為選填（BPM）
      hist  以前指派過的任務 [{tasks, from}]（from＝那次指派的時間，舊到新，最多 20 筆），用來算「連續幾週沒過」；學生端不讀
+     book  選填 {id, name, songs:[歌曲代號]}：這位學生用哪一冊，遊樂場的題目從那一冊出（book-quiz.js）；和任務分開設定，改任務、清任務都不會動到它
    logs: [{id, sid, ts, task, perfect, errs:[{bar, k, c, n}]}]     → Firestore：logs/{id}（文件內容不含 id）
      一次練習一筆彙總；errs 只記錯的音：bar＝歌曲為小節號、教材為第幾個音；k＝high|low|wrong|miss|early|late|short；c＝音分（選填）；n＝應該吹的音 MIDI（選填，12/22 起）
    mock: true 代表目前資料含模擬資料（只有 local 模式有；可一鍵清除） */
@@ -234,15 +235,33 @@ var Store={
       var old=o.tasks[id],now=JSON.parse(JSON.stringify(tasks)),hist=(old&&old.hist)||[];
       if(old&&JSON.stringify(sortKeys(old.tasks))===JSON.stringify(sortKeys(now)))return;   /* 內容沒變：保留原本的指派時間 */
       if(old&&old.tasks&&old.updated)hist=hist.concat([{tasks:old.tasks,from:old.updated}]).slice(-20);
-      o.tasks[id]={tasks:now,updated:t,hist:hist};
+      o.tasks[id]={tasks:now,updated:t,hist:hist,book:(old&&old.book)||undefined};
       ops.push({t:'set',c:'tasks',id:id,d:strip(o.tasks[id])});
     });
     save(o);return commit(ops).then(function(){return ids.length;});
   },
   clearTasks:function(ids){
     var o=load(),ops=[];
-    ids.forEach(function(id){delete o.tasks[id];ops.push({t:'del',c:'tasks',id:id});});
+    ids.forEach(function(id){
+      var b=o.tasks[id]&&o.tasks[id].book;
+      if(b){o.tasks[id]={tasks:[],book:b};ops.push({t:'set',c:'tasks',id:id,d:strip(o.tasks[id])});}   /* 只清任務，課本留著 */
+      else{delete o.tasks[id];ops.push({t:'del',c:'tasks',id:id});}
+    });
     save(o);return commit(ops).then(function(){return true;});
+  },
+  /* 設定學生用哪一冊（book＝{id,name,songs} 或 null＝不綁課本） */
+  setBook:function(ids,book){
+    if(book&&(!book.id||!Array.isArray(book.songs)||!book.songs.length))return fail('這一冊還沒有已發布的歌');
+    var o=load(),ops=[],n=0;
+    ids.forEach(function(id){
+      if(!o.students.some(function(s){return s.id===id;}))return;
+      n++;var d=o.tasks[id];
+      if(!d){if(!book)return;d=o.tasks[id]={tasks:[]};}
+      if(book)d.book=JSON.parse(JSON.stringify(book));else delete d.book;
+      if(!book&&!(d.tasks||[]).length&&!d.updated){delete o.tasks[id];ops.push({t:'del',c:'tasks',id:id});}
+      else ops.push({t:'set',c:'tasks',id:id,d:strip(d)});
+    });
+    save(o);return commit(ops).then(function(){return n;});
   },
   /* ---- 練習紀錄（遊戲端接 Firebase 後寫入；骨架版只有模擬資料） ---- */
   addLog:function(l){

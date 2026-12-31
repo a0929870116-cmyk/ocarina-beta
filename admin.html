@@ -132,9 +132,13 @@ header .hbtn button{font:inherit;font-size:13px;border:1px solid rgba(255,255,25
   <div class="grid2">
     <div class="card">
       <h2>1. 選學生 <span class="muted" id="as-selcount"></span></h2>
-      <div class="row" style="margin-bottom:8px"><label style="flex:1">搜尋<input id="as-q" placeholder="姓名"></label></div>
+      <div class="row" style="margin-bottom:8px"><label style="flex:1">搜尋<input id="as-q" placeholder="姓名或備註（例：班級）"></label></div>
       <div class="row" style="margin-bottom:8px"><button class="b ghost sm" id="as-all">全選目前列出</button><button class="b ghost sm" id="as-none">清除</button></div>
       <div class="plist" id="as-list"></div>
+      <h2 style="margin-top:16px">這些學生用哪一冊</h2>
+      <div class="row"><label style="flex:1">課本<select id="bo-sel"></select></label><button class="b" id="bo-save">套用課本</button></div>
+      <p class="msg" id="bo-msg"></p>
+      <p class="muted" style="margin-bottom:0">遊樂場的旋律聽寫、節奏遊戲會從這一冊出題。每班勾選一次就好，不會動到每週任務。</p>
     </div>
     <div class="card">
       <h2>2. 設定每週任務（1～5 個）</h2>
@@ -227,7 +231,7 @@ header .hbtn button{font:inherit;font-size:13px;border:1px solid rgba(255,255,25
 <script src="song-admin.js?v=3"></script>
 <script src="firebase-config.js"></script>
 <script src="student-auth.js"></script>
-<script src="admin-data.js?v=2"></script>
+<script src="admin-data.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -374,7 +378,7 @@ Object.keys(SONGS).forEach(function(k){if(!SIDX[k]){var e={id:k,book:'f',no:'',t
 function syncUploaded(docs){
   IDX.SONGS=IDX.SONGS.filter(function(s){return !s.uploaded;});SIDX={};IDX.SONGS.forEach(function(s){SIDX[s.id]=s;});
   (docs||[]).forEach(function(d){if(!SONGS[d.id]||SIDX[d.id])return;var e={id:d.id,book:d.book||'f',no:d.no||'',title:d.title,uploaded:true};IDX.SONGS.push(e);SIDX[d.id]=e;});
-  renderRows();
+  renderRows();renderBookSel();
 }
 function bookOf(id){return SIDX[id]?SIDX[id].book:'f';}
 function songTitle(id){return SONGS[id]?SONGS[id].title:(SIDX[id]?SIDX[id].title:id);}
@@ -402,11 +406,24 @@ function rowsToTasks(){
 }
 function renderAssignList(){
   var q=$('as-q').value.trim();
-  var list=D.students.filter(function(s){return !q||nm(s).indexOf(q)>=0;});
-  $('as-list').innerHTML=list.length?list.map(function(s){return '<label><input type="checkbox" data-id="'+esc(s.id)+'"'+(selAssign[s.id]?' checked':'')+'>'+esc(nm(s))+'<small>'+(studentTasks(s.id).length?studentTasks(s.id).length+' 任務':'未指派')+'</small></label>';}).join(''):'<p class="muted" style="padding:10px">沒有符合的學生</p>';
+  var list=D.students.filter(function(s){return !q||(nm(s)+' '+(s.note||'')).indexOf(q)>=0;});
+  $('as-list').innerHTML=list.length?list.map(function(s){return '<label><input type="checkbox" data-id="'+esc(s.id)+'"'+(selAssign[s.id]?' checked':'')+'>'+esc(nm(s))+'<small>'+(studentTasks(s.id).length?studentTasks(s.id).length+' 任務':'未指派')+(bookSet(s.id)?'・'+esc(bookSet(s.id).name):'')+'</small></label>';}).join(''):'<p class="muted" style="padding:10px">沒有符合的學生</p>';
   updateSelCount();
 }
-function updateSelCount(){$('as-selcount').textContent='（已選 '+selIds().length+' 位）';}
+/* ===== 課本（遊樂場出題）：每班用不同冊，勾好學生套用一次 ===== */
+function bookSet(sid){return (D.tasks[sid]&&D.tasks[sid].book)||null;}
+function bookSongs(b){return IDX.SONGS.filter(function(s){return s.book===b&&SONGS[s.id]&&!SONGS[s.id].draft;}).map(function(s){return s.id;});}
+function renderBookSel(){
+  var e=$('bo-sel'),v=e.value,ids=selIds();
+  if(ids.length&&renderBookSel.last!==ids.join()){var a=ids.map(function(id){return (bookSet(id)||{}).id||'';});v=a.every(function(x){return x===a[0];})?a[0]:'';}
+  renderBookSel.last=ids.join();
+  e.innerHTML='<option value="">不綁課本（用原本的題目）</option>'+IDX.BOOKS.map(function(b){var n=bookSongs(b.id).length;return '<option value="'+b.id+'"'+(n?'':' disabled')+(b.id===v?' selected':'')+'>'+esc(b.name)+(n?'（'+n+' 首）':'（還沒有歌）')+'</option>';}).join('');
+}
+$('bo-save').onclick=function(){
+  var ids=selIds(),v=$('bo-sel').value;if(!ids.length)return msg('bo-msg','請先在上面勾選學生','err');
+  A.setBook(ids,v?{id:v,name:bookName(v),songs:bookSongs(v)}:null).then(function(n){msg('bo-msg',n+' 位學生：'+(v?'題目改從「'+bookName(v)+'」出':'改回原本的題目'),'ok');return reload();}).catch(function(e){msg('bo-msg',e.message,'err');});
+};
+function updateSelCount(){renderBookSel();$('as-selcount').textContent='（已選 '+selIds().length+' 位）';}
 $('as-q').oninput=renderAssignList;
 $('as-list').addEventListener('change',function(e){
   var c=e.target;if(!c.dataset.id)return;selAssign[c.dataset.id]=c.checked;
@@ -416,7 +433,7 @@ $('as-list').addEventListener('change',function(e){
   updateSelCount();   /* 不重畫清單，避免捲動位置跳回頂端 */
 });
 function selIds(){return Object.keys(selAssign).filter(function(k){return selAssign[k];});}
-$('as-all').onclick=function(){var q=$('as-q').value.trim();D.students.forEach(function(s){if(!q||nm(s).indexOf(q)>=0)selAssign[s.id]=true;});renderAssignList();};
+$('as-all').onclick=function(){var q=$('as-q').value.trim();D.students.forEach(function(s){if(!q||(nm(s)+' '+(s.note||'')).indexOf(q)>=0)selAssign[s.id]=true;});renderAssignList();};
 $('as-none').onclick=function(){selAssign={};renderAssignList();};
 function renderRows(){
   if(!rows.length)rows=[newRow()];

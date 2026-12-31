@@ -161,9 +161,9 @@ g.OLM_SONGS={SONGS,build,parseTok,CATS};
 }
 const S=g.OLM_SONGS;
 
-S.catalog=function(){
+S.catalog=function(full){   /* full＝true：沒登入也列出教材歌名（只給 pick-song.html 的預覽連結用，樂譜一樣要登入） */
   const all=Object.values(S.SONGS).filter(s=>!s.of),mine=all.filter(s=>!s.guest&&!s.drill),pick=s=>({id:s.id,title:s.title,book:s.book||'f',no:s.no||'',by:s.by||'',cat:s.cat||'',lv:s.lv||0,lo:s.lo||0,hi:s.hi||0,n:s.n||0,learn:s.learn||'',vers:s.vers||[]});
-  if(!live())return all.filter(s=>s.guest).map(pick);
+  if(!live()&&!full)return all.filter(s=>s.guest).map(pick);
   const out=((g.OLM_SONG_INDEX||{}).SONGS||[]).filter(s=>NOT_BUILT.indexOf(s.id)<0||S.SONGS[s.id]).map(pick);
   mine.forEach(s=>{if(!out.some(x=>x.id===s.id))out.push(pick(s));});
   return out;

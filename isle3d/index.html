@@ -163,17 +163,17 @@ h1{font-size:28px;font-weight:500;letter-spacing:.15em;margin:22px 0 0;padding-l
 #mute{pointer-events:auto;width:44px;height:44px;padding:9px;margin-left:auto}
 #mute svg{width:24px;height:24px;display:block}
 /* 說明卡：實景圖＋兩句話，精靈站在正中間 */
-#help,#help2,#help3,#help4,#help5,#tour{background:#20244ecc;align-content:center}#tourS[style*=hidden],#tourS[hidden]{display:none}
+#help,#help2,#help3,#help4,#help5,#help6,#tour{background:#20244ecc;align-content:center}#tourS[style*=hidden],#tourS[hidden]{display:none}
 .guiding :is(#hud,#compass,#jump,#guide,#ride,#ring,#care,#quiz,#tip,#act,#drake,#note){visibility:hidden}
-#help .plate,#help2 .plate,#help3 .plate,#help4 .plate,#help5 .plate,#tour .plate{width:min(360px,100%);padding:20px 20px 24px}
-#help p,#help2 p,#help3 p,#help4 p,#help5 p{margin:12px 0 0;font-size:18px;line-height:1.5}#help p+p,#help2 p+p,#help3 p+p,#help4 p+p,#help5 p+p{margin-top:4px}
-#help .btn.main,#help2 .btn.main,#help3 .btn.main,#help4 .btn.main,#help5 .btn.main{margin-top:18px;width:100%}
+#help .plate,#help2 .plate,#help3 .plate,#help4 .plate,#help5 .plate,#help6 .plate,#tour .plate{width:min(360px,100%);padding:20px 20px 24px}
+#help p,#help2 p,#help3 p,#help4 p,#help5 p,#help6 p{margin:12px 0 0;font-size:18px;line-height:1.5}#help p+p,#help2 p+p,#help3 p+p,#help4 p+p,#help5 p+p,#help6 p+p{margin-top:4px}
+#help .btn.main,#help2 .btn.main,#help3 .btn.main,#help4 .btn.main,#help5 .btn.main,#help6 .btn.main{margin-top:18px;width:100%}
 div.pic{position:relative;border:1px solid var(--gold);border-radius:3px;overflow:hidden;aspect-ratio:26/15}div.pic[hidden]{display:none}div.pic img{display:block;width:100%;height:100%;object-fit:cover}div.pic>svg{position:absolute;inset:0;width:100%;height:100%}
 div.pic .chip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 14px;background:var(--paper);border:1px solid var(--gold);border-radius:3px}.chip svg{width:26px;height:26px;display:block;stroke:var(--ink)}.chip svg.on{fill:var(--gold)}.chip .cell{width:30px;height:18px;border:1.5px solid var(--ink);border-radius:3px;background:var(--gold)}
 div.pic .ln{stroke:#F4ECD8;stroke-width:2;fill:none}div.pic .st{fill:#e9c367;stroke:var(--ink);stroke-width:2}div.pic .ring{fill:#F4ECD866;stroke:#F4ECD8;stroke-width:2.5}#tour div.pic .hand{fill:#F4ECD8;stroke:var(--ink);stroke-width:2}
 .teller{justify-content:center;padding:18px 0 0}.teller::before{left:50%;margin-left:-11px}#voice{position:absolute;left:calc(50% + 72px);top:50%}
 @media(max-height:640px){.teller img{height:96px}}
-@media(max-height:480px){:is(#help,#help2,#help3,#help4,#help5,#tour){grid-template-columns:auto auto;justify-content:center;align-items:center;gap:14px;padding:8px}:is(#help,#help2,#help3,#help4,#help5,#tour) .plate{width:min(420px,70vw);padding:12px 14px}:is(#help,#help2,#help3,#help4,#help5,#tour) div.pic{height:150px;aspect-ratio:auto}:is(#help,#help2,#help3,#help4,#help5,#tour) p{margin-top:6px!important;font-size:16px!important}:is(#help,#help2,#help3,#help4,#help5,#tour) .btn{height:42px;margin-top:8px!important}.teller{width:130px}.teller::before{display:none}#voice{left:auto;right:0;top:auto;bottom:-52px;right:43px;width:44px;height:44px;margin:0}}
+@media(max-height:480px){:is(#help,#help2,#help3,#help4,#help5,#help6,#tour){grid-template-columns:auto auto;justify-content:center;align-items:center;gap:14px;padding:8px}:is(#help,#help2,#help3,#help4,#help5,#help6,#tour) .plate{width:min(420px,70vw);padding:12px 14px}:is(#help,#help2,#help3,#help4,#help5,#help6,#tour) div.pic{height:150px;aspect-ratio:auto}:is(#help,#help2,#help3,#help4,#help5,#help6,#tour) p{margin-top:6px!important;font-size:16px!important}:is(#help,#help2,#help3,#help4,#help5,#help6,#tour) .btn{height:42px;margin-top:8px!important}.teller{width:130px}.teller::before{display:none}#voice{left:auto;right:0;top:auto;bottom:-52px;right:43px;width:44px;height:44px;margin:0}}
 .guiding #tbtn{top:12px!important}
 </style>
 </head>
@@ -296,14 +296,15 @@ div.pic .ln{stroke:#F4ECD8;stroke-width:2;fill:none}div.pic .st{fill:#e9c367;str
 
 <script src="../save-core.js?v=3"></script>
 <script src="../play-candy.js?v=1"></script>
-<script src="link.js?v=784fc2ec"></script>
+<script src="link.js?v=9b849190"></script>
 <script src="three.min.js"></script>
 <script src="kit.js?v=32f8eb9c"></script>
-<script src="world.js?v=b52b5bcb"></script>
-<script src="spots.js?v=ff95cd0c"></script>
+<script src="world.js?v=1bd681bf"></script>
+<script src="spots.js?v=8822e4fa"></script>
 <script src="hide.js?v=e28dba13"></script>
-<script src="song.js?v=73ca74ca"></script>
+<script src="song.js?v=d9e44827"></script>
 <script src="grow.js?v=49bb7f0c"></script>
-<script src="game.js?v=0ee5c78f"></script>
+<script src="isle4.js?v=0c7daed5"></script>
+<script src="game.js?v=a659e28b"></script>
 </body>
 </html>

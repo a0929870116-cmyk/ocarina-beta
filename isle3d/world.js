@@ -31,7 +31,7 @@ window.World = (() => {
   const steps = new T.DataTexture(new Uint8Array([150, 205, 255, 255]), 4, 1, T.RedFormat);
   steps.minFilter = steps.magFilter = T.NearestFilter; steps.needsUpdate = true;
 
-  const tracked = [[], [], []];              // 每座島的材質，用來由暗轉亮
+  const tracked = [[], [], [], []];              // 每座島的材質，用來由暗轉亮
   const DIM = new T.Color('#6f73a6');
   // 柔光材質：邊緣有一圈天光，像逆光的絨布
   const hook = (m, key, f) => { const old = m.onBeforeCompile, k0 = m.userData.k || ''; m.userData.k = k0 + key; m.onBeforeCompile = (s, r) => { old.call(m, s, r); f(s); }; m.customProgramCacheKey = () => m.userData.k; return m; };
@@ -372,7 +372,7 @@ void main(){vec2 p=vec2(u.x*3.*${wide.toFixed(1)},u.y-wt*.9);float r=n(p*vec2(1.
       Object.assign(out.isles[i], { star: s, starMat: m, starGlow: gl, beam }); wall(i, isl.star[0], isl.star[1], 1.05);
     });
     // 星星橋
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < ISLES.length - 1; i++) {
       const A = ISLES[i], B = ISLES[i + 1], an = Math.atan2(B.z - A.z, B.x - A.x), bn = an + Math.PI;
       const a = V(A.x + Math.cos(an) * (edge(i, an) - .9), 0, A.z + Math.sin(an) * (edge(i, an) - .9)), b = V(B.x + Math.cos(bn) * (edge(i + 1, bn) - .9), 0, B.z + Math.sin(bn) * (edge(i + 1, bn) - .9)), n = 11, g = new T.Group(), tiles = []; scene.add(g);
       const geo = starGeo(.74, .16); geo.rotateX(-Math.PI / 2);
@@ -392,5 +392,5 @@ void main(){vec2 p=vec2(u.x*3.*${wide.toFixed(1)},u.y-wt*.9);float r=n(p*vec2(1.
     });
     return out;
   }
-  return { mat, mesh, blob, eyes, ISLES, edge, bump, build, boy, elf, glow, V, starGeo, canvas, tex, kit, at };
+  return { mat, mesh, blob, eyes, ISLES, edge, bump, build, boy, elf, glow, V, starGeo, canvas, tex, kit, at, inst, ground, path, scatter };
 })();

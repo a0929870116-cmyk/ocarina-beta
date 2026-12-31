@@ -44,7 +44,7 @@
   var B = ['用按的', '用吹的', '用聽的'].map(function (t, k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { pick(k); }; box.appendChild(b); return b; });
   B[BLOW].className = 'blow'; box.style.display = 'none'; document.body.appendChild(box);
   function place() {
-    var g = window.game, S = g && g.S, h = null; if (S && S.playing) h = g.ring.on ? $('ring') : g.ride.on ? (g.ride.done || !$('help5').hidden ? null : document.body) : S.quiz ? (S.quiz.q && (S.quiz.q.say || S.quiz.q.move || S.quiz.q.song) ? $('quiz') : null) : g.care.on ? $('care') : g.cross && !g.sweep && $('help2').hidden ? document.body : null;
+    var g = window.game, S = g && g.S, h = null; if (S && S.playing) h = ISLE3D.sheep && ISLE3D.sheep.on ? (ISLE3D.isle4.scene === 'climb' || !$('help6').hidden ? null : ISLE3D.sheep.panel) : g.ring.on ? $('ring') : g.ride.on ? (g.ride.done || !$('help5').hidden ? null : document.body) : S.quiz ? (S.quiz.q && (S.quiz.q.say || S.quiz.q.move || S.quiz.q.song) ? $('quiz') : null) : g.care.on ? $('care') : g.cross && !g.sweep && $('help2').hidden ? document.body : null;
     if (h && box.parentNode !== h) h.appendChild(box); box.classList.toggle('free', h === document.body); box.style.display = h ? '' : 'none'; box.hidden = !h;
     B[EAR].hidden = h !== $('ring'); B[EAR].style.display = h === $('ring') ? '' : 'none';
     B.forEach(function (b, k) { b.setAttribute('aria-pressed', k === mode || k === PRESS && mode === EAR && h !== $('ring')); });
@@ -63,7 +63,7 @@
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && !(card.hidden && no.hidden)) { e.stopImmediatePropagation(); (card.hidden ? N[0] : C[1]).click(); } }, true);
   var after = null;
   function done() { var f = after; after = null; if (f) f(); }
-  function replay() { var g = game, z = g.S.quiz; if (!place()) return; if (g.ring.on) g.ringPlay(); else if (z) { if (!z.q.song) g.playSeq(); } else if (g.cross) { g.playTune(); g.tip(mode === BLOW ? '聽旋律，照順序吹出來' : '聽旋律，依序點河上的音石', 5000); } }   /* 問的時候先停下來，選好再從頭放一次 */
+  function replay() { var g = game, z = g.S.quiz; if (!place()) return; if (ISLE3D.sheep && ISLE3D.sheep.on) ISLE3D.sheep.replay(); else if (g.ring.on) g.ringPlay(); else if (z) { if (!z.q.song) g.playSeq(); } else if (g.cross) { g.playTune(); g.tip(mode === BLOW ? '聽旋律，照順序吹出來' : '聽旋律，依序點河上的音石', 5000); } }   /* 問的時候先停下來，選好再從頭放一次 */
   function ask() {
     if (chosen || asking || game.ride.on || !card.hidden || !no.hidden || ['help', 'help2', 'help3', 'help4'].some(function (k) { return $(k) && !$(k).hidden; }) || game.S.quiz && game.S.quiz.lock) return;
     game.hush(); card.hidden = false; C[0].focus({ preventScroll: true });
@@ -92,7 +92,7 @@
       B[BLOW].textContent = '吹吹看'; game.wake(); reset(); set(BLOW); done();
     }).catch(function (e) { asking = false; micOff(); set(PRESS); game.wake(); noMic(e && e.name); });
   }
-  function micOff() { if (stream) { stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); try { src.disconnect(); } catch (e) { } } var was = stream; stream = src = an = null; show(null); B[BLOW].textContent = '用吹的'; if (window.game) { if (held) { held = false; game.letGo(true); } if (was) game.wake(); } }
+  function micOff() { if (stream) { stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); try { src.disconnect(); } catch (e) { } } var was = stream; stream = src = an = null; show(null); B[BLOW].textContent = '用吹的'; if (window.game) { if (held) { held = false; let_(true); } if (was) game.wake(); } }
   addEventListener('pagehide', micOff); document.addEventListener('visibilitychange', function () { if (document.hidden && stream) set(PRESS); });
   var open = ISLE3D.open; ISLE3D.open = function (s) { if (!s.run && stream) set(PRESS); return open(s); };   /* 小火車、五線譜有自己的聲音 */
 
@@ -131,6 +131,8 @@
   function sing(v) { var g = game, s = g.song, now = g.songBeat(), w = [.36, .3, .25][g.S.lv]; if (s.notes.some(function (n) { return !n.s && n.n === v && Math.abs(n.b - now) < w; })) { blew = true; try { g.hit(v); } finally { blew = false; } } }
   function judge(v, ms) {
     var g = game, S = g.S, z = S.quiz;
+    var H = ISLE3D.sheep;   /* 第 4 島：吹長音把雲羊吹飽，一口氣吹到底 */
+    if (H && H.on) { if (H.hold || !armed || v > 5) return; if (v === H.note ? ms > 120 : ms > WRONG) { act(function () { H.press(v); }); if (H.hold) { held = true; ok = performance.now(); } } return; }
     if (g.care.on) { if (!g.care.hold && armed && v === g.care.note && ms > 120) { g.press(); if (g.care.hold) { held = true; armed = false; } } return; }
     if (g.ride.on) { if (v < 7 && ms > 100 && v !== g.ride.n) act(function () { g.rideNote(v); }); return; }   /* 騎龍：吹哪個音就飛到哪個高度，不用斷開 */
     if (!armed || ms < (z && z.q && z.q.move ? 120 : RIGHT)) return;
@@ -141,6 +143,8 @@
     }
     if (g.cross && !g.sweep && $('help2').hidden) { var c = g.cross, p = g.pads.find(function (q) { return q.r === c.row + 1 && q.n === v; }); if (p && c.seq.length && (v === c.seq[p.r] || ms > WRONG)) act(function () { g.stepOn(p); }); }
   }
+  function holder() { var H = ISLE3D.sheep; return H && H.on ? H : game.care; }   /* 現在是誰在等長音：雲羊或小龍 */
+  function let_(q) { var H = ISLE3D.sheep; if (H && H.on) H.letGo(q); else game.letGo(q); }
   function listen(now) {
     var sg = game.song; if (now < quiet && !held && !sg) { reset(); show(null); return; }
     an.getFloatTimeDomainData(buf); var s = 0; for (var i = 0; i < buf.length; i++) s += buf[i] * buf[i]; var rms = Math.sqrt(s / buf.length);
@@ -153,10 +157,10 @@
     else return;
     if (v !== cur) { if (v && cur && fired && v !== fired) armed = true; cur = v; since = now; }   /* 換了音就算新的一個；同一個音要斷開 */
     show(v || null); if (sg) { if (v) sing(v); return; }
-    if (held) { if (v === game.care.note) ok = now; if (!game.care.hold) held = false; else if (now - ok > LOST) { held = false; game.letGo(); } return; }
+    var C = holder(); if (held) { if (v === C.note) ok = now; if (!C.hold) held = false; else if (now - ok > LOST) { held = false; let_(); } return; }
     ok = now; if (v) judge(v, now - since);
   }
   var ok = 0, lastP = 0, mid = 0;
-  (function loop(now) { requestAnimationFrame(loop); if (!window.game) return; if (now - lastP > 120) { lastP = now; if (place()) { idle = now; moves(); ask(); } else if (stream && now - idle > 60000) set(PRESS); }   /* 一分鐘沒有要吹，就把麥克風關掉 */ if (stream && mode === BLOW && !box.hidden) listen(now); else if (held) { held = false; game.letGo(); } })(0);
+  (function loop(now) { requestAnimationFrame(loop); if (!window.game) return; if (now - lastP > 120) { lastP = now; if (place()) { idle = now; moves(); ask(); } else if (stream && now - idle > 60000) set(PRESS); }   /* 一分鐘沒有要吹，就把麥克風關掉 */ if (stream && mode === BLOW && !box.hidden) listen(now); else if (held) { held = false; let_(); } })(0);
   ISLE3D.songTest = { armed: function () { return armed; }, quiet: function () { return quiet - performance.now(); } };
 })();

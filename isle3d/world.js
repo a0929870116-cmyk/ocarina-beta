@@ -31,7 +31,7 @@ window.World = (() => {
   const steps = new T.DataTexture(new Uint8Array([150, 205, 255, 255]), 4, 1, T.RedFormat);
   steps.minFilter = steps.magFilter = T.NearestFilter; steps.needsUpdate = true;
 
-  const tracked = [[], [], [], []];              // 每座島的材質，用來由暗轉亮
+  const tracked = Array.from({ length: 12 }, () => []);              // 每座島的材質，用來由暗轉亮
   const DIM = new T.Color('#6f73a6');
   // 柔光材質：邊緣有一圈天光，像逆光的絨布
   const hook = (m, key, f) => { const old = m.onBeforeCompile, k0 = m.userData.k || ''; m.userData.k = k0 + key; m.onBeforeCompile = (s, r) => { old.call(m, s, r); f(s); }; m.customProgramCacheKey = () => m.userData.k; return m; };
@@ -70,7 +70,7 @@ float gust=sin(wt*1.5+instanceMatrix[3].x*.55+instanceMatrix[3].z*.35)+.4*sin(wt
     g.computeVertexNormals(); return g;
   }
   const glowTex = tex(canvas(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }));
-  function glow(color, size, op = .8) { const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false })); s.scale.setScalar(size); return s; }
+  function glow(color, size, op = .8) { const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false })); s.scale.setScalar(size); return s; }
   function starShape(R, r, n = 5) { const s = new T.Shape(); for (let i = 0; i < n * 2; i++) { const a = Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); return s; }
   const starGeo = (R, d) => { const g = new T.ExtrudeGeometry(starShape(R, R * .5), { depth: d, bevelEnabled: true, bevelSize: R * .1, bevelThickness: R * .1, bevelSegments: 3 }); g.center(); return g; };
 
@@ -392,5 +392,5 @@ void main(){vec2 p=vec2(u.x*3.*${wide.toFixed(1)},u.y-wt*.9);float r=n(p*vec2(1.
     });
     return out;
   }
-  return { mat, mesh, blob, eyes, ISLES, edge, bump, build, boy, elf, glow, V, starGeo, canvas, tex, kit, at, inst, ground, path, scatter, strokes, turf, trunk, lanterns, shafts, fur, sway, hook, bark };
+  return { mat, mesh, blob, eyes, ISLES, edge, bump, build, boy, elf, glow, V, starGeo, canvas, tex, kit, at, inst, ground, path, scatter, strokes, turf, trunk, lanterns, shafts, fur, sway, hook, bark, stream, falls, rocks, ferns, stone, card, furball, moonfish, bird };
 })();

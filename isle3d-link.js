@@ -2,7 +2,7 @@
    島開了、而且有 3D 版（LINKED）才出現：地圖上島名旁有「3D」小標，點島後面板多一顆「登島逛逛」。3D 頁面在 isle3d/。 */
 (function(){
   'use strict';
-  const LINKED=[1,2,3,4];   /* 已接的 3D 島；再加島時，isle3d/link.js 的 MAX 一起改 */
+  const LINKED=[1,2,3,4,5,6,7];   /* 已接的 3D 島；再加島時，isle3d/link.js 的 MAX 一起改 */
   const can=n=>n<=OPEN&&LINKED.includes(n);
   const go2=document.getElementById('sh-go2'),cells=document.getElementById('cells');
   if(!go2||!cells)return;
@@ -17,7 +17,7 @@
   /* 「登島逛逛」和「關閉」排同一排；沒有 3D 的島只剩「關閉」，照舊佔滿整排 */
   const cl=document.getElementById('sh-close'),row=document.createElement('div');row.className='i3-row';cl.before(row);row.append(b,cl);
   function enter(n){
-    const p=new URLSearchParams({v:19,isle:n,open:OPEN,back:location.search});
+    const p=new URLSearchParams({v:21,isle:n,open:OPEN,back:location.search});
     if(OPEN_Q||B2Q>=0)p.set('pv','1');   /* 預覽網址只看畫面，3D 進度也不存 */
     if(B2&&window.IslandGrow)p.set('lv',n<=FIX?1+IslandGrow.stage(n):0);   /* 第二冊：0 還壞著、1 剛修好、2 長草、3 開花、4 亮燈（見 isle3d/grow.js） */
     location.href='isle3d/index.html?'+p;

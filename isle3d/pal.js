@@ -44,7 +44,7 @@
 
   var PAL = ISLE3D.pal = { on: false, hold: false, note: 0, panel: null, list: L };
   var stop = null, t0 = 0, seq = [];
-  PAL.add = function (p) { p.x = p.home[0]; p.z = p.home[1]; p.mid = p.mid || .55; p.a = null; p.fat = 0; p.fly = 0; p.notes = []; p.left = 3; p.treats = p.treats || []; p.nextTreat = bag(p.treats); p.any = bag(['sneeze', 'shy', 'balloon', 'chase', 'sing', 'roll', 'flip', 'spin']); p.g.rotation.order = 'YXZ'; p.yaw = p.g.rotation.y; L.push(p); return p; };
+  PAL.add = function (p) { p.x = p.home[0]; p.z = p.home[1]; p.mid = p.mid || .55; p.a = null; p.fat = 0; p.fly = 0; p.notes = []; p.left = 3; p.treats = p.treats || []; p.nextTreat = bag(p.treats); p.any = bag(p.moves || ['sneeze', 'shy', 'balloon', 'chase', 'sing', 'roll', 'flip', 'spin']); p.g.rotation.order = 'YXZ'; p.yaw = p.g.rotation.y; L.push(p); return p; };
   PAL.press = function (v) {
     var p = cur; if (!PAL.on || PAL.hold || !p) return; game.wake(); PAL.hold = true; PAL.note = v; t0 = clock; stop = ISLE3D.mic() ? null : game.voice(v);
     var b = box.querySelector('[data-v="' + v + '"]'); if (b) b.classList.add('down'); notes(p, 1);
@@ -84,7 +84,8 @@
     tick0(dt, cam, look); clock += dt; var S = game.S, free = S.playing && !S.quiz && !S.talk && document.getElementById('end').hidden && !game.ride.on && !ISLE3D.hiding(), near = null;
     L.forEach(function (p) {
       if (!p.g.parent.visible) return; var I = W.ISLES[p.i], bx = game.pos.x - I.x, bz = game.pos.z - I.z, d = Math.hypot(bx - p.x, bz - p.z), o = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1, q: 1 }, bob = calm ? 0 : sin(clock * 2.1 + p.i) * .02, step = false;
-      if (free && d < 2.7 && (!near || d < near.d)) near = { p: p, d: d };
+      if (p.soft && (!free || p.idle && d > 4.6 && !p.lead && !p.a && p.fly < .02)) { if (p.own) { p.own = false; p.a = null; p.fat = p.fly = 0; p.g.rotation.set(0, p.yaw, 0); p.g.scale.setScalar(p.size); p.g.position.y = 0; p.g.visible = true; } return; } p.own = true;
+      if (free && d < (p.near || 2.7) && (!near || d < near.d)) near = { p: p, d: d };
       var G = p.lead; if (G) {   /* 帶路：太遠就停下來等，到了就表演，等孩子看完再走回家 */
         if (G.st === 'go') { if (d > 4.6) { p.yaw = turn(p.yaw, Math.atan2(bx - p.x, bz - p.z), dt * 5); o.y = Math.abs(sin(clock * 5)) * .3; if ((G.w += dt) > 25) { G.st = 'home'; } } else { step = true; G.w = 0; if (walk(p, G.t.at[0], G.t.at[1], dt, 2.1)) { G.st = 'show'; G.w = 0; } } }
         else if (G.st === 'show') { p.yaw = turn(p.yaw, Math.atan2(bx - p.x, bz - p.z), dt * 5); if (d < 4 && !G.run) { G.run = true; act(p, 'hop'); G.t.run(p); if (G.t.say) game.tip(G.t.say, 3600); } if ((G.w += dt) > (G.run ? 7 : 25)) G.st = 'home'; }
@@ -96,15 +97,15 @@
       o.s *= 1 + p.fat * .35; o.y += p.fly + p.fat * sin(clock * 5) * .05;
       var g = p.g, s = p.size * o.s, m = p.mid * s, cy = Math.cos(o.rz) * Math.cos(o.rx);   /* 以身體中心打滾，不是以腳 */
       g.rotation.set(o.rx, (o.turn === undefined ? p.yaw : o.turn) + o.ry, o.rz); g.scale.set(s * (2 - o.q) , s * (o.q + bob), s * (2 - o.q));
-      g.position.set(p.x + o.x, W.bump(p.x, p.z) + o.y + m * (1 - cy), p.z + o.z); if (p.pose) p.pose(p.a && p.a.n);
-      p.label.x = p.x; p.label.z = p.z; if (p.wall) { p.wall.x = I.x + p.x; p.wall.z = I.z + p.z; p.wall.r = p.lead ? -9 : p.r || .5; }
+      g.position.set(p.x + o.x, (p.y === undefined ? W.bump(p.x, p.z) : p.y) + o.y + m * (1 - cy), p.z + o.z); if (p.pose) p.pose(p.a && p.a.n);
+      g.visible = true; p.label.x = p.x; p.label.z = p.z; if (p.wall) { p.wall.x = I.x + p.x; p.wall.z = I.z + p.z; p.wall.r = p.lead ? -9 : p.r || .5; }
       p.notes = p.notes.filter(function (n) { n.t += dt; n.s.visible = n.t > 0; n.s.position.y += n.t > 0 ? dt * .9 : 0; n.s.position.x += n.a * dt * .6; n.s.material.opacity = Math.max(0, 1 - n.t / 1.5); if (n.t < 1.5) return true; n.s.parent.remove(n.s); n.s.material.dispose(); return false; });
     });
     /* 鏡頭：靠近一點、轉到側面，看得到孩子和角色；看小驚喜時把驚喜也放進畫面 */
     var fp = near && near.p, sh = null; if (free) L.forEach(function (p) { if (p.lead && p.lead.run && p.lead.st === 'show') { sh = p.lead.t.see; fp = p; } });
-    if (sh) { hidElf = true; game.elf.visible = false; game.boy.visible = game.boy.position.distanceTo(cam.position) > 4; } else if (hidElf) { hidElf = false; game.elf.visible = game.boy.visible = true; }   /* 看驚喜時，擋在鏡頭前的先讓開 */
+    if (sh) { hidElf = true; game.elf.visible = false; } else if (hidElf) { hidElf = false; game.elf.visible = game.boy.visible = true; }   /* 看驚喜時，擋在鏡頭前的先讓開 */
     fw += ((fp ? 1 : 0) - fw) * Math.min(1, dt * 2.5); if (fp) { var J = W.ISLES[fp.i], tall = innerHeight > innerWidth, bX = game.pos.x - J.x, bZ = game.pos.z - J.z, tx = sh ? sh[0] : fp.x, tz = sh ? sh[1] : fp.z, sd = tx >= bX ? 1 : -1, mx = (tx + bX) / 2, mz = (tz + bZ) / 2, K = Math.min(1, dt * 14 * fw);
-      var q = tall ? 5.2 : 4.4; if (sh) { cam.position.lerp(v4.set(J.x + tx + Math.sin(sh[2]) * q, 2.3, J.z + tz + Math.cos(sh[2]) * q), K); look.lerp(v4.set(J.x + tx, .75, J.z + tz), K); }   /* see：[x, z, 從哪個方向看] */
+      var q = sh && sh[4] || (tall ? 5.2 : 4.4); if (sh) { cam.position.lerp(v4.set(J.x + tx + Math.sin(sh[2]) * q, 2.3, J.z + tz + Math.cos(sh[2]) * q), K); look.lerp(v4.set(J.x + tx, sh[3] || .75, J.z + tz), K); game.boy.visible = game.boy.position.distanceTo(cam.position) > 4.8; }   /* see：[x, z, 從哪個方向看, 看多高, 離多遠] */
       else { cam.position.lerp(v4.set(J.x + mx + sd * 1.9, 2.7, J.z + Math.max(tz, bZ) + (tall ? 5 : 4)), K); look.lerp(v4.set(J.x + mx, tall ? -.15 : .45, J.z + mz), K); } }
     var on = !!near; if (PAL.on !== on || cur !== (near && near.p)) { if (PAL.hold) PAL.letGo(); cur = near ? near.p : null; PAL.on = on; box.hidden = !on; document.body.classList.toggle('palling', on); seq = []; }
   };

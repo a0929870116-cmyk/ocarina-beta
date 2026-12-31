@@ -2,7 +2,7 @@
 """把 3D 版（石陣版）同步進測試站的 isle3d/。
 用法：python3 tools/isle3d-sync.py /mnt/project-files/3d/石陣版
 只讀來源、不改來源。每個替換都要剛好找到指定次數，找不到就停下來、什麼都不寫。
-link.js、spots.js、hide.js、song.js、grow.js、pal.js、isle4.js、cover*.jpg、spot-*.jpg、three.min.js 是測試站自己的檔，不會被覆蓋。"""
+link.js、spots.js、hide.js、song.js、grow.js、pal.js、isle4.js～isle7.js、isles.js、cover*.jpg、spot-*.jpg、three.min.js 是測試站自己的檔，不會被覆蓋。"""
 import hashlib, pathlib, shutil, sys
 
 src = pathlib.Path(sys.argv[1])
@@ -24,7 +24,7 @@ game = sub(game, 'if (world.bridges[i]) world.bridges[i].open = true; } if (S.do
            'if (world.bridges[i]) world.bridges[i].open = i + 1 < ISLE3D.max; } if (S.done) spawn(ISLE3D.isle - 1);')
 # 從地圖直接進第 2 島時，前一座當作走過（只在這次有效，沒過關不會存）
 # 三座都亮過就一直亮著，不歸零（要重來按結尾的「重玩」）
-game = sub(game, 'if (S.done === 3) S.done = 0;', 'S.done = Math.max(S.done, ISLE3D.isle - 1);')
+game = sub(game, 'if (S.done === 3) S.done = 0;', 'S.done = Math.max(S.done, Math.min(3, ISLE3D.isle - 1));')
 game = sub(game, 'world.bridges[i].open = true; gotShard(i);', 'world.bridges[i].open = i + 1 < ISLE3D.max; gotShard(i);')
 game = sub(game, "tip('星星橋亮了', 4000)", "tip(S.done < ISLE3D.max ? '星星橋亮了' : ISLE3D.bridgeTip(), 4000)")
 game = sub(game, "if (S.done < 3) T_.push(['cs',", "if (S.done < ISLE3D.max) T_.push(['cs',")
@@ -115,17 +115,20 @@ world = sub(world, 'falls(g, i, 1.944, 1.3);', 'falls(g, i, 2.835, 1.3);')
 # 第 2 島有一棵松樹正好擋住往第 3 島的橋頭，往旁邊移
 world = sub(world, '[-1.8, -8.2, 1.05]', '[2.2, -8.2, 1.05]')
 # 第 4 島（isle4.js）：多一格材質、多一座橋、把蓋島用的工具借出去
-world = sub(world, 'const tracked = [[], [], []];', 'const tracked = [[], [], [], []];')
+world = sub(world, 'const tracked = [[], [], []];', 'const tracked = Array.from({ length: 12 }, () => []);')
 world = sub(world, 'for (let i = 0; i < 2; i++) {\n      const A = ISLES[i], B = ISLES[i + 1]', 'for (let i = 0; i < ISLES.length - 1; i++) {\n      const A = ISLES[i], B = ISLES[i + 1]')
-world = sub(world, 'tex, kit, at };', 'tex, kit, at, inst, ground, path, scatter, strokes, turf, trunk, lanterns, shafts, fur, sway, hook, bark };')
-game = sub(game, 'const lit = [0, 0, 0],', 'const lit = [0, 0, 0, 0],')
-game = sub(game, 'k = Math.min(S.done, 2); const go_', 'k = Math.min(S.done, W.ISLES.length - 1); const go_')
-game = sub(game, "'help5', 'tour'], CHIRPS", "'help5', 'tour'].concat($('help6') ? 'help6' : []), CHIRPS")
+world = sub(world, 'tex, kit, at };', 'tex, kit, at, inst, ground, path, scatter, strokes, turf, trunk, lanterns, shafts, fur, sway, hook, bark, stream, falls, rocks, ferns, stone, card, furball, moonfish, bird };')
+game = sub(game, 'const lit = [0, 0, 0],', 'const lit = Array(12).fill(0),')
+game = sub(game, 'k = Math.min(S.done, 2); const go_', 'k = ISLE3D.aim(S.done); const go_')
+game = sub(game, "'help5', 'tour'], CHIRPS", "'help5', 'tour'].concat($('help6') ? 'help6' : [], ISLE3D.helps || []), CHIRPS")
+game = sub(game, 'findIndex((s, i) => i <= S.done &&', 'findIndex((s, i) => i <= ISLE3D.reach(S.done) &&')
 # 畫質：原本只要有 50 格慢於 34 毫秒就降，而且不會調回來（iPhone 省電模式剛好 33 毫秒，也會一直降）
 game = sub(game, "slow = raw > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 50 && quality > .55) { quality *= .8; slow = 0; size(); if (quality < .6) sun.castShadow = false; }",
     "ISLE3D.pace(raw, q => { quality = q; size(); });")
-game = sub(game, 'quietUi, caption, bell,', 'quietUi, caption, voice, boy, bell,')
-game = sub(game, "moss: { first: ['彩虹苔，", "cotton: { first: ['雲絮花，像一朵朵小小的雲。', '精靈拿花瓣，做成午睡的枕頭。'] }, moss: { first: ['彩虹苔，")
+game = sub(game, 'quietUi, caption, bell,', 'quietUi, caption, voice, boy, scene, sun, hiders, bell,')
+game = sub(game, "moss: { first: ['彩虹苔，", "cotton: { first: ['雲絮花，像一朵朵小小的雲。', '精靈拿花瓣，做成午睡的枕頭。'] }, glowfern: { first: ['螢光蕨，新芽捲得像小蝸牛。', '聽到聲音，它就跟著跳舞。'] }, lampfruit: { first: ['燈籠果，掛在樹上的小燈。', '天越黑，它就越亮。'] }, stardust: { first: ['星塵花，花瓣上都是星星。', '貓頭鷹拿它的花露配鬆餅。'] }, moss: { first: ['彩虹苔，")
+# 光暈不吃霧色，遠處才不會變成一片淡紫的圓
+world = sub(world, 'opacity: op, blending: T.AdditiveBlending, depthWrite: false }))', 'opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false }))')
 # 花草模型留下名字，grow.js 才分得出草和花
 world = sub(world, "im.castShadow = !name.startsWith('Grass');", "im.name = name; im.isFlower = m === 'Flowers'; im.castShadow = !name.startsWith('Grass');")
 for name, t in (('world.js', world), ('kit.js', kit)):
@@ -133,7 +136,7 @@ for name, t in (('world.js', world), ('kit.js', kit)):
         sys.exit(f'停止：{name} 直接用了 localStorage。')
 
 tag = lambda t: hashlib.sha1(t.encode()).hexdigest()[:8]
-link, spots, hide, song, grow, pal, isle4 = ((dst / n).read_text('utf-8') for n in ('link.js', 'spots.js', 'hide.js', 'song.js', 'grow.js', 'pal.js', 'isle4.js'))
+link, spots, hide, song, grow, pal, isle4, isles, isle5, isle6, isle7 = ((dst / n).read_text('utf-8') for n in ('link.js', 'spots.js', 'hide.js', 'song.js', 'grow.js', 'pal.js', 'isle4.js', 'isles.js', 'isle5.js', 'isle6.js', 'isle7.js'))
 html = (src / 'index.html').read_text('utf-8')
 if 'localStorage' in html:
     sys.exit('停止：index.html 直接用了 localStorage。')
@@ -142,11 +145,11 @@ html = sub(html, '<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/
 for name, t in (('kit.js', kit), ('world.js', world), ('game.js', game)):
     html = sub(html, f'<script src="{name}"></script>', f'<script src="{name}?v={tag(t)}"></script>')
 
-html = sub(html, '<script src="game.js?', f'<script src="spots.js?v={tag(spots)}"></script>\n<script src="hide.js?v={tag(hide)}"></script>\n<script src="song.js?v={tag(song)}"></script>\n<script src="grow.js?v={tag(grow)}"></script>\n<script src="pal.js?v={tag(pal)}"></script>\n<script src="isle4.js?v={tag(isle4)}"></script>\n<script src="game.js?')
+html = sub(html, '<script src="game.js?', f'<script src="spots.js?v={tag(spots)}"></script>\n<script src="hide.js?v={tag(hide)}"></script>\n<script src="song.js?v={tag(song)}"></script>\n<script src="grow.js?v={tag(grow)}"></script>\n<script src="pal.js?v={tag(pal)}"></script>\n<script src="isle4.js?v={tag(isle4)}"></script>\n<script src="isles.js?v={tag(isles)}"></script>\n<script src="isle5.js?v={tag(isle5)}"></script>\n<script src="isle6.js?v={tag(isle6)}"></script>\n<script src="isle7.js?v={tag(isle7)}"></script>\n<script src="game.js?')
 
 # 第 4 島的說明卡 help6（isle4.js 建）沿用同一套樣式
 if '#help5,#tour' not in html: sys.exit('停止：說明卡的樣式改了，第 4 島說明卡要重新對接。')
-html = html.replace('#help5,#tour', '#help5,#help6,#tour').replace('#help4 .plate,#help5 .plate', '#help4 .plate,#help5 .plate,#help6 .plate').replace('#help4 p,#help5 p', '#help4 p,#help5 p,#help6 p').replace('#help4 p+p,#help5 p+p', '#help4 p+p,#help5 p+p,#help6 p+p').replace('#help4 .btn.main,#help5 .btn.main', '#help4 .btn.main,#help5 .btn.main,#help6 .btn.main')
+html = html.replace('#help5,#tour', '#help5,#help6,.ihelp,#tour').replace('#help4 .plate,#help5 .plate', '#help4 .plate,#help5 .plate,#help6 .plate,.ihelp .plate').replace('#help4 p,#help5 p', '#help4 p,#help5 p,#help6 p,.ihelp p').replace('#help4 p+p,#help5 p+p', '#help4 p+p,#help5 p+p,#help6 p+p,.ihelp p+p').replace('#help4 .btn.main,#help5 .btn.main', '#help4 .btn.main,#help5 .btn.main,#help6 .btn.main,.ihelp .btn.main')
 for name, t in (('game.js', game), ('world.js', world), ('kit.js', kit), ('index.html', html)):
     (dst / name).write_text(t, 'utf-8')
 shutil.copytree(src / 'img', dst / 'img', dirs_exist_ok=True)

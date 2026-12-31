@@ -10,7 +10,7 @@
   var N = 3, KEY = 'ocarina3d-i4', IS = { name: '棉花雲島', x: 2, z: -87, R: 10.5, star: [2.9, -3] };
   W.ISLES.push(IS);
   var done = ISLE3D.store.getItem(KEY) == 1, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var $ = function (s) { return document.getElementById(s); }, out = null, clock = 0, sheep = [], puffs = [], tufts = null;
+  var $ = function (s) { return document.getElementById(s); }, out = null, clock = 0, sheep = [], puffs = [], tufts = null, built = false;
   var ease = function (u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, rnd = function (a, b) { return a + Math.random() * (b - a); };
   var SPOT = [-.45, 3.6], ROW = function (k) { return { x: -2.7 + k * 1.12, z: -1.5 - k * .22 }; }, UP = function (k) { return .55 + k * .52; };   /* 第 k 隻羊睡的位置、飄起來的高度 */
 
@@ -65,24 +65,25 @@
     W.ground(i, g, function (c, S, u) {
       c.fillStyle = '#a9cf9c'; c.fillRect(0, 0, S, S); W.strokes(c, S, ['#8dbd8c', '#c6e2ab', '#9ac99f', '#7fb18a'], 8500);
       for (var k = 0; k < 46; k++) { var x = rnd(0, S), y = rnd(0, S), r = rnd(40, 110), q = c.createRadialGradient(x, y, 1, x, y, r); q.addColorStop(0, 'rgba(255,190,214,.5)'); q.addColorStop(1, 'rgba(255,190,214,0)'); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); }
-      W.strokes(c, S, ['#ffd3e0', '#d5ebba'], 1400, 16); W.path(c, LANE.map(function (p) { return [u(p[0]), u(p[1])]; }), 78); W.strokes(c, S, ['#c3dfa8'], 500, 14);
+      W.strokes(c, S, ['#ffd3e0', '#d5ebba'], 1400, 16); W.path(c, LANE.map(function (p) { return [u(p[0]), u(p[1])]; }), 78); W.path(c, [[u(-.2), u(1)], [u(-.5), u(-3)], [u(-.8), u(-7)], [u(-1.1), u(-11)]], 60); W.strokes(c, S, ['#c3dfa8'], 500, 14);
       for (k = 0; k < 190; k++) { c.fillStyle = ['#ff9fb8', '#fff', '#ffd98a', '#c7b0f0'][k % 4]; c.globalAlpha = .6; c.beginPath(); c.arc(rnd(0, S), rnd(0, S), rnd(2, 5), 0, 7); c.fill(); } c.globalAlpha = 1;
     });
     /* 雲朵邊：托著島的一圈雲，底下看得到岩石 */
-    var rim = []; for (k = 0; k < 40; k++) { var a = k / 40 * 6.2832, e = W.edge(i, a), gap = Math.abs(Math.atan2(Math.sin(a - 1.7), Math.cos(a - 1.7))) < .24; if (!gap) rim.push({ x: Math.cos(a) * (e + .25), y: -.75 - (k % 3) * .2, z: Math.sin(a) * (e + .25), s: rnd(.75, 1.15), ry: k }); if (k % 2) rim.push({ x: Math.cos(a) * (e + .1), y: -1.75 - (k % 4) * .2, z: Math.sin(a) * (e + .1), s: rnd(.8, 1.25), ry: k * 2 }); }
+    var rim = []; for (k = 0; k < 40; k++) { var a = k / 40 * 6.2832, e = W.edge(i, a), gap = Math.abs(Math.atan2(Math.sin(a - 1.7), Math.cos(a - 1.7))) < .24 || Math.abs(a - 4.58) < .2; if (!gap) rim.push({ x: Math.cos(a) * (e + .25), y: -.75 - (k % 3) * .2, z: Math.sin(a) * (e + .25), s: rnd(.75, 1.15), ry: k }); if (k % 2) rim.push({ x: Math.cos(a) * (e + .1), y: -1.75 - (k % 4) * .2, z: Math.sin(a) * (e + .1), s: rnd(.8, 1.25), ry: k * 2 }); }
     cloud(g, rim, '#fff3ec', '#a894d6', 9);
     /* 後面的大雲丘：一球一球堆起來 */
-    var hill = []; [[-1.2, .7, -8.1, 1.7], [.6, 1.1, -8.5, 1.7], [-.4, 2.5, -8.5, 1.45], [1, 3.2, -8.8, 1], [-1.7, 2.1, -8.4, 1.1], [2.3, .7, -8.3, 1.35], [1.9, 2.1, -8.6, 1.05], [-3.1, .5, -7.7, 1.25], [-3, 1.6, -8, .85], [3.7, .4, -7.5, 1], [-4.5, .2, -6.9, .85], [-.3, .3, -6.9, .95], [1.3, .2, -7, .8], [-1.8, .2, -6.8, .75], [-8.5, .2, -1.3, .95], [-8.2, .1, -2.4, .7], [-8.8, .8, -1.9, .65], [8.6, .2, -1.8, .95], [8.3, .1, -.7, .65], [8.9, .8, -1.5, .6], [7.7, .1, 5.4, .8], [8.2, .1, 4.5, .6], [-7.7, .1, 5.7, .8], [-8.3, .1, 4.8, .6]].forEach(function (p, k) { hill.push({ x: p[0], y: p[1], z: p[2], s: p[3], ry: k * 1.7 }); if (p[1] < 1) wall(p[0], p[2], p[3] * .85); });
+    var hill = []; [[-1.2, .7, -8.1, 1.7], [.6, 1.1, -8.5, 1.7], [-.4, 2.5, -8.5, 1.45], [1, 3.2, -8.8, 1], [-1.7, 2.1, -8.4, 1.1], [2.3, .7, -8.3, 1.35], [1.9, 2.1, -8.6, 1.05], [-3.1, .5, -7.7, 1.25], [-3, 1.6, -8, .85], [3.7, .4, -7.5, 1], [-4.5, .2, -6.9, .85], [-.3, .3, -6.9, .95], [1.3, .2, -7, .8], [-1.8, .2, -6.8, .75], [-8.5, .2, -1.3, .95], [-8.2, .1, -2.4, .7], [-8.8, .8, -1.9, .65], [8.6, .2, -1.8, .95], [8.3, .1, -.7, .65], [8.9, .8, -1.5, .6], [7.7, .1, 5.4, .8], [8.2, .1, 4.5, .6], [-7.7, .1, 5.7, .8], [-8.3, .1, 4.8, .6]].forEach(function (p, k) { if (Math.abs(p[0]) < 5) p[0] += p[0] > 0 ? 1.7 : -2.5;   /* 中間讓出一條路，通到第 5 島 */
+       hill.push({ x: p[0], y: p[1], z: p[2], s: p[3], ry: k * 1.7 }); if (p[1] < 1) wall(p[0], p[2], p[3] * .85); });
     cloud(g, hill, '#fff1ea', '#b39adf', 16);
     /* 樹：和前三島同一套模型，換成棉花糖的顏色 */
     [['CommonTree_1', -6.2, 1.5, .62, '#ffb1cf'], ['CommonTree_2', -5.6, -4.1, .7, '#cdb6ff'], ['CommonTree_1', 6.6, .9, .62, '#d3bcff'], ['CommonTree_5', 5.9, -4.6, .62, '#ffc2b4'], ['CommonTree_5', 4.7, 7, .46, '#ffb1cf'], ['CommonTree_2', -4.9, 7.3, .46, '#bfe8d2']].forEach(function (t) { kit(t[0], [at(t[1], t[2], t[3], undefined, -.12)], t[4], true); wall(t[1], t[2], .5); });
     house(g, -6.5, 4, .98, .95, '#e2798f', '#a84f6e'); house(g, 6.4, 3.8, 1.02, -.95, '#6f9ddb', '#48689f'); kid = house(g, -5.5, -1.4, .86, .75, '#a486da', '#6d549f');
     /* 燈桿和一串小燈 */
-    out.poles.push.apply(out.poles, [[-4.5, 6.1], [3.5, 5.3]].map(function (p) { var o = new T.Group(); o.position.set(p[0], 0, p[1]); g.add(o); W.trunk(o, i, 3.5, .09, .07); wall(p[0], p[1], .14); return o; }));
+    game.hiders.push.apply(game.hiders, [[-4.5, 6.1], [3.5, 5.3]].map(function (p) { var o = new T.Group(); o.position.set(p[0], 0, p[1]); g.add(o); W.trunk(o, i, 3.5, .09, .07); wall(p[0], p[1], .14); return { o: o, r: .55 }; }));
     W.lanterns(g, i, [[-6.4, 2.75, 4], [-4.4, 3.35, 6.1]], .4, 6); W.lanterns(g, i, [[3.6, 3.35, 5.3], [6.3, 2.85, 3.8]], .4, 6);
     W.shafts(g, [[-3.8, 4, -3.6, 1.6, .16], [3.4, 4.5, -4.8, 1.9, .16], [6.6, 4.4, -5.6, 1.6, .12]]);
     /* 草、花、石頭 */
-    var pen = function (x, z) { return z < -.4 && z > -3.6 && x > -3.6 && x < 4.2; }, home = function (x, z) { return near(x, z, -6.5, 4, 1.35) || near(x, z, 6.4, 3.8, 1.4) || near(x, z, -5.5, -1.4, 1.2); }, base = function (x, z) { return lane(x, z, .95) || home(x, z) || near(x, z, IS.star[0], IS.star[1], 1.05) || z < -6.3 && Math.abs(x) < 4.6; }, busy = function (x, z) { return base(x, z) || pen(x, z) || lane(x, z, 1.3) || near(x, z, -4.3, 3.7, 1) || near(x, z, 1.9, 1.5, 1); };
+    var pen = function (x, z) { return z < -.4 && z > -3.6 && x > -3.6 && x < 4.2; }, home = function (x, z) { return near(x, z, -6.5, 4, 1.35) || near(x, z, 6.4, 3.8, 1.4) || near(x, z, -5.5, -1.4, 1.2); }, base = function (x, z) { return lane(x, z, .95) || home(x, z) || near(x, z, IS.star[0], IS.star[1], 1.05) || z < -3.4 && Math.abs(x + .8) < .85; }, busy = function (x, z) { return base(x, z) || pen(x, z) || lane(x, z, 1.3) || near(x, z, -4.3, 3.7, 1) || near(x, z, 1.9, 1.5, 1); };
     W.turf(g, i, 5200, base, ['#5fae78', '#cdea94']); W.turf(g, i, 1100, busy, ['#f08fb4', '#ffd0df']);
     kit('Grass_Common_Short', W.scatter(i, 190, busy).map(function (p) { return at(p.x, p.z, rnd(.28, .42)); }), '#b9e0bf'); kit('Grass_Wispy_Tall', W.scatter(i, 26, function (x, z) { return busy(x, z) || Math.hypot(x, z) < 5.5; }).map(function (p) { return at(p.x, p.z, rnd(.32, .46)); }), '#d5c8f2');
     var F = W.scatter(i, 63, busy); [['Flower_3_Group', '#ffffff', .4], ['Flower_4_Group', '#d9c4ff', .38], ['Clover_1', '#ffffff', .5]].forEach(function (n, q) { kit(n[0], F.filter(function (_, k) { return k % 3 === q; }).map(function (p) { return at(p.x, p.z, n[2] * rnd(.85, 1.15)); }), n[1]); });
@@ -118,7 +119,7 @@
     if (!tagT[n]) tagT[n] = W.tex(W.canvas(128, 128, function (g) { g.fillStyle = '#F4ECD8'; g.strokeStyle = '#B8925A'; g.lineWidth = 5; g.beginPath(); g.arc(64, 64, 56, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#3B2F24'; if (n) ISLE3D.paint(g, n, 64, 64, 64); else { g.font = '600 78px "Noto Serif TC",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 64, 68); } }));
     return tagT[n];
   }
-  var build = W.build; W.build = function () { out = build.apply(this, arguments); scenery(); return out; };
+  var build = W.build; W.build = function () { out = build.apply(this, arguments); ISLE3D.stages[N] = { n: 4, z: IS.z, get done() { return done; }, title: '吹飽雲羊', pic: 'spot-sheep.jpg', spot: SPOT, candy: 'isle4-sheep', lane: [[-.3, 1], [-.5, -3], [-.8, -7]] }; return out; };
 
   /* ---------- 面板 ---------- */
   var css = document.createElement('style');
@@ -150,13 +151,13 @@
   function cue() {   /* 打呼：輕輕的兩聲 */
     if (!P.on || P.hold || !how.hidden || scene !== 'play') return; game.hush(); var s = sheep[P.note - 1]; s.pulse = 1; game.tone(P.note, .05, .7, .17); game.tone(P.note, .95, .7, .17); setTimeout(function () { if (P.on && !P.hold) s.pulse = 1; }, 900);
   }
-  P.replay = cue;
+  P.replay = cue; P.max = 5; P.busy = function () { return scene === 'climb' || !how.hidden; };
   function next() {
     if (!left.length) return finale(); P.note = left.pop(); P.t = 0; wait = 0; scene = 'play'; var blow = ISLE3D.mic();
     say(game.S.lv > 1 ? '聽呼嚕聲，是哪個音？' : blow ? '吹長音，把牠吹飽' : '按住同一個音，把牠吹飽'); ui(); cue();
   }
   function open() {
-    if (P.on) return; var S = game.S; game.wake(); game.hush(); P.on = true; P.hold = false; scene = 'play'; first = !done; st = 0;
+    if (P.on) return; if (!built) { built = true; scenery(); } var S = game.S; ISLE3D.now = P; game.wake(); game.hush(); P.on = true; P.hold = false; scene = 'play'; first = !done; st = 0;
     left = [1, 2, 3, 4, 5].map(function (n) { return [Math.random(), n]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (a) { return a[1]; }); if (S.lv === 0 && first) left = [5, 4, 3, 2, 1];   /* 第一次由低到高，看懂「越高飄越高」 */
     sheep.forEach(function (s) { s.up = s.fat = 0; s.w.r = .6; }); S.talk = { story: 1, l: {}, at: new T.Vector3(IS.x, 1.2, IS.z - 2.4) }; S.spot = null; game.quietUi(true); game.pos.set(IS.x + SPOT[0], 0, IS.z + SPOT[1]); box.hidden = false; next(); if (ISLE3D.store.getItem('ocarina3d-sheep') != 1) guide();
   }
@@ -208,12 +209,10 @@
   }
   var lit0 = ISLE3D.lit, tick0 = ISLE3D.growTick, more = 0;
   ISLE3D.lit = function (i, v) { return i === N ? done ? 1 : .86 : lit0(i, v); };
-  ISLE3D.more = function (d) { return d < N || !done; };   /* 羅盤要不要再指下一顆星星 */
   ISLE3D.growTick = function (dt, cam, look) {
     tick0(dt, cam, look); clock += dt; var S = game.S, I = out.isles[N];
     var br = out.bridges[N - 1]; if (S.done > 2 && !br.open) br.open = true; if (S.done < 3 && br.open) { br.open = false; br.t = 0; }
-    if (!game.ride.on && out.far) out.far.forEach(function (m) { if (Math.abs(m.position.z - IS.z) < 18 && Math.abs(m.position.x - IS.x) < 23) m.visible = S.done < 3; });   /* 真的島出現後，同一個位置的遠景圖收起來 */
-    if (P.on) step(dt); if (!I.g.visible) return;
+    if (!I.g.visible) return; if (!built) { built = true; scenery(); I = out.isles[N]; } if (P.on) step(dt);   /* 走近才蓋 */
     if (done) { I.starMat.color.set('#ffd566'); I.starMat.emissive.set('#a86a14'); I.starGlow.material.opacity = .62; I.beam.material.opacity = 0; } else I.beam.material.opacity = .06;
     sheep.forEach(function (s) {
       s.shake = Math.max(0, s.shake - dt * 1.4); s.pulse = Math.max(0, s.pulse - dt * 1.1); var br_ = Math.sin(clock * 1.7 + s.k * 1.3) * (s.up ? .02 : .045), f = 1 + s.fat * .32 + br_ + Math.sin(s.pulse * Math.PI) * .14, e = ease(s.up);

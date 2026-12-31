@@ -29,10 +29,15 @@
      和音符果分開顯示：音符果在島上的果子面板，星星糖從上方跳出來並說明放進星星罐。預覽網址只給看，不存。 */
   window.ISLE3D.candy = function (id) {
     if (!window.OLMPlay) return;
-    setTimeout(function () { if (pv) OLMPlay.toast({ got: OLMPlay.CFG.each }); else OLMPlay.done(id);
-      var c = document.getElementById('playCandy'), r = document.getElementById('reward'); if (c && r && !r.hidden) c.style.top = r.getBoundingClientRect().bottom + 12 + 'px';   /* 音符果面板開著時，排在它下面 */
+    setTimeout(function () { var g = pv ? { got: OLMPlay.CFG.each } : OLMPlay.give(id); if (!g) return;
+      OLMPlay.toast({ got: 1 }); var c = document.getElementById('playCandy');   /* 拿滿了也說一聲，才不會以為壞掉 */
+      if (c) c.lastChild.textContent = pv ? '星星糖 +' + g.got + '（試玩，不會存）' : OLMPlay.text(g);
+      var r = document.getElementById('reward'); if (c && r && !r.hidden) c.style.top = r.getBoundingClientRect().bottom + 12 + 'px';   /* 音符果面板開著時，排在它下面 */
     }, 700);
   };
+
+  /* 養龍：吹滿三次好穩的長音算一關 */
+  var steady = 0; window.ISLE3D.steady = function () { if (++steady % 3 === 0) window.ISLE3D.candy('isle2-dragon'); };
 
   function home() { location.href = '../game-test.html' + (back.charAt(0) === '?' ? back.split('#')[0] : '') + '#map'; }
   try { if (parent !== window) parent.postMessage({ type: 'practice', on: true }, location.origin); } catch (e) { }   /* 3D 島有自己的音樂，外層背景音樂先停；回地圖時由地圖頁恢復 */

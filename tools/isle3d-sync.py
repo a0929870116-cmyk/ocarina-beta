@@ -83,6 +83,10 @@ game = sub(game, 'advTick(dt); cam.lookAt(look);', 'advTick(dt); ISLE3D.growTick
 game = sub(game, 'songBeat, hit, bell,', 'songBeat, hit, quietUi, caption, bell,')
 # 過關給星星糖（見 link.js 的 candy、../play-candy.js）；每一關一個固定代號
 game = sub(game, 'let rewT; function award(z) {', "let rewT; function award(z) { ISLE3D.candy(['isle1-stone', 'isle2-star', 'isle3-star'][z.star]);")
+game = sub(game, 'if (z.star === 0) { closeQuiz();', "if (z.star === 0) { ISLE3D.candy('isle1-star'); closeQuiz();")
+game = sub(game, 'const id = z.id; S.friends[id] = 1;', "const id = z.id; S.friends[id] = 1; ISLE3D.candy({ fur: 'isle1-fur', fish: 'isle2-fish', bird: 'isle3-bird' }[id]);")
+game = sub(game, "tip('草地為你唱歌了', 3600);", "tip('草地為你唱歌了', 3600); ISLE3D.candy('isle1-grass');")
+game = sub(game, 'if (r > .93) { bell(5, 0, .08);', 'if (r > .93) { ISLE3D.steady(); bell(5, 0, .08);')
 game = sub(game, 'S.crossed = true; cross = null;', "S.crossed = true; cross = null; ISLE3D.candy('isle2-river');")
 game = sub(game, 'function rideDone() {', "function rideDone() { ISLE3D.candy('isle3-ride');")
 # 騎龍也能用吹的：開麥克風時，穿過圈圈不出聲，才不會蓋掉下一個音

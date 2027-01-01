@@ -16,9 +16,10 @@ let o=null,cur=null,hits=0,hit=[],before=null,row0=-1,vbFull='',rows=1,see=2,pai
 
 const css=`
 html{background:#F0E3C2}
-.stg{background:#F0E3C2;padding:0;min-height:100vh;min-height:100dvh}
+/* 只有 .wrap 會捲：整頁捲的話，iPhone 會把內容透到最上面的時間列後面 */
+.stg{background:#F0E3C2;padding:0;height:100%;overflow:hidden}
 .stg::before{content:"";position:fixed;z-index:5;left:0;right:0;top:0;height:calc(14px + env(safe-area-inset-top));background:var(--braid) 0 100%/28px 14px repeat-x #F0E3C2}
-.stg .wrap{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding:calc(22px + env(safe-area-inset-top)) 8px 0;position:relative}
+.stg .wrap{display:flex;flex-direction:column;box-sizing:border-box;position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));bottom:0;padding:8px 8px 0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .stg .wrap>*{flex:none}
 .stg .card{border-radius:10px}
 .stg #taskCard,.stg #protoNote,.stg #scoreH,.stg #resCard>h2,.stg #resCard .sum,.stg #liveBox,.stg #legend{display:none!important}
@@ -56,7 +57,7 @@ html{background:#F0E3C2}
 .stg-jar small{font-size:15px;color:var(--ink-2);font-weight:500;margin-left:4px}
 /* 吹奏中 */
 .stg-play #back,.stg-play h1,.stg-play .stg-say,.stg-play .segs,.stg-play .stg-act,.stg-play #inapp,.stg-play #mockNote{display:none!important}
-.stg-play .wrap{height:100vh;height:100dvh;min-height:0}
+.stg-play .wrap{overflow:hidden}
 .stg-play .stg-scene{display:block;flex:1 1 124px;min-height:52px;max-height:150px}.stg-play:not(.stg-hear) #scoreCard{margin-bottom:10px}.stg-play.stg-hear .stg-scene{min-height:96px}
 .stg-play #scoreCard{margin-top:auto}.stg-play #ctlCard{margin-top:0;margin-bottom:auto}
 .stg-play .stg-elf{height:46%}.stg-play .stg-cd{padding:4px 18px 8px}.stg-play .stg-cd .count{font-size:42px}
@@ -156,7 +157,7 @@ function goText(t){if(!d.body.classList.contains('stg-res')||t)$('goBtn').textCo
 function begin(r){
   if(!vbFull)redraw();cur=null;hits=0;hit=[];before=isle();showIsle(before,before.p);
   d.body.classList.remove('stg-res','stg-all','stg-miss');d.body.classList.add('stg-play');d.body.classList.toggle('stg-hear',!!r.listen);pitOn(!r.listen);$$('.stg-sfs').innerHTML='';$$('.stg-cd').hidden=false;$('stopBtn').textContent=r.listen?'停止':'先停下來';
-  $('stgNext').hidden=true;$('goBtn').classList.remove('sub');row0=-2;scrollTo(0,0);see=fit();crop(rows>see?0:-1,see);
+  $('stgNext').hidden=true;$('goBtn').classList.remove('sub');row0=-2;$$('.wrap').scrollTop=0;see=fit();crop(rows>see?0:-1,see);
 }
 /* 扣掉上下和島最少要的高度，剩下的放得下幾行譜 */
 function fit(){
@@ -236,7 +237,7 @@ function result(r){
     if(full){$('stgHd').children[0].textContent=T.jar;}
     $('goBtn').classList.toggle('sub',!nx.hidden);goText(!r.counted||o.free||done?T.more:T.again(n+1));
     const tog=()=>{all=!all;b.toggle('stg-all',all);paintFn();if(all){row0=-2;crop(-1);}else one();$$('.stg-act').lastChild.textContent=all?T.less:T.all;if(all)$('scoreCard').scrollIntoView({behavior:CALM?'auto':'smooth'});};
-    acts(o.free?[T.swap,()=>$('back').click()]:[T.map,map],[T.all,tog]);scrollTo(0,0);
+    acts(o.free?[T.swap,()=>$('back').click()]:[T.map,map],[T.all,tog]);$$('.wrap').scrollTop=0;
   },0);
 }
 const BRAID=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' fill='none'%3E%3Cg stroke='%23EFE1BF' stroke-width='5.500'%3E%3Cpath d='M0 7C7-1 7-1 14 7s7 8 14 0'/%3E%3C/g%3E%3Cpath d='M0 7C7-1 7-1 14 7s7 8 14 0' stroke='%232E5B46' stroke-width='2.800'/%3E%3Cpath d='M0 7c7 8 7 8 14 0s7-8 14 0' stroke='%23EFE1BF' stroke-width='5.500'/%3E%3Cpath d='M0 7c7 8 7 8 14 0s7-8 14 0' stroke='%23C8963A' stroke-width='2.800'/%3E%3Cpath d='M0 7Q2 4.700 4 3M24 11Q26 9.500 28 7' stroke='%23EFE1BF' stroke-width='5.500'/%3E%3Cpath d='M0 7Q2 4.700 4 3M24 11Q26 9.500 28 7' stroke='%232E5B46' stroke-width='2.800'/%3E%3C/svg%3E")`;

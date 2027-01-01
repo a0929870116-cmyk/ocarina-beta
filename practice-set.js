@@ -9,7 +9,7 @@ const MODES=[
   ['listen','聆聽','先聽一遍，這次不用吹，也不算次數。'],
   ['solo','單獨吹奏','只有節拍聲，自己吹吹看。'],
   ['acc','跟著伴奏吹','只有伴奏，旋律交給你。']];
-let o={},base=60,key='',def=100,box=null,cb=null,locked=false,byBpm=false;   /* byBpm：開放版直接顯示、調整每分鐘幾拍（BPM），存檔仍存百分比 */
+let o={},base=60,key='',def=100,box=null,cb=null,locked=false,once='',byBpm=false;   /* byBpm：開放版直接顯示、調整每分鐘幾拍（BPM），存檔仍存百分比 */
 const q=s=>box.querySelector(s);
 const num=(v,lo,hi,d)=>{v=Number(v);return v>=lo&&v<=hi?v:d;};
 function load(){o=OLMSave.read(KEY);if(!MODES.some(m=>m[0]===o.mode))o.mode='follow';if(!OLM_ACC.INST.some(i=>i[0]===o.inst))o.inst='piano';o.vol=num(o.vol,10,100,60);if(!o.spd||typeof o.spd!=='object')o.spd={};}
@@ -60,5 +60,7 @@ function song(k,tempo,teacher,start){
   render();
 }
 g.OLM_SET={useBpm(){byBpm=true;box.querySelector('label[for=psSpd]').textContent='BPM';render();},mount,song,bpm,lock(b){locked=b;render();},/* 開放版的「慢一點／正常速度」：正常＝原速；慢一點＝這首原本建議的起始速度，建議就是原速時用 75% */
-  get slow(){return pct()<100;},get locked(){return locked;},setSlow(b){o.spd[key]=b?(def<100?def:75):100;save();render();},get mode(){return o.mode;},get inst(){return o.inst;},get vol(){return o.vol/100;}};
+  get slow(){return pct()<100;},get locked(){return locked;},setSlow(b){o.spd[key]=b?(def<100?def:75):100;save();render();},get mode(){return once||o.mode;},
+  /* 學生版：「聽示範」是自己的按鈕，只聽這一次，不改選好的吹法；設定裡不放「聆聽」，以前存成聆聽的改回跟著吹 */
+  noListen(){const e=q('#psMode option[value=listen]');if(e)e.remove();if(o.mode==='listen'){o.mode='follow';save();}render();},listenOnce(fn){once='listen';try{fn();}finally{once='';}},get inst(){return o.inst;},get vol(){return o.vol/100;}};
 })(window);

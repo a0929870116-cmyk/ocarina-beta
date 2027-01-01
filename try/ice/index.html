@@ -46,6 +46,8 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .note{color:var(--soft);font-size:14px}
 @media(orientation:landscape){#info{margin-right:auto;margin-left:10px}}
 @media(max-height:520px){#card{width:min(680px,100%);padding:14px 22px}#pic{max-width:210px;margin:4px auto}#card h1{font-size:24px}.row{margin-top:8px}.btn{height:46px}}
+#back{position:fixed;left:12px;top:12px;height:46px;padding:0 16px 0 10px;display:flex;align-items:center;gap:4px;color:inherit;text-decoration:none}#back svg{width:22px;height:22px}
+@media(max-height:520px){#back{padding:0 11px}#back span{display:none}#card{width:min(600px,calc(100% - 120px))}}
 </style>
 </head>
 <body>
@@ -55,8 +57,10 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 <div id="next" class="plate" hidden>下一顆<canvas id="nx" width="128" height="128"></canvas><span id="rest"></span></div>
 <svg id="clock" viewBox="0 0 62 62" hidden><circle cx="31" cy="31" r="24" fill="#F4ECD8" stroke="#B8925A55"/><circle id="arc" cx="31" cy="31" r="24" stroke="#A63D2A" stroke-dasharray="151" transform="rotate(-90 31 31)"/></svg>
 <div id="say"></div>
-<div id="mask"><div id="card" class="plate"></div></div>
+<div id="mask"><a id="back" class="plate" href="../../ocarina-playground.html" aria-label="回遊樂場"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>遊樂場</span></a><div id="card" class="plate"></div></div>
+<script src="../../save-core.js?v=3"></script>
+<script src="../../play-candy.js?v=1"></script>
 <script src="../../isle3d/three.min.js"></script>
-<script src="ice.js?v=2"></script>
+<script src="ice.js?v=3"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* try/goat：第 11 島的玩法試作（獨立小頁，不存檔、不給星星糖）。
+/* try/goat：第 11 島的玩法試作（獨立小頁，遊戲進度不存；玩完一局給星星糖）。
    先聽一句節奏，再按住蓄力、放開起跳：按多久就跳多遠，長度對了才踩得到岩石。兩隊同時比，先到旗子得一面旗，三面旗獲勝。
    分隊賽跑、整句節奏當跑道的概念參考別人的節奏賽跑；程式、圖、聲音都是自己做的。 */
 (function () {
@@ -70,7 +70,7 @@
   }
   function back(L) { L.bars[L.i].visible = false; L.x = X0 + L.b * U; L.cy = top(L, L.b); L.mode = 'idle'; if (L.fails >= 2) { var o = L.led[L.i]; L.hint = 1; K.sing(tune[L.i] / (L.k ? 1 : 2), .1, o.v * BEAT - .05, .12); } if (L.down && (team || L.k)) hold(L); }
   function arrive(L) { if (st !== 'race') return; L.flags++; hud(); st = 'rest'; metro = false; lamps(-1); L.mode = 'joy'; L.t = 0; A.forEach(function (o) { rel(o, true); }); [0, 2, 3, 4].forEach(function (n, k) { K.hit('sine', SC[n], SC[n], k * .11, .5, .14); }); for (var k = 0; k < 3; k++) spark(L.x, L.cy + .6, L.z, k % 2 ? '#ffe08a' : CL[L.k]); K.say((team ? (L.k ? '藍隊' : '紅隊') : L.k ? '你' : '對手') + '拿到旗子'); A.forEach(function (o) { o.led.forEach(function (e) { e.up = 1; e.g.visible = true; e.m.visible = true; }); }); at(2.6, L.flags >= WIN ? function () { end(L); } : round); }
-  function end(L) { st = 'end'; card(L.k || team ? 'win' : 'lose', L); }
+  function end(L) { st = 'end'; if (window.OLMPlay) OLMPlay.done('goat'); card(L.k || team ? 'win' : 'lose', L); }
 
   /* ---------- 小特效 ---------- */
   var NP = 60, ps = [], pm = new T.InstancedMesh(new T.OctahedronGeometry(.07), new T.MeshBasicMaterial({ toneMapped: false }), NP), O = new T.Object3D(), pi = 0, pulse = 0; pm.frustumCulled = false; S.add(pm); for (i0 = 0; i0 < NP; i0++) { ps.push({ l: 0 }); pm.setColorAt(i0, new T.Color('#fff')); }
@@ -102,7 +102,7 @@
   }
   function card(k, L) {
     var e = $('card'); $('mask').hidden = false; $('p0').hidden = $('p1').hidden = $('beat').hidden = true;
-    if (k === 'menu') { e.innerHTML = '<h1>山羊跳節奏</h1><p>先聽一句節奏，照著長短跳過去。<br>按越久，跳越遠。</p><div class="row"><button class="btn main" data-l="1" data-t="1">兩隊比賽</button><button class="btn" data-l="1">一個人玩</button></div><div class="row" style="margin-top:10px"><button class="btn" data-l="2" data-t="1">第二關・兩隊</button><button class="btn" data-l="2">第二關・一個人</button></div><p class="note">電腦鍵盤：紅隊按 A，藍隊按 L<br>第 11 島玩法試作，不會存檔</p>'; e.querySelector('p').after(pic()); }
+    if (k === 'menu') { e.innerHTML = '<h1>山羊跳節奏</h1><p>先聽一句節奏，照著長短跳過去。<br>按越久，跳越遠。</p><div class="row"><button class="btn main" data-l="1" data-t="1">兩隊比賽</button><button class="btn" data-l="1">一個人玩</button></div><div class="row" style="margin-top:10px"><button class="btn" data-l="2" data-t="1">第二關・兩隊</button><button class="btn" data-l="2">第二關・一個人</button></div><p class="note">電腦鍵盤：紅隊按 A，藍隊按 L<br>第 11 島玩法試作</p>'; e.querySelector('p').after(pic()); }
     else e.innerHTML = '<h1>' + (team ? (L.k ? '藍隊' : '紅隊') + '登上山頂' : k === 'win' ? '你先登上山頂' : '對手先到山頂') + '</h1><p>旗子 ' + A[0].flags + '：' + A[1].flags + '</p><div class="row"><button class="btn main" data-l="' + lv + '"' + (team ? ' data-t="1"' : '') + '>再比一次</button><button class="btn" ' + (lv === 1 && k === 'win' ? 'data-l="2"' + (team ? ' data-t="1"' : '') + '>第二關' : 'data-m="1">回選單') + '</button></div>';
   }
   $('card').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; b.blur(); b.dataset.m ? menu() : start(+b.dataset.l, !!b.dataset.t); });

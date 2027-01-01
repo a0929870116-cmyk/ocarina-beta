@@ -21,6 +21,8 @@ html,body{background:#1d2560}
 #beat i{width:32px;height:32px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;line-height:1}
 #beat i.on{background:#e0a52c;border-color:var(--ink);transform:scale(1.2)}#beat i:first-child.on{background:var(--red);color:#fff}#card .btn{padding:0 8px}
 @media(orientation:landscape){.pad{width:150px;height:130px}.solo #p1{width:190px}#say{top:45%}#beat{bottom:auto;top:12px;left:54%}}
+#back{position:fixed;left:12px;top:12px;height:46px;padding:0 16px 0 10px;display:flex;align-items:center;gap:4px;color:inherit;text-decoration:none}#back svg{width:22px;height:22px}
+@media(max-height:520px){#back{padding:0 11px}#back span{display:none}#card{width:min(600px,calc(100% - 120px))}}
 </style>
 </head>
 <body>
@@ -29,9 +31,11 @@ html,body{background:#1d2560}
 <button id="p0" class="pad" hidden>紅隊<small>按住・放開</small></button><button id="p1" class="pad" hidden><span id="n1">藍隊</span><small>按住・放開</small></button>
 <div id="beat" class="plate" aria-label="節拍器" hidden><i>1</i><i>2</i><i>3</i><i>4</i></div>
 <div id="say"></div>
-<div id="mask"><div id="card" class="plate"></div></div>
+<div id="mask"><a id="back" class="plate" href="../../ocarina-playground.html" aria-label="回遊樂場"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>遊樂場</span></a><div id="card" class="plate"></div></div>
+<script src="../../save-core.js?v=3"></script>
+<script src="../../play-candy.js?v=1"></script>
 <script src="../../isle3d/three.min.js"></script>
 <script src="../kit.js?v=2"></script>
-<script src="goat.js?v=2"></script>
+<script src="goat.js?v=3"></script>
 </body>
 </html>

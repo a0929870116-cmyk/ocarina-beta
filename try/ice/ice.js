@@ -1,4 +1,4 @@
-/* try/ice：第 10 島的玩法試作（獨立小頁，不存檔、不給星星糖）。
+/* try/ice：第 10 島的玩法試作（獨立小頁，遊戲進度不存；玩完一局給星星糖）。
    玩法概念參考「相同音符相撞，時值加倍」的推球遊戲；程式、圖、聲音都是自己做的。
    value＝拍數。?lv=1|2、?team=1 可直接開始。 */
 (function () {
@@ -132,7 +132,7 @@
     if (v === 'pop') { burst(x, z, '#8affd0', 40); shake = .35; bodies.forEach(function (o) { var dx = o.x - x, dz = o.z - z, d = Math.hypot(dx, dz) || 1; if (d < 2.6) { o.vx += dx / d * (3 - d) * 2.4; o.vz += dz / d * (3 - d) * 2.4; } }); [0, 2, 4, 5].forEach(function (k, n) { osc('sine', SC[k], SC[k], n * .08, .6, .13); }); say('太長了，化成極光'); return; }
     var n = add(v, x, z); n.vx = vx; n.vz = vz; n.s = 1.5; stats.max = Math.max(stats.max, v); burst(x, z, COL[v], 16); ring(n); hold(SC[Math.min(5, chain)], v); if (chain > 1) say('連合 ' + chain + ' 次');
   }
-  function end(win) { if (st !== 'play') return; st = 'end'; setTimeout(function () { card(win ? 'win' : 'lose'); }, win ? 900 : 700); [0, 2, 3, 5].forEach(function (k, n) { osc('sine', win ? SC[k] : SC[3 - Math.min(3, n)] / 2, win ? SC[k] : SC[3 - Math.min(3, n)] / 2, n * .14, .5, .14); }); }
+  function end(win) { if (st !== 'play') return; st = 'end'; if (window.OLMPlay) OLMPlay.done('ice'); setTimeout(function () { card(win ? 'win' : 'lose'); }, win ? 900 : 700); [0, 2, 3, 5].forEach(function (k, n) { osc('sine', win ? SC[k] : SC[3 - Math.min(3, n)] / 2, win ? SC[k] : SC[3 - Math.min(3, n)] / 2, n * .14, .5, .14); }); }
 
   function phys(h) {
     var i, j, k, a, b, dx, dz, d, m;
@@ -178,7 +178,7 @@
   }
   function card(k) {
     var e = $('card'); $('mask').hidden = false; $('next').hidden = true; $('clock').setAttribute('hidden', ''); pens.forEach(function (p) { p.el.hidden = true; });
-    if (k === 'menu') { e.innerHTML = '<h1>冰湖推音符</h1><p>往後拉，放手推出去。<br>合成企鵝要的長度，推到牠面前。</p><div class="row"><button class="btn main" data-l="1">第一關</button><button class="btn" data-l="2">第二關</button></div><div class="row" style="margin-top:10px"><button class="btn" data-l="1" data-t="1">兩隊輪流推</button></div><p class="note">第 10 島玩法試作，不會存檔</p>'; e.querySelector('p').after(pic()); }
+    if (k === 'menu') { e.innerHTML = '<h1>冰湖推音符</h1><p>往後拉，放手推出去。<br>合成企鵝要的長度，推到牠面前。</p><div class="row"><button class="btn main" data-l="1">第一關</button><button class="btn" data-l="2">第二關</button></div><div class="row" style="margin-top:10px"><button class="btn" data-l="1" data-t="1">兩隊輪流推</button></div><p class="note">第 10 島玩法試作</p>'; e.querySelector('p').after(pic()); }
     else if (k === 'win') e.innerHTML = '<h1>' + (team ? (score[0] > score[1] ? '紅隊' : '藍隊') + '先送到 4 隻' : '企鵝都拿到了') + '</h1><p>推了 ' + shots + ' 顆，合成 ' + stats.merge + ' 次。</p><div class="row">' + (team ? '<button class="btn main" data-l="' + lv + '" data-t="1">再比一次</button><button class="btn" data-l="' + (3 - lv) + '" data-t="1">換第' + (lv === 1 ? '二' : '一') + '關比</button>' : lv === 1 ? '<button class="btn main" data-l="2">第二關</button><button class="btn" data-l="1">再玩一次</button>' : '<button class="btn main" data-l="2">再玩一次</button>') + '</div>';
     else e.innerHTML = '<h1>' + (hearts ? '音符推完了' : '冰面擠滿了') + '</h1><p>有 ' + done + ' 隻企鵝拿到音符。</p><div class="row"><button class="btn main" data-l="' + lv + '">再試一次</button><button class="btn" data-m="1">回選單</button></div>';
   }

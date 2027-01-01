@@ -102,8 +102,8 @@ function play(ctx,dest,o){
     }
   });
   if(o.melody){const lowG=o.melody==='low';o.notes.forEach(e=>{
-    const len=e.dur*beat,d=e.leg?len+.04:len-Math.min(.06,.15*len),t=S+e.beat*beat,q=ctx.createGain(),v=.34,f=hz(e.midi-(lowG?12:0));   /* 尾端留空隙，同音連吹才分得開；leg＝弧線裡、和下一個音連著 */
-    q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(v,t+Math.min(.04,.3*d));q.gain.setValueAtTime(v,Math.max(t+Math.min(.04,.3*d),t+d-(e.leg?.04:Math.min(.07,.2*d))));q.gain.linearRampToValueAtTime(.0001,t+d);
+    const len=e.dur*beat*(e.cut?.5:1),d=e.leg?len+.04:len-Math.min(.06,.15*len),t=S+e.beat*beat,q=ctx.createGain(),v=.34*(e.amp||1),v0=e.dyn==='<'?v*.3:v,v1=e.dyn==='>'?v*.3:v,f=hz(e.midi-(lowG?12:0));   /* 尾端留空隙，同音連吹才分得開；leg＝弧線裡、和下一個音連著；cut＝短，只響半拍；amp＝輕重；dyn＝越來越大聲／小聲 */
+    q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(v0,t+Math.min(.04,.3*d));q.gain[e.dyn?'linearRampToValueAtTime':'setValueAtTime'](v1,Math.max(t+Math.min(.04,.3*d),t+d-(e.leg?.04:Math.min(.07,.2*d))));q.gain.linearRampToValueAtTime(.0001,t+d);
     q.connect(out);osc('sine',f,t,t+d+.02,q);if(!lowG)osc('sine',f*2,t,t+d+.02,sub(.12,q));});}
   return {chords:ch,style:st,stop(){try{const n=ctx.currentTime;out.gain.setValueAtTime(out.gain.value,n);out.gain.linearRampToValueAtTime(.0001,n+.15);src.forEach(x=>{try{x.stop(n+.2);}catch(e){}});}catch(e){}}};
 }

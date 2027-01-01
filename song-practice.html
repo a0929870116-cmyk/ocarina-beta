@@ -147,13 +147,13 @@ document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?f
 </div>
 <script src="songs-core.js?v=5"></script>   <!-- 解析程式＋訪客曲；教材樂譜登入後才從雲端讀 -->
 <script src="drills.js?v=17"></script>   <!-- 開放版的練習題與每天的練習單 -->
-<script src="ocarina-kit.js?v=37"></script>   <!-- 玩家的陶笛：孔數、調性 -->
-<script src="acc.js?v=5"></script>   <!-- 自動配和弦、合成伴奏 -->
+<script src="ocarina-kit.js?v=38"></script>   <!-- 玩家的陶笛：孔數、調性 -->
+<script src="acc.js?v=6"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="note-lesson.js?v=1"></script>   <!-- 看譜小教室：這首歌的音符各吹多長 -->
 <script src="practice-set.js?v=13"></script>   <!-- 模式、速度、樂器、音量 -->
 <script src="songdb.js?v=2"></script>   <!-- 老師後台上傳、已發布的歌（首頁登入後存在手機 olm_songs_v1） -->
 <script src="fingering.js?v=8"></script>   <!-- 指法圖：指法紙條、點音看指法 -->
-<script src="player-practice2.js?v=24"></script>   <!-- 開放版練習頁預覽 -->
+<script src="player-practice2.js?v=25"></script>   <!-- 開放版練習頁預覽 -->
 <script>
 (function(){
 'use strict';
@@ -388,6 +388,16 @@ function drawMarks(svg){
     if(!STAFF){const t=x.ty-(L.some(n=>n.oct>0)?29:23);arc(t,t,t-10);}});
   (sg.breath||[]).forEach(([b,k])=>{const n=at(b,k);if(!n)return;const x=Math.min(W-9,n.bx+n.dur*n.u-3),c=(y,z,o)=>P(`M ${x} ${y} m ${-3*z} 0 a ${3*z} ${3*z} 0 1 1 ${5.6*z} ${1.4*z} q ${-.6*z} ${5*z} ${-5*z} ${7.500*z} q ${2.4*z} ${-3*z} ${2.2*z} ${-5.6*z} a ${3*z} ${3*z} 0 0 1 ${-2.8*z} ${-3.3*z} z`,Object.assign({fill:'var(--ink)',stroke:'none','data-breath':b},o));
     if(!HID)c(n.top-9,1,{opacity:STAFF?1:.42});if(!STAFF)c(n.ty-19,1.25);});
+  /* 中階的記號（歌曲資料的 trip、art、dyn、acc，都從 1 數）：五線譜和簡譜各畫一份。簡譜的點是高音，所以「短」用小三角 */
+  const upY=n=>Math.min(n.y,n.stem&&n.up?n.ey:n.y),jY=L=>L[0].ty-(L.some(n=>n.oct>0)?30:24),both=(L,f)=>{if(!HID)f(Math.min(L[0].top,...L.map(upY))-7,{opacity:STAFF?1:.42},true);if(!STAFF)f(jY(L),{},false);};
+  (sg.trip||[]).forEach(([b,k])=>{const L=[0,1,2].map(i=>at(b,k+i));if(L.some(n=>!n))return;
+    both(L,(y,o,s)=>{if(!s&&!HID)return;const x=L[0].x-6,z=L[2].x+6,c=(x+z)/2;P(`M ${x} ${y+3} V ${y-2} H ${c-6} M ${c+6} ${y-2} H ${z} V ${y+3}`,Object.assign({'stroke-width':1.5,'data-trip':b},o));el('text',Object.assign({x:c,y:y+2.5,'font-size':12,'font-weight':800,'text-anchor':'middle',fill:'var(--ink)','data-mk':1},o),svg,'3');});});
+  (sg.art||[]).forEach(([b,p,q,c])=>{for(let k=p;k<=q;k++){const n=at(b,k);if(!n)continue;if(c==='s')R.events.forEach(e=>{if(e.notes[0]===n)e.cut=true;});
+    both([n],(y,o)=>c==='s'?P(`M ${n.x-4} ${y-6.5} H ${n.x+4} L ${n.x} ${y-.5} Z`,Object.assign({fill:'var(--ink)','stroke-width':1,'data-art':c},o)):P(`M ${n.x-6} ${y} H ${n.x+6}`,Object.assign({'stroke-width':2.2,'data-art':c},o)));}});
+  (sg.dyn||[]).forEach(([b,k,c])=>{const n=at(b,k);if(!n)return;R.events.forEach(e=>{if(e.notes[0]===n)e.dyn=c;});const x=n.x+13,z=n.bx+n.dur*n.u-5,a=c==='<'?x:z,d=c==='<'?z:x;
+    both([n],(y,o,s)=>{if(!s)y=n.ty-18;P(`M ${d} ${y-10} L ${a} ${y-5} L ${d} ${y}`,Object.assign({'stroke-width':1.7,'stroke-linejoin':'round','data-dyn':c},o));});});
+  if(sg.acc)R.events.forEach(e=>{e.amp=.6;});
+  (sg.acc||[]).forEach(([b,k])=>{const n=at(b,k);if(!n)return;R.events.forEach(e=>{if(e.notes[0]===n)e.amp=1.3;});both([n],(y,o)=>P(`M ${n.x-5} ${y-7} L ${n.x+5} ${y-3.5} L ${n.x-5} ${y}`,Object.assign({'stroke-width':2,'stroke-linejoin':'round','data-acc':b},o)));});
 }
 function paintNote(n,color,badgeTxt){
   if(n.head){n.head.setAttribute('stroke',color);n.head.setAttribute('fill',n.dur>=2?'var(--vellum-2)':color);}
@@ -890,7 +900,7 @@ function advice(res){
 function firstFix(res){
   const r=res.find(r=>!r.miss&&colorOf(r)!=='var(--green)');if(!r)return null;
   const B=res.filter(x=>x.e.bar===r.e.bar),N=m=>'「'+jpName(m).replace('中音','')+'」',n=N(r.e.midi),d=+r.e.dur.toFixed(2);
-  const T=r.pitch==='wrong'?[n+'吹成'+N(r.played),'看圖按好，再吹一次']:r.pitch==='high'?[n+'偏高','氣放輕一點']:r.pitch==='low'?[n+'偏低','氣多送一點']:r.short?[n+'太早停','吹滿 '+d+' 個 V']:r.timing==='early'?[n+'太早','等拍子到了再吹']:r.timing==='late'?[n+'太晚','早一點吹']:[n+'開頭沒聽清楚','用「tu」輕輕開始'];
+  const T=r.pitch==='wrong'?[n+'吹成'+N(r.played),'看圖按好，再吹一次']:r.pitch==='high'?[n+'偏高','氣放輕一點']:r.pitch==='low'?[n+'偏低','氣多送一點']:r.short?[n+'太早停',Number.isInteger(d*4)?'吹滿 '+d+' 個 V':'三個音一樣長']:r.timing==='early'?[n+'太早','等拍子到了再吹']:r.timing==='late'?[n+'太晚','早一點吹']:[n+'開頭沒聽清楚','用「tu」輕輕開始'];
   return {e:r.e,bar:r.e.bar,head:'第 '+r.e.bar+' 小節第 '+(B.indexOf(r)+1)+' 個音，'+T[0],how:T[1]};
 }
 if(!Core.PLAYER){const f=document.createElement('script');f.src='feedback.js?v=4';document.head.append(f);}   /* 只有學生版要載 */

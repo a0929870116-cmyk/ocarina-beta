@@ -85,6 +85,15 @@ return {
     if(/long/.test(q)){assert.equal(await p.getAttribute('[data-p=real]','aria-pressed'),'true');assert.notEqual(await p.evaluate(()=>OLMSave.read('olm_p2_v1').pace),'real','不改掉其他練習的設定');}
     await p.click('#goBtn');await p.waitForFunction(()=>__sp.run&&__sp.run.S&&window.__fc);await play(p,tail);await p.waitForSelector('.p2res:visible',{timeout:50000});assert.match(await p.textContent('.p2res'),re);assert.deepEqual(p.errs,[]);};
   await Promise.all([one('song=xl1a&day=long',-45,/尾巴變低/),one('song=xr1a&day=read',0,/都吹滿拍子/,'打拍子')]);},
+'玩家：中階的三連音、短和吹滿、輕重記號畫在對的音上，不壓到數字；示範聽得出長短和大小聲':async()=>{
+  const W={xr4d:['read','三連音',[7,0,0,0]],xr4e:['read','三連音',[7,0,0,0]],xr4f:['read',null,[0,0,0,0]],xa1:['tongue',null,[0,12,0,0]],xa2:['tongue',null,[0,6,0,0]],xd1:['long',null,[0,0,4,0]],xd2:['long',null,[0,0,0,3]]};
+  await Promise.all(Object.keys(W).map(async id=>{const [day,title,want]=W[id],p=await open('song='+id+'&day='+day);await p.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(3);OLMSave.patch('olm_p2_v1',o=>{o['s_x']=1;});});await p.reload();await p.waitForSelector('#p2v');if(title)assert.equal(await p.textContent('#pageTitle'),title);
+    const look=()=>p.evaluate(()=>{const q=s=>[...document.querySelectorAll(s)],N=__sp.R.notes,B=e=>e.getBoundingClientRect(),M=q('[data-trip],[data-art],[data-dyn],[data-acc]'),vs={};q('[data-v]').forEach(e=>{vs[e.dataset.v]=(vs[e.dataset.v]||0)+1;});
+      return {n:[q('[data-trip]').length,q('[data-art]').length,q('[data-dyn]').length,q('[data-acc]').length],hit:M.filter(m=>{const a=B(m);return N.some(n=>{const b=B(n.num),top=b.top+b.height*.3;return a.left<b.right&&b.left<a.right&&a.top<top&&a.bottom>top;});}).length,v:q('[data-v]').length===Math.round(N.reduce((x,n)=>x+n.dur,0)*2),real:document.querySelector('[data-p=real]').getAttribute('aria-pressed'),
+        cut:__sp.R.events.filter(e=>e.cut).length,dyn:__sp.R.events.filter(e=>e.dyn).length,amp:__sp.R.events.filter(e=>e.amp>1).length,say:document.querySelector('#p2elf b').textContent};});
+    const r=await look();assert.deepEqual([r.n,r.hit,r.v],[want,0,true],id+JSON.stringify(r));assert.deepEqual([r.cut,r.dyn,r.amp],[id==='xa1'?6:id==='xa2'?6:0,want[2],want[3]],id);if(day!=='read')assert.equal(r.real,'true',id);assert.ok(r.say.length>3);
+    if(id==='xa1'||id==='xd1'){await p.click('#p2l');await p.waitForFunction(()=>__sp.run&&__sp.run.listen&&__sp.run.EV.some(e=>e.cut||e.dyn));await p.click('#stopBtn');}
+    assert.deepEqual(p.errs,[]);await p.close();}));},
 '玩家：連音弧線和換氣記號畫在對的地方；連著吹、斷開吹，精靈說的不一樣':async()=>{
   const go=async(q)=>{const p=await open(q);await p.evaluate(()=>{OLM_OCA.set({hole:12,off:0});OLM_DRILLS.setStage(4);});await p.reload();await p.waitForSelector('#p2v');return p;};
   const one=async(cut,re)=>{const p=await go('song=xu1&day=tongue');assert.equal(await p.getAttribute('[data-p=real]','aria-pressed'),'true');

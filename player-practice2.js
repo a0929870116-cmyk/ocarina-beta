@@ -6,7 +6,7 @@
 /* 版面是「A 譜架」（使用者 12/26 選的）：譜在最上面的框裡、指法在中間、手指按的在最下面，三個畫面位置不變。規則見 README */
 g.OLM_P2=function(a){
 const $=a.$,KEY='olm_p2_v1',D2=g.OLM_DRILLS,TEST=a.DAY==='test'&&D2.test,SIGHT=a.DAY==='sight'&&D2.test.sight,READ=a.DAY==='read'&&D2.READ.find(x=>x.id===a.cfg.song),RHY=READ&&!a.STAFF,LITE=TEST||SIGHT||READ;   /* READ＝視譜：看五線譜，或打拍子（RHY，簡譜＋V）。指法熟悉的題目也是 day=read，但照一般練習 */
-const SG=g.OLM_SONGS.SONGS[a.cfg.song]||{},REAL=a.DAY==='long'||!!(SG.slur||SG.ph);   /* 長音、連音、換氣：要照拍子一路吹才聽得出來，預設正式吹 */
+const SG=g.OLM_SONGS.SONGS[a.cfg.song]||{},REAL=a.DAY==='long'||!!(SG.slur||SG.ph||SG.art);   /* 長音、連音、換氣：要照拍子一路吹才聽得出來，預設正式吹 */
 let pace=REAL||OLMSave.read(KEY).pace==='real'?'real':'slow',ovr='',box=null,rowNow=-1,test=null,skip=null,tip=null,real=null,inn0=null;
 const css=document.createElement('style');
 css.textContent='#p2v{overflow:hidden;position:relative}#p2v svg{overflow:visible}.p2 .p2res{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-size:18px;line-height:1.4}.p2res img{height:52px;flex:none}#p2elf b{text-wrap:pretty}'
@@ -43,14 +43,14 @@ css.textContent+='html.pl body.p2.has-bar{background:#F0E3C2;padding-bottom:var(
   +'.p2.on #p2row{margin-top:4px}.p2.on #p2now{width:100%;justify-content:space-around!important;gap:12px!important}.p2.on #p2now .cu svg{height:clamp(120px,calc(100vh - 480px),200px)!important;max-width:52vw!important}.p2.on #p2now .nx svg{height:clamp(84px,calc(100vh - 570px),116px)!important;max-width:33vw!important}.p2.on #p2now .nx figcaption{font:var(--t4)!important;color:var(--ink-2)}'
   /* 吹完 */
   +'#p2say{display:none}.p2done #p2say{display:flex}#p2say.p2res{min-height:60px;margin:8px 0 6px;padding:0 8px;font:var(--t2)!important;color:var(--ink)}#p2say img{height:56px}#p2say:not(.p2res)>*{display:none}.p2done:not(.p2fix) #p2fw{display:none}'
-  +'body:not(.on):not(.p2done) #p2fw svg.w:not(.x) text{display:none}body:not(.on):not(.p2done) #p2fw svg.w:not(.x){height:88px!important;margin:-12px auto 0}body:not(.on):not(.p2done) #p2vh:not([hidden])~#p2row svg:not(.x){height:84px!important}#p2vh:not([hidden])~#p2row{margin-top:4px}.p2.on #p2now .cu svg:not(.w):not(.x) text{font-size:9px}'
+  +'body:not(.on):not(.p2done) #p2fw svg.w:not(.x) text{display:none}body:not(.on):not(.p2done) #p2fw svg.w:not(.x){height:88px!important;margin:-12px auto 0}body:not(.on):not(.p2done) #p2vh:not([hidden])~#p2row svg:not(.x){height:68px!important}body:not(.on):not(.p2done) #p2fw.all #p2f:has(figure:nth-child(2):last-child){justify-content:center;gap:36px}#p2vh:not([hidden])~#p2row{margin-top:4px}.p2.on #p2now .cu svg:not(.w):not(.x) text{font-size:9px}'
   +'.p2done #p2fw{flex:none}body.p2done:not(.on) #p2now svg{height:clamp(96px,calc(100vh - 560px),136px)!important;max-width:42vw!important}.p2done #p2now figcaption{display:none!important}.p2done #p2row{align-items:center;gap:18px}html.pl .p2 #fixBox{flex:1;min-width:0;border:0;background:none;padding:0;margin:0}.p2done:not(.p2fix) #fixBox{text-align:center}#fixHead small{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}html.ty #fixHead{font:var(--t2)!important;color:var(--ink)}#fixHow{margin-top:4px!important}.p2 #fixGo{width:auto;min-height:44px;padding:4px 16px;font:var(--t3)!important;border:2px solid var(--ink-2)}'
   /* 最下面：一顆主按鈕，下面一排小動作 */
   +'html.pl .p2 .pl-bar{background:none;border:0;padding:0 24px calc(14px + env(safe-area-inset-bottom,0px))!important;pointer-events:none}.p2 .pl-bar::before{content:"";position:absolute;inset:-14px 0 0;background:linear-gradient(#F0E3C200,#F0E3C2 14px);z-index:-1}.p2 .pl-bar>div{pointer-events:auto}'
   +'#p2line,.pl-bar #verdict{font:var(--t4)!important;font-weight:500!important;color:var(--ink-2)!important;text-align:center;margin:0 0 8px!important}.p2done #p2line,.p2.on #p2line,#p2line:empty,.pl-bar #verdict:empty{display:none}.p2go{grid-template-columns:1fr!important;gap:0!important}'
   +'html.pl .p2 .p2go #goBtn,html.pl .p2 .pl-bar #dayNext{min-height:64px;border-radius:12px;border:2.5px solid var(--ink);background:#E8BC58;color:var(--ink);font:var(--t2)!important;width:100%}'
-  +'.p2lk{display:flex;margin-top:6px}.p2lk[hidden]{display:none}.p2lk button{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;font:var(--t3);color:var(--ink);cursor:pointer}.p2lk button[hidden]{display:none}#p2cfg,.p2done:has(.pl-bar #dayNext:not([hidden])) #p2all2{background:linear-gradient(#CDB684,#CDB684) 0 50%/1.5px 22px no-repeat!important}.p2lk svg{width:22px;height:22px}'
-  +'.p2done #p2l,body:not(.p2done) #p2all2,body:not(.p2done) #p2re,.p2done:has(.pl-bar #dayNext:not([hidden])) #goBtn,.p2done:has(.pl-bar #dayNext:not([hidden])) #p2cfg,.p2done:not(:has(.pl-bar #dayNext:not([hidden]))) #p2re{display:none!important}'
+  +'.p2lk{display:flex;margin-top:6px}.p2lk[hidden]{display:none}.p2lk button{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;font:var(--t3);color:var(--ink);cursor:pointer}.p2lk button[hidden]{display:none}#p2cfg,#p2no,.p2done:has(.pl-bar #dayNext:not([hidden])) #p2all2{background:linear-gradient(#CDB684,#CDB684) 0 50%/1.5px 22px no-repeat!important}.p2lk svg{width:22px;height:22px}'
+  +'.p2done #p2l,.p2done #p2no,body:not(.p2done) #p2all2,body:not(.p2done) #p2re,.p2done:has(.pl-bar #dayNext:not([hidden])) #goBtn,.p2done:has(.pl-bar #dayNext:not([hidden])) #p2cfg,.p2done:not(:has(.pl-bar #dayNext:not([hidden]))) #p2re{display:none!important}'
   +'html.pl .p2 #stopBtn{min-height:54px;border-radius:12px;border:2px solid var(--ink-2);background:none;box-shadow:none;font:var(--t3)!important;color:var(--ink)}'
   +'#resCard{min-height:1px}#p2more>summary{display:none!important}#p2more[open]{padding-top:14px}'
   /* 設定：從下面滑出的視窗 */
@@ -85,7 +85,8 @@ function zoom(cur){
   a.R.notes.forEach(n=>{(by[n.row]=by[n.row]||[]).push(n);if(n.zm)return;
     const m=n.zm=document.createElementNS(NS,'g');[...n.g.children].forEach(x=>{if(x!==n.hl&&!x.dataset.dash)m.append(x);});n.g.append(m);
     const h=n.hl;if(n.dur>=1){const w=Math.min(n.u-2,56);h.setAttribute('x',n.bx+n.u/2-w/2);h.setAttribute('width',w);}h.setAttribute('y',n.ty-38);h.setAttribute('height',vOn()?70:46);h.setAttribute('rx',7);});
-  by.forEach((L,r)=>{const slow=L.every(n=>n.dur>=1),tight=L[0].u<40,k=r===cur?(slow?(tight?1.2:1.45):1.1):slow&&!tight?1.2:1;
+  const q=a.R.song,mk=!!(q.slur||q.art||q.dyn||q.acc);   /* 上面有記號的題目：少放大一點，數字才不會頂到記號 */
+  by.forEach((L,r)=>{const slow=L.every(n=>n.dur>=1),tight=L[0].u<40,k=mk?(r===cur&&slow?1.15:1):r===cur?(slow?(tight?1.2:1.45):1.1):slow&&!tight?1.2:1;
     L.forEach(n=>{const dx=n.acc&&!n.rest&&n.dur>=1&&!tight?3.5*k:0;n.zm.setAttribute('transform',`translate(${n.x+dx} ${n.ty}) scale(${k}) translate(${-n.x} ${-n.ty})`);n.zm.setAttribute('opacity',cur>=0&&r>cur?.7:1);});});
 }
 /* 試音：開始前才看得到現在吹的音，偏高還是偏低 */
@@ -140,7 +141,7 @@ function tick(){
   }
   if(Math.abs(m-e.midi)*100<=r.tol){
     r.bad=0;if(!r.ok0||now-r.okT>.12)r.ok0=now;r.okT=now;
-    const need=Math.max(.15,e.dur*.85*r.beat);lit(e.beat+Math.min(1,(now-r.ok0)/need)*e.dur);
+    const need=Math.max(.15,e.dur*(e.cut?.45:.85)*r.beat);lit(e.beat+Math.min(1,(now-r.ok0)/need)*e.dur);
     if(now-r.ok0>=need)next(r,r.hard[r.k]?'var(--amber)':'var(--green)');
   }else{
     if(r.ok0&&now-r.okT>.12)r.ok0=0;
@@ -314,9 +315,9 @@ function quiet(){cancelAnimationFrame(demo);demo=0;if(ac){try{ac.close();}catch(
 function play(snd){
   if(a.run||LITE)return;const L=lesson(),e=L.e;if(!e||!snd&&e.notes[0].row>1)return;quiet();stopTest();   /* 自動示範不捲走譜：一打開要看到第一個音 */
   /* 半拍的音：和同一拍的另一個音一起示範 */
-  const i=a.R.events.indexOf(e),sl=(a.R.slurs||[]).find(s=>s.includes(e.notes[0])),two=sl?a.R.events.filter(q=>sl.includes(q.notes[0])):e.dur===.25?a.R.events.slice(i,i+4):e.dur===.5&&a.R.events[i+1]&&a.R.events[i+1].dur===.5?[e,a.R.events[i+1]]:[e],b0=e.beat,z=two[two.length-1],end=z.beat+z.dur,B=60/Math.min(72,a.OLM_SET.bpm());
+  const i=a.R.events.indexOf(e),sl=(a.R.slurs||[]).find(s=>s.includes(e.notes[0])),two=SG.art||SG.acc?a.R.events.filter(q=>q.bar===e.bar):sl?a.R.events.filter(q=>sl.includes(q.notes[0])):Math.abs(e.dur*3-1)<.01?a.R.events.slice(i,i+3):e.dur===.25?a.R.events.slice(i,i+4):e.dur===.5&&a.R.events[i+1]&&a.R.events[i+1].dur===.5?[e,a.R.events[i+1]]:[e],b0=e.beat,z=two[two.length-1],end=z.beat+z.dur,B=60/Math.min(72,a.OLM_SET.bpm());
   row(e.notes[0].row);
-  if(snd)try{g.OLM_ACC.session('playback');ac=new (g.AudioContext||g.webkitAudioContext)();ac.resume();two.forEach(q=>{const o=ac.createOscillator(),k=ac.createGain(),t=ac.currentTime+.05+(q.beat-b0)*B,d=q.dur*B;o.type='triangle';o.frequency.value=440*Math.pow(2,(q.midi+a.OCT-69)/12);k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(.25,t+.04);const c=q.leg?.06:0;k.gain.setValueAtTime(.25,t+d-.08+c);k.gain.linearRampToValueAtTime(0,t+d-.02+c);o.connect(k);k.connect(ac.destination);o.start(t);o.stop(t+d+.06);});}catch(x){}
+  if(snd)try{g.OLM_ACC.session('playback');ac=new (g.AudioContext||g.webkitAudioContext)();ac.resume();two.forEach(q=>{const o=ac.createOscillator(),k=ac.createGain(),t=ac.currentTime+.05+(q.beat-b0)*B,d=q.dur*B*(q.cut?.5:1),p=.25*(q.amp||1),p0=q.dyn==='<'?p*.3:p,p1=q.dyn==='>'?p*.3:p;o.type='triangle';o.frequency.value=440*Math.pow(2,(q.midi+a.OCT-69)/12);k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(p0,t+.04);const c=q.leg?.06:0;if(q.dyn)k.gain.linearRampToValueAtTime(p1,t+d-.08+c);else k.gain.setValueAtTime(p1,t+d-.08+c);k.gain.linearRampToValueAtTime(0,t+d-.02+c);o.connect(k);k.connect(ac.destination);o.start(t);o.stop(t+d+.06);});}catch(x){}
   const t0=performance.now();a.R.notes.forEach(n=>n.hl.setAttribute('opacity',two.some(q=>q.notes.includes(n))?.6:0));
   const on=b=>vs.forEach(v=>{const y=v.b>=b0&&v.b<end&&b>v.b;v.on=y;v.l.setAttribute('stroke',y?'var(--green)':'var(--ink-2)');v.l.setAttribute('stroke-width',y?3.6:1.8);});
   (function f(){const b=b0+(performance.now()-t0)/1000/B;on(b);if(b>end+.6){quiet();row(0);return;}demo=requestAnimationFrame(f);})();
@@ -375,8 +376,8 @@ function sightAfter(){
 }
 /* 基本訓練輪到視譜：吹一次就好；不想看譜，可以換成別的基本訓練 */
 function readUi(){
-  lite('p2read');$('pageTitle').textContent=RHY?'打拍子':'看五線譜';if($('p2no')||!$('p2t'))return;
-  const b=document.createElement('button');b.type='button';b.className='btn alt';b.id='p2no';b.textContent='今天練別的';b.onclick=()=>{if(a.run)return;stopTest();D2.skipRead();a.notifyParent(false);location.href='game-test.html#practice';};$('p2t').after(b);
+  lite('p2read');$('pageTitle').textContent=RHY?READ.head||'打拍子':'看五線譜';if($('p2no')||!$('p2t'))return;
+  const b=document.createElement('button');b.type='button';b.id='p2no';b.textContent='今天練別的';b.onclick=()=>{if(a.run)return;stopTest();D2.skipRead();a.notifyParent(false);location.href='game-test.html#practice';};document.querySelector('.p2lk').append(b);
 }
 /* 這一組會用到的音。譜的第一小節是故意打散的，所以標題寫用到哪些音，不寫成固定順序（12/26 使用者） */
 const TN=t=>[...new Set(t.match(/[♯♭]?\d\u0307*/g).map(x=>(/\u0307/.test(x)?'高音 ':'')+x.replace(/\u0307/g,'')))].join('、');

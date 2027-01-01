@@ -1,5 +1,5 @@
 /* 指法對對碰（1/1）：指法圖配簡譜數字，同一個音就消除；牌後面藏著一座還沒亮的島，清完就亮。
-   指法只用 fingering.js（OLM_FING），這裡不另外寫。一局三盤，牌越來越多；答錯不扣分。
+   指法只用 fingering.js（OLM_FING），這裡不另外寫。一局三盤，一次只有 6 張（3 對），挑戰 9 張（4 對＋1 張沒有伴的數字）：看洞很花時間，太多記不完（1/1 使用者）。答錯不扣分。
    四種難度都可以直接選。攤開找：牌會一張一張自己蓋起來（越難越快）；翻牌記：先看一眼再蓋。困難以上，配錯會有兩張牌換位置。
    別頁要打開它：match/index.html?embed=1&lv=1～4&mode=open|flip&hole=6|12|99&isle=1～12
    → 直接開始、不發星星糖；結束時 postMessage({type:'olm-match',done:true})，中途離開 done:false。 */
@@ -9,23 +9,23 @@
   /* 音：簡譜數字、唱名、有沒有高音點 */
   const NOTE = { 72: [1, 'Do'], 74: [2, 'Re'], 76: [3, 'Mi'], 77: [4, 'Fa'], 79: [5, 'Sol'], 81: [6, 'La'], 83: [7, 'Si'], 84: [1, 'Do', 1], 86: [2, 'Re', 1], 88: [3, 'Mi', 1], 89: [4, 'Fa', 1] };
   const A = [72, 74, 76, 77, 79], B = [72, 74, 76, 77, 79, 81, 83, 84], C = Object.keys(NOTE).map(Number), TOP = [81, 83, 84, 86, 88, 89];
-  /* 難度：t 每盤 [幾對, 一定要有的音, 其他可以抽的音]；cover 攤開找時幾毫秒蓋一張；look 翻牌記時每張先看幾毫秒；swap 配錯後換幾組位置；tip 連錯幾次給提示；pal 有沒有朋友幫忙 */
+  /* 難度：n 幾對；odd 多一張沒有伴的數字牌；t 每盤 [優先出的音（佔三分之二）, 其他音]；cover 攤開找時幾毫秒蓋一張；look 翻牌記時每張先看幾毫秒；swap 配錯後換幾組位置；tip 連錯幾次給提示；pal 有沒有朋友幫忙 */
   const LV = {
-    1: { t: [[4, [], A], [6, A, A], [6, A, A]], cover: 9000, look: 420, swap: 0, tip: 3, pal: 1 },
-    2: { t: [[6, [81, 83, 84], A], [8, B, B], [8, B, B]], cover: 5000, look: 320, swap: 0, tip: 0, pal: 1 },
-    3: { t: [[8, TOP, B], [8, TOP, B], [10, TOP, B]], cover: 3200, look: 230, swap: 1, tip: 0, pal: 1 },
-    4: { t: [[10, TOP, B], [10, TOP, B], [10, TOP, B]], cover: 1700, look: 120, swap: 2, tip: 0, pal: 0 } };
+    1: { n: 3, odd: 0, t: [[[], A], [[], A], [[], A]], cover: 10000, look: 1100, swap: 0, tip: 3, pal: 1 },
+    2: { n: 3, odd: 0, t: [[[], A], [[81, 83, 84], A], [[], B]], cover: 7000, look: 850, swap: 0, tip: 0, pal: 1 },
+    3: { n: 3, odd: 0, t: [[TOP, B], [TOP, B], [TOP, B]], cover: 4500, look: 650, swap: 1, tip: 0, pal: 1 },
+    4: { n: 4, odd: 1, t: [[TOP, B], [TOP, B], [TOP, B]], cover: 3500, look: 600, swap: 1, tip: 0, pal: 0 } };
   const hz = m => 440 * 2 ** ((m - 69) / 12), rnd = (a, b) => a + Math.random() * (b - a), wait = ms => new Promise(r => setTimeout(r, ms));
   const mix = a => { a = a.slice(); for (let i = a.length; i > 1;) { const j = Math.random() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const set = { get: k => OLMSave.raw.get('olm_set_match_' + k), put: (k, v) => OLMSave.raw.set('olm_set_match_' + k, String(v)) };
   const num = m => '<span class="num' + (NOTE[m][2] ? ' hi' : '') + '">' + NOTE[m][0] + '</span>', name = m => (NOTE[m][2] ? '高音 ' : '') + NOTE[m][0];
   const BACK = { f: '<svg class="ic" viewBox="0 7 32 18">' + OLM_OCA.ICON + '</svg>', n: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><ellipse cx="6.4" cy="18" rx="2.7" ry="2.1"/><ellipse cx="16.4" cy="16" rx="2.7" ry="2.1"/></svg>' };
   const PAL = ['ph', 'p2', 'p4'].map(x => '../train/img/' + x + '.webp'), pic = (n, k) => '../assets/scene/i' + n + k + '.webp';
-  let hole = 6, lv = 2, mode = 'open', run = 0, round = 0, isles = [], cards = [], sel = null, busy = false, combo = 0, miss = 0, lucky = 0;
+  let hole = 6, lv = 2, mode = 'open', run = 0, round = 0, isles = [], cards = [], sel = null, busy = false, combo = 0, miss = 0, lucky = 0, used = {};
 
   const face = (k, m) => k === 'f' ? OLM_FING.svg(hole, m) : num(m);
   const say = t => { $('say').textContent = t; };
-  const GRID = { 8: [2, 4], 12: [3, 4], 16: [4, 4], 18: [3, 6], 20: [4, 5] };
+  const GRID = { 6: [2, 3], 9: [3, 3] };
   const wide = () => { const r = $('mid').getBoundingClientRect(), w = r.width > r.height * 1.1, g = GRID[cards.length], b = $('board'); b.classList.toggle('w', w); b.style.setProperty('--c', g[w ? 1 : 0]); b.style.setProperty('--r', g[w ? 0 : 1]); };
   addEventListener('resize', () => cards.length && wide());
 
@@ -42,10 +42,9 @@
 
   /* ---------- 一盤 ---------- */
   function deal() {
-    let [n, must, pool] = LV[lv].t[round]; if (n > 6 && hole !== 6 && innerWidth < 600) n = 9;   /* 12 孔、三管的圖比較細：手機直拿改成一排三張 */
-    const a = must.slice(); let rest = mix(pool.filter(m => !a.includes(m)));
-    while (a.length < n) { if (!rest.length) rest = mix(pool); a.push(rest.pop()); }
-    cards = mix(a.flatMap(m => [{ k: 'f', m }, { k: 'n', m }])); lucky = LV[lv].pal ? a[Math.random() * n | 0] : 0; sel = null; busy = false; miss = 0;
+    const { n, odd, pal } = LV[lv], [must, pool] = LV[lv].t[round], fresh = L => mix(L).sort((x, y) => (used[x] | 0) - (used[y] | 0));   /* 這局還沒出過的音先出 */
+    const a = fresh(must).slice(0, Math.ceil(n * 2 / 3)); fresh(pool).forEach(m => { if (a.length < n + odd && !a.includes(m)) a.push(m); }); a.forEach(m => used[m] = (used[m] | 0) + 1);
+    const lone = odd ? a.pop() : 0; cards = mix(a.flatMap(m => [{ k: 'f', m }, { k: 'n', m }]).concat(lone ? [{ k: 'n', m: lone, lone: true }] : [])); lucky = pal ? a[Math.random() * n | 0] : 0; sel = null; busy = false; miss = 0;
     const b = $('board'), i = isles[round]; b.className = ''; b.innerHTML = '<div class="pic" id="picA"></div><div class="pic" id="picB"></div>';
     $('picA').style.backgroundImage = 'url(' + pic(i, 'a') + ')'; $('picB').style.backgroundImage = 'url(' + pic(i, 'b') + ')';
     cards.forEach((c, q) => {
@@ -53,7 +52,7 @@
       e.innerHTML = '<span class="in"><span class="face f">' + face(c.k, c.m) + '</span>' + '<span class="face b">' + BACK[c.k] + '</span>' + '</span>';
       label(c); e.onclick = () => tap(c); b.append(e); if (!calm) e.animate([{ opacity: 0, transform: 'translateY(-46px) rotate(' + rnd(-9, 9) + 'deg)' }, { opacity: 1, transform: 'none' }], { duration: 340, delay: q * 38, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'backwards' });
     });
-    wide(); hudIsles(); say(mode === 'flip' ? '先記住牌的位置' : '快找！牌會慢慢蓋起來');
+    wide(); hudIsles(); say(LV[lv].odd ? '小心，有一張數字沒有伴' : mode === 'flip' ? '先記住牌的位置' : '快找！牌會慢慢蓋起來');
     mode === 'flip' ? peek(run) : cover(run, round);
   }
   async function peek(id) { busy = true; await wait(700 + cards.length * LV[lv].look); for (const c of cards) { if (id !== run) return; c.home = true; flip(c, true); await wait(40); } await wait(300); if (id !== run) return; busy = false; say('翻一張指法，再翻一張數字'); }
@@ -101,15 +100,16 @@
     miss = 0; combo++; busy = true; vanish(a, c, 12 + Math.min(combo, 5) * 4); say(combo > 1 ? '連續配對 ' + combo + ' 次！' : '配對成功！是' + (NOTE[a.m][2] ? '' : ' ') + name(a.m));
     if (combo > 1) for (let i = 0; i < Math.min(combo, 5); i++) bell([1047, 1319, 1568, 2093, 2637][i], .5 + i * .07, .05);
     await wait(460); if (id !== run) return;
-    /* 驚喜：有一對牌後面躲著朋友，跳出來幫忙帶走另一對 */
+    /* 驚喜：有一對牌後面躲著朋友，跳出來把蓋住的牌全部掀開，再看一眼 */
     const left = cards.filter(x => !x.gone);
-    if (a.m === lucky && left.length >= 4) { lucky = 0; await wait(300); if (id !== run) return; const f = left.find(x => x.k === 'f'), g = left.find(x => x.k === 'n' && x.m === f.m), [x, y] = mid(a.el), t = mid(f.el);
-      say('有朋友來幫忙！'); put('<img class="pal" src="' + PAL[Math.random() * 3 | 0] + '" alt="">', '', x, y, [{ s: 0, r: -20 }, { s: 1.15, y: -24, offset: .22 }, { s: 1, offset: .32 }, { x: t[0] - x, y: t[1] - y, s: 1, r: 10, offset: .62 }, { x: t[0] - x, y: t[1] - y, s: 1.1, offset: .8 }, { x: t[0] - x, y: t[1] - y - 260, s: .5, r: 30, opacity: 0 }], 1900, 'ease-in-out'); [5, 6, 8].forEach((n, i) => tone(n, i * .11, .14, .13));
-      await wait(900); if (id !== run) return; if (f.down || g.down) { flip(f, false); flip(g, false); await wait(420); if (id !== run) return; } vanish(f, g, 20); await wait(560); if (id !== run) return; }
-    busy = false; if (cards.every(x => x.gone)) clear(id);
+    if (a.m === lucky && left.length) { lucky = 0; await wait(300); if (id !== run) return; const [x, y] = mid(a.el), shut = left.filter(x => x.down);
+      say(shut.length ? '朋友來了，再看一眼！' : '朋友來幫你加油！'); put('<img class="pal" src="' + PAL[Math.random() * 3 | 0] + '" alt="">', '', x, y, [{ s: 0, r: -20 }, { s: 1.15, y: -24, offset: .2 }, { s: 1, offset: .3 }, { s: 1.05, y: -30, r: 8, offset: .5 }, { s: 1, offset: .65 }, { s: 1.05, y: -20, r: -8, offset: .8 }, { s: .3, y: -160, opacity: 0 }], 1900, 'ease-in-out'); [5, 6, 8].forEach((n, i) => tone(n, i * .11, .14, .13));
+      shut.forEach(x => flip(x, false)); await wait(shut.length ? 2600 : 900); if (id !== run) return; if (mode === 'flip') shut.forEach(x => flip(x, true)); else shut.forEach(x => { x.home = false; }); }
+    busy = false; if (cards.every(x => x.gone || x.lone)) clear(id);
   }
   async function clear(id) {
-    busy = true; $('board').classList.add('lit'); say('小島亮了！'); [[1, 0], [3, .14], [5, .28], [8, .42]].forEach(([n, t]) => { tone(n, t, n === 8 ? .9 : .2, .2); bell(n, t, .08); });
+    busy = true; const o = cards.find(x => !x.gone); if (o) { flip(o, false); say('沒有伴的是 ' + name(o.m)); await wait(1100); if (id !== run) return; o.gone = true; o.el.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.6)' }], { duration: 300, fill: 'forwards' }); }
+    $('board').classList.add('lit'); say('小島亮了！'); [[1, 0], [3, .14], [5, .28], [8, .42]].forEach(([n, t]) => { tone(n, t, n === 8 ? .9 : .2, .2); bell(n, t, .08); });
     const r = $('board').getBoundingClientRect(); for (let i = 0; i < 3; i++) setTimeout(() => id === run && burst(r.left + r.width * rnd(.25, .75), r.top + r.height * rnd(.25, .6), 16), 250 + i * 330);
     round++; const last = round === LV[lv].t.length; round < 3 ? hudIsles() : ($('isles').innerHTML = isles.map(i => '<i style="background-image:url(' + pic(i, 'b') + ')"></i>').join(''));
     await wait(2700); if (id !== run) return; last ? finish() : deal();
@@ -122,7 +122,7 @@
 
   /* ---------- 進出 ---------- */
   function start() {
-    run++; round = 0; combo = 0; const open = Math.max(3, Math.min(12, OLMSave.read(OLMSave.K.TEST).open | 0)), one = +Q.get('isle');   /* 只用開過的島，不先破梗 */
+    run++; round = 0; combo = 0; used = {}; const open = Math.max(3, Math.min(12, OLMSave.read(OLMSave.K.TEST).open | 0)), one = +Q.get('isle');   /* 只用開過的島，不先破梗 */
     isles = mix(Array.from({ length: open }, (_, i) => i + 1)).slice(0, 3); if (one >= 1 && one <= 12) isles = [one, one, one];
     isles.forEach(i => { new Image().src = pic(i, 'b'); }); $('start').hidden = $('end').hidden = true; $('game').hidden = false; deal();
   }

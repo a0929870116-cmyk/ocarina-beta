@@ -3,8 +3,8 @@
    存檔：走 save-core.js，放在 olm_elf_v1.i3d（已會上雲，換人登入會一起清掉），鍵名沿用 3D 版原本的 ocarina3d-*。 */
 (function () {
   'use strict';
-  var MAX = 8;   /* 已接進 2D 的 3D 島數；再加島時改這裡，並在 ../isle3d-link.js 的 LINKED 加島號 */
-  var NAMES = ['星光草原', '月光湖', '彩虹雲島', '棉花雲島', '山谷河流', '燈籠森林', '星系燈塔', '海灘'];
+  var MAX = 9;   /* 已接進 2D 的 3D 島數；再加島時改這裡，並在 ../isle3d-link.js 的 LINKED 加島號 */
+  var NAMES = ['星光草原', '月光湖', '彩虹雲島', '棉花雲島', '山谷河流', '燈籠森林', '星系燈塔', '海灘', '音符花園'];
   var q = new URLSearchParams(location.search), pv = q.get('pv') === '1', back = q.get('back') || '', KEY = 'olm_elf_v1', PV = 'olm_isle3d_pv';
   var isle = Math.max(1, Math.min(MAX, parseInt(q.get('isle'), 10) || 1));
 

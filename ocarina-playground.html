@@ -61,6 +61,7 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
 .pg b{display:block;font-family:var(--display);font-weight:400;font-size:18px;line-height:1.35}
 .pg i{display:block;font-style:normal;font-size:14px;line-height:1.45;color:var(--mute);text-wrap:balance}
 .pg.big{grid-column:1/-1}.pg.big .pic{aspect-ratio:2/1}
+.pg.wide{grid-column:1/-1;flex-direction:row;align-items:center}.pg.wide .pic{flex:0 0 44%;max-width:270px;border:0;border-right:2px solid var(--ink-2)}
 .pg .new,.pg .stars{position:absolute;top:8px;font-size:13px;line-height:1;padding:6px 10px;border-radius:20px}
 .pg .new{left:8px;background:#A63D2A;color:#F9F0D6}
 .pg .stars{right:8px;background:rgba(249,240,214,.94);letter-spacing:1px}
@@ -896,12 +897,12 @@ const PICS=(()=>{
 })();
 function renderHub(){
   const box=$('#cards');box.innerHTML='';
-  /* 每排：標題、[代號, 一句玩法, 名稱（獨立頁面才要）, 連結, 新]；第一個放大。獨立頁面不進 GAMES，才不會影響練習代碼。
+  /* 每排：標題、[代號, 一句玩法, 名稱（獨立頁面才要）, 連結, 新]；第一個放大，第四個橫放。[5] 是圖的位置（沒寫就用 assets/play/代號.webp）。獨立頁面不進 GAMES，才不會影響練習代碼。
      收進「更多練習」的遊戲照樣在 GAMES 裡：課堂任務卡、?class=1&game=代號 都能直接開。 */
   const ROWS=[
     ['打節奏',[['goat','聽長短，按住再放開，跳過山崖','山羊跳節奏','try/goat/index.html?v=3',1],['train','坐幾格，唱幾拍','音符小火車','train/index.html'],['rhythm','聽完跟著拍回來']]],
     ['聽一聽',[['bat','放出回聲，照順序找音符','蝙蝠的回聲花園','try/bat/index.html?v=4',1],['dictate','聽旋律，填數字'],['fixsong','找出寫錯的音']]],
-    ['動動腦',[['ice','推音符，湊出企鵝要的拍數','冰湖推音符','try/ice/index.html?v=3',1],['match','指法配數字','指法對對碰','match/index.html'],['rhythmlab','用卡片拼節奏']]],
+    ['動動腦',[['ice','推音符，湊出企鵝要的拍數','冰湖推音符','try/ice/index.html?v=3',1],['match','指法配數字','指法對對碰','match/index.html'],['rhythmlab','用卡片拼節奏'],['isle6','疊出客人要的拍數','拍子小餐館','isle3d/index.html?isle=6&go=1',1,'isle3d/cover6.jpg']]],
     ['看樂譜',[['monster','答對題目，幫怪獸找回歌聲'],['staff-walk','越往上，聲音越高','走進五線譜','staff/index.html'],['ninja','看譜按音，切開它']]],
     ['吹陶笛',[['follow','開收音，把每個音吹準吹穩'],['dragon','吹長音，養大小龍'],['fly','音越高，飛越高']]]
   ];
@@ -911,8 +912,8 @@ function renderHub(){
   ROWS.forEach(r=>{
     const h=document.createElement('h2');h.className='grp';h.textContent=r[0];box.appendChild(h);
     r[1].forEach((x,k)=>{
-      const e=document.createElement(x[3]?'a':'button');e.className='pg'+(k?'':' big');e.dataset.id=x[0];
-      e.innerHTML='<span class="pic">'+(PICS[x[0]]||'<img alt="" src="assets/play/'+(x[0]==='staff-walk'?'staff':x[0])+'.webp">')+'</span><span class="tx"><b>'+(x[2]||find(x[0]).name)+'</b><i>'+x[1]+'</i></span>'+(x[4]?'<span class="new">新</span>':'')+star(x[0]);
+      const e=document.createElement(x[3]?'a':'button');e.className='pg'+(k?k>2?' wide':'':' big');e.dataset.id=x[0];
+      e.innerHTML='<span class="pic">'+(PICS[x[0]]||'<img alt="" src="'+(x[5]||'assets/play/'+(x[0]==='staff-walk'?'staff':x[0])+'.webp')+'">')+'</span><span class="tx"><b>'+(x[2]||find(x[0]).name)+'</b><i>'+x[1]+'</i></span>'+(x[4]?'<span class="new">新</span>':'')+star(x[0]);
       if(x[3]){e.href=x[3];e.addEventListener('click',()=>{try{sessionStorage.setItem('olm_pg_y',$('#hub').scrollTop);}catch(_){}});}
       else e.addEventListener('click',()=>play(x[0]));
       box.appendChild(e);

@@ -7,6 +7,9 @@ const idle=p=>p.waitForFunction(()=>!olmMatch.busy||!document.getElementById('en
 const pair=(p,same)=>p.evaluate(same=>{const L=olmMatch.cards.filter(c=>!c.gone),f=L.find(c=>c.k==='f'),n=L.find(c=>c.k==='n'&&(c.m===f.m)===same);if(!n)return 0;f.el.click();n.el.click();return 1;},same);
 const play=async p=>{for(let i=0;i<60;i++){await idle(p);if(await p.isVisible('#end'))return;await pair(p,true);}throw Error('沒有玩到底');};
 return {
+'指法對對碰：12 孔逐音核對，每個孔按不按都和 fingering.js 的表一樣':async()=>{const F=require('fs').readFileSync(require('path').join(__dirname,'../../fingering.js'),'utf8'),T=eval('('+F.match(/const F12=(\{[^}]*\})/)[1]+')');
+  const p=await open('/match/index.html?hole=12');const R=await p.evaluate(()=>[72,74,76,77,79,81,83,84,86,88,89].map(m=>{const d=document.createElement('div');d.innerHTML=olmMatch.face('f',m);return [m,[...d.querySelectorAll('circle')].map(c=>c.getAttribute('fill')==='#3A2A1A'?'1':'0').join('')];}));
+  for(const [m,x] of R){const f=T[m];assert.equal(x,[...f.slice(0,4)].reverse().join('')+f.slice(4,8)+f.slice(10,12)+f.slice(8,10),m);}},
 '指法對對碰：簡單的牌會自己蓋起來，蓋住還是能配':async()=>{const p=await open('/match/index.html');await p.click('#go');
   await p.waitForFunction(()=>olmMatch.cards.some(c=>c.down),null,{timeout:20000});await p.evaluate(()=>{const c=olmMatch.cards.find(c=>c.down);olmMatch.cards.find(x=>x.k!==c.k&&x.m===c.m).el.click();c.el.click();});await idle(p);assert.equal(await p.evaluate(()=>olmMatch.cards.filter(c=>c.gone).length),2);assert.deepEqual(p.errs,[]);},
 '指法對對碰：困難 8 張，配錯會換位置':async()=>{const p=await open('/match/index.html?lv=2');await p.click('#go');await p.waitForTimeout(300);await idle(p);const seq=()=>p.evaluate(()=>[...document.querySelectorAll('#board .card')].map(e=>e.dataset.k+e.dataset.m).join());

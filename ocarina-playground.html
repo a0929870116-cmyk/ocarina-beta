@@ -48,27 +48,37 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
 .glaze{display:flex;gap:8px}
 .glaze i{flex:1;height:14px;border-radius:7px;background:var(--surface2);border:1px solid var(--line)}
 .glaze i.on{border-color:transparent}
-.cards{display:grid;gap:12px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;position:relative;overflow:hidden}
-.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cc)}
-.card{animation:cin .45s both}
-@keyframes cin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.card .no{position:absolute;right:12px;top:8px;font-family:var(--display);font-size:34px;color:var(--cc);opacity:.18;line-height:1}
-.card:hover{border-color:var(--cc)}
-@media (prefers-reduced-motion:reduce){.card{animation:none}}
-.card h2{font-family:var(--display);font-weight:400;font-size:22px;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.tag{font-family:var(--body);font-size:12px;color:var(--ink);background:var(--cc);border-radius:20px;padding:1px 9px;font-weight:700}
-.card p{margin:0;color:var(--mute);font-size:14px}
-.card .why{color:var(--fg);font-size:13.5px}
-.card .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* 選單：一類一排，第一張放大；圖直接畫出玩法 */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grp{grid-column:1/-1;margin:14px 0 -2px;font-family:var(--display);font-weight:400;font-size:20px;line-height:1.3;display:flex;align-items:center;gap:12px}
+.grp:first-child{margin-top:6px}
+.grp::after{content:"";flex:1;height:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='7' fill='none' stroke='%23BFA470' stroke-width='1.5'%3E%3Cpath d='M0 3.5C7-1 7-1 14 3.5S21 8 28 3.5M0 3.5C7 8 7 8 14 3.5S21-1 28 3.5'/%3E%3C/svg%3E") left center repeat-x}
+.pg{display:flex;flex-direction:column;text-align:left;text-decoration:none;color:var(--ink);background:var(--surface);border:2px solid var(--ink-2);border-radius:16px;box-shadow:2px 3px 0 var(--shadow);overflow:hidden;position:relative;padding:0;min-width:0}
+.pg:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--shadow)}
+.pg .pic{display:block;aspect-ratio:3/2;background:#2b376f;border-bottom:2px solid var(--ink-2);overflow:hidden}
+.pg .pic>*{width:100%;height:100%;display:block;object-fit:cover}
+.pg .tx{display:block;padding:8px 12px 10px}
+.pg b{display:block;font-family:var(--display);font-weight:400;font-size:18px;line-height:1.35}
+.pg i{display:block;font-style:normal;font-size:14px;line-height:1.45;color:var(--mute);text-wrap:balance}
+.pg.big{grid-column:1/-1}.pg.big .pic{aspect-ratio:2/1}
+.pg .new,.pg .stars{position:absolute;top:8px;font-size:13px;line-height:1;padding:6px 10px;border-radius:20px}
+.pg .new{left:8px;background:#A63D2A;color:#F9F0D6}
+.pg .stars{right:8px;background:rgba(249,240,214,.94);letter-spacing:1px}
+.more{margin-top:20px;background:var(--surface);border:2px solid var(--ink-2);border-radius:16px;overflow:hidden}
+.more summary{min-height:52px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-family:var(--display);font-size:18px;cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"";width:9px;height:9px;border:solid var(--ink-2);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+#more{display:grid}
+#more button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;min-height:60px;padding:8px 16px;border-top:1px solid var(--line)}
+#more b{font-family:var(--display);font-weight:400;font-size:17px}#more i{grid-column:1;font-style:normal;font-size:14px;color:var(--mute)}
+#more .stars{grid-area:1/2/3/3;font-size:14px}
+@media (min-width:680px){.cards{grid-template-columns:1.6fr 1fr 1fr}.pg.big{grid-column:auto}.pg.big .pic{aspect-ratio:auto;flex:1;min-height:0;position:relative}.pg.big .pic>*{position:absolute;inset:0}#more{grid-template-columns:1fr 1fr}}
 .btn{min-height:44px;padding:0 18px;border-radius:12px;background:var(--accent);color:var(--ink);font-weight:700}
 .btn.ghost{background:var(--surface2);color:var(--fg);border:1px solid var(--line)}
-.stars{margin-left:auto;font-size:15px;letter-spacing:2px;color:var(--accent)}
+.stars{font-size:15px;letter-spacing:2px;color:var(--accent)}
 .stars .off{color:var(--line)}
-.grp{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin:18px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line);font-family:var(--display);font-weight:400;font-size:20px}
-.grp:first-child{margin-top:4px}
-.grp small{font-family:var(--body);font-size:13px;color:var(--mute)}
-.foot{margin-top:16px;color:var(--mute);font-size:12.5px}
+
 
 
 .gate{margin-top:14px;background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:12px 14px;display:grid;gap:8px;text-align:center}.gate small{color:var(--mute);font-size:12.5px}
@@ -176,9 +186,9 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
   <section id="hub">
     <div class="top">
       <div>
-        <h1>陶笛遊樂場</h1>
-        <p class="sub" id="prog" style="color:var(--accent);margin:6px 0 0;font-weight:700"></p>
-        <p class="sub" id="hubMsg" style="color:var(--accent);margin:6px 0 0;min-height:1.4em"></p>
+        <h1 style="font-size:24px;line-height:44px;white-space:nowrap">陶笛遊樂場</h1>
+        <p class="sub" id="prog" style="color:var(--accent);margin:0;font-weight:700"></p>
+        <p class="sub" id="hubMsg" style="color:var(--accent);margin:0"></p>
       </div>
       <div class="tools">
         <button class="tbtn" id="dashBtn" hidden>老師後台</button>
@@ -198,7 +208,7 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
     </div>
     </div>
     <div class="cards" id="cards"></div>
-    <p class="foot">指法圖依教材「基本指法 1-1」的 6 孔陶笛繪製：陶笛只有外框線，塗黑 = 按住，空心 = 放開，下方兩個是背面拇指孔。目前用畫面上的八個音鍵（或電腦鍵盤 1–8）當作陶笛輸入；點「看示範」會自動玩給你看。</p>
+    <details class="more" id="moreBox"><summary>更多練習</summary><div id="more"></div></details>
   </section>
   <section id="dash" hidden>
     <div class="bar"><button class="back" id="dback" aria-label="回選單">←</button><div class="gtitle">老師後台・練習進度</div></div>
@@ -669,7 +679,7 @@ function openGame(g,wantDemo){
   setRange(false);
   gdef=g;cur=g.make(api);
   if(CLASS_MODE){try{const lv=parseInt(new URLSearchParams(location.search).get('level'),10);const o=cur.options&&cur.options[0];if(lv>=1&&o&&lv<=o.choices.length)o.val=lv-1;}catch(e){}}   /* 課堂任務卡可帶 &level=1~N 指定第一個選項 */
-  $('#hub').hidden=true;$('#stage').hidden=false;
+  hubY=$('#hub').scrollTop;$('#hub').hidden=true;$('#stage').hidden=false;
   $('#pad').classList.toggle('nof',!!g.hideFing);
   $('#pad').style.display=g.noPad?'none':'';   /* 進階題目類遊戲不用音鍵 */
   $('#gtitle').textContent=g.name;api.score('');
@@ -678,13 +688,14 @@ function openGame(g,wantDemo){
   if(wantDemo){setDemo(true);startRound();}else showIntro();
   if(!raf){lastTs=performance.now();raf=requestAnimationFrame(loop);}
 }
+let hubY=0;   /* 玩完回選單，停在原來的位置 */
 function goHub(){
   clearGate();stopCountdown();
   releaseAll();cur=null;setRange(false);
   if(raf){cancelAnimationFrame(raf);raf=0;}
   removeBanner();ov.hidden=true;
   $('#stage').hidden=true;$('#hub').hidden=false;
-  renderHub();
+  renderHub();$('#hub').scrollTop=hubY;
 }
 $('#back').addEventListener('click',CLASS_MODE?function(){try{parent.postMessage({type:'arcade-close'},'*');}catch(e){}}:goHub);   /* 課堂模式：左上角箭頭＝回課堂 */
 $('#mode').addEventListener('click',()=>{
@@ -859,51 +870,57 @@ micUi();
 
 /* ---------- 主選單 ---------- */
 const GAMES=[];
+/* 選單小圖：同一套夜空底＋米黃紙＋金線，畫的是「孩子要做的動作」 */
+const PICS=(()=>{
+  const I='#3A2A1A',P='#F4ECD8',G='#E8BC58',R='#C4553D',sky='<rect width="240" height="160" fill="#2b376f"/><path d="M0 118Q60 92 120 112T240 100V160H0Z" fill="#3c4a8a"/><g fill="#F4E3B0"><circle cx="24" cy="26" r="1.8"/><circle cx="70" cy="14" r="1.3"/><circle cx="206" cy="20" r="1.8"/><circle cx="222" cy="62" r="1.3"/><circle cx="150" cy="12" r="1.3"/></g>';
+  const S=(h,b)=>'<svg viewBox="0 '+(h?'20 240 120':'0 240 160')+'" preserveAspectRatio="xMidYMid slice" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(b||sky)+'§</svg>';
+  const pic=(x,h)=>S(h).replace('§',x);
+  const q=(x,y,c,s)=>'<g transform="translate('+x+' '+y+') scale('+(s||1)+')"><ellipse rx="9" ry="6.5" transform="rotate(-20)" fill="'+c+'"/><path d="M8 -3V-34" stroke="'+c+'" stroke-width="3"/></g>';
+  const card=(x,y,w,h,t,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="'+(f||P)+'" stroke="#B8925A" stroke-width="2.5"/>'+(t?'<text x="'+(x+w/2)+'" y="'+(y+h/2+10)+'" text-anchor="middle" font-size="28" font-weight="700" font-family="sans-serif" fill="'+I+'">'+t+'</text>':'');
+  const bird=(x,y,c,s)=>'<g transform="translate('+x+' '+y+') scale('+s+' '+Math.abs(s)+')"><path d="M-24 2L-40 -8L-38 12Z" fill="'+c+'" stroke="'+I+'" stroke-width="2.5"/><ellipse rx="26" ry="21" fill="'+c+'" stroke="'+I+'" stroke-width="2.5"/><path d="M-12 2Q0 20 12 4Z" fill="#fff" opacity=".45"/><path d="M23 -6L40 -1L23 6Z" fill="'+G+'" stroke="'+I+'" stroke-width="2.5"/><circle cx="11" cy="-7" r="3.4" fill="'+I+'"/></g>';
+  const hand=(x,y)=>'<path transform="translate('+x+' '+y+')" d="M0 0V-24a5 5 0 0 1 10 0V-8l14 3q7 2 6 9l-3 17H2L-10 6q-3-6 3-7z" fill="'+P+'" stroke="'+I+'" stroke-width="2.5"/>';
+  const lines=(y,c)=>'<path d="'+[0,1,2,3,4].map(k=>'M14 '+(y+k*15)+'H226').join('')+'" stroke="'+(c||P)+'" stroke-width="2" opacity=".85"/>';
+  return {
+    rhythm:pic('<ellipse cx="120" cy="120" rx="58" ry="17" fill="#8a5a34" stroke="'+I+'" stroke-width="2.5"/><path d="M62 86V120A58 17 0 0 0 178 120V86" fill="#a86f42" stroke="'+I+'" stroke-width="2.5"/><path d="M62 92L82 132L102 103L120 137L138 103L158 132L178 92" fill="none" stroke="'+G+'" stroke-width="3"/><ellipse cx="120" cy="86" rx="58" ry="17" fill="'+P+'" stroke="'+I+'" stroke-width="2.5"/>'+hand(116,82)+q(52,50,G)+q(88,50,G)+q(188,50,G)+'<path d="M166 66L178 60M172 78L188 76" stroke="'+G+'" stroke-width="3"/>'),
+    echo:pic(bird(58,62,'#f2c65a',1)+bird(184,112,'#7fc4d8',-1)+q(112,48,R,.8)+q(140,40,'#7fc4d8',.8)+q(168,50,G,.8)+'<path d="M128 96q-8 8 0 18M116 90q-13 15 0 32" fill="none" stroke="'+P+'" stroke-width="3"/>'),
+    fixsong:pic(card(16,40,208,72)+['3','3','4','6','4'].map((t,k)=>'<text x="'+(40+k*40)+'" y="87" text-anchor="middle" font-size="32" font-weight="700" font-family="sans-serif" fill="'+(k===3?R:I)+'">'+t+'</text>').join('')+'<circle cx="160" cy="76" r="25" fill="none" stroke="'+R+'" stroke-width="4"/><path d="M178 94L198 118" stroke="'+R+'" stroke-width="8"/>'),
+    rhythmlab:pic('<rect x="18" y="26" width="204" height="52" rx="6" fill="none" stroke="'+G+'" stroke-width="2.5" stroke-dasharray="6 6"/>'+card(22,30,46,44)+q(44,62,I,.75)+card(72,30,46,44)+q(94,62,I,.75)+'<g transform="rotate(-8 160 100)">'+card(122,76,86,50)+q(150,112,I,.8)+q(176,112,I,.8)+'<path d="M156 84.500H182" stroke="'+I+'" stroke-width="5"/></g>'+hand(188,128)),
+    match:pic('<g transform="rotate(-6 76 82)">'+card(36,30,76,102)+'<circle cx="74" cy="74" r="27" fill="none" stroke="'+I+'" stroke-width="3"/>'+[[64,64,1],[84,64,0],[64,84,1],[84,84,1],[56,116,1],[92,116,1]].map(h=>'<circle cx="'+h[0]+'" cy="'+h[1]+'" r="6" fill="'+(h[2]?I:'none')+'" stroke="'+I+'" stroke-width="2.5"/>').join('')+'</g><g transform="rotate(6 166 82)">'+card(130,30,76,102)+'<text x="168" y="98" text-anchor="middle" font-size="50" font-weight="700" font-family="sans-serif" fill="'+I+'">2</text></g><path d="M121 20l3.500 8 8.500 1-6 6 1.500 8.500-7.500-4-7.500 4 1.500-8.500-6-6 8.500-1z" fill="'+G+'"/>'),
+    monster:pic('<path d="M72 34L88 52Q106 42 124 52L140 34L146 66Q156 92 142 114Q106 134 70 114Q56 92 66 66Z" fill="#8d7ad0" stroke="'+I+'" stroke-width="2.5"/><circle cx="91" cy="78" r="9" fill="#fff"/><circle cx="121" cy="78" r="9" fill="#fff"/><circle cx="92" cy="80" r="4.500" fill="'+I+'"/><circle cx="120" cy="80" r="4.500" fill="'+I+'"/><path d="M96 104q5-7 10 0t10 0" fill="none" stroke="'+I+'" stroke-width="3"/>'+card(160,48,54,62)+q(183,94,I,1)+'<text x="28" y="84" font-size="40" font-weight="700" font-family="sans-serif" fill="'+G+'">?</text>',1),
+    ninja:pic(lines(48)+'<g transform="translate(-5 -4) rotate(-12 150 86)">'+'<path d="M140 78A12 9 0 0 1 162 78Z" fill="'+G+'"/></g><path d="M141 92A12 9 0 0 0 163 92Z" fill="'+G+'"/>'+q(204,78,P,1)+'<path d="M84 128Q150 104 190 46Q138 92 84 128Z" fill="#fff"/><path d="M70 140L88 124" stroke="'+R+'" stroke-width="8"/>'),
+    follow:pic('<image href="assets/play/elf.webp" x="50" y="26" width="88" height="108"/><rect x="164" y="34" width="16" height="92" rx="8" fill="'+P+'" stroke="#B8925A" stroke-width="2.500"/><rect x="165.500" y="66" width="13" height="28" fill="#6fae7d"/><path d="M200 70L184 80L200 90Z" fill="'+G+'" stroke="'+I+'" stroke-width="2"/>',1),
+    dragon:pic('<path d="M118 78Q96 44 70 50Q84 62 82 84ZM146 78Q168 44 194 50Q180 62 182 84Z" fill="#b99be0" stroke="'+I+'" stroke-width="2.500"/><path d="M104 66L98 48L116 56ZM160 66L166 48L148 56Z" fill="'+G+'" stroke="'+I+'" stroke-width="2.500"/><ellipse cx="132" cy="92" rx="39" ry="36" fill="#9b82d4" stroke="'+I+'" stroke-width="2.500"/><ellipse cx="132" cy="110" rx="22" ry="14" fill="'+P+'"/><circle cx="118" cy="86" r="4.500" fill="'+I+'"/><circle cx="146" cy="86" r="4.500" fill="'+I+'"/><path d="M125 97q7 6 14 0" fill="none" stroke="'+I+'" stroke-width="2.500"/><path d="M12 98q10-10 20 0t20 0 20 0" fill="none" stroke="'+G+'" stroke-width="5"/><path d="M12 116q10-10 20 0t20 0 20 0" fill="none" stroke="'+G+'" stroke-width="5" opacity=".5"/>'),
+    fly:pic('<g fill="#6b5aa6" stroke="'+I+'" stroke-width="2.500"><rect x="160" y="-6" width="30" height="48" rx="4"/><rect x="160" y="100" width="30" height="70" rx="4"/></g><path d="M22 130Q60 128 84 92" fill="none" stroke="'+G+'" stroke-width="3.500" stroke-dasharray="2 9"/>'+bird(112,72,'#f0875a',1)+'<path d="M218 92V46M208 58L218 46L228 58" fill="none" stroke="'+G+'" stroke-width="4"/>')
+  };
+})();
 function renderHub(){
   const box=$('#cards');box.innerHTML='';
-  const GROUPS=[
-    ['吹奏練習','適合開收音：一個音一個音吹準、吹穩',['follow','dragon']],
-    ['視譜與指法','看譜認音，手指換得快',['ninja','finger','sprint']],
-    ['節奏與旋律','跟著拍子，把整首歌吹出來',['fall','rhythm']],
-    ['聽音訓練','耳朵聽得準，音才吹得準',['ear','echo','fly']],
-    ['樂理終極挑戰','適合高年級與社團：樂理、讀譜、節奏，不用吹',['monster','fixsong','dictate','staff','rhythmlab']]
+  /* 每排：標題、[代號, 一句玩法, 名稱（獨立頁面才要）, 連結, 新]；第一個放大。獨立頁面不進 GAMES，才不會影響練習代碼。
+     收進「更多練習」的遊戲照樣在 GAMES 裡：課堂任務卡、?class=1&game=代號 都能直接開。 */
+  const ROWS=[
+    ['打節奏',[['goat','聽長短，按住再放開，跳過山崖','山羊跳節奏','try/goat/index.html?v=3',1],['train','坐幾格，唱幾拍','音符小火車','train/index.html'],['rhythm','聽完跟著拍回來']]],
+    ['聽一聽',[['bat','放出回聲，照順序找音符','蝙蝠的回聲花園','try/bat/index.html?v=4',1],['echo','小鳥唱，你學牠'],['fixsong','找出寫錯的音']]],
+    ['動動腦',[['ice','推音符，湊出企鵝要的拍數','冰湖推音符','try/ice/index.html?v=3',1],['match','指法配數字','指法對對碰','match/index.html'],['rhythmlab','用卡片拼節奏']]],
+    ['看樂譜',[['monster','答對題目，幫怪獸找回歌聲'],['staff-walk','越往上，聲音越高','走進五線譜','staff/index.html'],['ninja','看譜按音，切開它']]],
+    ['吹陶笛',[['follow','開收音，把每個音吹準吹穩'],['dragon','吹長音，養大小龍'],['fly','音越高，飛越高']]]
   ];
-  const used={};let gi=0;
-  function card(g){
-    const best=save.stars[g.id]||0;
-    const el=document.createElement('article');el.className='card';el.style.setProperty('--cc',g.color);
-    el.style.animationDelay=(gi*.05)+'s';
-    el.innerHTML='<span class="no">'+String(gi+1).padStart(2,'0')+'</span><h2>'+g.name+'<span class="tag">'+g.tag+'</span></h2><p>'+g.pitch+'</p><p class="why">'+g.why+'</p>'+
-      '<div class="acts"><button class="btn" data-play>玩</button><button class="btn ghost" data-demo>看示範</button><span class="stars" aria-label="最佳 '+best+' 顆星">'+stars(best)+'</span></div>';
-    el.querySelector('[data-play]').addEventListener('click',()=>{Snd.init();Snd.resume();openGame(g,false);});
-    el.querySelector('[data-demo]').addEventListener('click',()=>{Snd.init();Snd.resume();openGame(g,true);});
-    box.appendChild(el);
-    box.appendChild(el);gi++;
-  }
-  /* 獨立頁面的小關卡：不進 GAMES，才不會影響練習代碼與通關數 */
-  function linkCard(name,tag,pitch,why,href,color){
-    const el=document.createElement('article');el.className='card';el.style.setProperty('--cc',color);
-    el.innerHTML='<h2>'+name+'<span class="tag">'+tag+'</span></h2><p>'+pitch+'</p><p class="why">'+why+'</p>'+
-      '<div class="acts"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="'+href+'">玩</a></div>';
-    box.appendChild(el);
-  }
-  GROUPS.forEach(gr=>{
-    const list=gr[2].map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
-    if(!list.length)return;
-    const h=document.createElement('h3');h.className='grp';
-    h.innerHTML='<span>'+gr[0]+'</span><small>'+gr[1]+'</small>';box.appendChild(h);
-    if(gr[0]==='節奏與旋律'){
-      linkCard('音符小火車','低年級 · 認識拍子','坐幾個位子，就唱幾拍。請乘客上車，再聽火車唱歌。','不用吹，先看懂簡譜的長音和短音。','train/index.html','#e6bb6b');
-      linkCard('走進五線譜','低年級 · 認識五線譜','越往上走，聲音越高。帶精靈走上山坡，聽聲音變化。','不用吹，先學會魔法口訣：線、間、線、間。','staff/index.html','#9dbb62');
-    }
-    if(gr[0]==='視譜與指法')linkCard('指法對對碰','四種難度 · 認識指法','看指法圖，找同一個音的數字。配成一對就消失，點亮後面的小島。','不用吹，先把指法和簡譜記在一起。','match/index.html','#7fb3c4');
-    list.forEach(g=>{used[g.id]=1;card(g);});
+  const MORE=[['fall','音符落到線上就按'],['dictate','聽旋律，填數字'],['staff','看五線譜，按對音'],['ear','聽一個音，猜是哪個'],['finger','看指法，猜是哪個音'],['sprint','30 秒看音名快按']];
+  const find=id=>GAMES.find(g=>g.id===id),play=id=>{Snd.init();Snd.resume();openGame(find(id),false);};
+  const star=id=>save.stars[id]?'<span class="stars" aria-label="最佳 '+save.stars[id]+' 顆星">'+stars(save.stars[id])+'</span>':'';
+  ROWS.forEach(r=>{
+    const h=document.createElement('h2');h.className='grp';h.textContent=r[0];box.appendChild(h);
+    r[1].forEach((x,k)=>{
+      const e=document.createElement(x[3]?'a':'button');e.className='pg'+(k?'':' big');e.dataset.id=x[0];
+      e.innerHTML='<span class="pic">'+(PICS[x[0]]||'<img alt="" src="assets/play/'+(x[0]==='staff-walk'?'staff':x[0])+'.webp">')+'</span><span class="tx"><b>'+(x[2]||find(x[0]).name)+'</b><i>'+x[1]+'</i></span>'+(x[4]?'<span class="new">新</span>':'')+star(x[0]);
+      if(x[3]){e.href=x[3];e.addEventListener('click',()=>{try{sessionStorage.setItem('olm_pg_y',$('#hub').scrollTop);}catch(_){}});}
+      else e.addEventListener('click',()=>play(x[0]));
+      box.appendChild(e);
+    });
   });
-  const rest=GAMES.filter(g=>!used[g.id]);
-  if(rest.length){const h=document.createElement('h3');h.className='grp';h.innerHTML='<span>其他</span>';box.appendChild(h);rest.forEach(card);}
-  const done=GAMES.filter(g=>save.stars[g.id]).length;
+  const mb=$('#more');mb.innerHTML='';
+  MORE.forEach(x=>{const e=document.createElement('button');e.dataset.id=x[0];e.innerHTML='<b>'+find(x[0]).name+'</b><i>'+x[1]+'</i>'+star(x[0]);e.addEventListener('click',()=>play(x[0]));mb.appendChild(e);});
   const gt=$('#gate');
-  $('#prog').textContent='已通關 '+done+' / '+GAMES.length+' 款'+((!save.name&&gt&&gt.dataset.guest)?'・訪客試玩中（不記錄）':'');
+  $('#prog').textContent=(!save.name&&gt&&gt.dataset.guest)?'訪客試玩中（不記錄）':'';
   const pc=OLMPlay.info(),pe=$('#pcandy');pe.hidden=!pc.on;
   if(pc.on)pe.innerHTML='<span role="img" aria-label="今天拿到 '+pc.today+' 顆星星糖，最多 '+pc.day+' 顆">'+Array.from({length:pc.day},(_,k)=>k<pc.today?OLMPlay.ICON:OLMPlay.ICON.replace('<svg','<svg class="off"')).join('')+'</span>'+(pc.left?'玩完一次 +'+OLMPlay.CFG.each+'，每款每天 '+OLMPlay.CFG.times+' 次':OLMPlay.text({got:0,why:'day'}));
   const tot=save.total,lit=Math.min(8,Math.floor(tot/5));
@@ -2980,6 +2997,7 @@ GAMES.push({id:'rhythmlab',name:'節奏工坊',tag:'節奏 · 拼圖',color:'#c2
 
 {const ti=GAMES.findIndex(g=>g.id==='tube');if(ti>=0)GAMES.splice(ti,1);}
 renderHub();
+try{const y=+sessionStorage.getItem('olm_pg_y');sessionStorage.removeItem('olm_pg_y');if(y)$('#hub').scrollTop=y;}catch(e){}
 /* 課堂模式：?class=1&game=<id> 直接進該款遊戲（跳過選單），停在遊戲自己的開始畫面讓老師按「開始遊戲」（瀏覽器需要一次點擊才能出聲） */
 if(CLASS_MODE){try{const gid=new URLSearchParams(location.search).get('game');const gg=GAMES.find(x=>x.id===gid);if(gg)openGame(gg,false);}catch(e){}}
 })();

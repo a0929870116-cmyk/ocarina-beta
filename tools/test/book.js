@@ -15,7 +15,7 @@ return {
   let r=await use({id:'x1u',name:'X 上',songs:['x1u01','x1u02']});assert.equal(r.g.name,'X 上');assert.deepEqual(r.src,['「甲歌」']);assert.ok(r.easy&&r.c>=6&&r.o===3);
   r=await use({id:'x1d',name:'X 下',songs:['x1d01']});assert.deepEqual([r.g.name,r.src],['X 下',['「乙歌」']]);
   /* 四款遊戲都用示範模式跑一下，不能有程式錯誤 */
-  for(const n of ['旋律聽寫','節奏鼓手','節奏工坊','修好走音的歌']){const f=await pg(p);await f.evaluate(n=>[...document.querySelectorAll('.card')].find(c=>c.querySelector('h2').textContent.startsWith(n)).querySelector('[data-demo]').click(),n);await T(process.env.SHOT?7000:3000);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/book-'+n+'.png'});}
+  for(const n of ['旋律聽寫','節奏鼓手','節奏工坊','修好走音的歌']){const f=await pg(p);await f.evaluate(n=>__og.openGame(__og.GAMES.find(g=>g.name.startsWith(n)),true),n);await T(process.env.SHOT?7000:3000);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/book-'+n+'.png'});}
   assert.deepEqual(p.errs,[]);
   r=await use(null);assert.equal(r.g,null);
   await use({id:'x1u',name:'X 上',songs:['x1u01']});await p.evaluate(()=>OLMTasks.detach());assert.equal(await p.evaluate(()=>localStorage.olm_book_v1),undefined,'換人登入要清掉');},

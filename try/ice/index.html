@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>冰湖推音符（試作）</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#F4ECD8;--ink:#3B2F24;--soft:#6f614f;--red:#A63D2A;--gold:#B8925A}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#23306b;color:var(--ink);font:500 17px/1.6 "Noto Serif TC","Songti TC",serif;letter-spacing:.04em;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.plate{background:var(--paper);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-5px;border-radius:3px;box-shadow:0 8px 24px #1b1f4a55}
+.btn{height:54px;min-width:112px;padding:0 20px;background:var(--paper);border:1.5px solid var(--ink);border-radius:3px}
+.btn.main{background:var(--ink);color:var(--paper)}
+.btn:active{transform:translateY(2px)}
+#top{position:fixed;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+.ic{width:46px;height:46px;display:grid;place-items:center;padding:0}.ic svg{width:24px;height:24px}
+#info{padding:7px 18px;display:flex;gap:14px;align-items:center;pointer-events:none;height:46px}
+#info span{display:flex;gap:4px;align-items:center}
+#info svg{width:19px;height:19px}
+.t0{color:#A63D2A}.t1{color:#2f5f9e}
+.want{position:fixed;left:0;top:0;padding:3px 15px 5px;font-weight:700;font-size:24px;line-height:1.35;pointer-events:none;white-space:nowrap;transition:opacity .25s}
+.want small{font-size:15px;font-weight:500;margin-left:3px}
+.want::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:var(--paper);border:solid var(--gold);border-width:0 1px 1px 0;transform:translateX(-50%) rotate(45deg)}
+#say{position:fixed;left:50%;top:47%;transform:translate(-50%,-50%);font-weight:700;font-size:clamp(26px,7vw,44px);color:#fff;text-shadow:0 2px 0 #26306c,0 0 18px #26306c;white-space:nowrap;pointer-events:none;opacity:0}
+#say.on{animation:say 1.5s ease-out}
+@keyframes say{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
+#next{position:fixed;left:12px;bottom:14px;padding:6px 12px 8px;text-align:center;font-size:14px;line-height:1.3;pointer-events:none}
+#next canvas{width:46px;height:46px;display:block;margin:2px auto 0}
+#clock{position:fixed;right:12px;bottom:14px;width:62px;height:62px;pointer-events:none}
+#clock circle{stroke-width:7}
+#mask{position:fixed;inset:0;display:grid;place-items:center;background:#1a2358a8;padding:16px;overflow:auto}
+#card{width:min(430px,100%);padding:24px 22px;text-align:center}
+#card h1{font-size:30px;line-height:1.25;margin:0}
+#card p{margin:8px 0 0}
+#pic{width:100%;max-width:340px;height:auto;display:block;margin:12px auto 4px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.row .btn{flex:1 1 130px}
+.note{color:var(--soft);font-size:14px}
+@media(orientation:landscape){#info{margin-right:auto;margin-left:10px}}
+@media(max-height:520px){#card{width:min(680px,100%);padding:14px 22px}#pic{max-width:210px;margin:4px auto}#card h1{font-size:24px}.row{margin-top:8px}.btn{height:46px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="w0" class="want plate" hidden></div><div id="w1" class="want plate" hidden></div>
+<div id="top"><button id="menu" class="plate ic" aria-label="選單"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><div id="info" class="plate" hidden></div><button id="snd" class="plate ic" aria-label="聲音"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="wave" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button></div>
+<div id="next" class="plate" hidden>下一顆<canvas id="nx" width="128" height="128"></canvas><span id="rest"></span></div>
+<svg id="clock" viewBox="0 0 62 62" hidden><circle cx="31" cy="31" r="24" fill="#F4ECD8" stroke="#B8925A55"/><circle id="arc" cx="31" cy="31" r="24" stroke="#A63D2A" stroke-dasharray="151" transform="rotate(-90 31 31)"/></svg>
+<div id="say"></div>
+<div id="mask"><div id="card" class="plate"></div></div>
+<script src="../../isle3d/three.min.js"></script>
+<script src="ice.js?v=1"></script>
+</body>
+</html>

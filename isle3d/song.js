@@ -51,7 +51,7 @@
   var B = ['用按的', '用吹的', '用聽的'].map(function (t, k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { pick(k); }; box.appendChild(b); return b; });
   B[BLOW].className = 'blow'; box.style.display = 'none'; document.body.appendChild(box);
   function place() {
-    var g = window.game, S = g && g.S, h = null; if (S && S.playing) h = pal() ? ISLE3D.pal.panel : ISLE3D.now && ISLE3D.now.on ? (ISLE3D.now.busy() ? null : ISLE3D.now.panel) : g.ring.on ? $('ring') : g.ride.on ? (g.ride.done || !$('help5').hidden ? null : document.body) : S.quiz ? (S.quiz.q && (S.quiz.q.say || S.quiz.q.move || S.quiz.q.song) ? $('quiz') : null) : g.care.on ? $('care') : g.cross && !g.sweep && $('help2').hidden ? document.body : null;
+    var g = window.game, S = g && g.S, h = null; if (S && S.playing) h = pal() ? ISLE3D.pal.panel : ISLE3D.now && ISLE3D.now.on ? (ISLE3D.now.busy() || ISLE3D.now.tap ? null : ISLE3D.now.panel) : g.ring.on ? $('ring') : g.ride.on ? (g.ride.done || !$('help5').hidden ? null : document.body) : S.quiz ? (S.quiz.q && (S.quiz.q.say || S.quiz.q.move || S.quiz.q.song) ? $('quiz') : null) : g.care.on ? $('care') : g.cross && !g.sweep && $('help2').hidden ? document.body : null;
     if (h && box.parentNode !== h) h.appendChild(box); box.classList.toggle('free', h === document.body); box.style.display = h ? '' : 'none'; box.hidden = !h;
     B[EAR].hidden = h !== $('ring'); B[EAR].style.display = h === $('ring') ? '' : 'none';
     B.forEach(function (b, k) { b.setAttribute('aria-pressed', k === mode || k === PRESS && mode === EAR && h !== $('ring')); });

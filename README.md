@@ -50,6 +50,7 @@
 - 水晶碎片：每拿 8 顆星星糖掉 1 顆（`PLAY_ELEM`，零頭存 `P.pc`）。3D 島從首頁可直接進第 1 島（`isle3dEnter(1)`）。
 - 外觀 `player-ui.css`（全部寫在 `html.pl` 底下，學生版不受影響）、凱爾特繩結 `player-ui.js`（`OLM_KNOT`）。
 - 看譜小教室 `note-lesson.js`（`OLM_LESSON.open({R,off,bpm})`）：從樂譜自動列出這首歌出現的音長。每首歌第一次自動打開；練習題只有出現沒看過的長度才打開；看過的記在 `olm_day_v1.nl`。學生版要用時，載入檔案再呼叫 `open()` 即可。
+- 遊樂場（1/1）：地圖頁「到處走走」進 `ocarina-playground.html`，玩家模式（`PL`）只放 8 款、兩類，不給糖和金幣，音域跟著 `olm_set_oca_v1.off` 移。
 - 收起：每週任務、動態樂譜、課堂、登入。自動測試：`tools/test/player.js`。
 
 ## 開放版歌曲（12/24 新增，只在玩家入口）

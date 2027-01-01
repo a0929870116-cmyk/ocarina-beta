@@ -81,6 +81,7 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
 .cats{position:sticky;top:-14px;z-index:5;margin:10px -4px 12px;padding:8px 4px 14px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;background:var(--bg)}
 .cats::after{content:"";position:absolute;left:4px;right:4px;bottom:3px;height:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='7' fill='none' stroke='%23BFA470' stroke-width='1.5'%3E%3Cpath d='M0 3.5C7-1 7-1 14 3.5S21 8 28 3.5M0 3.5C7 8 7 8 14 3.5S21-1 28 3.5'/%3E%3C/svg%3E") left center repeat-x}
 .cats button{min-height:66px;padding:6px 0 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--surface);border:2px solid var(--ink-2);border-radius:14px;font-family:var(--display);font-size:15px;line-height:1.3;white-space:nowrap}
+body.pl .cats{grid-template-columns:1fr 1fr}body.pl .cats button{flex-direction:row;gap:8px;min-height:52px;font-size:17px}
 .cats svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cats .f{fill:currentColor}
 .cats [aria-selected=true]{background:#2E5B46;color:#F6E7B4;border-color:var(--ink)}
 .pg{display:flex;flex-direction:column;text-align:left;text-decoration:none;color:var(--ink);background:var(--surface);border:2px solid var(--ink-2);border-radius:16px;box-shadow:2px 3px 0 var(--shadow);overflow:hidden;position:relative;padding:0;min-width:0}
@@ -291,6 +292,10 @@ const NOTES21=(()=>{
    順序：[左上, 右上, 左下, 右下, 左拇指, 右拇指]，1 = 按住，0 = 放開 */
 const NUM=['1','2','3','4','5','6','7','1'];
 NOTES8.forEach((n,i)=>{n.s=n.n;n.dot=i===7?1:0;n.num=NUM[i];});
+/* 玩家入口（index.html?player=1，大人自學）：只放 8 款、兩類，不給糖、金幣、水晶，不出課本題。
+   整個音域跟著他選的陶笛調性移，示範音和收音才會一致（olm_set_oca_v1.off，見 ocarina-kit.js） */
+const PL=!!(OLMSave.player&&OLMSave.player()),PL_OFF=PL?Math.max(-12,Math.min(12,OLMSave.read('olm_set_oca_v1').off|0)):0;
+if(PL_OFF)new Set([...NOTES8,...NOTES21]).forEach(n=>{n.f*=Math.pow(2,PL_OFF/12);});
 const FING6=[
  [1,1,1,1,1,1],[1,0,1,1,1,1],[1,1,1,0,1,1],[1,0,1,0,1,1],
  [0,0,1,1,1,1],[0,0,1,0,1,1],[0,0,0,1,1,1],[0,0,0,0,1,1]
@@ -553,8 +558,8 @@ const api={
       persist();
       Track.add(gdef.id,gdef.name.replace(/（.*）/,''),res.stars,res.stats);}
       const w=(typeof res.wrong==='number')?res.wrong:({3:0,2:1})[res.stars];   /* 沒有答錯次數的遊戲（長音養龍、指法衝刺）：3★＝0 錯、2★＝1 錯、1★＝3 錯 */
-      res.drop=arcSettle(w===undefined?3:Math.max(0,Math.round(w)));
-      res.drop.candy=OLMPlay.give(gdef.id);   /* 星星糖不看對錯，玩完就給（規則在 play-candy.js） */
+      if(!PL){res.drop=arcSettle(w===undefined?3:Math.max(0,Math.round(w)));
+      res.drop.candy=OLMPlay.give(gdef.id);}   /* 星星糖不看對錯，玩完就給（規則在 play-candy.js） */
     }
     if(res.stars>0)Snd.sfx('win');
     showResult(res);
@@ -671,7 +676,7 @@ function showIntro(){
   const g=gdef,way=cur.options&&cur.options[0].way?cur.options[0]:null;
   const pair=(k,a,b,v)=>'<div class="pair" role="group" data-k="'+k+'">'+[a,b].map((t,i)=>'<button class="chip'+(i===+v?' on':'')+'" aria-pressed="'+(i===+v)+'" data-v="'+i+'">'+t+'</button>').join('')+'</div>';
   ov.innerHTML='<div class="box intro'+(g.skin?' plate':'')+'"><button class="qm" id="seeDemo" aria-label="看示範">？</button><h3>'+g.name+'</h3><p>'+(GOALS[g.id]||g.pitch)+'</p>'
-    +(g.id==='echo'?pair('oca','6 孔/12 孔','複管陶笛',Oca.tube):'')
+    +(g.id==='echo'&&!(PL&&Oca.hole())?pair('oca','6 孔/12 孔','複管陶笛',Oca.tube):'')
     +(way?pair('way',way.choices[0][0],way.choices[1][0],way.val):'')
     +(LEVELS[g.id]?pair('lv','簡單','困難',cur.hard?1:0):'')
     +'<button class="btn main" id="go">開始遊戲</button></div>';
@@ -808,12 +813,12 @@ function setRange(wide){
   const src=wide?NOTES21:NOTES8;
   NOTES.length=0;NUM.length=0;SCALE_MIDI.length=0;
   src.forEach(n=>{NOTES.push(n);NUM.push(n.num);SCALE_MIDI.push(Math.round(69+12*Math.log2(n.f/440)));});
-  Mic.maxHz=wide?3500:2200;Mic.cur=-1;Mic.cand=-1;Mic.cn=0;
+  Mic.maxHz=wide||PL?3500:2200;Mic.cur=-1;Mic.cand=-1;Mic.cn=0;
   padDown.clear();buildPad();
 }   // Do～高Do 對應的 MIDI 音號（72,74,76,77,79,81,83,84）
 const MNAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 function midiName(m){return MNAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);}
-const Mic={maxHz:2200,hist:[],miss:0,sm:null,smT:0,on:false,ctx:null,an:null,stream:null,buf:null,tm:0,cand:-1,cn:0,cur:-1,qn:0,dbgT:0,lat:.16,fromMic:false,cal:null,off:0,
+const Mic={maxHz:PL?3500:2200,hist:[],miss:0,sm:null,smT:0,on:false,ctx:null,an:null,stream:null,buf:null,tm:0,cand:-1,cn:0,cur:-1,qn:0,dbgT:0,lat:.16,fromMic:false,cal:null,off:0,
   async start(){
     if(this.on)return;
     this.off=0;try{OLMSave.raw.del('ocarina_mic_off');}catch(e){}   // 一律用標準音高（A=440），不做個人校準，每個小孩的陶笛都用同一把尺
@@ -867,7 +872,10 @@ const Mic={maxHz:2200,hist:[],miss:0,sm:null,smT:0,on:false,ctx:null,an:null,str
     out.raw=sr/(ch+sh);out.f=out.raw;out.cl=ns[ch];
     return out;
   },
+  /* 玩家的陶笛可能高或低八度：整個差八度就換過來 */
+  fold(m){if(!PL||NOTES.length>8)return m;const lo=SCALE_MIDI[0]-.5,hi=SCALE_MIDI[SCALE_MIDI.length-1]+.5;return m>hi&&m-12>=lo?m-12:m<lo&&m+12<=hi?m+12:m;},
   show(d,busy){
+    if(PL)return;
     const now=performance.now();if(now-this.dbgT<120)return;this.dbgT=now;
     const el=document.getElementById('micDbg');if(!el)return;
     el.hidden=!this.on;
@@ -891,7 +899,7 @@ const Mic={maxHz:2200,hist:[],miss:0,sm:null,smT:0,on:false,ctx:null,an:null,str
       if(d.f&&d.rms>=GATE&&d.cl>=0.85){
         this.miss=0;this.hist.push(69+12*Math.log2(d.f/440));if(this.hist.length>5)this.hist.shift();
       }else if(++this.miss>6)this.hist=[];
-      if(this.hist.length>=3){const a=this.hist.slice().sort((x,y)=>x-y);this.sm=a[a.length>>1];this.smT=performance.now();}
+      if(this.hist.length>=3){const a=this.hist.slice().sort((x,y)=>x-y);this.sm=this.fold(a[a.length>>1]);this.smT=performance.now();}
       else if(!this.hist.length)this.sm=null;
     }
     this.show(d,busy);
@@ -980,6 +988,11 @@ function renderHub(){
     ['看樂譜','<path d="M3 8h26M3 13h26M3 18h26M3 23h26"/><ellipse class="f" cx="12" cy="20.500" rx="3.200" ry="2.300"/><path d="M15 20V7"/><ellipse class="f" cx="22" cy="15.500" rx="3.200" ry="2.300"/><path d="M25 15V4"/>',[['monster','答對題目，幫牠找回歌聲',0],['staff-walk','越往上，聲音越高',0,'走進五線譜','staff/index.html'],['ninja','認出音符，切開它',1]]],
     ['吹陶笛',OCA,[['follow','開收音，把每個音吹準吹穩',2],['dragon','吹長音，養大小龍',2],['fly','音越高，飛越高',2]]]
   ];
+  if(PL){
+    const all=ROWS.flatMap(r=>r[2]),take=(...a)=>a.map(id=>all.find(x=>x[0]===id));
+    ROWS.splice(0,ROWS.length,['吹陶笛',OCA,take('follow','dragon','fly','echo')],['不用吹',HAND,take('rhythm','fall','fixsong','ninja')]);
+    hubCat=Math.min(1,hubCat);
+  }
   const find=id=>GAMES.find(g=>g.id===id),play=id=>{Snd.init();Snd.resume();openGame(find(id),false);};
   const star=id=>save.stars[id]?'<span class="stars" aria-label="最佳 '+save.stars[id]+' 顆星">'+stars(save.stars[id])+'</span>':'';
   const svg=p=>'<svg viewBox="0 0 32 32" aria-hidden="true">'+p+'</svg>';
@@ -2386,7 +2399,7 @@ GAMES.push({id:'follow',name:'跟著吹',tag:'收音 · 音準',color:'#C8963A',
     // 指法圖
     const fw=Math.min(78,W*.2),fh=fw*1.17,fy=H*.3-fh/2;
     if(Oca.fing===6)fing(c,Math.max(10,W*.07),fy,fw,fh,FING6[t]);
-    else if(Oca.fing===12){const m=fing12(SCALE_MIDI[t]);if(m){const w=Math.min(W/2-r-26,150),h=w*90/168;c.fillStyle='#f3e7c9';rr(c,6,H*.3-h/2-6,w+12,h+12,12);c.fill();c.drawImage(m,12,H*.3-h/2,w,h);}}
+    else if(Oca.fing===12){const m=fing12(SCALE_MIDI[t]-PL_OFF);if(m){const w=Math.min(W/2-r-26,150),h=w*90/168;c.fillStyle='#f3e7c9';rr(c,6,H*.3-h/2-6,w+12,h+12,12);c.fill();c.drawImage(m,12,H*.3-h/2,w,h);}}
     // 音準指針
     const by=H*.7,bw=W*.8,bx=(W-bw)/2,td=tunerData(t);
     c.fillStyle='rgba(58,42,26,.08)';rr(c,bx,by,bw,26,13);c.fill();
@@ -2863,6 +2876,9 @@ GAMES.push({id:'rhythmlab',name:'節奏工坊',tag:'節奏 · 拼圖',color:'#c2
 renderHub();
 /* 課堂模式：?class=1&game=<id> 直接進該款遊戲（跳過選單），停在遊戲自己的開始畫面讓老師按「開始遊戲」（瀏覽器需要一次點擊才能出聲） */
 if(CLASS_MODE){try{const gid=new URLSearchParams(location.search).get('game');const gg=GAMES.find(x=>x.id===(MOVED[gid]||gid));if(gg)openGame(gg,false);}catch(e){}}
+/* 玩家入口：左上角回星空地圖；玩的時候請外殼停背景音樂 */
+if(PL){document.body.classList.add('pl');const b=$('#hubBack'),say=on=>{if(parent!==window)parent.postMessage({type:'practice',on:on},'*');};b.hidden=false;b.setAttribute('aria-label','回星空地圖');say(true);
+  b.addEventListener('click',()=>{if(Mic.on)Mic.stop();say(false);location.href='game-test.html';});}
 /* 課堂全螢幕裡看到選單時，要有路回課堂 */
 try{const fe=window.frameElement;if(fe&&/^(arcFrame|classArcFrame)$/.test(fe.id)){const b=$('#hubBack');b.hidden=false;b.addEventListener('click',()=>parent.postMessage({type:'arcade-close'},'*'));}}catch(e){}
 })();

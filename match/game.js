@@ -1,7 +1,8 @@
-/* 指法對對碰（1/1）：指法圖配簡譜數字，同一個音就消除；牌後面藏著一座還沒亮的島，清完就亮。
+/* 指法對對碰（1/1）：指法圖配簡譜數字，同一個音就消除；三盤都清完就拿星星糖。
+   不放點亮島嶼：那是星星罐開島的事，會搞混（1/1 使用者）。
    指法只用 fingering.js（OLM_FING），這裡不另外寫。一局三盤，一次只有 6 張（3 對），挑戰 8 張（4 對）：看洞很花時間，太多記不完（1/1 使用者）。答錯不扣分。
    四種難度都可以直接選。攤開找：牌會一張一張自己蓋起來（越難越快）；翻牌記：先看一眼再蓋。困難以上，配錯會有兩張牌換位置。
-   別頁要打開它：match/index.html?embed=1&lv=1～4&mode=open|flip&hole=6|12|99&isle=1～12
+   別頁要打開它：match/index.html?embed=1&lv=1～4&mode=open|flip&hole=6|12|99
    → 直接開始、不發星星糖；結束時 postMessage({type:'olm-match',done:true})，中途離開 done:false。 */
 (() => {
   const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), EMBED = Q.get('embed') === '1';
@@ -20,8 +21,8 @@
   const set = { get: k => OLMSave.raw.get('olm_set_match_' + k), put: (k, v) => OLMSave.raw.set('olm_set_match_' + k, String(v)) };
   const num = m => '<span class="num' + (NOTE[m][2] ? ' hi' : '') + '">' + NOTE[m][0] + '</span>', name = m => (NOTE[m][2] ? '高音 ' : '') + NOTE[m][0];
   const BACK = { f: '<svg class="ic" viewBox="0 7 32 18">' + OLM_OCA.ICON + '</svg>', n: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><ellipse cx="6.4" cy="18" rx="2.7" ry="2.1"/><ellipse cx="16.4" cy="16" rx="2.7" ry="2.1"/></svg>' };
-  const PAL = ['ph', 'p2', 'p4'].map(x => '../train/img/' + x + '.webp'), pic = (n, k) => '../assets/scene/i' + n + k + '.webp';
-  let hole = 6, lv = 2, mode = 'open', run = 0, round = 0, isles = [], cards = [], sel = null, busy = false, combo = 0, miss = 0, lucky = 0, used = {};
+  const PAL = ['ph', 'p2', 'p4'].map(x => '../train/img/' + x + '.webp');
+  let hole = 6, lv = 2, mode = 'open', run = 0, round = 0, cards = [], sel = null, busy = false, combo = 0, miss = 0, lucky = 0, used = {};
 
   /* 牌上的指法圖只留圖、不留字（1/1 使用者）；字拿掉後把框裁緊，圖才會大 */
   const CROP = { 6: '3 2 104 106', 12: '14 8 168 90', 99: '0 2 170 152' };
@@ -47,20 +48,19 @@
     const { n, pal } = LV[lv], [must, pool] = LV[lv].t[round], fresh = L => mix(L).sort((x, y) => (used[x] | 0) - (used[y] | 0));   /* 這局還沒出過的音先出 */
     const a = fresh(must).slice(0, Math.ceil(n * 2 / 3)); fresh(pool).forEach(m => { if (a.length < n && !a.includes(m)) a.push(m); }); a.forEach(m => used[m] = (used[m] | 0) + 1);
     cards = mix(a.flatMap(m => [{ k: 'f', m }, { k: 'n', m }])); lucky = pal ? a[Math.random() * n | 0] : 0; sel = null; busy = false; miss = 0;
-    const b = $('board'), i = isles[round]; b.className = ''; b.innerHTML = '<div class="pic" id="picA"></div><div class="pic" id="picB"></div>';
-    $('picA').style.backgroundImage = 'url(' + pic(i, 'a') + ')'; $('picB').style.backgroundImage = 'url(' + pic(i, 'b') + ')';
+    const b = $('board'); b.className = ''; b.innerHTML = '';
     cards.forEach((c, q) => {
       const e = c.el = document.createElement('button'); e.className = 'card ' + c.k; e.type = 'button'; e.dataset.m = c.m; e.dataset.k = c.k;
       e.innerHTML = '<span class="in"><span class="face f">' + face(c.k, c.m) + '</span>' + '<span class="face b">' + BACK[c.k] + '</span>' + '</span>';
       label(c); e.onclick = () => tap(c); b.append(e); if (!calm) e.animate([{ opacity: 0, transform: 'translateY(-46px) rotate(' + rnd(-9, 9) + 'deg)' }, { opacity: 1, transform: 'none' }], { duration: 340, delay: q * 38, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'backwards' });
     });
-    wide(); hudIsles(); say(mode === 'flip' ? '先記住牌的位置' : '快找！牌會慢慢蓋起來');
+    wide(); steps(); say(mode === 'flip' ? '先記住牌的位置' : '快找！牌會慢慢蓋起來');
     mode === 'flip' ? peek(run) : cover(run, round);
   }
   async function peek(id) { busy = true; await wait(700 + cards.length * LV[lv].look); for (const c of cards) { if (id !== run) return; c.home = true; flip(c, true); await wait(40); } await wait(300); if (id !== run) return; busy = false; say('翻一張指法，再翻一張數字'); }
   /* 攤開找：每隔一下就有一張自己蓋起來，記不記得剛剛看過？ */
   async function cover(id, at) {
-    const ok = () => id === run && at === round && !$('board').classList.contains('lit'); await wait(2500 + LV[lv].cover);
+    const ok = () => id === run && at === round && cards.some(c => !c.gone); await wait(2500 + LV[lv].cover);
     while (ok()) { const L = cards.filter(c => !c.gone && !c.home && c !== sel); if (!L.length && !sel) return; if (L.length && !busy && $('help').hidden) { const c = L[Math.random() * L.length | 0]; c.home = true; flip(c, true); drum(0, true, .07); } await wait(LV[lv].cover); }
   }
   /* 困難以上：配錯了，兩張牌換位置（走音怪搗蛋） */
@@ -73,7 +73,7 @@
   /* 牌面：給報讀軟體的名字；蓋著的時候不能說出答案 */
   function label(c) { c.el.setAttribute('aria-label', (c.k === 'f' ? '指法' : '數字') + (c.down ? '牌，蓋著' : c.k === 'f' ? '圖' : name(c.m))); }
   function flip(c, down) { c.down = down; c.el.classList.toggle('down', down); label(c); }
-  function hudIsles() { $('isles').innerHTML = isles.map((i, k) => '<i class="' + (k === round ? 'now' : '') + '" style="background-image:url(' + pic(i, k < round ? 'b' : 'a') + ')"></i>').join(''); $('isles').setAttribute('aria-label', '點亮 ' + round + ' 座島，共 3 座'); }
+  function steps() { $('steps').innerHTML = [0, 1, 2].map(k => '<i class="' + (k < round ? 'on' : k === round ? 'now' : '') + '"></i>').join(''); $('steps').setAttribute('aria-label', '清完 ' + round + ' 盤，共 3 盤'); }
   function pick(c) { if (sel) { sel.el.classList.remove('sel'); if (sel.home && !sel.gone && sel !== c) flip(sel, true); } cards.forEach(x => x.el.classList.remove('tip', 'off')); sel = c; if (!c) return; c.el.classList.add('sel');
     if (mode === 'flip') cards.forEach(x => x !== c && x.k === c.k && x.el.classList.add('off'));
     if (LV[lv].tip && miss >= LV[lv].tip && mode === 'open') { const t = cards.find(x => !x.gone && x.k !== c.k && x.m === c.m); if (t) t.el.classList.add('tip'); } }   /* 簡單才有：連錯三次就提示 */
@@ -110,22 +110,20 @@
     busy = false; if (cards.every(x => x.gone)) clear(id);
   }
   async function clear(id) {
-    busy = true; $('board').classList.add('lit'); say('小島亮了！'); [[1, 0], [3, .14], [5, .28], [8, .42]].forEach(([n, t]) => { tone(n, t, n === 8 ? .9 : .2, .2); bell(n, t, .08); });
-    const r = $('board').getBoundingClientRect(); for (let i = 0; i < 3; i++) setTimeout(() => id === run && burst(r.left + r.width * rnd(.25, .75), r.top + r.height * rnd(.25, .6), 16), 250 + i * 330);
-    round++; const last = round === LV[lv].t.length; round < 3 ? hudIsles() : ($('isles').innerHTML = isles.map(i => '<i style="background-image:url(' + pic(i, 'b') + ')"></i>').join(''));
-    await wait(2700); if (id !== run) return; last ? finish() : deal();
+    busy = true; say(round < 2 ? '清空了，換下一盤！' : '全部配完了！'); [[1, 0], [3, .14], [5, .28], [8, .42]].forEach(([n, t]) => { tone(n, t, n === 8 ? .9 : .2, .2); bell(n, t, .08); });
+    const r = $('board').getBoundingClientRect(); for (let i = 0; i < 3; i++) setTimeout(() => id === run && burst(r.left + r.width * rnd(.25, .75), r.top + r.height * rnd(.25, .6), 16), 100 + i * 260);
+    round++; const last = round === LV[lv].t.length; steps();
+    await wait(1500); if (id !== run) return; last ? finish() : deal();
   }
   function finish() {
     if (EMBED) { parent.postMessage({ type: 'olm-match', done: true }, '*'); return; }
-    $('won').innerHTML = isles.map(i => '<img src="' + pic(i, 'b') + '" alt="">').join(''); const r = window.OLMPlay ? OLMPlay.give('match') : null, t = r ? OLMPlay.text(r) : '';
-    $('candy').innerHTML = (r && r.got ? OLMPlay.ICON : '') + '<span></span>'; $('candy').lastChild.textContent = t; $('candy').hidden = !t; $('end').hidden = false; $('endA').focus({ preventScroll: true });
+    const r = window.OLMPlay ? OLMPlay.give('match') : null, t = r ? OLMPlay.text(r) : '';
+    $('won').innerHTML = r && r.got ? OLMPlay.ICON.repeat(r.got) : ''; $('won').hidden = !$('won').innerHTML; $('candy').textContent = t; $('candy').hidden = !t; $('end').hidden = false; $('endA').focus({ preventScroll: true }); if (r && r.got) [[8, 0], [10, .16], [12, .32]].forEach(([n, d]) => bell(hz(72 + n), d, .1));
   }
 
   /* ---------- 進出 ---------- */
   function start() {
-    run++; round = 0; combo = 0; used = {}; const open = Math.max(3, Math.min(12, OLMSave.read(OLMSave.K.TEST).open | 0)), one = +Q.get('isle');   /* 只用開過的島，不先破梗 */
-    isles = mix(Array.from({ length: open }, (_, i) => i + 1)).slice(0, 3); if (one >= 1 && one <= 12) isles = [one, one, one];
-    isles.forEach(i => { new Image().src = pic(i, 'b'); }); $('start').hidden = $('end').hidden = true; $('game').hidden = false; deal();
+    run++; round = 0; combo = 0; used = {}; $('start').hidden = $('end').hidden = true; $('game').hidden = false; deal();
   }
   function home() { run++; hush(); $('fx').innerHTML = ''; if (EMBED) { parent.postMessage({ type: 'olm-match', done: false }, '*'); return; } $('game').hidden = $('end').hidden = true; $('start').hidden = false; }
   let then = null;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>指法對對碰</title>
-<meta name="description" content="陶笛指法配對小遊戲：看指法圖，找同一個音的簡譜數字，配成一對就消除，點亮藏在牌後面的島。">
+<meta name="description" content="陶笛指法配對小遊戲：看指法圖，找同一個音的簡譜數字，配成一對就消除。">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -23,13 +23,11 @@ button{white-space:nowrap;padding:0}
 #game{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));gap:10px}
 #hud{display:flex;align-items:center;gap:10px;width:100%}
 #hud button{width:46px;height:46px;display:grid;place-items:center}#hud .ic{width:25px;height:25px}
-#isles{display:flex;gap:8px;margin:0 auto;padding:5px 14px}#isles i{width:34px;height:34px;border-radius:50%;background:center/118% no-repeat var(--sky);border:1.5px solid var(--gold);transition:box-shadow .5s}#isles .now{box-shadow:0 0 0 3px var(--sun)}
+#steps{display:flex;gap:14px;margin:0 auto;padding:16px 22px}#steps i{width:14px;height:14px;transform:rotate(45deg);border:1.5px solid var(--ink);background:#fffaf0;transition:background .3s}#steps .now{box-shadow:0 0 0 3px var(--sun)}#steps .on{background:var(--sun)}
 .card:disabled{cursor:default}
 #mid{width:100%;min-height:0;display:grid;place-items:center;container-type:size}
 #board{position:relative;display:grid;gap:clamp(7px,1.6cqmin,14px);--c:3;--r:4;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);width:min(100cqw,100cqh*.85);height:min(100cqh,100cqw*1.75)}
 #board.w{width:min(100cqw,100cqh*1.75);height:min(100cqh,100cqw*.7)}
-.pic{position:absolute;inset:0;background:center/contain no-repeat;transition:opacity 1.1s}#picB{opacity:0}
-.lit #picB{opacity:1}.lit #picA{opacity:0}
 #say{min-height:50px;padding:8px 24px;display:grid;place-items:center;font-size:clamp(19px,2.6vmin,30px);line-height:1.4;text-align:center}
 
 /* 牌 */
@@ -59,21 +57,21 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 .opt{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:10px;margin-bottom:12px;text-align:left}.opt select{height:48px;width:100%;padding:0 12px;background:#fffaf0;border:1.5px solid var(--gold);border-radius:3px}
 .menu{display:grid;gap:10px;margin-top:18px}.menu .btn{width:100%;height:60px;justify-content:space-between;padding:0 18px;font-size:20px}.menu small{font-size:15px;color:var(--soft)}.menu .main small{color:#e3d6bd}
 .row{display:flex;gap:12px;justify-content:center;margin-top:20px}.row .btn{flex:1;padding:0 8px;min-width:0}
-#won{display:flex;gap:8px;justify-content:center;margin-top:14px}#won img{width:31%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1.5px solid var(--gold);background:var(--sky)}
-#candy{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px}#candy svg{width:28px;height:28px;flex:none}
+#won{display:flex;gap:10px;justify-content:center;margin-top:16px}#won svg{width:84px;height:84px;filter:drop-shadow(0 4px 8px #c98f3366);animation:pop .55s cubic-bezier(.3,1.7,.5,1) both}#won svg:nth-child(2){animation-delay:.18s}@keyframes pop{from{transform:scale(0) rotate(-60deg)}}
+#candy{margin-top:10px;font-size:19px}
 .demo{display:flex;align-items:center;justify-content:center;gap:12px;height:112px}.demo .mini{position:relative;width:84px;height:100px}.demo .plus{font-size:26px;color:var(--soft)}
 .demo.two .mini:nth-child(1){animation:l 1.9s ease-in-out infinite}.demo.two .mini:nth-child(2){animation:r 1.9s ease-in-out infinite}
 @keyframes l{0%,25%{transform:none;opacity:1}60%{transform:translateX(34px);opacity:1}75%,100%{transform:translateX(34px) scale(1.25);opacity:0}}@keyframes r{0%,25%{transform:none;opacity:1}60%{transform:translateX(-34px);opacity:1}75%,100%{transform:translateX(-34px) scale(1.25);opacity:0}}
 #help p{margin:6px 0 16px;font-size:19px}
-@media(max-height:480px){#game{padding:6px 12px;gap:5px}#hud button{width:38px;height:38px}#isles{padding:3px 12px}#isles i{width:26px;height:26px}#say{min-height:34px;padding:3px 20px;font-size:16px}.cover{place-items:start center;align-content:start}.cover .plate{padding:14px 24px;width:min(460px,100%)}.rule{margin:6px auto 10px}h1{font-size:26px}.menu{grid-template-columns:1fr 1fr;margin-top:10px}.menu .btn{height:48px;font-size:17px;padding:0 12px}.opt{margin-bottom:8px}.opt select{height:42px}#won img{width:22%}#help .plate{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#help .demo{grid-row:1}#help p{grid-row:2;margin:4px 0 8px;font-size:17px}#help .btn{grid-column:1/3;justify-self:center}.row{margin-top:10px}}
-@media(prefers-reduced-motion:reduce){.card .in{transition:none}.demo .mini,.card.tip .in{animation:none!important}}
+@media(max-height:480px){#game{padding:6px 12px;gap:5px}#hud button{width:38px;height:38px}#steps{padding:10px 18px}#steps i{width:11px;height:11px}#say{min-height:34px;padding:3px 20px;font-size:16px}.cover{place-items:start center;align-content:start}.cover .plate{padding:14px 24px;width:min(460px,100%)}.rule{margin:6px auto 10px}h1{font-size:26px}.menu{grid-template-columns:1fr 1fr;margin-top:10px}.menu .btn{height:48px;font-size:17px;padding:0 12px}.opt{margin-bottom:8px}.opt select{height:42px}#won svg{width:56px;height:56px}#help .plate{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#help .demo{grid-row:1}#help p{grid-row:2;margin:4px 0 8px;font-size:17px}#help .btn{grid-column:1/3;justify-self:center}.row{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.card .in{transition:none}.demo .mini,.card.tip .in{animation:none!important}#won svg{animation:none}}
 </style>
 </head>
 <body>
 <main id="game" hidden>
   <div id="hud">
     <button id="homeB" class="plate" aria-label="回選單"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div id="isles" class="plate" role="img"></div>
+    <div id="steps" class="plate" role="img"></div>
     <button id="guide" class="plate" aria-label="怎麼玩"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.6a2.8 2.8 0 115 1.7c-.9.9-2.3 1.2-2.3 2.8M12 17v.1"/></svg></button>
   </div>
   <div id="mid"><div id="board"></div></div>
@@ -81,13 +79,13 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 </main>
 <div id="fx" aria-hidden="true"></div>
 <div id="start" class="cover"><a id="back" class="plate" href="../ocarina-playground.html"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>遊樂場</a><div class="plate">
-  <h1>指法對對碰</h1><p class="sub">配成一對，點亮小島</p><div class="rule"><i></i></div>
+  <h1>指法對對碰</h1><p class="sub">配成一對，牌就消失</p><div class="rule"><i></i></div>
   <label class="opt"><span>陶笛</span><select id="hole"><option value="6">6 孔</option><option value="12">12 孔</option><option value="99">三管</option></select></label>
   <label class="opt"><span>難度</span><select id="lv"><option value="1">簡單・1 到 5</option><option value="2">普通・到高音 1</option><option value="3">困難・到高音 4</option><option value="4">挑戰・8 張牌</option></select></label>
   <div class="menu"><button class="btn main" data-m="open">攤開找<small>牌會自己蓋起來</small></button><button class="btn" data-m="flip">翻牌記<small>看一眼就蓋住</small></button></div>
 </div></div>
 <div id="end" class="cover" hidden><div class="plate">
-  <h1>小島亮起來了</h1><div id="won"></div><div id="candy"></div>
+  <h1>全部配完了</h1><div id="won"></div><div id="candy"></div>
   <div class="row"><button id="endH" class="btn">換玩法</button><button id="endA" class="btn main">再玩一次</button></div>
 </div></div>
 <div id="help" class="cover" role="dialog" aria-label="怎麼玩" hidden><div class="plate">
@@ -100,6 +98,6 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 <script src="../ocarina-kit.js?v=34"></script>
 <script src="../fingering.js?v=8"></script>
 <script src="../staff/sound.js?v=9e2f29"></script>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>

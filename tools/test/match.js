@@ -13,7 +13,7 @@ return {
   await p.evaluate(()=>{const c=olmMatch.cards.find(c=>c.down);olmMatch.cards.find(x=>x.k!==c.k&&x.m===c.m).el.click();c.el.click();});await idle(p);assert.equal(await p.evaluate(()=>olmMatch.cards.filter(c=>c.gone).length),2);assert.deepEqual(p.errs,[]);},
 '指法對對碰：攤開找，答錯不消除，玩完給星星糖':async()=>{const p=await open('/match/index.html');await p.click('.menu [data-m=open]');
   assert.equal(await p.evaluate(()=>olmMatch.cards.length),6);await pair(p,false);await idle(p);assert.equal(await p.evaluate(()=>olmMatch.cards.filter(c=>c.gone).length),0);
-  if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/m1.png'});await play(p);assert.match(await p.textContent('#candy'),/星星糖 \+2/);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/mend.png'});assert.deepEqual(p.errs,[]);},
+  if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/m1.png'});await play(p);assert.match(await p.textContent('#candy'),/星星糖 \+2/);assert.equal(await p.evaluate(()=>document.querySelectorAll('#won svg').length),2);assert.equal(await p.evaluate(()=>OLMSave.read('olm_test_v1').jar|0),2);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/mend.png'});assert.deepEqual(p.errs,[]);},
 '指法對對碰：翻牌記，蓋著的牌不報答案':async()=>{const p=await open('/match/index.html',{width:1280,height:720});await p.selectOption('#lv','3');await p.click('.menu [data-m=flip]');await p.waitForTimeout(300);await idle(p);
   assert.deepEqual(await p.evaluate(()=>[...new Set([...document.querySelectorAll('#board .card')].map(x=>x.getAttribute('aria-label')))].sort()),['指法牌，蓋著','數字牌，蓋著'].sort());
   await pair(p,false);await idle(p);assert.equal(await p.evaluate(()=>olmMatch.cards.every(c=>c.down)),true);await play(p);assert.deepEqual(p.errs,[]);},

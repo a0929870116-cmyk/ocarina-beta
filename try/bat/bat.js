@@ -1,5 +1,5 @@
 /* try/bat：第 12 島的玩法試作（獨立小頁，不存檔、不給星星糖）。
-   花園很暗：拖著小蝙蝠飛，按「回聲」放出一圈聲波，掃到的音符會唱一聲、亮一下。照大門唱的順序把音找齊，再帶到門口。
+   花園很暗：拖著小蝙蝠飛，按「回聲」放出一圈聲波，音符由近到遠輪流唱，唱到誰就亮誰，之後留一個淡淡的記號。停在音符上才會帶走，路過不算。照大門唱的順序把音找齊，再帶到門口。
    「越來越暗、找齊音符排出大門的旋律」的概念參考別人的遊戲；程式、圖、聲音都是自己做的。 */
 (function () {
   'use strict';
@@ -12,8 +12,8 @@
     ['...G...', '.#...#.', '.#.#.#.', '...#...', '.##.##.', '.......', '#.#.#.#', '#.#.#.#', '.......', '.#.B.#.']];
   /* set：可能出現的音；n：大門唱幾個；extra：多出來的音；fog：影子霧幾團；life：燈可以撐幾秒 */
   var LV = [null,
-    { name: '第一關', g: [{ set: [1, 3, 5, 8], n: 3, extra: 0, fog: 0 }, { set: [1, 2, 3, 5, 8], n: 4, extra: 1, fog: 0 }], life: 75 },
-    { name: '第二關', g: [{ set: [1, 2, 3, 5, 6], n: 4, extra: 1, fog: 1 }, { set: [1, 2, 3, 4, 5, 6, 8], n: 5, extra: 2, fog: 2 }], life: 62 }];
+    { name: '第一關', g: [{ set: [1, 3, 5, 8], n: 3, extra: 0, fog: 0 }, { set: [1, 2, 3, 5, 8], n: 4, extra: 1, fog: 0 }], life: 110 },
+    { name: '第二關', g: [{ set: [1, 2, 3, 5, 6], n: 4, extra: 1, fog: 1 }, { set: [1, 2, 3, 4, 5, 6, 8], n: 5, extra: 2, fog: 2 }], life: 85 }];
 
   /* ---------- 亮度：只有蝙蝠身邊和回聲掃過的地方看得到 ---------- */
   var U = { uB: { value: new V2() }, uR: { value: 3 }, uE: { value: new V2() }, uW: { value: -1 }, uA: { value: 0 }, uF: { value: 0 }, uG: { value: new V2() } };
@@ -55,17 +55,21 @@
   function shuffle(a) { a = a.slice(); for (var k = a.length - 1; k > 0; k--) { var j = Math.random() * (k + 1) | 0, t = a[k]; a[k] = a[j]; a[j] = t; } return a; }
   function build() {
     var G = LV[lv].g[gi], k; map = MAPS[(lv - 1) * 2 + gi]; while (hedge.children.length) hedge.remove(hedge.children[0]); map.forEach(function (row, r) { for (var c = 0; c < COLS; c++) if (row[c] === '#') { for (k = 0; k < 3; k++) { var m = mesh(hg, k ? leaf2 : leaf, hedge, X(c) + (k - 1) * .2, .34 + (k === 1 ? .22 : 0), Z(r) + (k % 2 ? -.12 : .1)); m.rotation.set(c + k, r * 2 + k, k); m.scale.setScalar(k === 1 ? .95 : .82); } if ((c * 3 + r) % 3 === 0) rose(hedge, X(c), .98, Z(r), .8); } });
-    notes.forEach(function (n) { S.remove(n.s); }); fogs.forEach(function (f) { S.remove(f.s); }); notes = []; fogs = []; got = 0; light = 1; cd = 0; wave = null; goal = null; timers = []; U.uF.value = 0; U.uA.value = 0; B.x = X(3); B.z = Z(9); B.vx = B.vz = 0; B.tr = []; beam.material.opacity = 0; open = 0;
+    notes.forEach(function (n) { S.remove(n.s); }); fogs.forEach(function (f) { S.remove(f.s); }); notes = []; fogs = []; got = 0; light = 1; cd = 0; wave = null; goal = null; timers = []; line = []; who = null; U.uF.value = 0; U.uA.value = 0; B.x = X(3); B.z = Z(9); B.vx = B.vz = 0; B.tr = []; beam.material.opacity = 0; open = 0;
     do { var s = shuffle(G.set); tune = s.slice(0, G.n); } while (Math.abs(tune[0] - tune[1]) < 1); s.slice(0, G.n + G.extra).forEach(function (v) { var n = { v: v, s: spr('n', .8), f: 0, got: false, hum: 0 }; notes.push(n); place(n); }); for (k = 0; k < G.fog; k++) { var m = new T.Sprite(new T.SpriteMaterial({ map: ft, transparent: true, depthWrite: false, toneMapped: false })); m.scale.setScalar(1.25); S.add(m); var P = opens().filter(function (p) { return p[1] > 1 && p[1] < 7; }), p = P[Math.random() * P.length | 0]; fogs.push({ s: m, x: X(p[0]), z: Z(p[1]), c: p, to: p, f: 0, cd: 0 }); }
-    st = 'intro'; hud(); at(.5, function () { K.say('大門在唱歌'); }); at(1.3, function () { sing(function () { if (st === 'intro') { st = 'play'; K.say('找到第一個音'); } }); });
+    st = 'intro'; hud(); at(.5, function () { K.say('大門在唱歌'); }); at(1.3, function () { sing(function () { if (st === 'intro') { st = 'play'; at(.35, echo); at(.5, function () { K.say('一個一個聽'); }); } }); });
   }
   var open = 0;
   function hud(si) { $('info').hidden = false; $('info').innerHTML = '<span id="want">' + tune.map(function (v, k) { var t = k < got || k === 0 ? (v === 8 ? '<u>1</u>' : v) : '?'; return '<i class="' + (k < got ? 'on ' : '') + (k === got && si == null ? 'now ' : '') + (si === k ? 'sing' : '') + '">' + t + '</i>'; }).join('') + '</span><span id="bar"><b></b></span>'; }
-  function sing(done) { if (singing) return; singing = true; tune.forEach(function (v, k) { at(k * .62, function () { K.sing(FQ[v], 0, .55, .2); hud(k); glowG = 1; }); }); at(tune.length * .62, function () { singing = false; hud(); if (done) done(); }); } var glowG = 0;
-  function echo() { if (st !== 'play' || cd > 0) return; K.audio(); cd = 1.5; light = Math.max(.02, light - .025); wave = { x: B.x, z: B.z, r: .2 }; echoes++; U.uE.value.set(B.x, B.z); K.hit('sine', 1900, 2600, 0, .09, .07); K.hit('sine', 1300, 700, .05, .35, .05); notes.forEach(function (n) { n.w = false; }); fogs.forEach(function (n) { n.w = false; }); }
+  function sing(done) { if (busy()) return; singing = true; tune.forEach(function (v, k) { at(k * .62, function () { K.sing(FQ[v], 0, .55, .2); hud(k); glowG = 1; }); }); at(tune.length * .62, function () { singing = false; hud(); if (done) done(); }); } var glowG = 0;
+  function echo() { if (st !== 'play' || cd > 0 || busy()) return; K.audio(); cd = .8; light = Math.max(.02, light - .025); wave = { x: B.x, z: B.z, r: .2 }; echoes++; U.uE.value.set(B.x, B.z); K.hit('sine', 1900, 2600, 0, .09, .07); K.hit('sine', 1300, 700, .05, .35, .05); fogs.forEach(function (n) { n.w = false; });
+    line = notes.filter(function (n) { return !n.got; }).sort(function (a, b) { return Math.hypot(a.x - B.x, a.z - B.z) - Math.hypot(b.x - B.x, b.z - B.z); }); notes.forEach(function (n) { n.f = 0; }); turn = .55; }
+  var line = [], turn = 0, who = null;   /* 輪流回答的隊伍 */
+  function busy() { return singing || line.length > 0 || who; }
+  function answer(dt) { if (!line.length && !who) return; turn -= dt; if (turn > 0) return; if (who) { who.on = false; who = null; turn = .16; return; } who = line.shift(); if (who.got) { who = null; return; } who.on = who.seen = true; who.f = 1; K.sing(FQ[who.v], 0, .6, .2); turn = .68; }
   function start(n) { K.audio(); lv = n; gi = 0; echoes = 0; $('mask').hidden = true; $('echo').hidden = $('gate').hidden = false; singing = false; build(); fit(); }
-  function wrong(n) { light -= .16; hurt = .5; n.f = 1; K.hit('triangle', 200, 90, 0, .4, .25); K.say('不是這個音'); K.sing(FQ[n.v], .05, .4, .12); place(n); }
-  function take(n) { n.got = true; n.s.material.map = ntex(n.v); got++; light = Math.min(1, light + .22); K.sing(FQ[n.v], 0, .8, .2); K.hit('sine', 1568, 2093, .1, .4, .07); hud(); if (got === tune.length) K.say('帶到大門口'); }
+  function wrong(n) { light -= .16; hurt = .5; n.f = 1; K.hit('triangle', 200, 90, 0, .4, .25); K.say('不是這個音'); n.no = true; n.hum = 1.3; }
+  function take(n) { n.got = true; n.on = false; line = []; if (who) who.on = false; who = null; n.s.material.map = ntex(n.v); got++; light = Math.min(1, light + .22); K.sing(FQ[n.v], 0, .8, .2); K.hit('sine', 1568, 2093, .1, .4, .07); hud(); if (got === tune.length) K.say('帶到大門口'); }
   function win() { st = 'open'; goal = null; tune.forEach(function (v, k) { at(.2 + k * .42, function () { K.sing(FQ[v], 0, .5, .2); K.sing(FQ[v] / 2, 0, .5, .1); hud(k); }); }); at(.2 + tune.length * .42, function () { open = 1; [523.25, 659.25, 783.99, 1046.5].forEach(function (f, k) { K.hit('sine', f, f, k * .09, 1.3, .1); }); K.say('門開了'); }); at(3.4 + tune.length * .42, function () { if (gi < LV[lv].g.length - 1) { gi++; singing = false; build(); } else { st = 'end'; card('win'); } }); }
   function lose() { st = 'end'; K.hit('sine', 420, 110, 0, .8, .18); at(1.2, function () { card('lose'); }); K.say('燈熄了'); }
 
@@ -73,11 +77,12 @@
   function step(dt) {
     time += dt; timers.slice().forEach(function (e) { e[0] -= dt; if (e[0] <= 0) { var n = timers.indexOf(e); if (n >= 0) { timers.splice(n, 1); e[1](); } } }); cd = Math.max(0, cd - dt); hurt = Math.max(0, hurt - dt);
     if (wave) { wave.r += 5.2 * dt; U.uW.value = wave.r; U.uA.value = Math.max(0, 1 - wave.r / 11); if (wave.r > 11) wave = null; }
-    notes.concat(fogs).forEach(function (n) { n.f = Math.max(0, n.f - dt * .85); if (wave && !n.got && !n.w && Math.hypot(n.x - wave.x, n.z - wave.z) < wave.r) { n.w = true; n.f = 1; if (n.v && st === 'play') K.sing(FQ[n.v], 0, .42, Math.max(.05, .15 - wave.r * .012)); } });
+    answer(dt); notes.concat(fogs).forEach(function (n) { n.f = n.on ? 1 : Math.max(0, n.f - dt * (n.v ? 5 : .85)); if (wave && !n.v && !n.w && Math.hypot(n.x - wave.x, n.z - wave.z) < wave.r) { n.w = true; n.f = 1; } });
     if (st !== 'play' && st !== 'open') return;
     var tx = 0, tz = 0; if (goal) { tx = goal.x - B.x; tz = goal.z - B.z; var d = Math.hypot(tx, tz), sp = Math.min(3.6, d * 5); if (d > .05) { tx *= sp / d; tz *= sp / d; } else tx = tz = 0; } if (keys.x || keys.z) { tx = keys.x * 3.2; tz = keys.z * 3.2; } var e = Math.min(1, dt * 9); B.vx += (tx - B.vx) * e; B.vz += (tz - B.vz) * e; move(B, B.vx * dt, B.vz * dt, .24); var h = B.tr[0]; if (!h || Math.hypot(h[0] - B.x, h[1] - B.z) > .07) { B.tr.unshift([B.x, B.z]); if (B.tr.length > 90) B.tr.pop(); }
-    if (st !== 'play') return; light -= dt / LV[lv].life; if (light <= 0) return lose();
-    notes.forEach(function (n) { if (n.got) return; var d = Math.hypot(n.x - B.x, n.z - B.z); n.hum -= dt; if (d < 1.5 && n.hum <= 0 && !singing) { n.hum = 1.15; n.f = Math.max(n.f, .7); K.sing(FQ[n.v], 0, .4, .13); } if (d < .42) { if (got < tune.length && n.v === tune[got]) take(n); else wrong(n); } });
+    if (st !== 'play') return; if (!busy()) light -= dt / LV[lv].life; if (light <= 0) return lose();
+    /* 靠近時只有最近的那一個會哼；在上面停一下才帶走 */
+    var nr = null, nd = 9; notes.forEach(function (n) { if (n.got) return; var d = Math.hypot(n.x - B.x, n.z - B.z); if (d < nd) { nd = d; nr = n; } if (d > .75) n.no = false; if (d > .46) n.stay = 0; }); if (nr) { nr.hum -= dt; if (nd < 1.1 && nr.hum <= 0 && !busy()) { nr.hum = 1.3; nr.seen = true; nr.f = 1; K.sing(FQ[nr.v], 0, .5, .15); } if (nd < .46 && !nr.no) { nr.stay = (nr.stay || 0) + dt; if (nr.stay > .45) { nr.stay = 0; if (got < tune.length && nr.v === tune[got]) take(nr); else wrong(nr); } } }
     fogs.forEach(function (f) { var tx = X(f.to[0]) - f.x, tz = Z(f.to[1]) - f.z, d = Math.hypot(tx, tz); f.cd = Math.max(0, f.cd - dt); if (d < .06) { var L = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(function (o) { return [f.to[0] + o[0], f.to[1] + o[1]]; }).filter(function (p) { return p[1] > 0 && cell(p[0], p[1]) !== '#'; }), P = L.filter(function (p) { return p[0] !== f.c[0] || p[1] !== f.c[1]; }); f.c = f.to; f.to = (P.length ? P : L)[Math.random() * (P.length || L.length) | 0]; } else { f.x += tx / d * .95 * dt; f.z += tz / d * .95 * dt; } if (!f.cd && Math.hypot(f.x - B.x, f.z - B.z) < .55) { f.cd = 2.5; f.f = 1; light -= .15; hurt = .5; K.hit('sawtooth', 140, 70, 0, .35, .1); K.say('影子霧吃掉一點光'); } });
     if (light <= 0) return lose(); if (got === tune.length && B.z < Z(0) + .15 && Math.abs(B.x) < .9) win();
   }
@@ -97,9 +102,9 @@
     bt(70, 158, 1); c.strokeStyle = '#9fd0ff'; c.lineWidth = 4; [58, 86, 114].forEach(function (r, k) { c.globalAlpha = 1 - k * .22; c.beginPath(); c.arc(70, 158, r, -1.35, -.1); c.stroke(); }); c.globalAlpha = 1; c.drawImage(ntex('n').image, 128, 26, 74, 74);
     [3, 5, 1].forEach(function (v, k) { c.drawImage(ntex(v).image, 232 + 6 + k * 68, 34, 68, 68); }); c.strokeStyle = '#F4ECD8'; c.lineWidth = 5; c.beginPath(); c.moveTo(262, 130); c.lineTo(410, 130); c.moveTo(396, 118); c.lineTo(410, 130); c.lineTo(396, 142); c.stroke(); bt(340, 184, .8);
     c.fillStyle = '#8a8ba6'; c.beginPath(); c.moveTo(520, 200); c.lineTo(520, 100); c.arc(572, 100, 52, PI, 0); c.lineTo(624, 200); c.fill(); c.fillStyle = '#ffe3a0'; c.beginPath(); c.moveTo(538, 200); c.lineTo(538, 102); c.arc(572, 102, 34, PI, 0); c.lineTo(606, 200); c.fill(); bt(572, 150, .62); return D; }
-  function card(k) { var e = $('card'); $('mask').hidden = false; $('echo').hidden = $('gate').hidden = true; if (k === 'menu') { e.innerHTML = '<h1>蝙蝠的回聲花園</h1><p>按「回聲」，聽音符躲在哪裡。<br>照大門唱的順序，帶音符回來。</p><div class="row"><button class="btn main" data-l="1">第一關</button><button class="btn" data-l="2">第二關</button></div><p class="note">拖著小蝙蝠飛；電腦用方向鍵和空白鍵<br>第 12 島玩法試作，不會存檔</p>'; e.querySelector('p').after(pic()); } else if (k === 'win') e.innerHTML = '<h1>花園都亮了</h1><p>用了 ' + echoes + ' 次回聲。</p><div class="row">' + (lv === 1 ? '<button class="btn main" data-l="2">第二關</button><button class="btn" data-l="1">再玩一次</button>' : '<button class="btn main" data-l="2">再玩一次</button><button class="btn" data-m="1">回選單</button>') + '</div>'; else e.innerHTML = '<h1>燈熄了</h1><p>找到 ' + got + ' 個音。找對的音，燈會變亮。</p><div class="row"><button class="btn main" data-l="' + lv + '">再試一次</button><button class="btn" data-m="1">回選單</button></div>'; }
+  function card(k) { var e = $('card'); $('mask').hidden = false; $('echo').hidden = $('gate').hidden = true; if (k === 'menu') { e.innerHTML = '<h1>蝙蝠的回聲花園</h1><p>按「回聲」，音符會一個一個唱。<br>照大門的順序，停在音符上帶走。</p><div class="row"><button class="btn main" data-l="1">第一關</button><button class="btn" data-l="2">第二關</button></div><p class="note">拖著小蝙蝠飛；電腦用方向鍵和空白鍵<br>第 12 島玩法試作，不會存檔</p>'; e.querySelector('p').after(pic()); } else if (k === 'win') e.innerHTML = '<h1>花園都亮了</h1><p>用了 ' + echoes + ' 次回聲。</p><div class="row">' + (lv === 1 ? '<button class="btn main" data-l="2">第二關</button><button class="btn" data-l="1">再玩一次</button>' : '<button class="btn main" data-l="2">再玩一次</button><button class="btn" data-m="1">回選單</button>') + '</div>'; else e.innerHTML = '<h1>燈熄了</h1><p>找到 ' + got + ' 個音。找對的音，燈會變亮。</p><div class="row"><button class="btn main" data-l="' + lv + '">再試一次</button><button class="btn" data-m="1">回選單</button></div>'; }
   $('card').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; b.blur(); b.dataset.m ? menu() : start(+b.dataset.l); });
-  function menu() { st = 'menu'; timers = []; singing = false; $('info').hidden = true; U.uF.value = .55; card('menu'); } $('menu').onclick = function () { this.blur(); menu(); }; K.sound($('snd'));
+  function menu() { st = 'menu'; timers = []; singing = false; line = []; who = null; $('info').hidden = true; U.uF.value = .55; card('menu'); } $('menu').onclick = function () { this.blur(); menu(); }; K.sound($('snd'));
 
   /* ---------- 鏡頭：直式看整座花園；橫式跟著蝙蝠 ---------- */
   var tall = true, D0 = 18, cz = 0, look = new T.Vector3();
@@ -110,15 +115,15 @@
   function draw(dt) {
     if (dn && dn.mv && st === 'play' || dn && time - dn.t > .2 && st === 'play') goal = pos(dn.e); var rr = .95 + 2.1 * Math.max(0, light); U.uB.value.set(B.x, B.z); U.uR.value += ((st === 'menu' ? 9 : st === 'end' && light <= 0 ? .01 : rr + .06 * Math.sin(time * 7) - hurt * .5) - U.uR.value) * Math.min(1, dt * 5); if (open) U.uF.value += (.95 - U.uF.value) * Math.min(1, dt * 1.8);
     var b = B.g.userData.b, fl = Math.sin(time * 17) * .55; B.g.position.set(B.x, .62 + Math.sin(time * 3) * .05, B.z); B.g.rotation.y = B.vx * .16; B.g.rotation.z = -B.vx * .07; b.userData.r.rotation.y = fl; b.userData.l.rotation.y = -fl; lamp.position.set(B.x, .5, B.z - .05); lamp.material.opacity = .3 * Math.max(.1, light);
-    var gk = 0; notes.forEach(function (n) { if (n.got) { var i = Math.min(B.tr.length - 1, 7 + (tune.indexOf(n.v)) * 7), p = B.tr[i] || [B.x, B.z]; n.s.position.set(p[0], .75 + Math.sin(time * 4 + i) * .06, p[1]); n.s.material.opacity = 1; n.s.scale.setScalar(.72); } else { var d = Math.hypot(n.x - B.x, n.z - B.z), v = Math.max(n.f, 1 - Math.max(0, d - U.uR.value * .45) / (U.uR.value * .4)); n.s.position.set(n.x, .5 + Math.sin(time * 3 + n.x) * .06, n.z); n.s.material.opacity = st === 'open' ? .8 : Math.max(0, Math.min(1, v)); n.s.scale.setScalar(.8 + n.f * .25); } gk++; });
+    var gk = 0; notes.forEach(function (n) { if (n.got) { var i = Math.min(B.tr.length - 1, 7 + (tune.indexOf(n.v)) * 7), p = B.tr[i] || [B.x, B.z]; n.s.position.set(p[0], .75 + Math.sin(time * 4 + i) * .06, p[1]); n.s.material.opacity = 1; n.s.scale.setScalar(.72); } else { var tg = Math.max(n.f, n.seen ? .3 : 0); n.s.position.set(n.x, .5 + Math.sin(time * 3 + n.x) * .06, n.z); n.s.material.opacity = st === 'open' ? .8 : tg; n.s.scale.setScalar(.72 + n.f * .4 + (n.stay ? .15 : 0)); } gk++; });
     notes.forEach(function (n) { n.s.userData.h.material.opacity = n.s.material.opacity; });
     fogs.forEach(function (f) { var d = Math.hypot(f.x - B.x, f.z - B.z); f.s.position.set(f.x, .6, f.z); f.s.material.opacity = st === 'open' ? 0 : Math.max(.05, Math.min(1, Math.max(f.f, 1 - Math.max(0, d - U.uR.value * .4) / (U.uR.value * .45)))); });
     ring.visible = !!wave; if (wave) { ring.position.set(wave.x, .06, wave.z); ring.scale.setScalar(wave.r); ring.material.opacity = U.uA.value * .7; }
     glowG = Math.max(0, glowG - dt * 1.8); beam.material.opacity = Math.max(open ? Math.min(1, beam.material.opacity + dt) : 0, glowG * .8); doors.forEach(function (d) { d[0].rotation.y += ((open ? -d[1] * 1.75 : -d[1] * glowG * .12) - d[0].rotation.y) * Math.min(1, dt * 3.5); });
-    var ba = $('bar'); if (ba) { ba.firstChild.style.width = Math.max(0, light * 100) + '%'; ba.className = light < .3 ? 'low' : ''; } $('echo').disabled = cd > 0;
+    var ba = $('bar'); if (ba) { ba.firstChild.style.width = Math.max(0, light * 100) + '%'; ba.className = light < .3 ? 'low' : ''; } $('echo').disabled = cd > 0 || !!busy(); $('gate').disabled = !!busy();
     cz += ((tall ? .15 : Math.max(-2.6, Math.min(2.2, B.z * .8))) - cz) * Math.min(1, dt * 3); camAt(cz); R.render(S, cam);
   }
   function loop(t) { var dt = Math.min(.05, (t - last) / 1000 || 0); last = t; step(dt); draw(dt); requestAnimationFrame(loop); }
-  window.__bat = { step: step, start: start, echo: echo, go: function (x, z) { goal = x == null ? null : { x: x, z: z }; }, get: function () { return { st: st, lv: lv, gi: gi, tune: tune, got: got, light: light, echoes: echoes, B: [B.x, B.z], notes: notes.map(function (n) { return { v: n.v, x: n.x, z: n.z, got: n.got }; }), map: map }; } };
+  window.__bat = { step: step, start: start, echo: echo, go: function (x, z) { goal = x == null ? null : { x: x, z: z }; }, get: function () { return { st: st, lv: lv, gi: gi, tune: tune, got: got, light: light, echoes: echoes, B: [B.x, B.z], notes: notes.map(function (n) { return { v: n.v, x: n.x, z: n.z, got: n.got }; }), map: map, on: notes.findIndex(function (n) { return n.on; }), nOn: notes.filter(function (n) { return n.on; }).length, busy: !!busy() }; } };
   build(); timers = []; singing = false; fit(); menu(); if (q.get('lv')) start(+q.get('lv') === 2 ? 2 : 1); requestAnimationFrame(loop);
 })();

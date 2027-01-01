@@ -12,7 +12,7 @@ html,body{background:#0b0d26}
 #bar{width:clamp(38px,13vw,84px);height:12px;border:1.5px solid var(--ink);border-radius:7px;overflow:hidden;display:block!important}#bar b{display:block;height:100%;background:#d99a2b}#bar.low b{background:#A63D2A}
 #want{display:flex;gap:5px}#want i{width:25px;height:25px;border:1.5px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:16px;color:var(--soft)}#want i.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}#want i.now{outline:2.5px solid #A63D2A;outline-offset:1px}#want i.sing{background:#f0c65a;color:var(--ink)}
 .act{position:fixed;bottom:16px;height:72px;min-width:118px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;touch-action:none}
-.act svg{width:28px;height:28px}#echo{left:14px}#gate{right:14px}#echo:disabled{opacity:.45}
+.act svg{width:28px;height:28px}#echo{left:14px}#gate{right:14px}.act:disabled{opacity:.45}
 #info{gap:8px;padding:7px 11px}
 #say{top:40%}
 #want u{text-decoration:none;position:relative}#want u::before{content:"";position:absolute;left:50%;top:1px;width:3.5px;height:3.5px;border-radius:50%;background:currentColor;transform:translateX(-50%)}
@@ -26,6 +26,6 @@ html,body{background:#0b0d26}
 <div id="mask"><div id="card" class="plate"></div></div>
 <script src="../../isle3d/three.min.js"></script>
 <script src="../kit.js?v=2"></script>
-<script src="bat.js?v=2"></script>
+<script src="bat.js?v=3"></script>
 </body>
 </html>

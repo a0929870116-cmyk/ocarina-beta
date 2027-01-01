@@ -66,8 +66,8 @@ function hear(onLevel){
    吹 Do 的說明照使用者 12/25 的話：指孔全部按住、小孔不按，就是中央 1；不寫左邊或右邊的吹孔。
    art(12,true)＝12 孔吹 Do 的按法：黑色按住，小孔空心（放開） */
 const INK='#3A2A1A';
-/* 12 孔的外形和孔位（使用者 12/25 手繪）：自己拿著看，吹嘴朝下。h＝左手食中無小、右手食中無小 [x,y,半徑]；s＝左、右小孔。指法圖（fingering.js）也用這一份 */
-const O12={d:'M19 31C26 26 44 21 58 16C68 12.5 76 12 88 12L122 12C136 12 143 15 154 19.5C163 23 171 24 177 26C183 28 181 31 177 35C171 42 164 44.5 152 49C136 55 108 63.5 92 70C88 71.5 88 75 87 79C85 87 78 92 68 92L62 92C58 92 56 88 55.5 83C55 74 50 67 41 62C34 58 26 57.5 20.5 54C15 50 15.5 42 15.5 38C15.5 34 17 32.5 19 31Z',h:[[31.5,38.5,6],[48.5,30,6],[66,25.5,6],[85,21.5,5],[112,50,6],[129,45.5,6],[145.5,39.5,5.6],[160.5,33,4.8]],s:[[52,45],[128,31]]};
+/* 12 孔的外形和孔位（1/1 使用者認可的新外形，斜斜一筆；前一版是 12/25 手繪）：自己拿著看，吹嘴朝下。h＝左手食中無小、右手食中無小 [x,y,半徑]；s＝左、右小孔；t＝背面的左、右拇指，畫在吹嘴兩旁。指法圖（fingering.js）和指法對對碰也用這一份 */
+const O12={d:'M9 75C15 58 52 38 92 23C116 14 138 8 154 5C163 3.5 166 9 161 16C149 34 138 48 125 64C111 81 102 96 97 113C95 120 94 126 92 132C90 138 85 140 78 139C71 138 67 135 68 128C70 116 73 106 66 98C58 89 41 88 24 85.500C12 83.500 7 81 9 75Z',h:[[28,71,7.5],[46,62,7.5],[63,51,7.5],[80,39.5,7],[93,76,7.5],[105,60,7.5],[120,44,7.2],[136,27,6.8]],s:[[54,77,4],[93,52,4]],t:[[38,118,9],[126,118,9]]};
 function art(n,open){
   const P=(d,f,w)=>'<path d="'+d+'" fill="'+(f||'none')+'" stroke="'+INK+'" stroke-width="'+(w||2.6)+'" stroke-linejoin="round" stroke-linecap="round"/>',SH=d=>'<path d="'+d+'" fill="#C98F33"/>',HI=d=>'<path d="'+d+'" fill="none" stroke="#FBE7AE" stroke-width="3.6" stroke-linecap="round"/>',
     H=a=>a.map(h=>'<ellipse cx="'+h[0]+'" cy="'+h[1]+'" rx="'+h[2]+'" ry="'+(h[2]*.92).toFixed(1)+'" fill="'+INK+'"/><path d="M'+(h[0]-h[2]*.62).toFixed(1)+' '+(h[1]+h[2]*.75).toFixed(1)+'q'+(h[2]*.62).toFixed(1)+' '+(h[2]*.5).toFixed(1)+' '+(h[2]*1.24).toFixed(1)+' 0" fill="none" stroke="#FBE7AE" stroke-width="1.1"/>').join(''),
@@ -79,8 +79,8 @@ function art(n,open){
     +P('M80 7C108 7 124 23 124 42C124 64 104 77 80 77C56 77 36 64 36 42C36 23 52 7 80 7Z',G)+SH('M121 46C119 64 102 75 80 75C60 75 43 66 39 50C48 62 62 67 80 67C99 67 113 60 121 46Z')+HI('M45 33C49 23 57 17 66 15')
     +H([[62,32,5.4],[98,32,4.6],[60,54,6],[100,54,5.2]]);
   else{
-    b='<g transform="translate(-5.5 -1.5) scale(.87)">'+P(O12.d,G,3)+SH('M175 34C164 42 150 45 134 50C116 56 98 61 86 67C80 71 82 82 74 86C70 88 64 88 62 86C68 78 62 66 50 60C40 55 26 54 19 47C20 52 24 54.500 32 57C46 61 56 68 57 82C57.500 88 59 90.500 63 90.500L68 90.500C77 90.500 83.500 86 85.500 78C86.500 73 87 70.500 91 68.500C108 61.500 136 53.500 151 47.500C163 43 170 40.500 175 34Z')+HI('M24 32C34 26 48 21.500 60 18')
-     +H(O12.h.map(h=>[h[0],h[1],h[2]*.85]))+S(O12.s)+'<path d="M62 88.500h8" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/></g>';
+    b='<g transform="translate(18 -.5) scale(.73)">'+P(O12.d,G,3.4)+SH('M157 19C146 34 135 46 122 62C108 79 99 94 94 111C92 118 91 125 89 131C87 135 83 137 77 136.500C84 132 84 124 87 113C91 97 101 80 115 62C127 47 142 32 157 19Z')+HI('M19 64C34 50 62 38 88 28')
+     +H(O12.h.map(h=>[h[0],h[1],h[2]*.85]))+S(O12.s)+'<path d="M75 132.500h9" stroke="'+INK+'" stroke-width="2.8" stroke-linecap="round"/></g>';
   }
   return '<svg viewBox="'+(n===6?'30 0 100 104':'0 0 160 104')+'" aria-hidden="true">'+b+'</svg>';
 }
@@ -189,7 +189,7 @@ if(g.OLMSave.player&&g.OLMSave.player()){document.documentElement.classList.add(
   const dot=n=>{if(n.nodeType===3){const p=n.parentElement;if(!p||!n.data.includes('\u0307')||p.closest('svg,option,script,style,title'))return;const f=document.createDocumentFragment();n.data.split(/(\d\u0307)/).forEach(t=>{if(/^\d\u0307$/.test(t)){const e=document.createElement('span');e.className='hi8';e.textContent=t[0];f.append(e);}else if(t)f.append(t);});n.replaceWith(f);}
     else if(n.nodeType===1){const w=document.createTreeWalker(n,4),a=[];let x;while(x=w.nextNode())if(x.data.includes('\u0307'))a.push(x);a.forEach(dot);}};
   new MutationObserver(m=>m.forEach(x=>x.type==='characterData'?dot(x.target):x.addedNodes.forEach(dot))).observe(document.documentElement,{childList:true,subtree:true,characterData:true});if(document.body)dot(document.body);}
-g.OLM_OCA={ADV,noAdv,B:44,O12,nav,how,CMP,ART,ICON,tri,TRI,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
+g.OLM_OCA={ADV,noAdv,B:45,O12,nav,how,CMP,ART,ICON,tri,TRI,detect,   /* B＝版號：開放版換頁時帶在網址，改版後手機才不會拿到舊頁；和 index.html 的 &b= 一起加 */
   sheet,pick,btn,KINDS,get,set,guess,shift,sure,get auto(){return !!cur.hole&&cur.auto;},needs,rangeOf,keyName,hear,detect,
   get off(){return cur.hole?cur.off:0;},get hole(){return cur.hole;},get soloOnly(){return !!cur.hole&&cur.off<0;},
   label(){return cur.hole?KINDS[cur.hole].name+'・'+keyName(cur.off):'';}};

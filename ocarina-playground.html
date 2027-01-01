@@ -663,9 +663,9 @@ const Oca={K:'olm_set_play_oca',
 /* 12 孔的圖用共用的 fingering.js；用到才載入 */
 let f12=0;const f12img={};
 function fing12(m){
-  if(!f12){f12=1;const load=(u,cb)=>{const e=document.createElement('script');e.src=u;e.onload=cb;document.head.append(e);};load('ocarina-kit.js?v=38',()=>load('fingering.js?v=8',()=>{f12=2;}));}
+  if(!f12){f12=1;const load=(u,cb)=>{const e=document.createElement('script');e.src=u;e.onload=cb;document.head.append(e);};load('ocarina-kit.js?v=45',()=>load('fingering.js?v=9',()=>{f12=2;}));}
   if(f12<2)return null;
-  if(!f12img[m]){const v=OLM_FING.svg(12,m);if(!v)return null;const i=f12img[m]=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(v.replace(/<text[^>]*>[^<]*<\/text>/g,'').replace(/<svg[^>]*>/,'<svg xmlns="http://www.w3.org/2000/svg" width="504" height="270" viewBox="14 8 168 90">'));}
+  if(!f12img[m]){const v=OLM_FING.svg(12,m);if(!v)return null;const i=f12img[m]=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(v.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="492" height="429" '));}
   return f12img[m].complete?f12img[m]:null;
 }
 function setLevel(){
@@ -1916,11 +1916,6 @@ function drawBigFing(c,cx,cy,R,pat,fx,mini){
     if(pat[k]){c.fillStyle='#3A2A1A';c.fill();}
     c.lineWidth=bad||hint?5:2.5;c.strokeStyle=bad?'#9C3B30':hint?'#ff9a3c':'#3A2A1A';c.stroke();
   });
-  if(mini)return;
-  c.fillStyle='#7a7086';c.font='11px '+FONT;c.textAlign='center';
-  c.fillText('下方兩個是背面拇指孔',cx,cy+R*1.5);
-  c.fillStyle='#6E5337';c.font='12px '+FONT;
-  c.fillText('塗黑 = 按住　空心 = 放開',cx,cy+R*1.65+16);
 }
 function drawNumDot(c,txt,x,y,size,dot,col){
   c.fillStyle=col;c.font='700 '+size+'px '+FONT;c.textAlign='center';c.fillText(txt,x,y);
@@ -2399,7 +2394,7 @@ GAMES.push({id:'follow',name:'跟著吹',tag:'收音 · 音準',color:'#C8963A',
     // 指法圖
     const fw=Math.min(78,W*.2),fh=fw*1.17,fy=H*.3-fh/2;
     if(Oca.fing===6)fing(c,Math.max(10,W*.07),fy,fw,fh,FING6[t]);
-    else if(Oca.fing===12){const m=fing12(SCALE_MIDI[t]-PL_OFF);if(m){const w=Math.min(W/2-r-26,150),h=w*90/168;c.fillStyle='#f3e7c9';rr(c,6,H*.3-h/2-6,w+12,h+12,12);c.fill();c.drawImage(m,12,H*.3-h/2,w,h);}}
+    else if(Oca.fing===12){const m=fing12(SCALE_MIDI[t]-PL_OFF);if(m){const w=Math.min(W/2-r-26,120),h=w*143/164;c.fillStyle='#f3e7c9';rr(c,6,H*.3-h/2-6,w+12,h+12,12);c.fill();c.drawImage(m,12,H*.3-h/2,w,h);}}
     // 音準指針
     const by=H*.7,bw=W*.8,bx=(W-bw)/2,td=tunerData(t);
     c.fillStyle='rgba(58,42,26,.08)';rr(c,bx,by,bw,26,13);c.fill();

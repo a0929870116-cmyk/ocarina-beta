@@ -25,13 +25,7 @@
   let hole = 6, lv = 1, lock = false, run = 0, round = 0, cards = [], sel = null, busy = false, combo = 0, miss = 0, lucky = 0, used = {}, shut = false;   /* shut＝牌蓋過了 */
 
   /* 牌上的指法圖只留圖、不留字（1/1 使用者）；字拿掉後把框裁緊，圖才會大 */
-  const CROP = { 6: '3 2 104 106', 99: '0 2 170 152' };
-  /* 12 孔的外形（1/1 使用者：參考網路的形狀，再流暢一點）：斜斜一筆畫完，自己畫的，只有這裡用。
-     H 的順序＝左手食中無小、右手食中無小、左右小孔、左右拇指，和 fingering.js 畫圈的順序一樣；按不按一律讀 fingering.js 的結果 */
-  const O12 = 'M9 75C15 58 52 38 92 23C116 14 138 8 154 5C163 3.5 166 9 161 16C149 34 138 48 125 64C111 81 102 96 97 113C95 120 94 126 92 132C90 138 85 140 78 139C71 138 67 135 68 128C70 116 73 106 66 98C58 89 41 88 24 85.500C12 83.500 7 81 9 75Z',
-    H12 = [[28, 71, 7.5], [46, 62, 7.5], [63, 51, 7.5], [80, 39.5, 7], [93, 76, 7.5], [105, 60, 7.5], [120, 44, 7.2], [136, 27, 6.8], [54, 77, 4], [93, 52, 4], [38, 118, 9], [126, 118, 9]];
-  const draw12 = m => { const on = [...OLM_FING.svg(12, m).matchAll(/<circle[^>]*fill="(#[0-9A-Fa-f]+)"/g)].map(x => x[1]); return '<svg viewBox="3 0 164 143" aria-hidden="true"><path d="' + O12 + '" fill="#E3AE4C" stroke="#3A2A1A" stroke-width="2.8" stroke-linejoin="round"/>' + H12.map(([x, y, q], i) => '<circle cx="' + x + '" cy="' + y + '" r="' + q + '" fill="' + on[i] + '" stroke="#3A2A1A" stroke-width="2.2"/>').join('') + '</svg>'; };
-  const face = (k, m) => k !== 'f' ? num(m) : hole === 12 ? draw12(m) : OLM_FING.svg(hole, m).replace(/<text[^>]*>[^<]*<\/text>/g, '').replace(/viewBox="[^"]*"/, 'viewBox="' + CROP[hole] + '"');
+  const face = (k, m) => k !== 'f' ? num(m) : OLM_FING.svg(hole, m);
   const say = (t, hop) => { $('say').textContent = t; if (hop) { const e = $('talk'); e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); } };
   const GRID = { 6: [2, 3], 8: [2, 4] };
   const wide = () => { const r = $('mid').getBoundingClientRect(), w = r.width > r.height * 1.1, g = GRID[cards.length], b = $('board'); b.classList.toggle('w', w); b.style.setProperty('--c', g[w ? 1 : 0]); b.style.setProperty('--r', g[w ? 0 : 1]); };
@@ -68,7 +62,7 @@
     bar.className = ''; go.getAnimations().forEach(x => x.cancel()); go.animate([{ transform: 'none' }, { transform: 'translateX(-100%)' }], { duration: T, fill: 'forwards' });
     for (let t = 0; t < T; t += 100) { await wait(100); if (!ok()) { if (id === run && at === round) bar.className = 'off'; return; } }
     bar.className = 'end';
-    for (const n of [3, 2, 1]) { const q = $('mid').getBoundingClientRect(); say(n + '…'); tone(hz(72), 0, .16, .16); put('<b>' + n + '</b>', 'pop count', q.left + q.width / 2, q.top + q.height / 2, [{ s: 1.5, opacity: 0 }, { s: 1, opacity: 1, offset: .2 }, { s: .95, opacity: 1, offset: .75 }, { s: .7, opacity: 0 }], 950); await wait(1000); if (!ok()) { if (id === run && at === round) bar.className = 'off'; return; } }
+    for (const n of [3, 2, 1]) { const q = $('mid').getBoundingClientRect(); say(n + '…'); tone(hz(72), 0, .16, .16); put('<b>' + n + '</b>', 'pop count', q.left + q.width / 2, q.top + q.height / 2, [{ s: 1.5, opacity: 0 }, { s: 1, opacity: 1, offset: .2 }, { s: .95, opacity: 1, offset: .75 }, { s: .7, opacity: 0 }], 950, 'linear'); await wait(1000); if (!ok()) { if (id === run && at === round) bar.className = 'off'; return; } }
     while (!lock && busy) { await wait(60); if (!ok()) return; }   /* 剛好在配對：等動作做完再蓋 */
     bar.className = 'off'; shut = true; tone(hz(84), 0, .4, .16);
     for (const c of cards) { if (c.gone) continue; c.home = true; if (c !== sel) flip(c, true); await wait(35); if (!ok()) return; }

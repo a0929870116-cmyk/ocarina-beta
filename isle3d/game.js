@@ -77,7 +77,7 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*k;c=aces(c*.74);float l
       let k = 0, best = 1e9; W.ISLES.forEach((s, i) => { const d = Math.hypot(p.x - s.x, p.z - s.z); if (i <= Math.max(S.done, ISLE3D.reach(S.done)) && d < best) { best = d; k = i; } });
       const s = W.ISLES[k], a = Math.atan2(p.z - s.z, p.x - s.x), r = W.edge(k, a) - .76; p.x = s.x + Math.cos(a) * r; p.z = s.z + Math.sin(a) * r;
     }
-    function height(x, z) { const i = onIsle(x, z, 0); const b = onBridge(x, z), hb = b ? Math.sin(b.t * Math.PI) * 1.1 : 0; if (i < 0) return hb; const s = W.ISLES[i]; return Math.max(hb, W.bump(x - s.x, z - s.z)); }
+    function height(x, z) { const i = onIsle(x, z, 0); const b = onBridge(x, z), hb = b ? Math.sin(b.t * Math.PI) * 1.1 : 0; if (i < 0) return hb; const s = W.ISLES[i]; return Math.max(hb, W.bump(x - s.x, z - s.z), i === 9 && ISLE3D.deck ? ISLE3D.deck(x, z) : -9); }
 
     /* ----- 題目 ----- */
     const pick = a => a[Math.floor(Math.random() * a.length)], mixUp = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
@@ -215,7 +215,7 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*k;c=aces(c*.74);float l
       bird: { first: ['啾！你是來找星星的嗎？', '有的歌唱完了，有的還沒回家。', '你聽得出來，哪一句到家了嗎？'], friend: ['對，回到 1 就像回家！', '合奏的時候，我在高高的地方唱。'], later: ['彩虹苔的每個顏色，都是一個音。', '大家一起唱，最好聽了。'] },
       grass: { first: ['星光草，晚上會發光。', '五叢草，各唱一個音。', '走過去聽聽看，再從低走到高。'], done: ['五叢草都記住你的腳步了。'] },
       lily: { first: ['睡蓮碰到月光，會慢慢打開。', '它們一起唱 1、3、5，聽起來很和諧。'] },
-      cotton: { first: ['雲絮花，像一朵朵小小的雲。', '精靈拿花瓣，做成午睡的枕頭。'] }, glowfern: { first: ['螢光蕨，新芽捲得像小蝸牛。', '聽到聲音，它就跟著跳舞。'] }, lampfruit: { first: ['燈籠果，掛在樹上的小燈。', '天越黑，它就越亮。'] }, stardust: { first: ['星塵花，花瓣上都是星星。', '貓頭鷹拿它的花露配鬆餅。'] }, seaglass: { first: ['海玻璃草，風一吹就叮咚響。', '葉尖的鹽糖，寄居蟹最愛。'] }, noteflower: { first: ['音符花，花心是圓圓的音符。', '星星一唱歌，就一朵朵打開。'] }, moss: { first: ['彩虹苔，摸起來軟軟的。', '六個顏色，從 1 唱到 6。'] }
+      cotton: { first: ['雲絮花，像一朵朵小小的雲。', '精靈拿花瓣，做成午睡的枕頭。'] }, glowfern: { first: ['螢光蕨，新芽捲得像小蝸牛。', '聽到聲音，它就跟著跳舞。'] }, lampfruit: { first: ['燈籠果，掛在樹上的小燈。', '天越黑，它就越亮。'] }, stardust: { first: ['星塵花，花瓣上都是星星。', '貓頭鷹拿它的花露配鬆餅。'] }, seaglass: { first: ['海玻璃草，風一吹就叮咚響。', '葉尖的鹽糖，寄居蟹最愛。'] }, noteflower: { first: ['音符花，花心是圓圓的音符。', '星星一唱歌，就一朵朵打開。'] }, iceflower: { first: ['極光冰花，花瓣像透明的水晶。', '聽到溫暖的歌，它會發亮。'] }, moss: { first: ['彩虹苔，摸起來軟軟的。', '六個顏色，從 1 唱到 6。'] }
     };
     let typer;
     function talk(l, key) { if (l.spot) return ISLE3D.open(l.spot); if (!TALK[l.id]) return;

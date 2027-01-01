@@ -185,6 +185,26 @@
     var fl = new T.Group(), o = f(1); fl.position.copy(o); fl.rotation.x = .95; h.add(fl); var ps = []; for (var k = 0; k < 6; k++) { var a = new T.Group(); a.rotation.y = k * 1.047; fl.add(a); var m = part(SP.petal(.42, .25, -.12, .25, .7), pt, a, 0, 0, .04, -.35); m.userData.keep = true; ps.push(m); } var c = new T.Group(); fl.add(c); part(ball(.105, 16, 12), hd, c, 0, .07, 0).scale.set(1.15, .9, 1); part(new T.TubeGeometry(new T.QuadraticBezierCurve3(V(.06, .12, 0), V(.07, .32, -.02), V(.02, .36, .06)), 10, .014, 6), hd, c); part(ball(.03, 8, 6), hd, c, .02, .36, .07); if (!low) for (k = 0; k < 5; k++) { a = k * 1.257 + .5; part(new T.CylinderGeometry(.006, .008, .16, 4), W.mat('#f2cf7a', i, { emissive: '#6a4408' }), c, Math.cos(a) * .12, .1, Math.sin(a) * .12, Math.sin(a) * .7, 0, -Math.cos(a) * .7); } if (low) SP.bake(h); else { SP.bake(c); h.ps = ps; h.fl = fl; } return h;
   };
 
+  /* ---------- 10 極光冰原：小企鵝、極光冰花 ---------- */
+  SP.penguin = function (parent, s, i) {   /* 圓胖的小企鵝：深灰絨毛、奶白的臉和肚子、粉紅臉頰、灰嘴和腳蹼 */
+    var g = new T.Group(), b = new T.Group(), dk = W.mat('#3a3a45', i), wh = W.mat('#fbf5e8', i), gy = W.mat('#595560', i, { roughness: .6 }); g.scale.setScalar(s); parent.add(g); g.add(b);
+    var bd = new T.SphereGeometry(.47, 28, 20); bd.scale(1, 1.14, .9); part(bd, dk, b, 0, .58, 0); W.fur(bd, '#4a4a57', i, b, .05, 8, 0, .58, 0); var hd = new T.SphereGeometry(.38, 26, 18); hd.scale(1.08, .98, 1); part(hd, dk, b, 0, 1.2, .02); W.fur(hd, '#4a4a57', i, b, .045, 7, 0, 1.2, .02);
+    var be = new T.SphereGeometry(.43, 26, 18); be.scale(.96, 1.08, .86); part(be, wh, b, 0, .54, .12); var bf = be.clone(); bf.scale(.97, .97, .97); W.fur(bf, '#fffaf0', i, b, .05, 8, 0, .54, .125);
+    [-1, 1].forEach(function (q) { var f = part(ball(.225, 20, 14), wh, b, q * .165, 1.17, .225); f.scale.set(1, 1.08, .86); eye(b, .052, q * .175, 1.225, .405, null, q * .3); });
+    part(ball(.1, 14, 10), wh, b, 0, 1.09, .37).scale.set(1.5, .8, .6); blush(b, i, .275, 1.11, .355, .06); var bk = part(new T.ConeGeometry(.075, .17, 12), gy, b, 0, 1.15, .49, PI / 2); bk.rotation.order = 'XYZ'; bk.scale.set(1.15, 1, .8); smile(b, .035, 0, 1.085, .445);
+    [[0, .06], [-.05, .02], [.05, .02]].forEach(function (q) { part(new T.ConeGeometry(.022, .12, 6), dk, b, q[0], 1.6 + q[1], -.02, -.35, 0, -q[0] * 9); }); part(new T.ConeGeometry(.1, .2, 9), dk, b, 0, .24, -.42, -2.1);
+    var wings = [-1, 1].map(function (q) { var w = new T.Group(); w.position.set(q * .42, .88, .02); b.add(w); var m = part(new T.SphereGeometry(.3, 16, 12), dk, w, q * .05, -.23, 0); m.scale.set(.26, 1, .55); var n = part(new T.SphereGeometry(.27, 14, 10), gy, w, q * .015, -.23, .01); n.scale.set(.24, .95, .5); SP.bake(w); return w; });
+    [-1, 1].forEach(function (q) { [-.5, 0, .5].forEach(function (r) { var t = part(new T.CapsuleGeometry(.042, .12, 4, 8), gy, g, q * .2 + Math.sin(r) * .07, .05, .25 + Math.cos(r) * .05, PI / 2, r); t.scale.z = .7; }); part(ball(.1, 12, 8), gy, g, q * .2, .05, .16).scale.set(1, .5, 1.2); });
+    SP.bake(b, wings); SP.bake(g, [b]); return { g: g, b: b, wings: wings };
+  };
+  SP.iceFlower = function (parent, i, s, low, col) {   /* 透明的冰晶花：八片大花瓣、六片小花瓣、冰莖和冰葉，長在一塊冰上 */
+    var h = new T.Group(); h.scale.setScalar(s || 1); parent.add(h); var ice = [W.mat(col ? col[0] : '#d3f0fc', i, { map: null, roughness: .12, emissive: col ? col[1] : '#3d78b0', emissiveIntensity: .45, flatShading: true, envMapIntensity: .9 }), W.mat(col ? col[1] : '#e3d2fb', i, { map: null, roughness: .12, emissive: col ? col[1] : '#6a4fa8', emissiveIntensity: .42, flatShading: true, envMapIntensity: .9 })], st = W.mat('#9fd3ea', i, { map: null, roughness: .2, emissive: '#2a6690', emissiveIntensity: .4, flatShading: true }), og = new T.OctahedronGeometry(.5);
+    var slab = new T.CylinderGeometry(.46, .52, .13, 7); part(slab, st, h, 0, .05, 0); if (!low) [[.34, .2], [2.4, .24], [4.3, .22]].forEach(function (q) { part(new T.CylinderGeometry(q[1], q[1] * 1.1, .1, 6), ice[0], h, Math.cos(q[0]) * .44, .03, Math.sin(q[0]) * .44); });
+    part(new T.CylinderGeometry(.04, .07, .95, 6), st, h, 0, .55, 0, .06); [[.7, .38], [-.75, .3]].forEach(function (q) { var l = new T.Group(); l.position.y = q[1]; l.rotation.y = PI / 2 * Math.sign(q[0]) + .3; h.add(l); var m = part(og, st, l, 0, .14, .26, -.95); m.scale.set(.2, .06, .62); m.rotation.order = 'XYZ'; });
+    var fl = new T.Group(); fl.position.y = 1.02; fl.rotation.x = .5; h.add(fl); [[8, .5, .2, .3], [7, .34, .55, .24], [5, .2, 1, .18]].slice(0, low ? 2 : 3).forEach(function (r, n) { for (var k = 0; k < r[0]; k++) { var a = new T.Group(); a.rotation.y = k / r[0] * 2 * PI + n * .4; fl.add(a); var m = part(og, ice[(k + n) % 2], a, 0, Math.sin(r[2]) * r[1] * .62 + n * .03, Math.cos(r[2]) * r[1] * .62, -r[2]); m.scale.set(r[3], .1, r[1] * 1.15); } }); part(og, ice[1], fl, 0, .16, 0).scale.set(.13, .32, .13);
+    SP.bake(h); return h;
+  };
+
   /* world.js 裡舊的造型轉到這裡 */
   ['furball', 'moonfish', 'bird'].forEach(function (n) { W[n] = SP[n]; });
 })();

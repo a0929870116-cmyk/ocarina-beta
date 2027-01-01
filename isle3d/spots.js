@@ -91,7 +91,7 @@
     var G = ISLE3D.stages[n]; if (G) return [{ s: { name: G.title, pic: G.pic, star: 1, open: G.P && G.P.open }, x: I.x + G.spot[0] + .6, z: I.z + G.spot[1] + .8 }];
     var bank = n === 1 && !S.crossed;   /* 第 2 島要先踩音石過河，才到得了星星 */
     return [{ name: bank ? '踩音石過河' : n ? '點亮星星' : '點亮石陣', pic: bank ? 'spot-river.jpg' : 'spot-star' + (n + 1) + '.jpg', at: ring ? [2.1, -5] : bank ? [3.9, 5.5] : star, star: 1 }]
-      .concat(SPOTS.filter(function (s) { return s.isle === n + 1; })).map(function (s) { return { s: s, x: I.x + s.at[0], z: I.z + s.at[1] }; });
+      .concat(SPOTS.filter(function (s) { return s.isle === n + 1; }), ISLE3D.extra ? ISLE3D.extra(n) : []).map(function (s) { return { s: s, x: I.x + s.at[0], z: I.z + s.at[1] }; });
   }
   function close() { gom.hidden = true; }
   /* 帶路：goal 是終點，trail 是路上的星星（繞開樹和石頭），碰到依序唱〈小星星〉 */

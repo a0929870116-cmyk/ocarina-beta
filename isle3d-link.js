@@ -17,7 +17,7 @@
   /* 「登島逛逛」和「關閉」排同一排；沒有 3D 的島只剩「關閉」，照舊佔滿整排 */
   const cl=document.getElementById('sh-close'),row=document.createElement('div');row.className='i3-row';cl.before(row);row.append(b,cl);
   function enter(n){
-    const p=new URLSearchParams({v:28,isle:n,open:OPEN,back:location.search});
+    const p=new URLSearchParams({v:29,isle:n,open:OPEN,back:location.search});
     if(OPEN_Q||B2Q>=0)p.set('pv','1');   /* 預覽網址只看畫面，3D 進度也不存 */
     if(B2&&window.IslandGrow)p.set('lv',n<=FIX?1+IslandGrow.stage(n):0);   /* 第二冊：0 還壞著、1 剛修好、2 長草、3 開花、4 亮燈（見 isle3d/grow.js） */
     location.href='isle3d/index.html?'+p;
@@ -26,13 +26,17 @@
   window.isle3dEnter=enter;   /* 玩家首頁（player-home.js）的「3D 島」：還沒開島也能先去第 1 島 */
   window.isle3dGo=n=>n===1&&can(n)&&B2?()=>enter(n):null;   /* 給 book2.js「修好了」彈窗用；修好的 3D 演出目前只有第 1 島（grow.js），其他島回傳 null */
 
+  /* 第 2 島的龍蛋（isle3d/hatch.js）：隔天或練習過一次就孵好，在按鈕上提醒 */
+  const eggDue=()=>{try{if(OPEN_Q||B2Q>=0)return false;const a=JSON.parse((OLMSave.read('olm_elf_v1').i3d||{})['ocarina3d-hatch']||'{}'),n=OLMSave.read(OLMSave.K.WK).played|0;
+    return a.e>=0&&(new Date(Date.now()+288e5).toISOString().slice(0,10)>a.d||n>(n<a.p?0:a.p));}catch(e){return false;}};
+
   /* 其他彈窗共用同一個面板：每次先收起來，只有點到有 3D 的島才打開 */
   const _sheet=window.sheet;
   window.sheet=function(){b.hidden=true;return _sheet.apply(this,arguments);};
   const _open=window.openSheet;
   window.openSheet=function(I){
     _open(I);b.hidden=!can(I.n);
-    if(!b.hidden){b.querySelector('img').src='isle3d/cover'+I.n+'.jpg';b.onclick=()=>enter(I.n);}
+    if(!b.hidden){b.querySelector('img').src='isle3d/cover'+I.n+'.jpg';b.onclick=()=>enter(I.n);b.querySelector('span').textContent=I.n===2&&eggDue()?'龍蛋孵好了':'登島逛逛';}
   };
 
   ISLES.forEach((I,i)=>{const nm=can(I.n)&&cells.children[i]&&cells.children[i].querySelector('.nm');

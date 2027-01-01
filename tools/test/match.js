@@ -8,9 +8,9 @@ const pair=(p,same)=>p.evaluate(same=>{const L=olmMatch.cards.filter(c=>!c.gone)
 const play=async p=>{for(let i=0;i<60;i++){await idle(p);if(await p.isVisible('#end'))return;await pair(p,true);}throw Error('沒有玩到底');};
 return {
 '指法對對碰：攤開找的牌會自己蓋起來，蓋住還是能配；配錯會換位置':async()=>{const p=await open('/match/index.html?lv=4');await p.click('.menu [data-m=open]');
-  await p.waitForFunction(()=>olmMatch.cards.filter(c=>c.down&&!c.lone).length>=2,null,{timeout:15000});const seq=()=>p.evaluate(()=>[...document.querySelectorAll('#board .card')].map(e=>e.dataset.k+e.dataset.m).join());
-  const s0=await seq();await pair(p,false);await p.waitForTimeout(300);await idle(p);assert.notEqual(await seq(),s0);assert.equal(await p.evaluate(()=>document.querySelectorAll('#board .card').length),9);
-  await p.evaluate(()=>{const c=olmMatch.cards.find(c=>c.down&&!c.lone);olmMatch.cards.find(x=>x.k!==c.k&&x.m===c.m).el.click();c.el.click();});await idle(p);assert.equal(await p.evaluate(()=>olmMatch.cards.filter(c=>c.gone).length),2);assert.deepEqual(p.errs,[]);},
+  await p.waitForFunction(()=>olmMatch.cards.filter(c=>c.down).length>=2,null,{timeout:15000});const seq=()=>p.evaluate(()=>[...document.querySelectorAll('#board .card')].map(e=>e.dataset.k+e.dataset.m).join());
+  const s0=await seq();await pair(p,false);await p.waitForTimeout(300);await idle(p);assert.notEqual(await seq(),s0);assert.equal(await p.evaluate(()=>document.querySelectorAll('#board .card').length),8);
+  await p.evaluate(()=>{const c=olmMatch.cards.find(c=>c.down);olmMatch.cards.find(x=>x.k!==c.k&&x.m===c.m).el.click();c.el.click();});await idle(p);assert.equal(await p.evaluate(()=>olmMatch.cards.filter(c=>c.gone).length),2);assert.deepEqual(p.errs,[]);},
 '指法對對碰：攤開找，答錯不消除，玩完給星星糖':async()=>{const p=await open('/match/index.html');await p.click('.menu [data-m=open]');
   assert.equal(await p.evaluate(()=>olmMatch.cards.length),6);await pair(p,false);await idle(p);assert.equal(await p.evaluate(()=>olmMatch.cards.filter(c=>c.gone).length),0);
   if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/m1.png'});await play(p);assert.match(await p.textContent('#candy'),/星星糖 \+2/);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/mend.png'});assert.deepEqual(p.errs,[]);},

@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 if(!PLAYER)return;
-{const l=document.createElement('link');l.rel='stylesheet';l.href='player-pages.css?v=1';document.head.append(l);}   /* 四個分頁共用的版面 */
+{const l=document.createElement('link');l.rel='stylesheet';l.href='player-pages.css?v=2';document.head.append(l);}   /* 四個分頁共用的版面 */
 const D=OLM_DRILLS;const B=OLM_OCA.B;OLM_OCA.noAdv();document.documentElement.dataset.theme='light';document.documentElement.classList.add('pl');   /* 練習頁、選歌頁只有淺色，深色模式的手機也統一 */
 
 /* 凱爾特編織星：一筆畫五角星，線條一上一下交織；練完一項亮一顆 */
@@ -24,7 +24,7 @@ const road=document.createElement('button');road.type='button';road.id='road-go'
 $('wk-h').textContent='每日任務';
 document.querySelectorAll('#v-practice .wk-tip,#wk-day').forEach(e=>{e.style.display='none';});
 $('dy-h').closest('section').style.display='none';   /* 動態樂譜是教室的影片，開放版不放 */
-/* 每日練習頁只留三項（使用者 12/24：「按鍵超過3個」）。選歌、學習羅盤在底部分頁；星空試煉、3D 島、飛行船、商店在星空地圖頁 */
+/* 每日練習頁只留三項（使用者 12/24：「按鍵超過3個」）。選歌、學習羅盤在底部分頁；遊樂場、3D 島、飛行船在星空地圖頁 */
 const pv=$('v-practice');pv.append($('game-box'));$('game-open').closest('section').style.display='none';$('free-go').style.display='none';
 const css=document.createElement('style');css.textContent='.jp{font-size:28px;font-weight:700;text-align:center}.jp span{display:inline-block;position:relative;padding:6px 1px 4px}.jp .hi::before{content:"";position:absolute;top:2px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}.jp .un{border-bottom:2px solid currentColor;padding-bottom:0}'
   +'.sdraw{stroke-dasharray:1;animation:sdraw .8s ease-in-out both}.sknot{animation:sin .3s .7s both}.slit{animation:spop .5s .75s ease-out}@keyframes sdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes sin{from{opacity:0}}@keyframes spop{40%{transform:scale(1.22)}}@media (prefers-reduced-motion:reduce){.sdraw,.sknot,.slit{animation:none}}.cell .nm,.quick button small,.pl-who small,header small{font-size:13px!important}#more-play{display:grid;grid-template-columns:1fr 1fr;gap:10px}#more-play button{padding:0;border:2.5px solid var(--ink);border-radius:8px;background:var(--vellum);overflow:hidden;font-weight:700;font-size:18px;line-height:46px;color:inherit;box-shadow:0 3px 0 var(--shadow);cursor:pointer}#more-play button:active{transform:translateY(2px)}#more-play img{display:block;width:100%;aspect-ratio:27/16;object-fit:cover;border-bottom:2.5px solid var(--ink)}#elf{display:none!important}#nav-in button[hidden]{display:none}';css.textContent+='.cell.cur::before{content:"";position:absolute;inset:2%;border-radius:50%;-webkit-backdrop-filter:grayscale(var(--dim,1)) brightness(calc(1 - .45*var(--dim,1)));backdrop-filter:grayscale(var(--dim,1)) brightness(calc(1 - .45*var(--dim,1)));-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}';document.head.append(css);
@@ -92,7 +92,7 @@ function start(key){
   stopBlow();try{sessionStorage.setItem('olm_why',JSON.stringify({id:x.id,t:x.why||''}));}catch(e){}   /* 練習頁上方會寫 */
   location.href='song-practice.html?song='+x.id+'&free=1&day='+x.kind+'&b='+B;
 }
-/* 底部分頁：練習、歌曲、學習羅盤、星空地圖。商店、飛行船沒有拿掉，移到星空地圖頁下面 */
+/* 底部分頁：練習、歌曲、學習羅盤、星空地圖。飛行船移到星空地圖頁下面；商店和金幣 1/1 起不放（使用者：不需要買裝備），存檔沒動 */
 const nav=$('nav-in'),nb=k=>nav.querySelector('[data-go="'+k+'"]'),leave=u=>{stopBlow();location.href=u+(u.includes('?')?'&':'?')+'b='+B;};
 const tab=(id,t,ic,f)=>{const b=document.createElement('button');b.type='button';b.id=id;b.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg>'+t;b.onclick=f;return b;};
 nb('shop').hidden=nb('ship').hidden=true;nb('map').lastChild.textContent='星空地圖';nb('practice').querySelector('svg').outerHTML='<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+OLM_OCA.ICON+'</svg>';nav.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
@@ -101,9 +101,9 @@ nb('practice').lastChild.textContent='每日任務';nav.prepend(nb('map'),nb('pr
 /* 星空地圖：一打開看到地圖和正在點亮的島，下面一顆按鈕去每日任務（12/25 使用者：一打開先看到星空地圖） */
 const ELF='<img src="assets/tour/elf.webp" alt="">',say=(id,x)=>{const d=document.createElement('div');d.className='pg-say';d.id=id;d.innerHTML=ELF+'<b></b>'+(x||'');return d;},bar=b=>{const d=document.createElement('div');d.className='pg-bar';d.append(b);return d;};
 const dg=document.createElement('button');dg.type='button';dg.id='day-go';dg.innerHTML='<span class="s3" aria-hidden="true"></span><span class="t"></span>';dg.onclick=()=>window.go('practice');$('v-map').append(bar(dg));
-const mp=document.createElement('section');mp.innerHTML='<div class="walk"><h2>到處走走</h2><span aria-label="金幣"><svg aria-hidden="true"><use href="#i-coin"/></svg><b id="coins2"></b></span></div><div id="more-play"></div>';$('v-map').append(mp);
-[['飛行船','assets/player/ship.webp',()=>window.go('ship')],['3D 島','isle3d/cover1.jpg',()=>{stopBlow();isle3dEnter(1);}],['陶笛遊樂場','assets/play/echo.webp',()=>leave('ocarina-playground.html')],['商店','assets/player/shop.webp',()=>window.go('shop')]].forEach(v=>{const b=document.createElement('button');b.type='button';b.innerHTML='<img src="'+v[1]+'" alt="" loading="lazy">'+v[0];b.onclick=v[2];$('more-play').append(b);});
-const face=()=>document.documentElement.classList.toggle('home',!$('v-map').hidden||!$('v-practice').hidden);   /* 頁首（名字、金幣）只留給商店和飛行船 */
+const mp=document.createElement('section');mp.innerHTML='<div class="walk"><h2>到處走走</h2></div><div id="more-play"></div>';$('v-map').append(mp);
+[['陶笛遊樂場','assets/play/echo.webp',()=>leave('ocarina-playground.html')],['3D 島','isle3d/cover1.jpg',()=>{stopBlow();isle3dEnter(1);}],['飛行船','assets/player/ship.webp',()=>window.go('ship')]].forEach(v=>{const b=document.createElement('button');b.type='button';b.innerHTML='<img src="'+v[1]+'" alt="" loading="lazy">'+v[0];b.onclick=v[2];$('more-play').append(b);});
+const face=()=>document.documentElement.classList.toggle('home',!$('v-map').hidden||!$('v-practice').hidden);   /* 頁首只留給飛行船 */
 const _s=window.show;window.show=function(v){_s.apply(this,arguments);face();if(v==='ship'||v==='shop')nb('map').setAttribute('aria-current','page');};
 
 /* 哪幾顆是「剛剛」亮的：和這個分頁上次看到的比，只演一次 */
@@ -125,7 +125,7 @@ $('map-h').parentNode.className='pg-h';document.querySelector('#v-map .frame').c
 const msay=say('map-say','<button type="button" id="jar-go" aria-label="打開星星罐"><svg width="21" height="21" viewBox="0 0 24 24" fill="#E8BC58" stroke="#3A2A1A" stroke-width="1.800" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.500l2.900 6.200 6.700.8-5 4.600 1.400 6.700L12 17.400l-6 3.400 1.400-6.700-5-4.600 6.700-.8z"/></svg><span></span><svg width="9" height="14" viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500L6 6l-4.500 4.500"/></svg></button>');$('map-h').parentNode.after(msay);
 const jars=$('jar-h').closest('section'),jarw=jars.querySelector('.jarwrap');jars.hidden=true;jars.style.display='none';$('jar-go').onclick=()=>OLM_OCA.sheet('星星罐',b=>b.append(jarw),()=>jars.append(jarw));
 function draw(){
-  const I=ISLES.find(x=>x.n===NEXT),jar=Math.min(NEED,OLMSave.read(OLMSave.K.TEST).jar|0);msay.querySelector('b').textContent=I?'再 '+Math.max(0,NEED-jar)+' 顆，點亮'+I.name:'十二座島都亮了';$('jar-go').querySelector('span').textContent=jar+'／'+NEED;$('coins2').textContent=$('coins').textContent;
+  const I=ISLES.find(x=>x.n===NEXT),jar=Math.min(NEED,OLMSave.read(OLMSave.K.TEST).jar|0);msay.querySelector('b').textContent=I?'再 '+Math.max(0,NEED-jar)+' 顆，點亮'+I.name:'十二座島都亮了';$('jar-go').querySelector('span').textContent=jar+'／'+NEED;
   const L=D.daily();if(L.every(x=>x.done))glow();
   const F=fresh(L);
   dg.querySelector('.s3').innerHTML=L.map(x=>star(x.done)).join('');dg.querySelector('.t').textContent=L.every(x=>x.done)?'今天完成了':L.some(x=>x.done)?'繼續今天的任務':'開始今天的任務';

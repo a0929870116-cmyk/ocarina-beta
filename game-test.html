@@ -1336,12 +1336,12 @@ $('elf-b').addEventListener('click',()=>{$('elf-b').hidden=true;});
     const p2=()=>{
       ov.innerHTML='<div class="ow">'+SCENE2+top
         +'<div class="z" style="text-align:center"><h2>島民的謝禮</h2><small>謝謝你，「'+I.name+'」的居民都好開心！</small></div>'
-        +'<div class="g2 z"><div class="oc2 loot"><svg width="60" height="60" viewBox="0 0 64 64" role="img" aria-label="金幣"><circle cx="32" cy="32" r="28" fill="#e9b93f" stroke="#fff0b3" stroke-width="3"/><circle cx="32" cy="32" r="20" fill="none" stroke="#a9781a" stroke-width="2" stroke-dasharray="3 3"/><path d="M32 18 L36 28 L47 29 L39 36 L41 47 L32 41 L23 47 L25 36 L17 29 L28 28Z" fill="#fff3c2" stroke="#a9781a" stroke-width="1.5" stroke-linejoin="round"/></svg><small>金幣</small><b>+'+OPEN_COIN+'</b></div>'
+        +(PLAYER?'<div class="z">':'<div class="g2 z"><div class="oc2 loot"><svg width="60" height="60" viewBox="0 0 64 64" role="img" aria-label="金幣"><circle cx="32" cy="32" r="28" fill="#e9b93f" stroke="#fff0b3" stroke-width="3"/><circle cx="32" cy="32" r="20" fill="none" stroke="#a9781a" stroke-width="2" stroke-dasharray="3 3"/><path d="M32 18 L36 28 L47 29 L39 36 L41 47 L32 41 L23 47 L25 36 L17 29 L28 28Z" fill="#fff3c2" stroke="#a9781a" stroke-width="1.5" stroke-linejoin="round"/></svg><small>金幣</small><b>+'+OPEN_COIN+'</b></div>')   /* 公開版沒有商店，不顯示金幣（1/1 使用者：不需要買裝備） */
         +'<div class="oc2 loot"><svg width="60" height="60" viewBox="0 0 64 64" role="img" aria-label="地圖碎片"><path d="M8 14 L28 10 L30 18 Q38 14 38 22 L30 26 L34 34 L24 36 L26 54 L10 52Z" fill="#cfc6ee" stroke="#e8c36a" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 22 L56 20 L54 48 L40 50 L36 40 Q44 38 40 32Z" fill="#8f86d4" stroke="#e8c36a" stroke-width="2.5" stroke-linejoin="round" opacity=".55"/></svg><small>地圖碎片</small><b style="font-size:22px">'+n+'／9</b></div></div>'
         +'<div class="oc2 z"><small>新加入圖鑑的朋友</small><div class="g2" style="margin-top:10px"><div class="loot"><div class="ring">'+ISLE_ART.plant(n,76)+'</div><small>植物</small><b style="font-size:16px;color:#f6ecd0">'+C[0]+'</b></div><div class="loot"><div class="ring">'+ISLE_ART.animal(n,76)+'</div><small>動物</small><b style="font-size:16px;color:#f6ecd0">'+C[1]+'</b></div></div></div>'
         +'<div class="sp"></div>'+dots(2)
-        +'<div class="orow z"><button class="ob" id="o-shop">用金幣去商店</button><button class="ob go" id="o-go">繼續　›</button></div></div>';
-      bind();$('o-shop').onclick=()=>{done();go('shop');};$('o-go').onclick=p3;
+        +'<div class="orow z"'+(PLAYER?' style="grid-template-columns:1fr">':'><button class="ob" id="o-shop">用金幣去商店</button>')+'<button class="ob go" id="o-go">繼續　›</button></div></div>';
+      bind();if(!PLAYER)$('o-shop').onclick=()=>{done();go('shop');};$('o-go').onclick=p3;
     };
     const p3=()=>{
       ov.innerHTML='<div class="ow">'+SCENE3+top
@@ -1679,5 +1679,5 @@ show(location.hash.slice(1)||(CLASS_MODE&&new URLSearchParams(location.search).g
 <script src="book2.js?v=4"></script>
 <script src="island-grow.js?v=6"></script>   <!-- 第二冊：修好的島慢慢長大 -->
 <script src="isle3d-link.js?v=31"></script>   <!-- 2D 地圖 → 3D 島「登島逛逛」 -->
-<script>if(PLAYER)document.write('<script src="songs-core.js?v=5"><\/script><script src="drills.js?v=17"><\/script><script src="ocarina-kit.js?v=37"><\/script><script src="player-ui.js?v=2"><\/script><script src="'+(sessionStorage.getItem('olm_home')==='2'?'player-home2.js?v=18':'player-home.js?v=1')+'"><\/script>');</script>   <!-- 玩家入口的首頁 -->
+<script>if(PLAYER)document.write('<script src="songs-core.js?v=5"><\/script><script src="drills.js?v=17"><\/script><script src="ocarina-kit.js?v=37"><\/script><script src="player-ui.js?v=2"><\/script><script src="'+(sessionStorage.getItem('olm_home')==='2'?'player-home2.js?v=20':'player-home.js?v=1')+'"><\/script>');</script>   <!-- 玩家入口的首頁 -->
 </body></html>

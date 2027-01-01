@@ -47,7 +47,7 @@ html.pl #v-map .cell .nm{bottom:1%;padding:0;border:0;background:none;-webkit-ba
 #v-map .quick button{min-height:84px;border:0;background:none;box-shadow:none;gap:2px}
 #v-map .quick button svg{width:30px;height:30px}
 #v-map .walk{display:flex;align-items:center;margin:24px 10px 10px}.walk h2{flex:1;margin:0;font:var(--t2)!important}.walk span{display:flex;align-items:center;gap:6px;font:var(--t3)}.walk span svg{width:22px;height:22px}
-html.pl #more-play{gap:14px 12px;margin:0 10px}
+html.pl #more-play{grid-template-columns:repeat(3,1fr);gap:12px;margin:0 10px}html.pl header .pill:has(#coins){display:none}
 html.pl #more-play button{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;line-height:1.4!important}
 html.pl #more-play img{box-sizing:border-box;border:2px solid var(--ink);border-radius:10px;margin-bottom:4px}
 #day-go .s3{display:flex;gap:1px}#day-go .s3 svg{width:28px;height:28px}

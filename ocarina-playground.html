@@ -1,5 +1,12 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="assets/ui/celt.css?v=1">
 <style>
+/* 開始畫面：一句話、兩組各兩顆、一顆開始 */
+#ov .intro{position:relative;max-width:340px;gap:16px}
+.intro .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.intro .pair[hidden]{display:none}
+.intro .chip{min-height:52px;font-size:17px;padding:0 6px;white-space:nowrap}
+.intro .btn{min-height:58px;font-size:20px;width:100%}
+.qm{position:absolute;right:0;top:-4px;width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--fg);font-size:18px;font-weight:700}
+#pad:not(.hasfg):not(.wide) .key{height:62px}
 /* 新美術（遊戲加 skin:true 才套）：3D 島拍的場景＋共用圓角紙卡 */
 body.celt{background:#2c2f8c linear-gradient(#23267a,#4a43a8) fixed}
 .celt #stage .gtitle{color:#FBF4E2}.celt #stage .score{color:#F3CE7E}
@@ -14,6 +21,8 @@ body.celt{background:#2c2f8c linear-gradient(#23267a,#4a43a8) fixed}
 .celt #pad .key{color:#4A3826;border-radius:20px;background:linear-gradient(#FFFBEF 0,#F6EACD 70%,var(--kc) 70.5%);box-shadow:inset 0 0 0 1.5px rgba(74,56,38,.35),0 4px 0 #1d1f66;transition:transform .28s cubic-bezier(.3,2.2,.5,1)}
 .celt #pad .key small{opacity:1}
 .celt #pad .key.down{transform:translateY(4px) scale(.95);filter:none;box-shadow:inset 0 0 0 3px var(--kc),0 1px 0 #1d1f66;transition-duration:.05s}
+.celt .qm{right:2px;top:2px;border:0;color:#4A3826;background:linear-gradient(#FFFBEF,#F1E3C2);box-shadow:inset 0 0 0 1.5px #C39A55,0 3px 0 #C9AC74}
+.celt #pad:not(.hasfg) .key{background:linear-gradient(#FFFBEF 0,#F6EACD 54%,var(--kc) 54.5%)}
 .celt #pad.wide .key{border-radius:14px;background:linear-gradient(#FFFBEF 0,#F6EACD 48%,var(--kc) 48.5%)}
 @media(prefers-reduced-motion:reduce){.celt #pad .key,.celt .bar .back,.celt .bar .mode{transition:none}}
 </style>
@@ -162,7 +171,7 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
 .mode.demo{background:var(--accent);color:var(--ink);font-weight:700}
 #cwrap{flex:1;min-height:0;position:relative;border-radius:16px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(239,225,191,.82);overflow-y:auto}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(239,225,191,.94);overflow-y:auto}
 #ov .box{width:100%;max-width:420px;display:grid;gap:10px;text-align:center;margin:auto}
 #ov h3{font-family:var(--display);font-weight:400;font-size:26px;margin:0}
 #ov p{margin:0;color:var(--mute);font-size:14px}
@@ -209,7 +218,6 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
       <div class="tools">
         <button class="tbtn" id="dashBtn" hidden>老師後台</button>
         <button class="tbtn" id="micBtn" aria-pressed="false">🎤 收音</button>
-        <button class="tbtn" id="fng" aria-label="音鍵上顯示指法" aria-pressed="true">指法</button>
         <button class="snd" id="snd" aria-label="聲音開關">🔊</button>
       </div>
     </div>
@@ -243,7 +251,7 @@ h1{font-family:var(--display);font-size:30px;line-height:1.15;margin:0;font-weig
       <div class="gtitle" id="gtitle"></div>
       <div class="score" id="score"></div>
       <button class="mode" id="micS" aria-label="收音開關">🎤</button>
-      <button class="mode" id="mode">自己玩</button>
+      <button class="mode" id="mode" hidden>換我玩</button>
     </div>
     <div id="cwrap"><canvas id="cv"></canvas><div id="ov" hidden></div><div id="cd" hidden></div></div>
     <div id="pad"></div>
@@ -576,14 +584,15 @@ function releaseAll(){[...padDown].forEach(i=>{padDown.delete(i);setKey(i,false)
 /* 新美術的音色：同樣七色，降一點飽和，和燈籠同色 */
 const SKIN8=['#ec7a66','#f2a257','#f2cb58','#8cc272','#5fbfb2','#79aeea','#ac97e2','#ee9bb0'];
 function skinCol(i){return gdef&&gdef.skin?SKIN8[NOTES.length>8?+NOTES[i].num-1:i]:NOTES[i].c;}
+let padFing=false;   /* 音鍵上的指法圖：開收音、而且知道孩子吹 6 孔才顯示（12 孔縮到音鍵上看不清楚） */
 function buildPad(){
   const pad=$('#pad');pad.innerHTML='';keyEls.length=0;
-  const W21=NOTES.length>8;pad.classList.toggle('wide',W21);
+  const W21=NOTES.length>8,fg=padFing&&!W21;pad.classList.toggle('wide',W21);pad.classList.toggle('hasfg',fg);
   NOTES.forEach((n,i)=>{
     const b=document.createElement('button');
     b.className='key';b.style.setProperty('--kc',skinCol(i));
     b.setAttribute('aria-label',n.n+' '+n.l);
-    b.innerHTML=(W21?'':fingSVG(FING6[i],28))+'<span>'+(W21?n.s:n.n)+'</span><small'+(!W21&&n.dot>0?' class="hi"':'')+'>'+NUM[i]+(W21?(n.dot>0?'˙'.repeat(n.dot):n.dot<0?'.':''):'')+'</small>';
+    b.innerHTML=(fg?fingSVG(FING6[i],28):'')+'<span>'+(W21?n.s:n.n)+'</span><small'+(!W21&&n.dot>0?' class="hi"':'')+'>'+NUM[i]+(W21?(n.dot>0?'˙'.repeat(n.dot):n.dot<0?'.':''):'')+'</small>';
     b.addEventListener('pointerdown',e=>{
       e.preventDefault();Snd.init();Snd.resume();
       try{b.setPointerCapture(e.pointerId);}catch(_){}
@@ -618,20 +627,60 @@ function addBanner(){
   b.textContent='示範中・點右上角換你玩';
   cwrap.appendChild(b);
 }
+/* 開始畫面通則（1/1 使用者：按鍵太多、頁面不要太複雜）：一句說明、最多兩組選擇、每組兩顆、一顆「開始遊戲」，示範縮成「？」。
+   各遊戲原本的細選項還在 options 裡，由 簡單／困難 帶出來：(困難 0/1, 是不是複管) → 每個選項的值 */
+const anyOf=n=>Math.floor(Math.random()*n);let drumAlt=0;
+const LEVELS={
+  fall:h=>[anyOf(SONGS.length+h),h,h],                       /* 困難：中速起、越來越快、沒有唱名，也會出新樂句 */
+  fly:h=>[h,h],                                              /* 困難：用聽的、快一點 */
+  ninja:(h,t)=>[null,h?(t?2:1):0,h,h],                       /* null＝孩子自己選的玩法；困難：全部的音、快一點、沒有簡譜 */
+  dragon:h=>[h],                                             /* 6 拍／8 拍 */
+  echo:(h,t)=>[h?(t?2:1):0,h],                               /* 5 個音／陶笛全部的音、只亮第一個、限時 */
+  finger:h=>[h,h],                                           /* 看圖選音／自己蓋孔、限時 */
+  rhythm:h=>h?((drumAlt^=1)?[0,1,anyOf(3)]:[1,1,0]):[0,0,0], /* 困難：換拍號跟著拍、聽節奏選譜，一局一種輪流 */
+  follow:h=>[h?1+anyOf(2):0,h],
+  monster:h=>[h?3:0],                                        /* 只考音名／全部混著考 */
+  fixsong:h=>[h],rhythmlab:h=>[h]
+};
+const GOALS={
+  fall:'音符落到線上，就按那個音。',fly:'吹得越高，小鳥飛得越高。',ninja:'認出衝過來的音符。',
+  dragon:'把一個音吹得又穩又長，餵飽小龍。',echo:'小鳥唱一句，你照樣吹回去。',finger:'認出 6 孔陶笛的指法。',
+  rhythm:'聽一段節奏，按任何一個鍵拍回來。',follow:'看到哪個音，就吹準、吹滿。',monster:'選對答案，幫怪獸找回歌聲。',
+  fixsong:'歌裡有一個音寫錯了，把它找出來。',rhythmlab:'聽一段節奏，用卡片拼出來。'
+};
+const NOMIC=['rhythm','fall','finger'];   /* 不用吹的遊戲，不放收音鈕 */
+/* 孩子的陶笛：tube＝複管。幾孔沿用練習頁或指法對對碰選過的；分不出 6 孔還是 12 孔就回 0，不顯示指法圖 */
+const Oca={K:'olm_set_play_oca',
+  hole(){const a=+OLMSave.read('olm_set_oca_v1').hole||0,b=+OLMSave.raw.get('olm_set_match_hole')||0;return a||b;},
+  get tube(){const k=OLMSave.raw.get(this.K);return k?k==='tube':this.hole()===99;},
+  set tube(v){OLMSave.raw.set(this.K,v?'tube':'single');},
+  get fing(){const h=this.hole();return !this.tube&&(h===6||h===12)?h:0;}};
+/* 12 孔的圖用共用的 fingering.js；用到才載入 */
+let f12=0;const f12img={};
+function fing12(m){
+  if(!f12){f12=1;const load=(u,cb)=>{const e=document.createElement('script');e.src=u;e.onload=cb;document.head.append(e);};load('ocarina-kit.js?v=34',()=>load('fingering.js?v=8',()=>{f12=2;}));}
+  if(f12<2)return null;
+  if(!f12img[m]){const v=OLM_FING.svg(12,m);if(!v)return null;const i=f12img[m]=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(v.replace(/<text[^>]*>[^<]*<\/text>/g,'').replace(/<svg[^>]*>/,'<svg xmlns="http://www.w3.org/2000/svg" width="504" height="270" viewBox="14 8 168 90">'));}
+  return f12img[m].complete?f12img[m]:null;
+}
+function setLevel(){
+  const f=LEVELS[gdef.id];if(!f)return;
+  f(cur.hard?1:0,Oca.tube).forEach((v,i)=>{if(v!==null)cur.options[i].val=v;});
+}
 function showIntro(){
-  const g=gdef,o=cur.options||[];
-  let h='<div class="box'+(g.skin?' plate':'')+'"><h3>'+g.name+'</h3><p>'+(g.goal||g.pitch)+'</p>';
-  o.forEach((op,oi)=>{
-    h+='<div'+(op.when&&!op.when()?' hidden':'')+' data-op="'+oi+'"><p style="margin-bottom:6px">'+op.label+'</p><div class="chips">';
-    op.choices.forEach((ch,ci)=>{h+='<button class="chip'+(op.val===ci?' on':'')+'" data-o="'+oi+'" data-c="'+ci+'">'+ch[0]+'</button>';});
-    h+='</div></div>';
-  });
-  h+='<div class="chips" style="margin-top:4px"><button class="btn main" id="go">開始遊戲</button><button class="btn ghost" id="seeDemo">看示範</button></div></div>';
-  ov.innerHTML=h;ov.hidden=false;
+  const g=gdef,way=cur.options&&cur.options[0].way?cur.options[0]:null;
+  const pair=(k,a,b,v)=>'<div class="pair" role="group" data-k="'+k+'">'+[a,b].map((t,i)=>'<button class="chip'+(i===+v?' on':'')+'" aria-pressed="'+(i===+v)+'" data-v="'+i+'">'+t+'</button>').join('')+'</div>';
+  ov.innerHTML='<div class="box intro'+(g.skin?' plate':'')+'"><button class="qm" id="seeDemo" aria-label="看示範">？</button><h3>'+g.name+'</h3><p>'+(GOALS[g.id]||g.pitch)+'</p>'
+    +(g.id==='echo'?pair('oca','6 孔/12 孔','複管陶笛',Oca.tube):'')
+    +(way?pair('way',way.choices[0][0],way.choices[1][0],way.val):'')
+    +(LEVELS[g.id]?pair('lv','簡單','困難',cur.hard?1:0):'')
+    +'<button class="btn main" id="go">開始遊戲</button></div>';
+  ov.hidden=false;api.score('');
+  const ui=()=>{const d=ov.querySelector('[data-k="lv"]');if(way&&d)d.hidden=way.val===1;};ui();   /* 「點位置」沒有分難度 */
   ov.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
-    const op=o[+c.dataset.o];op.val=+c.dataset.c;
-    c.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));
-    ov.querySelectorAll('[data-op]').forEach(d=>{const w=o[+d.dataset.op].when;if(w)d.hidden=!w();});
+    const k=c.parentNode.dataset.k,v=+c.dataset.v;
+    if(k==='oca')Oca.tube=!!v;else if(k==='way')way.val=v;else cur.hard=!!v;
+    c.parentNode.querySelectorAll('.chip').forEach(x=>{x.classList.toggle('on',x===c);x.setAttribute('aria-pressed',x===c);});ui();
   }));
   $('#go').addEventListener('click',()=>{Snd.init();Snd.resume();setDemo(false);startRound();});
   $('#seeDemo').addEventListener('click',()=>{Snd.init();Snd.resume();setDemo(true);startRound();});
@@ -641,7 +690,6 @@ function showResult(res){
   if(!demo)h+='<div class="bigstars">'+stars(res.stars)+'</div>';
   h+='<div class="res">'+(res.stats||[]).map(s=>'<div>'+s[1]+'<span>'+s[0]+'</span></div>').join('')+'</div>';
   if(!demo)h+=dropHTML(res.drop);
-  if(res.note)h+='<p>'+res.note+'</p>';
   h+='<div class="chips"><button class="btn main" id="again">'+(demo?'換我玩':'再玩一次')+'</button>'+(demo?'<button class="btn ghost" id="again2">再看一次</button>':'')+'<button class="btn ghost" id="home">'+(CLASS_MODE?'回課堂':'回選單')+'</button></div></div>';
   ov.innerHTML=h;ov.hidden=false;
   $('#again').addEventListener('click',()=>{if(demo)setDemo(false);startRound();});
@@ -651,7 +699,7 @@ function showResult(res){
 }
 function setDemo(on){
   demo=on;
-  const m=$('#mode');m.textContent=on?'示範中':'自己玩';m.classList.toggle('demo',on);
+  const m=$('#mode');m.textContent='換我玩';m.hidden=!on;m.classList.toggle('demo',on);
   if(on)addBanner();else removeBanner();
 }
 /* 下一題按鈕：題目與題目之間停一下，按了才繼續（示範時自動往下） */
@@ -692,7 +740,7 @@ function countdown(done){
 function startRound(){
   releaseAll();clearGate();
   ov.hidden=true;
-  cur.reset();cur.state='count';
+  setLevel();cur.reset();cur.state='count';
   if(demo)addBanner();else removeBanner();
   const me=cur;
   countdown(()=>{if(cur===me&&me.state==='count'){me.state='run';if(me.sync)[...padDown].forEach(i=>me.down(i));}});
@@ -701,12 +749,13 @@ function openGame(g,wantDemo){
   clearGate();stopCountdown();
   setRange(false);
   const sk0=!!(gdef&&gdef.skin);gdef=g;cur=g.make(api);document.body.classList.toggle('celt',!!g.skin);if(sk0!==!!g.skin)buildPad();
-  if(CLASS_MODE){try{const lv=parseInt(new URLSearchParams(location.search).get('level'),10);const o=cur.options&&cur.options[0];if(lv>=1&&o&&lv<=o.choices.length)o.val=lv-1;}catch(e){}}   /* 課堂任務卡可帶 &level=1~N 指定第一個選項 */
+  if(CLASS_MODE){try{const lv=parseInt(new URLSearchParams(location.search).get('level'),10);cur.hard=lv>=2;}catch(e){}}   /* 課堂任務卡可帶 &level=1 簡單、2 困難 */
   hubY=$('#hub').scrollTop;$('#hub').hidden=true;$('#stage').hidden=false;
   $('#pad').classList.toggle('nof',!!g.hideFing);
   $('#pad').style.display=g.noPad?'none':'';   /* 進階題目類遊戲不用音鍵 */
+  $('#micS').hidden=!!g.noPad||NOMIC.includes(g.id);
   $('#gtitle').textContent=g.name;api.score('');
-  fit();cur.reset();cur.state='intro';
+  fit();setLevel();cur.reset();cur.state='intro';
   setDemo(false);
   if(wantDemo){setDemo(true);startRound();}else showIntro();
   if(!raf){lastTs=performance.now();raf=requestAnimationFrame(loop);}
@@ -744,12 +793,6 @@ function loop(ts){
 $('#snd').addEventListener('click',()=>{
   Snd.init();Snd.resume();Snd.muted=!Snd.muted;$('#snd').textContent=Snd.muted?'🔇':'🔊';
 });
-function applyFing(){
-  document.body.classList.toggle('nofing',!save.fing);
-  const b=$('#fng');b.classList.toggle('off',!save.fing);b.setAttribute('aria-pressed',save.fing?'true':'false');
-}
-$('#fng').addEventListener('click',()=>{save.fing=!save.fing;persist();applyFing();});
-applyFing();
 cv.addEventListener('pointerdown',e=>{
   if(!cur||cur.state!=='run'||demo||!cur.tap)return;
   Snd.init();Snd.resume();
@@ -868,6 +911,7 @@ function micUi(){
   const b=document.getElementById('micBtn'),s=document.getElementById('micS');
   if(b){b.textContent=Mic.on?'🎤 收音中':'🎤 收音';b.setAttribute('aria-pressed',Mic.on?'true':'false');}
   if(s){s.classList.toggle('demo',Mic.on);s.textContent=Mic.on?'🎤 開':'🎤';}
+  const pf=Mic.on&&Oca.fing===6;if(pf!==padFing){padFing=pf;releaseAll();buildPad();}
   const cb=document.getElementById('micCal');if(cb)cb.hidden=!Mic.on;
 }
 function toast(t){
@@ -1530,12 +1574,11 @@ function ninjaCut(api){
     // HUD
     c.font='18px '+FONT;c.textAlign='left';
     for(let i=0;i<3;i++){c.fillStyle=i<lives?'#ff6b81':'rgba(58,42,26,.15)';c.fillText('♥',10+i*22,24);}
-    c.font='700 12px '+FONT;c.textAlign='right';c.fillStyle=hint?'#ffd23f':'#2E5B46';
-    c.fillText(hint?'簡譜提示：開':'簡譜提示：關 · 純看譜！',W-10,22);
+    c.textAlign='right';
     if(streak>1){c.fillStyle='#C8963A';c.font='700 14px '+FONT;c.fillText(streak+' 連續',W-10,42);}
     // 譜外的音名參考
     c.fillStyle='rgba(110,83,55,.8)';c.font='11px '+FONT;c.textAlign='left';
-    c.fillText('下加一線 = Do（1）　第三間 = 高Do（1̇）',10,H-10);
+    if(hint)c.fillText('下加一線 = Do（1）　第三間 = 高Do（1̇）',10,H-10);
   };
   return g;
 }
@@ -1543,8 +1586,7 @@ GAMES.push({id:'ninja',name:'音符忍者',tag:'視譜 · 反應',color:'#a78bfa
  pitch:'認出衝過來的音符，按對就切開。換「點位置」，就是看唱名，點出正確的線或間。',
  why:'練的是：看五線譜讀音名、反應速度。音符統一用白色，不會被顏色誤導；音符裡面有簡譜數字（1–7），可以在開始前選「不顯示」純看譜。',
  make(api){
-  const cut=ninjaCut(api),spot=ninjaSpot(api),way={label:'玩法',choices:[['切音符'],['點位置']],val:0};let A=cut;
-  cut.options.forEach(o=>{o.when=()=>way.val===0;});   /* 音域、速度、提示只給「切音符」用 */
+  const cut=ninjaCut(api),spot=ninjaSpot(api),way={way:true,label:'玩法',choices:[['切音符'],['點位置']],val:0};let A=cut;
   return{options:[way].concat(cut.options),state:'intro',reset(){A=way.val?spot:cut;A.reset();},down(i){A.down(i);},up(i){A.up(i);},tap(x,y){if(A.tap)A.tap(x,y);},update(dt){A.update(dt);},draw(c,W,H){A.draw(c,W,H);}};
  }
 });
@@ -1834,7 +1876,6 @@ GAMES.push({id:'echo',name:'回音森林',tag:'聽音 · 記憶',color:'#ff8aa0'
       c.fillStyle=k<echoed.length?skinCol(echoed[k]):'rgba(251,244,226,.3)';c.fill();c.strokeStyle='#FBF4E2';c.lineWidth=2;c.stroke();
     }
     if(hard&&phase==='echo')timeBar(c,W,left/full);
-    c.fillStyle='#FBF4E2';c.font='13px '+FONT;c.textAlign='left';c.fillText('樂句長度 '+L+' 個音'+(book||''),20,H-14);
   };
   return g;
  }
@@ -2344,8 +2385,8 @@ GAMES.push({id:'follow',name:'跟著吹',tag:'收音 · 音準',color:'#C8963A',
     c.fillText(hold>0?'第 '+Math.min(nb,Math.floor(hold/BEAT+1e-6)+1)+' / '+nb+' 拍':'吹滿 '+nb+' 拍　·　點圓圈聽標準音',cx,cy+r+28);
     // 指法圖
     const fw=Math.min(78,W*.2),fh=fw*1.17,fy=H*.3-fh/2;
-    fing(c,Math.max(10,W*.07),fy,fw,fh,FING6[t]);
-    c.fillStyle='#6E5337';c.font='11px '+FONT;c.fillText('指法',Math.max(10,W*.07)+fw/2,fy+fh+16);
+    if(Oca.fing===6)fing(c,Math.max(10,W*.07),fy,fw,fh,FING6[t]);
+    else if(Oca.fing===12){const m=fing12(SCALE_MIDI[t]);if(m){const w=Math.min(W/2-r-26,150),h=w*90/168;c.fillStyle='#f3e7c9';rr(c,6,H*.3-h/2-6,w+12,h+12,12);c.fill();c.drawImage(m,12,H*.3-h/2,w,h);}}
     // 音準指針
     const by=H*.7,bw=W*.8,bx=(W-bw)/2,td=tunerData(t);
     c.fillStyle='rgba(58,42,26,.08)';rr(c,bx,by,bw,26,13);c.fill();
@@ -2823,7 +2864,7 @@ renderHub();
 /* 課堂模式：?class=1&game=<id> 直接進該款遊戲（跳過選單），停在遊戲自己的開始畫面讓老師按「開始遊戲」（瀏覽器需要一次點擊才能出聲） */
 if(CLASS_MODE){try{const gid=new URLSearchParams(location.search).get('game');const gg=GAMES.find(x=>x.id===(MOVED[gid]||gid));if(gg)openGame(gg,false);}catch(e){}}
 /* 課堂全螢幕裡看到選單時，要有路回課堂 */
-try{const fe=window.frameElement;if(fe&&/^(arcFrame|classArcFrame)$/.test(fe.id)){const b=$('#hubBack');b.hidden=false;$('#fng').hidden=true;b.addEventListener('click',()=>parent.postMessage({type:'arcade-close'},'*'));}}catch(e){}
+try{const fe=window.frameElement;if(fe&&/^(arcFrame|classArcFrame)$/.test(fe.id)){const b=$('#hubBack');b.hidden=false;b.addEventListener('click',()=>parent.postMessage({type:'arcade-close'},'*'));}}catch(e){}
 })();
 </script>
 

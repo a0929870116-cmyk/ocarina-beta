@@ -97,6 +97,21 @@
   document.head.appendChild(css);
 
   function keysHtml(L) { return L.map(function (n) { return '<button type="button" class="btn" data-v="' + n + '">' + ISLE3D.key(n) + '</button>'; }).join(''); }
+  /* ---------- 限時回答（1/1 使用者要的）：聽完才開始倒數；按住、說明卡、選怎麼玩的時候都先停 ---------- */
+  ISLE3D.timer = function (host, before) {
+    var e = document.createElement('div'); e.className = 'lim'; e.innerHTML = '<b></b>'; e.setAttribute('aria-hidden', 'true'); host.insertBefore(e, before || null); var M = { t: 0, all: 0, f: null };
+    M.start = function (s, f) { M.t = M.all = s * (ISLE3D.mic() ? 1.5 : 1); M.f = f; draw(); }; M.stop = function () { M.f = null; M.t = 0; draw(); };
+    function draw() { e.classList.toggle('on', !!M.f); var u = M.f ? Math.max(0, M.t / M.all) : 0; e.firstChild.style.width = u * 100 + '%'; e.classList.toggle('low', u < .3); }
+    M.tick = function (dt) { if (!M.f || ['mc', 'mn'].some(function (k) { return !$(k).hidden; })) return; M.t -= dt; if (M.t > 0) return draw(); var f = M.f; M.stop(); game.tone(2, 0, .16, .12); game.tone(1, .18, .3, .12); f(); };
+    return M;
+  };
+  css.textContent += '.lim{height:10px;border-radius:5px;border:1.5px solid var(--ink);overflow:hidden;margin:0 0 10px;visibility:hidden}.lim.on{visibility:inherit}.lim b{display:block;height:100%;background:var(--gold)}.lim.low b{background:var(--red)}@media(orientation:landscape){.stg .lim{order:5;grid-column:1/-1;margin:6px 0 0}}@media(max-height:480px){#shp .lim{margin-bottom:6px}#quiz .lim{margin-bottom:8px}}';
+  /* 第 1～3 島的星星題、月亮魚、彩色小鳥：時間到就當這題沒答對，亮出答案、換下一題（合奏和打節奏本來就有拍子，不另外限時） */
+  var qz = null, qq = null;
+  function quizClock(dt) {
+    var z = game.S.quiz, q = z && z.q; qz = qz || ISLE3D.timer($('quiz'), $('opts')); if (!q || z.lock || q.song || q.rhythm) { if (qq) { qq = null; qz.stop(); } return; } if (!$('help').hidden || !(z.busy > 0) || performance.now() < z.busy) return;
+    if (qq !== q) { qq = q; qz.start([8, 6, 4.5][game.S.lv] + (q.multi || q.move && ISLE3D.mic() ? q.seq.length * .8 : 0), function () { game.wrong(); $('q').textContent = '時間到，聽聽看答案'; }); } qz.tick(dt);
+  }
   ISLE3D.addIsle = function (d) {
     var N = d.n - 1; if (d.n > MAX || W.ISLES.length !== N) return; var KEY = 'ocarina3d-i' + d.n, I = { name: d.name, x: d.x, z: d.z, R: d.R, star: d.star }; W.ISLES.push(I); D[N] = d; d.i = N; d.done = ISLE3D.store.getItem(KEY) == 1; d.glow = d.done ? 1 : 0; d.candy = d.candy || 'isle' + d.n;
     var box = document.createElement('section'); box.className = 'stg plate'; box.hidden = true; box.setAttribute('aria-label', d.title);
@@ -105,16 +120,18 @@
     var how = document.createElement('div'); how.id = 'help' + (d.n + 2); how.className = 'cover ihelp'; how.hidden = true; how.setAttribute('role', 'dialog'); how.setAttribute('aria-label', d.title + '怎麼玩'); how.innerHTML = '<div class="plate"><div class="pic"><img src="g-isle' + d.n + '.webp" alt="" width="780" height="450"></div><p>' + d.help[0] + '</p><p>' + d.help[1] + '</p><button type="button" class="btn main">知道了</button></div>'; document.body.appendChild(how); (ISLE3D.helps = ISLE3D.helps || []).push(how.id);
 
     var P = d.P = { on: false, hold: false, note: 0, max: d.one ? 9 : Math.max.apply(null, d.keys), any: !!d.one, panel: box, lv: 0, n: 0, total: d.total || 4, scene: '', t: 0 }, stop = null, t0 = 0, timers = [];
+    var M = ISLE3D.timer(box, q('.ky')); P.limit = M.start; P.unlimit = M.stop; P.clock = M;
     P.busy = function () { return P.scene === 'end' || !how.hidden; };
     if (!d.one) P.fit = d.keys;
     P.keys = function (L) { d.keys = P.fit = L; P.max = Math.max.apply(null, L); var k = q('.ky'); k.querySelectorAll('[data-v]').forEach(function (b) { b.remove(); }); k.insertAdjacentHTML('beforeend', keysHtml(L)); };   /* 換成另外幾個音 */
     P.say = function (t) { q('.q').textContent = t; };
     P.slots = function (h) { q('.sl').innerHTML = h; };
     P.later = function (f, s) { timers.push({ f: f, t: s }); };
-    P.quiet = function () { timers = []; game.hush(); };
+    P.quiet = function () { M.stop(); timers = []; game.hush(); };
     P.hint = function (v) { box.querySelectorAll('[data-v]').forEach(function (b) { b.classList.toggle('hint', +b.dataset.v === v); }); };
     P.star = function () { return new T.Vector3(I.x + I.star[0], 2.5, I.z + I.star[1]); };
     P.at = function (x, y, z) { return new T.Vector3(I.x + x, y, I.z + z); };
+    P.back = function () { if (P.lv && P.n) { P.n--; prog(); return true; } return false; };   /* 中間以上，時間到退一格 */
     P.step = function () {   /* 過了一題：進度加一，滿了就收尾 */
       P.n++; prog(); if (P.n < P.total) return true; P.scene = 'end'; P.t = 0; box.hidden = true; P.lit = false; if (d.endText) game.caption(d.endText); return false;
     };
@@ -124,11 +141,11 @@
     P.press = function (v) { if (!P.on || P.hold || P.busy() || P.scene !== 'play') return; game.wake(); P.note = d.one ? v : P.note; var b = d.one ? q('.one') : q('[data-v="' + v + '"]'); if (b) b.classList.add('down'); P.hold = !!d.one; t0 = clock; if (d.one) stop = ISLE3D.mic() ? null : game.voice(d.one); else if (!ISLE3D.mic()) game.tone(v, 0, .4, .2); if (!d.one) setTimeout(function () { if (b) b.classList.remove('down'); }, 180); if (d.press) d.press(P, v); };
     P.letGo = function () { if (stop) { stop(); stop = null; } if (d.one) q('.one').classList.remove('down'); if (!P.hold) return; P.hold = false; if (d.release && P.scene === 'play' && !P.busy()) d.release(P, clock - t0 - (ISLE3D.mic() ? .3 : 0)); };
     P.open = function () {
-      if (P.on) return; raise(N); var S = game.S; game.wake(); game.hush(); ISLE3D.now = P; P.on = true; P.hold = false; P.scene = 'play'; P.n = 0; P.lv = S.lv; P.t = 0; P.first = !d.done; timers = []; prog(); P.slots(''); P.hint(0);
+      if (P.on) return; raise(N); var S = game.S; game.wake(); game.hush(); ISLE3D.now = P; P.on = true; P.hold = false; P.scene = 'play'; P.n = 0; P.lv = ISLE3D.level(d.n); P.t = 0; P.first = !d.done; timers = []; prog(); P.slots(''); P.hint(0);
       S.talk = { story: 1, l: {}, at: P.at(d.view.look[0], 1.2, d.view.look[1]) }; S.spot = null; game.quietUi(true); game.pos.set(I.x + d.spot[0], 0, I.z + d.spot[1]); box.hidden = false; d.start(P); if (ISLE3D.store.getItem(KEY + 'h') != 1) guide(); else P.later(function () { d.cue(P); }, .7);
     };
     P.close = function () { if (!P.on) return; P.letGo(); P.quiet(); P.on = false; P.scene = ''; box.hidden = how.hidden = true; game.caption(''); if (d.stop) d.stop(P); game.S.talk = null; game.quietUi(false); };
-    function lightUp() { d.done = true; ISLE3D.store.setItem(KEY, 1); game.burst(P.star(), 70); [1, 3, 5, 8].forEach(function (n, k) { game.tone(n, k * .15, .5, .16); game.bell(n, k * .15, .08); }); game.caption(P.first ? d.name + '亮了' : '星星又唱了一次'); ISLE3D.candy(d.candy); game.jump(); }
+    function lightUp() { d.done = true; ISLE3D.levelUp(d.n); ISLE3D.store.setItem(KEY, 1); game.burst(P.star(), 70); [1, 3, 5, 8].forEach(function (n, k) { game.tone(n, k * .15, .5, .16); game.bell(n, k * .15, .08); }); game.caption(P.first ? d.name + '亮了' : '星星又唱了一次'); ISLE3D.candy(d.candy); game.jump(); }
 
     how.querySelector('button').onclick = function () { game.wake(); how.hidden = true; ISLE3D.store.setItem(KEY + 'h', 1); P.later(function () { d.cue(P); }, .4); };
     q('.hp').onclick = guide; q('.cl').onclick = P.close; q('.re').onclick = function () { game.wake(); P.replay(); };
@@ -145,7 +162,7 @@
       d.glow += ((d.done ? 1 : 0) - d.glow) * Math.min(1, dt * 1.5); if (d.done) { A.starMat.color.set('#ffd566'); A.starMat.emissive.set('#a86a14'); A.starGlow.material.opacity = .62; A.beam.material.opacity = 0; } else A.beam.material.opacity = .06;
       if (P.on) {
         if (how.hidden) { P.t += dt; timers = timers.filter(function (x) { return (x.t -= dt) > 0 || (x.go = true); }); var go = timers.filter(function (x) { return x.go; }); timers = timers.filter(function (x) { return !x.go; }); go.forEach(function (x) { x.f(); }); }
-        if (P.on && how.hidden && d.tick) d.tick(P, dt);
+        if (P.on && how.hidden && P.scene === 'play' && !P.hold) M.tick(dt); if (P.on && how.hidden && d.tick) d.tick(P, dt);
         if (P.on && P.scene === 'end') { var L = d.endTime || 3.4, u = P.t / L; if (d.end) d.end(P, Math.min(1, u)); if (u >= 1 && !P.lit) { P.lit = true; lightUp(); } if (P.t > L + 2.6) P.close(); }
       }
       d.live(d.k, dt, clock);
@@ -156,7 +173,7 @@
   var lit0 = ISLE3D.lit; ISLE3D.lit = function (i, v) { return D[i] && D[i].frame ? D[i].done ? 1 : .88 : lit0(i, v); };
   var tick0 = ISLE3D.growTick;
   ISLE3D.growTick = function (dt, cam, look) {
-    tick0(dt, cam, look); clock += dt; ahead(); detail(); var r = ISLE3D.reach(game.S.done), k;
+    tick0(dt, cam, look); clock += dt; quizClock(dt); ahead(); detail(); var r = ISLE3D.reach(game.S.done), k;
     for (k = 3; k < out.bridges.length; k++) { var b = out.bridges[k], o = r > k; if (b.open !== o) { b.open = o; b.t = 0; } }
     if (!game.ride.on && out.far) out.far.forEach(function (m) { var hid = false; for (var k = 3; k <= r; k++) if (Math.abs(m.position.z - W.ISLES[k].z) < 18 && Math.abs(m.position.x - W.ISLES[k].x) < 23) hid = true; m.visible = !hid; });   /* 真的島出現後，同一個位置的遠景圖收起來 */
     mood(dt); D.forEach(function (d) { if (d && d.frame) d.frame(dt, cam, look); });

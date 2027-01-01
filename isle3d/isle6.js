@@ -6,7 +6,7 @@
   var T = window.THREE, W = window.World, K = ISLE3D.craft, rnd = K.rnd, ease = K.ease, near = K.near, i = 5, out = function () { return game.world; };
   var guests = [], orbs = [], chimes = [], chef = null, fruit = null, pet = null, steam = [], swarm = null, pot = null;
   var LIM = .45, BAR = [-.2, -2.9], SEAT = function (k) { return [BAR[0] - 1.95 + k * 1.3, BAR[1] + 1.25]; };
-  var ORD = [['ls', 'ssl', 'lsl', 'ssls'], ['lss', 'slsl', 'llss', 'sslls'], ['slls', 'lssls', 'sslsl', 'lsslls']];
+  var ORD = [['ls', 'ssl', 'lssl', 'slsls'], ['lss', 'slsl', 'llssl', 'sslls'], ['slls', 'lssls', 'sslsll', 'lsslls']];
 
   /* 小蘑菇怪：鮮紅白點的傘帽、奶油色圓身體、短短的手腳（照圖鑑，全部同一種，用大小分） */
   var dotT = null;
@@ -79,20 +79,22 @@
 
   /* ---------- 點餐 ---------- */
   var ord = '', at = 0, ph = '', miss = 0;
-  function hang() { orbs.forEach(function (o, n) { ['l', 's'].forEach(function (c) { var q = o[c]; q.g.visible = n < ord.length && ord[n] === c; q.v = 0; q.on = 0; q.g.position.set(BAR[0] + (n - (ord.length - 1) / 2) * .82, 2.62, BAR[1] + 1.75); }); }); }
+  function hang() { orbs.forEach(function (o, n) { ['l', 's'].forEach(function (c) { var q = o[c]; q.g.visible = false; q.keep = false; q.v = 0; q.on = 0; q.g.position.set(BAR[0] + (n - (ord.length - 1) / 2) * .82, 2.62, BAR[1] + 1.75); }); }); }
+  function late(P) { ph = 'cue'; miss = 0; if (P.back()) { ord = ORD[P.lv][P.n]; guests[P.n].bowl.visible = false; guests[P.n].full = false; P.say('湯涼了，退一位重來'); } else P.say('湯快涼了，再聽一次'); at = 0; paint(P); P.later(function () { cue(P); }, 1.3); }
+  function peek() { if (miss > 1 && at < ord.length) cur(at).g.visible = true; }   /* 錯兩次，才先亮出下一盞 */
   function cur(n) { return orbs[n][ord[n]]; }
-  function paint(P) { P.slots(ord.split('').map(function (c, n) { var see = n < at && ph !== 'cue' || P.lv < 2 || P.seen > n || miss > 1; return '<i class="' + (see ? c : 'e') + (ph !== 'cue' && n < at ? ' ok' : '') + '"></i>'; }).join('')); }
-  function cue(P) { var s = guests[P.n], t = .3; ph = 'cue'; at = 0; P.seen = 0; hang(); paint(P); P.hint(0); P.say(P.n ? '下一位客人點餐了' : '聽聽看，客人點什麼'); ord.split('').forEach(function (c, n) { var L = c === 'l' ? .85 : .2; P.later(function () { cur(n).on = L + .15; cur(n).v = 1; s.hop = .6; P.seen = n + 1; paint(P); game.tone(2 + P.n % 2, 0, L, .26); }, t); t += c === 'l' ? 1.12 : .5; }); P.later(function () { ph = 'go'; P.say(ISLE3D.mic() ? '照著吹：長的吹久一點' : '照著點：大燈籠按久一點'); paint(P); }, t + .1); }
+  function paint(P) { P.slots(ord.split('').map(function (c, n) { var see = n < at && ph !== 'cue' || miss > 1 && ph === 'go' && n === at; return '<i class="' + (see ? c : 'e') + (ph !== 'cue' && n < at ? ' ok' : '') + '"></i>'; }).join('')); }
+  function cue(P) { var s = guests[P.n], t = .3; ph = 'cue'; at = 0; P.seen = 0; hang(); paint(P); P.hint(0); P.say(P.n ? '下一位客人點餐了' : '聽聽看，客人點什麼'); ord.split('').forEach(function (c, n) { var L = c === 'l' ? .85 : .2; P.later(function () { if (P.lv === 0) { cur(n).g.visible = true; cur(n).on = L + .15; cur(n).v = 1; } s.hop = .6; P.seen = n + 1; paint(P); game.tone(2 + P.n % 2, 0, L, .26); }, t); t += c === 'l' ? 1.12 : .5; }); P.later(function () { ph = 'go'; hang(); peek(); P.say(ISLE3D.mic() ? '換你，照剛才的長短吹' : '換你，照剛才的長短按'); P.limit([3, 2.4, 1.8][P.lv] + ord.length * [1.2, 1, .8][P.lv], function () { late(P); }); paint(P); }, t + .1); }
   var d = {
     n: 6, name: '燈籠森林', x: 2, z: -147, R: 10.5, star: [5.6, -2.6], spot: [.9, 2.7], lane: [[-.8, 7], [.6, 4], [2.6, 1], [3, -2], [1.2, -5.6], [-.6, -8]], view: { look: [-.15, -2.3], tall: [-.1, 4.6, 9, .5], wide: [.6, 3.7, 6.6, .6] }, mood: { sky: '#b9a9cf', fog: '#7c6aa6', sun: 1, tint: '#ffb87a', hemi: .32 },
     title: '小餐館點餐', pic: 'spot-isle6.jpg', help: ['大燈籠是長音，按久一點。', '小燈籠是短音，輕輕點一下。'], icon: 'M12 3v2M8 5h8M7 10a5 5 0 0110 0v3a5 5 0 01-10 0zM10 18h4M12 18v3', one: 3, oneText: '按住就出聲', total: 4,
     build: build,
     start: function (P) { ord = ORD[P.lv][0]; at = 0; miss = 0; ph = 'cue'; P.seen = 0; guests.forEach(function (s) { s.bowl.visible = false; s.full = false; }); hang(); paint(P); P.say('聽聽看，客人點什麼'); },
-    cue: cue,
+    cue: cue, answer: function () { return ph === 'go' ? ord[at] : ''; },   /* 給自動測試看 */
     release: function (P, sec) {
-      if (ph !== 'go') return; var c = sec >= LIM ? 'l' : 's'; if (c !== ord[at]) { miss++; cur(at).shake = .5; P.say(ord[at] === 'l' ? '這盞是長音，再久一點' : '這盞是短音，輕輕點一下'); paint(P); return; }
-      cur(at).keep = true; at++; miss = 0; paint(P); if (at < ord.length) { P.say(ord[at] === 'l' ? '好，下一盞' : '好，下一盞'); return; } ph = 'wait'; var s = guests[P.n]; P.say('湯來了，趁熱喝'); s.bowl.visible = true; s.full = true; s.hop = 1.6; chef.hop = 1; game.burst(P.at(s.x, 1.4, s.z + .4), 30); [3, 5, 8].forEach(function (n, q) { game.bell(n, .1 + q * .13, .12); });
-      P.later(function () { orbs.forEach(function (o) { o.l.keep = o.s.keep = false; }); if (!P.step()) return; ord = ORD[P.lv][P.n]; cue(P); }, 1.9);
+      if (ph !== 'go') return; var c = sec >= LIM ? 'l' : 's'; if (c !== ord[at]) { miss++; if (miss > 1) { peek(); cur(at).shake = .5; P.say(ord[at] === 'l' ? '這盞是長音，再久一點' : '這盞是短音，輕輕點一下'); } else { ph = 'cue'; P.unlimit(); P.say('長短不一樣，再聽一次'); P.later(function () { cue(P); }, 1); } paint(P); return; }
+      cur(at).g.visible = true; cur(at).keep = true; at++; peek(); paint(P); if (at < ord.length) { P.say(ord[at] === 'l' ? '好，下一盞' : '好，下一盞'); return; } ph = 'wait'; P.unlimit(); var s = guests[P.n]; P.say('湯來了，趁熱喝'); s.bowl.visible = true; s.full = true; s.hop = 1.6; chef.hop = 1; game.burst(P.at(s.x, 1.4, s.z + .4), 30); [3, 5, 8].forEach(function (n, q) { game.bell(n, .1 + q * .13, .12); });
+      P.later(function () { orbs.forEach(function (o) { o.l.keep = o.s.keep = false; }); if (!P.step()) return; ord = ORD[P.lv][P.n]; miss = 0; cue(P); }, 1.9);
     },
     endText: '湯好好喝，燈都亮了', endTime: 3.8, end: function (P, u) { orbs.forEach(function (o) { o.l.on = o.s.on = .3; }); chimes.forEach(function (o, n) { if (u > n * .09) o.on = 1; }); guests.forEach(function (s, n) { if (s.hop <= 0) s.hop = .5; }); var n = Math.floor(u * 3.8 / .42), t = [1, 1, 3, 3, 5, 5, 8, 8]; if (P.sung !== n && t[n]) { P.sung = n; game.tone(t[n], 0, n % 2 ? .4 : .16, .16); } if (u >= 1) P.sung = -1; }, stop: function () { orbs.forEach(function (o) { o.l.g.visible = o.s.g.visible = false; o.l.keep = o.s.keep = false; }); },
     live: function (k, dt, t) {

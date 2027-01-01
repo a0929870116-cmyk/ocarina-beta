@@ -138,27 +138,31 @@
   /* ---------- 玩法 ---------- */
   var HIGH = 0;   /* 這一局往上移幾個音（1～5、3～7、5～高2、7～高4） */
   var P = ISLE3D.sheep = { on: false, hold: false, note: 0, t: 0, panel: box }, left = [], stop = null, wait = 0, scene = '', st = 0, said = 0, BEAT = .62, first = true;
-  function beats() { return [2, 3, 3][game.S.lv]; }
+  /* 音是哪個要用聽的：只有第一次的第一隻、錯兩次、或簡單用吹的（照譜吹）才寫出來 */
+  var miss = 0, lag = 0; P.lv = 0; function shown() { return miss > 1 || P.lv === 0 && (ISLE3D.mic() || first && left.length === 4); }
+  function beats() { return [2, 3, 3][P.lv]; }
   function need() { return beats() * BEAT; }
   function say(t) { $('shpQ').textContent = t; }
   function ui() {
     var n = 5 - left.length; $('shpS').innerHTML = [0, 1, 2, 3, 4].map(function (k) { return '<svg viewBox="0 0 24 24"' + (k < n ? ' class="on"' : '') + '><path d="M7 18a4 4 0 01-.6-7.95A5.500 5.500 0 0117 8.500 4.800 4.800 0 0117 18z"/></svg>'; }).join(''); $('shpS').setAttribute('aria-label', '吹飽 ' + n + ' 隻，共 5 隻');
     $('shpB').innerHTML = Array(beats() + 1).join('<i><b></b></i>'); bar();
-    box.querySelectorAll('[data-v]').forEach(function (b) { b.classList.toggle('hint', !game.S.lv && +b.dataset.v === P.note && scene === 'play'); });
-    sheep.forEach(function (s) { var now = scene === 'play' && s.k === P.note - 1 - HIGH; s.tag.visible = now && s.fat < 1; if (now) { s.tag.material.map = tagTex(game.S.lv > 1 ? 0 : P.note); s.tag.material.needsUpdate = true; } });
+    box.querySelectorAll('[data-v]').forEach(function (b) { b.classList.toggle('hint', shown() && +b.dataset.v === P.note && scene === 'play'); });
+    sheep.forEach(function (s) { var now = scene === 'play' && s.k === P.note - 1 - HIGH; s.tag.visible = now && s.fat < 1; if (now) { s.tag.material.map = tagTex(shown() ? P.note : 0); s.tag.material.needsUpdate = true; } });
   }
   function bar() { [].forEach.call($('shpB').children, function (e, k) { e.firstChild.style.width = Math.max(0, Math.min(1, P.t / BEAT - k)) * 100 + '%'; }); }
   function cue() {   /* 打呼：輕輕的兩聲 */
     if (!P.on || P.hold || !how.hidden || scene !== 'play') return; game.hush(); var s = sheep[P.note - 1 - HIGH]; s.pulse = 1; game.tone(P.note, .05, .7, .17); game.tone(P.note, .95, .7, .17); setTimeout(function () { if (P.on && !P.hold) s.pulse = 1; }, 900);
   }
+  var M = null;   /* 限時：聽完開始倒數，時間到牠又睡著，換別隻先來；按住時不倒數 */
+  function late() { var s = sheep[P.note - 1 - HIGH]; s.shake = 1; s.fat = 0; left.unshift(P.note); say('牠又睡著了，換一隻'); scene = 'late'; st = 0; ui(); }
   P.replay = cue; P.max = 5; P.busy = function () { return scene === 'climb' || !how.hidden; };
   function next() {
-    if (!left.length) return finale(); P.note = left.pop(); P.t = 0; wait = 0; scene = 'play'; var blow = ISLE3D.mic();
-    say(game.S.lv > 1 ? '聽呼嚕聲，是哪個音？' : blow ? '吹長音，把牠吹飽' : '按住同一個音，把牠吹飽'); ui(); cue();
+    if (!left.length) return finale(); P.note = left.pop(); miss = 0; lag = 0; M = M || ISLE3D.timer(box, $('shpK')); M.stop(); P.t = 0; wait = 0; scene = 'play'; var blow = ISLE3D.mic();
+    say(!shown() ? '聽呼嚕聲，是哪個音？' : blow ? '吹長音，把牠吹飽' : '按住同一個音，把牠吹飽'); ui(); cue();
   }
   function open() {
     if (P.on) return; if (!built) { built = true; scenery(); } var S = game.S; ISLE3D.now = P; game.wake(); game.hush(); P.on = true; P.hold = false; scene = 'play'; first = !done; st = 0;
-    HIGH = ISLE3D.span(4); setKeys(); left = P.fit.map(function (n) { return [Math.random(), n]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (a) { return a[1]; }); if (S.lv === 0 && first) left = P.fit.slice().reverse();   /* 第一次由低到高，看懂「越高飄越高」 */
+    P.lv = ISLE3D.level(4); HIGH = ISLE3D.span(4); setKeys(); left = P.fit.map(function (n) { return [Math.random(), n]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (a) { return a[1]; });
     sheep.forEach(function (s) { s.up = s.fat = 0; s.w.r = .6; }); S.talk = { story: 1, l: {}, at: new T.Vector3(IS.x, 1.2, IS.z - 2.4) }; S.spot = null; game.quietUi(true); game.pos.set(IS.x + SPOT[0], 0, IS.z + SPOT[1]); box.hidden = false; next(); if (ISLE3D.store.getItem('ocarina3d-sheep') != 1) guide();
   }
   function close() {
@@ -167,19 +171,19 @@
   }
   P.press = function (v) {   /* 按住或吹著音 v */
     if (!P.on || P.hold || wait > 0 || !how.hidden || scene !== 'play') return; game.wake(); var s = sheep[P.note - 1 - HIGH], b = box.querySelector('[data-v="' + v + '"]');
-    if (v !== P.note) { if (!ISLE3D.mic()) game.tone(v, 0, .35, .2); s.shake = 1; say('不是這個音，再聽一次'); wait = 1.3; return; }
+    if (v !== P.note) { if (!ISLE3D.mic()) game.tone(v, 0, .35, .2); s.shake = 1; miss++; say(miss > 1 ? '看牠頭上的音' : v > P.note ? '太高了，再聽一次' : '太低了，再聽一次'); ui(); wait = 1.3; return; }
     P.hold = true; if (b) b.classList.add('down'); stop = ISLE3D.mic() ? null : game.voice(v); say('穩住，牠越來越飽了');
   };
   P.letGo = function (quiet) {
     if (stop) { stop(); stop = null; } box.querySelectorAll('.down').forEach(function (b) { b.classList.remove('down'); }); if (!P.hold) return; P.hold = false; if (!quiet && scene === 'play') say('差一點，再接著吹');
   };
   function full() {
-    var s = sheep[P.note - 1 - HIGH]; P.letGo(true); s.fat = 1; s.w.r = -9; scene = 'rise'; st = 0; ui(); say(['飄起來了', '好飽的一朵雲', '牠醒了，謝謝你'][P.note % 3]); [P.note, 8].forEach(function (n, j) { game.bell(n, .1 + j * .14, .1); }); game.burst(new T.Vector3(IS.x + s.x, 1.2, IS.z + s.z), 26);
+    var s = sheep[P.note - 1 - HIGH]; P.letGo(true); M.stop(); s.fat = 1; s.w.r = -9; scene = 'rise'; st = 0; ui(); say(['飄起來了', '好飽的一朵雲', '牠醒了，謝謝你'][P.note % 3]); [P.note, 8].forEach(function (n, j) { game.bell(n, .1 + j * .14, .1); }); game.burst(new T.Vector3(IS.x + s.x, 1.2, IS.z + s.z), 26);
   }
   /* 五隻都飽了：踩著雲羊往上，一階一個音，最後點亮星星 */
   function finale() { scene = 'climb'; st = -.7; said = -1; box.hidden = true; game.caption('雲羊排成階梯了'); }
   function lightUp() {
-    var was = done; done = true; ISLE3D.spanUp(4); ISLE3D.store.setItem(KEY, 1); game.burst(starAt(), 70); [1, 3, 5, 8].forEach(function (n, k) { game.tone(n, k * .15, .5, .16); game.bell(n, k * .15, .08); }); game.caption(was ? '星星又唱了一次' : '棉花雲島亮了'); ISLE3D.candy('isle4-sheep'); game.jump();
+    var was = done; done = true; ISLE3D.spanUp(4); ISLE3D.levelUp(4); ISLE3D.store.setItem(KEY, 1); game.burst(starAt(), 70); [1, 3, 5, 8].forEach(function (n, k) { game.tone(n, k * .15, .5, .16); game.bell(n, k * .15, .08); }); game.caption(was ? '星星又唱了一次' : '棉花雲島亮了'); ISLE3D.candy('isle4-sheep'); game.jump();
   }
   function starAt() { return new T.Vector3(IS.x + IS.star[0], 2.5, IS.z + IS.star[1]); }
 
@@ -196,7 +200,7 @@
   /* ---------- 每格 ---------- */
   function step(dt) {
     if (!how.hidden) return;
-    if (wait > 0 && (wait -= dt) <= 0 && scene === 'play') cue();
+    if (wait > 0 && (wait -= dt) <= 0 && scene === 'play') cue(); if (scene === 'play' && !P.hold && wait <= 0) { lag += dt; if (lag > 1.7) { if (!M.f) M.start([7, 5.5, 4.2][P.lv], late); M.tick(dt); } } else if (scene === 'late' && (st += dt) > 1.3) next();
     if (scene === 'play') { if (P.hold) { P.t += dt; if (P.t >= need()) { P.t = need(); full(); } } else P.t = Math.max(0, P.t - dt * .25); bar(); sheep[P.note - 1 - HIGH].fat = Math.max(scene === 'play' ? P.t / need() * .95 : 1, 0); }
     else if (scene === 'rise') { st += dt; sheep[P.note - 1 - HIGH].up = Math.min(1, st / 1.1); if (st > 1.7) { sheep[P.note - 1 - HIGH].up = 1; next(); } }
     else if (scene === 'climb') {

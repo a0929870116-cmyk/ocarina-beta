@@ -76,7 +76,7 @@ game = sub(game, "return { text: '哪條線，像這段歌？', seq: a, opts: mi
 game = sub(game, 'BARS.forEach((c, k) => { const t = (4 + k * 4) * B;', 'if (ISLE3D.mic()) for (let k = 4; k < 20; k++) drum(k * B, k % 4 > 0, .05, out); else BARS.forEach((c, k) => { const t = (4 + k * 4) * B;')
 game = sub(game, 'tone(v, 0, .42, best ? .22 : .07);', 'if (!ISLE3D.blew()) tone(v, 0, .42, best ? .22 : .07);')
 game = sub(game, "tip('聽旋律，依序點河上的音石', 5000)", "tip(ISLE3D.mic() ? '聽旋律，照順序吹出來' : '聽旋律，依序點河上的音石', 5000)")
-game = sub(game, 'window.game = { bell,', 'window.game = { ringUi, careUi, wake, hush, ringPlay, playSeq, playTune, songBeat, hit, bell,')
+game = sub(game, 'window.game = { bell,', 'window.game = { wrong, ringUi, careUi, wake, hush, ringPlay, playSeq, playTune, songBeat, hit, bell,')
 # 第二冊：修好的那一刻、長草開花亮燈（見 grow.js）
 game = sub(game, 'lit[i] += ((on ? 1 : base) - lit[i])', 'lit[i] += (ISLE3D.lit(i, on ? 1 : base) - lit[i])')
 game = sub(game, 'advTick(dt); cam.lookAt(look);', 'advTick(dt); ISLE3D.growTick(dt, cam, look); cam.lookAt(look);')

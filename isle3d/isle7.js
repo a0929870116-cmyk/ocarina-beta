@@ -1,6 +1,7 @@
 /* isle3d/isle7.js：第 7 島「星系燈塔」（手寫檔）。玩法「毒旋律：忍住不跟」（1/1 使用者選；借自音樂課的課堂遊戲 Poison）：
    先記住迷霧唱的一句。接著霧裡一艘一艘船唱歌：別的歌要跟著按，船就靠岸；聽到迷霧那句要忍住，等時間條走完，假船就散掉。
-   兩種船在霧裡看起來一樣，時間條也一樣，只能用聽的分辨。跟錯不扣，再聽一次那一句，隔一艘再出現。共用的面板、鏡頭、給糖在 isles.js。 */
+   兩種船在霧裡看起來一樣，時間條也一樣，只能用聽的分辨。記住之後畫面不再提示是哪一句。
+   跟了毒旋律，船會中毒：變綠、冒泡、翻船；不扣分，再聽一次那一句，隔一艘再出現。共用的面板、鏡頭、給糖在 isles.js。 */
 (function () {
   'use strict';
   if (!window.THREE || !window.World || !ISLE3D.addIsle) return;
@@ -9,16 +10,16 @@
   /* 每個難度：[可以當毒旋律的, 可以跟的]。寫法：3 一拍、3- 兩拍、3_ 半拍、3= 四分之一拍、後面加 . 是附點、0 休止。整組會隨過關次數往上移。
      SONG[0] 一般題目；SONG[1]～[3] 依班級用的冊別，節奏由淺到深（旋律都是原創的） */
   var SONG = [
-    [[['3 2 1', '5 3 1', '1 3 5'], ['1 2 3', '1 1 5', '5 5 3', '3 3 1', '3 2 3', '5 3 5', '1 3 1']],
+    [[['3 1 5', '5 3 1', '1 3 5'], ['1 5 3', '1 1 5', '5 5 3', '3 3 1', '3 5 3', '5 3 5', '1 3 1']],
       [['1 3 5 3', '5 3 2 1', '3 5 3 1'], ['1 3 5 5', '1 2 3 1', '5 3 1 3', '5 5 3 1', '3 5 3 5', '1 3 2 1', '5 3 2 3']],
       [['1 3 5 6 5', '5 3 2 3 1', '6 5 3 2 1'], ['1 3 5 3 5', '5 3 2 1 1', '6 5 3 5 6', '1 2 3 5 3', '5 6 5 3 1', '1 3 5 6 6', '6 5 3 2 3']]],
-    [[['3 2 1-', '5 3 1-', '1 3 5-'], ['1_ 1_ 5 1-', '5- 3 1', '3 3 5-', '1 2 3-', '5_ 5_ 3-', '3 0 1-', '5 0 5-']],
+    [[['3 1 5-', '5 3 1-', '1 3 5-'], ['1_ 1_ 5 1-', '5- 3 1', '3 3 5-', '1 5 3-', '5_ 5_ 3-', '3 0 1-', '5 0 5-']],
       [['1_ 3_ 5 3-', '5 3 2_ 1_', '3_ 5_ 3 1-'], ['1 3 5_ 5_', '1_ 2_ 3 1-', '5 3 1_ 3_', '5_ 5_ 3 1-', '3 5 0 5', '1- 3 5', '5 3_ 2_ 3-']],
       [['1_ 3_ 5 3_ 5_', '5 3_ 2_ 3 1', '1_ 2_ 3_ 5_ 3-'], ['1 3_ 5_ 3 5', '5 3 2_ 1_ 1', '1_ 2_ 3 5 3', '5_ 5_ 3_ 3_ 1-', '3 5_ 3_ 5 0', '5 0 3_ 2_ 1', '1_ 3_ 5 3 5']]],
-    [[['3. 2_ 1-', '5. 3_ 1-', '1. 3_ 5-'], ['1 1 5-', '5. 5_ 3-', '3 2_ 3_ 1', '1. 2_ 3-', '5 3_ 3_ 5', '3. 3_ 5-', '1 0 1-']],
+    [[['3. 5_ 1-', '5. 3_ 1-', '1. 3_ 5-'], ['1 1 5-', '5. 5_ 3-', '3 5_ 5_ 1', '1. 1_ 3-', '5 3_ 3_ 5', '3. 3_ 5-', '1 0 1-']],
       [['1. 3_ 5 3', '5 3. 2_ 1', '3_ 5= 5= 3 1'], ['1 3. 5_ 5', '1. 2_ 3 1', '5_ 3= 3= 1-', '5. 5_ 3 1', '3 5 0 5', '1- 3. 5_', '5. 3_ 2 3']],
       [['1. 3_ 5 3 5', '5 3= 2= 1_ 1-', '1_ 2= 3= 5 3-'], ['1 3. 5_ 3 5', '5. 3_ 2 1-', '1 3= 5= 3_ 1', '5_ 5= 3= 1-', '3. 5_ 3 0 1', '5 0 3. 2_ 1', '1 3 5. 3_ 5']]],
-    [[['3_. 2= 1-', '5_. 3= 1-', '1_. 3= 5-'], ['1 1 5-', '5_. 5= 3-', '1_. 2= 3-', '3 2_ 1_', '5. 3_ 5-', '0_ 3_ 5-', '3_. 3= 5-']],
+    [[['3_. 5= 1-', '5_. 3= 1-', '1_. 3= 5-'], ['1 1 5-', '5_. 5= 3-', '1_. 1= 3-', '3 5_ 1_', '5. 3_ 5-', '0_ 3_ 5-', '3_. 3= 5-']],
       [['1_. 3= 5 3', '5 3_. 2= 1', '3_. 5= 3 1'], ['1 3_. 5= 5', '1. 3_ 5 1', '5_. 3= 1-', '0_ 5_ 3 1', '3 5_ 3_ 1', '1_. 2= 3 1', '5_. 5= 3 5']],
       [['1_. 3= 5 3_. 5=', '5 3_. 2= 3 1', '0_ 1_ 3_ 5_ 3'], ['1_ 3_ 5 3_ 5_', '5_. 3= 2_. 1= 1', '1 3_. 5= 3 5', '5 3. 2_ 3 1', '0_ 5_ 3_ 1_ 5', '5= 5= 5= 5= 3 1', '1. 3_ 5 3 1']]]];
   /* 一句歌：n 是要按的音，all 是 [音, 幾拍, 記號]，tip 是這句的節奏叫什麼 */
@@ -67,7 +68,7 @@
     /* 星塵花：深藍紫的花瓣、銀色星點 */
     dust = new T.Group(); dust.position.set(-4.3, W.bump(-4.3, 2.2), 2.2); g.add(dust); W.rocks(dust, i, [[-.35, -.2, .95], [.4, -.35, .8], [.05, .3, .5]]); dust.f = [[0, 0, 1.5], [.55, .2, 1.1], [-.55, .22, 1.2], [.12, .55, .85], [-.2, -.5, 1.15]].map(function (p) { var h = SPECIES.stardust(dust, i, p[2]); h.position.set(p[0], 0, p[1]); var q = W.glow('#a9b0ff', 1, .4); q.position.y = .12; h.fl.add(q); h.q = q; return h; });
     SPECIES.plant(g, function (o) { SPECIES.stardust(o, i, 1, true); }, W.scatter(i, 30, busy).map(function (p) { return at(p.x, p.z, rnd(.6, .95)); })); wall(-4.3, 2.2, .6); d.label({ x: -4.3, z: 2.2, h: 1.6, r: 2.1, n: '星塵花', f: 13, id: 'stardust' });
-    ships = ['#4f7fd0', '#e0874a', '#9a66cc', '#3f9f8a', '#4f7fd0'].map(function (c) { return ship(g, c); }); fog(g); if (d.done) ships.forEach(function (s, n) { park(s, n); s.at.copy(s.to); });
+    ships = ['#4f7fd0', '#e0874a', '#9a66cc', '#3f9f8a', '#4f7fd0'].map(function (c) { return ship(g, c); }); fog(g); bubbles(g); if (d.done) ships.forEach(function (s, n) { park(s, n); s.at.copy(s.to); });
     ISLE3D.pal.targets.push.apply(ISLE3D.pal.targets, ships.map(function (s, n) { return { g: s.g, mid: .5, tap: function () { game.wake(); s.hop = 1; K.tune([1, 3, 5, 8].slice(0, n % 4 + 1), .16, 1); } }; }));
     var pts = []; for (j = 0; j < 60; j++) { a = rnd(0, 6.283); var rr = Math.sqrt(Math.random()) * 10; pts.push([Math.cos(a) * rr, rnd(.4, 5), Math.sin(a) * rr]); } swarm = K.flies(g, pts, '#b9c4ff', 140);
     /* 會跟孩子玩的小貓頭鷹 */
@@ -81,7 +82,7 @@
   function park(s, n) { if (n > 3) return s.to.set(16, 5, -14); s.to.set(DOCK[n][0], DOCK[n][1], DOCK[n][2]); s.ry = -.5 + n * .4; }
 
   /* ---------- 毒旋律 ---------- */
-  var bad = null, cur = null, list = [], q = [], at = 0, ph = '', miss = 0, seen = 0, UP = 0, real = 0, left = 0, full = 1, pend = null, bar = null, veil = null, hz = 0, gloom = 0, flash = 0, soft = false;
+  var bads = [], cur = null, dark = false, list = [], q = [], at = 0, ph = '', miss = 0, seen = 0, UP = 0, real = 0, left = 0, full = 1, pend = null, bar = null, veil = null, hz = 0, gloom = 0, flash = 0, soft = false;
   var mix = function (L) { return L.map(function (v) { return [Math.random(), v]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (v) { return v[1]; }); };
   var css = document.createElement('style'); css.textContent = '.held{position:fixed;left:50%;top:13%;transform:translateX(-50%);padding:14px 30px;white-space:nowrap;font-size:38px;line-height:1.2;color:var(--ink);background:var(--gold);z-index:2;animation:held .35s ease-out}.held[hidden]{display:none}@keyframes held{from{transform:translateX(-50%) scale(.6);opacity:0}}@media(prefers-reduced-motion:reduce){.held{animation:none}}@media(min-width:900px) and (min-height:600px){.held{font-size:60px}}.stg .sl .nt{position:relative;padding:0 2px 1px}.stg .sl .u1{border-bottom:2px solid}.stg .sl .u2{border-bottom:5px double}.stg .sl b .dt{position:absolute;left:calc(100% + 1px);top:45%;width:4px;height:4px;border:0;border-radius:50%;background:currentColor}.stg .sl b u{position:absolute;right:7px;top:10px;text-decoration:none}.stg .sl b.w1{width:64px;position:relative;padding-right:22px}.stg .sl b.w2{width:80px;position:relative;padding-right:38px}.stg .tm{display:flex;align-items:center;gap:10px;min-height:26px;margin:-2px 0 10px}.stg .tm span{white-space:nowrap;font-size:16px;color:var(--red)}.stg .tm span:empty{display:none}.stg .tm i{flex:1;height:10px;border-radius:5px;border:1.5px solid var(--ink);overflow:hidden;visibility:hidden}.stg .tm i.on{visibility:inherit}.stg .tm b{display:block;height:100%;width:100%;background:var(--gold)}@media(orientation:landscape){.stg .tm{order:5;grid-column:1/-1;margin:6px 0 0;min-height:16px}}@media(orientation:landscape) and (min-height:600px){.stg .tm span{font-size:22px}.stg .tm i{height:14px}}'; document.head.appendChild(css);
   var yes = document.createElement('div'); yes.className = 'plate held'; yes.textContent = '忍住了！'; yes.hidden = true; document.body.appendChild(yes);
@@ -90,60 +91,91 @@
     veil = new T.Group(); g.add(veil); veil.p = []; for (var n = 0; n < 11; n++) { var m = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, opacity: 0, depthWrite: false, fog: false })), a = n * 2.4, r = n < 3 ? .25 : .95; m.b = [Math.cos(a) * r * 1.25, .55 + Math.sin(a) * r * .75, .75 + n * .03, 1.7 + (n % 3) * .45]; veil.add(m); veil.p.push(m); } veil.visible = false;
   }
   function sign(a) { if (!a[0]) return '<span class="nt' + (a[2][0] === '_' ? ' u1' : '') + '">0</span>'; var m = ISLE3D.key(a[0]).split('<small>'), r = a[2]; return '<span class="nt' + (r[0] === '_' ? ' u1' : r[0] === '=' ? ' u2' : '') + '">' + m[0] + (/\.$/.test(r) ? '<i class="dt"></i>' : '') + '</span>' + (r[0] === '-' ? '<u>' + r.replace(/-/g, '–') + '</u>' : '') + '<small>' + m[1]; }   /* 簡譜：底線是半拍、兩條線是四分之一拍、點是附點、橫線是多一拍 */
+  function isBad() { return bads.indexOf(cur) >= 0; }
   function use(s) { cur = s; q = s.n; at = 0; }
   function paint(P) {
-    var learn = ph === 'learn' || ph === 'try', see = learn || P.lv === 0 || miss > 1 || ph === 'out';
-    var k = -1; P.slots(cur.all.map(function (a, j) { if (a[0]) k++; var hid = learn || ph === 'cue' ? j >= seen : false, ok = a[0] && ((ph === 'follow' || ph === 'try') && k < at || ph === 'out' && !soft), now = a[0] && (ph === 'follow' || ph === 'try') && k === at, show = ok || see && (!hid || ph === 'try'); return '<b class="' + (ok ? 'ok' : now ? 'now' : '') + (show && a[2][0] === '-' ? ' w' + a[2].length : '') + '">' + (show ? sign(a) : a[0] || see ? '♪' : '') + '</b>'; }).join(''));
-    bar.firstChild.textContent = P.lv === 0 && !learn && ph ? '要忍住：' + bad.n.map(function (n) { return n > 7 ? n - 7 + '\u0307' : n; }).join(' ') : ph === 'out' && !soft && cur.tip ? '這句有' + cur.tip : ''; bar.lastChild.className = ph === 'go' ? 'on' : '';
+    var learn = ph === 'learn' || ph === 'try', read = ISLE3D.mic() && P.lv === 0;   /* 用按的：上排是空格，按對一個翻一個；簡單先給第一個音，錯兩次再翻下一個。簡單用吹的才看譜吹 */
+    var k = -1; P.slots(cur.all.map(function (a, j) { if (a[0]) k++; var hid = learn || ph === 'cue' ? j >= seen : false, ok = a[0] && ((ph === 'follow' || ph === 'try') && k < at || ph === 'out' && !soft), now = a[0] && (ph === 'follow' || ph === 'try') && k === at, show = ok || !a[0] || ph === 'learn' && !hid || ph === 'try' && ISLE3D.mic() || !learn && (read && !hid || ph === 'out' && !dark || !k && P.lv === 0 || miss > 1 && k === at && (ph === 'go' || ph === 'follow')); return '<b class="' + (ok ? 'ok' : now ? 'now' : '') + (show && a[2][0] === '-' ? ' w' + a[2].length : '') + '">' + (show ? sign(a) : '♪') + '</b>'; }).join(''));
+    bar.firstChild.textContent = ph === 'out' && !soft && cur.tip ? '這句有' + cur.tip : ''; bar.lastChild.className = ph === 'go' ? 'on' : '';
   }
   function sing(P, w, f) {   /* 唱一次，唱完做 f */
     var B = P.lv === 2 ? .54 : .62, s = ships[real], w0 = w; seen = 0; paint(P); cur.all.forEach(function (a, k) { P.later(function () { seen = k + 1; paint(P); if (!a[0]) return; s.hop = .3; veil.beat = 1; game.tone(a[0], 0, Math.max(.16, a[1] * B * .94), .24); }, w); w += a[1] * B; }); P.later(f, w + .15); return w - w0;
   }
-  function learn(P) { ph = 'learn'; use(bad); miss = 0; hz = 1; P.note = 0; P.hint(0); P.say('記住這句毒旋律'); come(1); sing(P, 1.1, function () { sing(P, .5, function () { ph = 'try'; P.note = q[0]; P.say(ISLE3D.mic() ? '現在吹一次，把它記牢' : '現在跟一次，把它記牢'); P.hint(q[0]); paint(P); }); }); }
+  function learn(P) { ph = 'learn'; use(list[0].learn); miss = 0; hz = 1; P.note = 0; P.hint(0); P.say(bads.length ? '小心，又多一句毒旋律' : '記住這句毒旋律'); come(1); sing(P, 1.1, function () { sing(P, .5, function () { ph = 'try'; P.note = q[0]; P.say(ISLE3D.mic() ? '現在吹一次，把它記牢' : '現在跟一次，把它記牢'); P.hint(P.lv ? 0 : q[0]); paint(P); }); }); }
   function come(first) { var s = ships[real]; if (s.at.x > 8 || first) s.at.set(5.2, 2.7, -7.5); s.to.set(ASK[0], ASK[1], ASK[2]); s.ry = -.35; s.fade = 1; }
   function cue(P) {
-    if (pend) { var f = pend; pend = null; return f(); } if (!list.length) return learn(P);
+    if (pend) { var f = pend; pend = null; return f(); } if (list[0].learn) return learn(P);
     use(list[0]); ph = 'cue'; P.note = 0; P.hint(0); hz = 1; come(); P.say(miss ? '再聽一次' : P.n ? '又有一艘船來了' : '霧裡有船在唱歌');
-    sing(P, miss ? .4 : 1, function () { ph = 'go'; P.note = q[0]; full = left = [5, 4.2, 3.6][P.lv] + (ISLE3D.mic() ? 1.6 : 0); P.say('要跟，還是忍住？'); if (miss > 1 && cur !== bad) P.hint(q[0]); paint(P); });
+    sing(P, miss ? .4 : 1, function () { ph = 'go'; P.note = q[0]; full = left = [4.6, 3.8, 3.2][P.lv] * (bads.length > 1 ? .85 : 1) + (ISLE3D.mic() ? 1.6 : 0); P.say('要跟，還是忍住？'); if (miss > 1 && !isBad()) P.hint(q[0]); paint(P); });
   }
   function then(P, f, s) { pend = f; P.later(function () { if (pend === f) { pend = null; f(); } }, s); }
-  function next(P) { var s = list.shift(); miss = 0; if (s !== bad) real++; if (!P.step()) { ph = ''; hz = 0; return; } cue(P); }
+  function next(P) { var s = list.shift(); miss = 0; if (bads.indexOf(s) < 0) real++; if (!P.step()) { ph = ''; hz = 0; return; } cue(P); }
   function held(P) {   /* 忍住了：假船變成霧散掉，燈塔掃一圈 */
-    ph = 'out'; soft = true; P.note = 0; flash = 1; hz = 0; var s = ships[real]; s.fade = 0; paint(P); P.say('忍住了！假船散掉了'); yes.hidden = false; game.hush(); [5, 8, 10].forEach(function (n, k) { game.bell(n, .05 + k * .13, .11); }); game.burst(P.at(ASK[0], ASK[1] + .6, ASK[2]), 70); game.jump(); then(P, function () { yes.hidden = true; s.at.set(15, 4.5, -9); s.to.copy(s.at); next(P); }, 2.6);
+    ph = 'out'; soft = dark = true; P.note = 0; flash = 1; hz = 0; var s = ships[real]; s.fade = 0; paint(P); P.say('忍住了！假船散掉了'); yes.hidden = false; game.hush(); [5, 8, 10].forEach(function (n, k) { game.bell(n, .05 + k * .13, .11); }); game.burst(P.at(ASK[0], ASK[1] + .6, ASK[2]), 70); game.jump(); then(P, function () { yes.hidden = true; s.at.set(15, 4.5, -9); s.to.copy(s.at); next(P); }, 2.6);
   }
-  function fooled(P) {   /* 跟了毒旋律：燈塔被霧蓋住一下，再聽一次那一句，隔一艘再來 */
-    ph = 'out'; soft = true; P.note = 0; gloom = 1; P.hint(0); P.say('啊，這句是毒旋律'); paint(P); ships[real].hop = .6;
-    P.later(function () { P.say('記住它，下次忍住'); sing(P, 0, function () { }); }, 1.1);
-    then(P, function () { ships[real].at.set(15, 4.5, -9); list.shift(); list.splice(Math.min(1, list.length), 0, bad); miss = 0; cue(P); }, 1.9 + cur.all.reduce(function (s, a) { return s + a[1]; }, 0) * .62);
+  /* 跟了毒旋律：船變綠、冒泡、越搖越大，翻過去；毛球爬到船底上打嗝。不扣分，再聽一次那一句，隔一艘再來 */
+  var sick = null, bub = null, snd = null, GREEN = null;
+  function bubbles(g) {
+    var tx = W.tex(W.canvas(64, 64, function (c) { var r = c.createRadialGradient(26, 24, 3, 32, 32, 29); r.addColorStop(0, 'rgba(245,255,215,.95)'); r.addColorStop(.3, 'rgba(160,225,90,.45)'); r.addColorStop(.85, 'rgba(110,190,70,.6)'); r.addColorStop(1, 'rgba(70,140,50,.95)'); c.fillStyle = r; c.beginPath(); c.arc(32, 32, 29, 0, 7); c.fill(); }));
+    bub = []; for (var n = 0; n < 16; n++) { var m = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, fog: false })); m.visible = false; m.o = [rnd(-.95, .95), n / 16, rnd(.16, .4)]; g.add(m); bub.push(m); }
   }
-  function home(P) { ph = 'out'; soft = false; P.note = 0; P.hint(0); hz = 0; var s = ships[real], n = real; paint(P); P.say('船聽到了，平安靠岸'); P.beam = s; game.burst(P.at(ASK[0], ASK[1] + .6, ASK[2]), 34); q.forEach(function (v, k) { game.bell(v, .4 + k * .16, .08); }); P.later(function () { park(s, n); }, .8); then(P, function () { park(s, n); P.beam = null; next(P); }, 2.6); }
+  function gulp() {   /* 咕嚕咕嚕、滑下去、撲通、打嗝 */
+    hushSick(); var A = game.audio(), ac = A && A.ac; ISLE3D.heard(4.2); if (!ac) return; var t0 = ac.currentTime + .05, out = ac.createGain(); out.gain.value = .9; out.connect(A.bus); snd = out;
+    var blip = function (at, a, b, len, vol, type) { var o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(a, t0 + at); o.frequency.exponentialRampToValueAtTime(b, t0 + at + len); g.gain.setValueAtTime(.0001, t0 + at); g.gain.exponentialRampToValueAtTime(vol, t0 + at + Math.min(.03, len / 3)); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + len); o.connect(g).connect(out); o.start(t0 + at); o.stop(t0 + at + len + .02); };
+    for (var n = 0; n < 11; n++) blip(.1 + n * .16 + rnd(0, .05), rnd(170, 300), rnd(420, 760), .1, .2);   /* 泡泡 */
+    [[.35, 392, 350], [.8, 349, 311], [1.25, 311, 262]].forEach(function (w) { blip(w[0], w[1], w[2], .38, .13, 'triangle'); });   /* 哇、哇、哇 */
+    blip(1.9, 620, 110, .62, .2, 'triangle');
+    var len = .55, buf = ac.createBuffer(1, ac.sampleRate * len | 0, ac.sampleRate), d = buf.getChannelData(0); for (n = 0; n < d.length; n++) d[n] = (Math.random() * 2 - 1) * Math.pow(1 - n / d.length, 2.2); var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 1300; g.gain.value = .42; src.connect(f).connect(g).connect(out); src.start(t0 + 2.5);   /* 撲通 */
+    blip(3.3, 240, 620, .1, .24); blip(3.42, 520, 200, .12, .16);   /* 嗝 */
+  }
+  function hushSick() { if (snd) { try { snd.disconnect(); } catch (e) { } snd = null; } }
+  function paintSick(s, on) {   /* 換成綠色的材質，好了再換回來 */
+    GREEN = GREEN || {}; if (on === !!s.skin) return; if (!on) { s.skin.forEach(function (m) { m[0].material = m[1]; }); s.skin = null; return; }
+    s.skin = []; s.g.traverse(function (m) { if (!m.isMesh || m.isInstancedMesh || !m.material.isMeshStandardMaterial) return; for (var q = m; q; q = q.parent) if (q === s.who) return; var o = m.material; s.skin.push([m, o]); m.material = GREEN[o.uuid] = GREEN[o.uuid] || new T.MeshStandardMaterial({ map: o.map, color: o.color.clone().lerp(new T.Color('#6fc23c'), .72), emissive: '#234d12', emissiveIntensity: .7, side: o.side, roughness: .6 }); });
+  }
+  function cure() { if (sick) { paintSick(sick, false); sick.roll = 0; sick.dip = 0; sick.who.position.set(.42, -.02, .1); sick.who.rotation.set(0, .5, 0); sick = null; } hushSick(); if (bub) bub.forEach(function (m) { m.visible = false; }); }
+  function fooled(P) {
+    ph = 'out'; soft = true; dark = false; P.note = 0; gloom = 1; hz = 0; P.hint(0); P.say('哎呀，這句是毒旋律'); paint(P); cure(); sick = ships[real] || ships[4]; sick.t = 0; sick.wet = false; P.later(gulp, .12);
+    P.later(function () { P.say('再聽一次，下次要忍住'); sing(P, 0, function () { }); }, 4.1);
+    then(P, function () { var s = sick || ships[real]; s.v = 0; cure(); s.at.set(15, 4.5, -9); s.to.copy(s.at); var b = list.shift(); list.splice(Math.min(1, list.length), 0, b); miss = 0; cue(P); }, 4.9 + cur.all.reduce(function (s, a) { return s + a[1]; }, 0) * .62);
+  }
+  function ill(dt, t) {   /* 每格：sick.t 是中毒幾秒 */
+    var s = sick, u = s.t += dt, p = s.g.position; if (u > .3) paintSick(s, true);
+    var k = ease(u / 1.9), flip = ease((u - 1.9) / .7); s.roll = K.calm ? Math.PI * flip : Math.sin(u * 7) * (.06 + .42 * k) * (1 - flip) + Math.PI * flip; s.dip = flip * .25 - Math.sin(Math.PI * flip) * .55; s.fat = 1 + .07 * Math.sin(u * 11) * k * (1 - flip);
+    if (u > 2.55 && !s.wet) { s.wet = true; game.burst(new T.Vector3(d.x + p.x, p.y + .3, d.z + p.z), 50); }
+    var up = ease((u - 2.65) / .4), hic = u > 3.3 && u < 3.7 ? Math.sin((u - 3.3) / .4 * Math.PI) * .3 : 0; if (flip > .5) { s.who.position.set(0, -.3 - .32 * up - hic, .06); s.who.rotation.set(0, -.25, Math.PI + Math.sin(u * 5) * .22); }   /* 船翻了，毛球爬到船底上 */
+    bub.forEach(function (m) { var v = (u * .55 + m.o[1]) % 1, on = u > .2 && u < 5.5; m.visible = on; if (!on) return; m.position.set(p.x + m.o[0] + Math.sin(t * 3 + m.o[1] * 20) * .12, p.y - .3 + v * 2.6, p.z + .75); m.scale.setScalar(m.o[2] * (.5 + v)); m.material.opacity = Math.min(1, v * 6, (1 - v) * 4); });
+  }
+  function home(P) { ph = 'out'; soft = dark = false; P.note = 0; P.hint(0); hz = 0; var s = ships[real], n = real; paint(P); P.say('船聽到了，平安靠岸'); P.beam = s; game.burst(P.at(ASK[0], ASK[1] + .6, ASK[2]), 34); q.forEach(function (v, k) { game.bell(v, .4 + k * .16, .08); }); P.later(function () { park(s, n); }, .8); then(P, function () { park(s, n); P.beam = null; next(P); }, 2.6); }
   var d = {
     n: 7, name: '星系燈塔', x: -1, z: -177, R: 10.5, star: [4.2, -2.6], spot: [.1, 2.7], lane: [[.8, 7], [0, 3], [.3, -1], [1, -5]], view: { look: [.1, -3], tall: [.6, 4.4, 10.6, 1.55], wide: [.6, 3.2, 8, 1.5] }, mood: { sky: '#a3aad8', fog: '#6468ae', sun: 1.05, tint: '#cfd0ff', hemi: .36 },
-    title: '毒旋律', pic: 'spot-isle7.jpg', help: ['先記住毒旋律是哪一句。', '別的歌跟著按，聽到它要忍住。'], icon: 'M4 15h16l-3 5H7zM12 15V4M12 5l6 7h-6', keys: [1, 2, 3, 4, 5], total: 6,
-    build: build, poison: function () { return cur === bad; },   /* 給自動測試看：現在這句是不是毒旋律 */
+    title: '毒旋律', pic: 'spot-isle7.jpg', help: ['先記住毒旋律是哪一句。', '別的歌跟著按，聽到它要忍住。'], icon: 'M4 15h16l-3 5H7zM12 15V4M12 5l6 7h-6', keys: [1, 2, 3, 4, 5], total: 7,
+    build: build, poison: function () { return isBad(); },   /* 給自動測試看：現在這句是不是毒旋律 */
     start: function (P) {
       if (!bar) { bar = document.createElement('div'); bar.className = 'tm'; bar.innerHTML = '<span></span><i><b></b></i>'; P.panel.insertBefore(bar, P.panel.querySelector('.ky')); }
       var tier = grade(), S = SONG[tier][P.lv], big = P.lv === 2 && !tier ? 6 : 5, K_ = []; UP = Math.min(11 - big, ISLE3D.span(7)); for (var n = 1; n <= big; n++) K_.push(n + UP); P.keys(K_);
-      bad = song(mix(S[0])[0]); var ok = mix(S[1]).slice(0, 4).map(song), spot = Math.random() < .5 ? [1, 4] : [2, 4]; list = []; P.songs = ok.slice(); spot.forEach(function (k) { P.songs.splice(k, 0, bad); });   /* 第一艘一定可以跟 */
-      real = 0; miss = 0; at = 0; pend = null; gloom = flash = 0; P.upped = false; ph = 'learn'; use(bad); seen = 0; paint(P); P.say('記住這句毒旋律'); ships.forEach(function (s, n) { s.at.set(15, 4 + n * .4, -9); s.to.copy(s.at); s.fade = 1; });
+      var B = mix(S[0]).slice(0, 2), G = mix(S[1]).slice(0, 4), L1 = { learn: song(B[0]) }, L2 = { learn: song(B[1]) };
+      if (P.lv) { var w = B[1].split(' '), e = w.length - 1, v = +w[e][0]; w[e] = (v > 3 ? v - 2 : v + 2) + w[e].slice(1); if (S[0].indexOf(w.join(' ')) < 0) G[3] = w.join(' '); }   /* 中間以上：混一句只有最後一個音不同的，要聽到最後 */
+      G = G.map(song); bads = []; list = [L1, G[0]].concat(mix([L1.learn, G[1]]), [L2], mix([L1.learn, L2.learn, G[2], G[3]]));   /* 前半一句毒旋律，後半兩句 */
+      cure(); real = 0; miss = 0; at = 0; pend = null; gloom = flash = 0; P.upped = false; ph = 'learn'; use(L1.learn); seen = 0; paint(P); P.say('記住這句毒旋律'); ships.forEach(function (s, n) { s.at.set(15, 4 + n * .4, -9); s.to.copy(s.at); s.fade = 1; });
     },
     cue: cue,
     press: function (P, v) {
-      if (ph === 'try') { if (v !== q[at]) { ships[0].hop = .3; P.hint(q[at]); return; } at++; if (at < q.length) { P.note = q[at]; P.hint(q[at]); return paint(P); } P.note = 0; P.hint(0); paint(P); P.say('記好了！聽到它，要忍住'); then(P, function () { ships[0].at.set(15, 4, -9); list = P.songs.slice(); cue(P); }, 2); return; }
-      if (ph !== 'go' && ph !== 'follow') return; if (cur === bad) return fooled(P);
+      if (ph === 'try') { if (v !== q[at]) { (ships[real] || ships[4]).hop = .3; P.hint(q[at]); return; } at++; if (at < q.length) { P.note = q[at]; P.hint(P.lv ? 0 : q[at]); return paint(P); } P.note = 0; P.hint(0); paint(P); bads.push(cur); P.say(bads.length > 1 ? '兩句都不能跟' : '記好了！聽到它，要忍住'); then(P, function () { var s = ships[real] || ships[4]; s.at.set(15, 4, -9); s.to.copy(s.at); list.shift(); cue(P); }, 2); return; }
+      if (ph !== 'go' && ph !== 'follow') return; if (isBad()) return fooled(P);
       if (v !== q[at]) { miss++; ships[real].hop = .3; P.note = 0; ph = 'cue'; P.say('差一點，再聽一次'); paint(P); P.later(function () { cue(P); }, .9); return; }
       ph = 'follow'; at++; if (at < q.length) { P.note = q[at]; P.hint(miss > 1 ? q[at] : 0); P.say('對，接下去'); return paint(P); } home(P);
     },
     tick: function (P, dt) {
       if (ph !== 'go') return; left -= dt; bar.lastChild.firstChild.style.width = Math.max(0, left / full * 100) + '%'; if (left < full * .6 && !P.told) { P.told = true; P.say('還沒按，正在忍住'); } if (left > full * .9) P.told = false;
-      if (left > 0) return; if (cur === bad) return held(P); miss++; ph = 'cue'; P.note = 0; P.say('這首可以跟，再聽一次'); paint(P); P.later(function () { cue(P); }, 1.2);
+      if (left > 0) return; if (isBad()) return held(P); miss++; ph = 'cue'; P.note = 0; P.say('這首可以跟，再聽一次'); paint(P); P.later(function () { cue(P); }, 1.2);
     },
-    endText: '霧散了，船都到家了', endTime: 3.8, end: function (P, u) { P.beam = null; var n = Math.floor(u * 3.8 / .45), t = [1, 3, 5, 6, 5, 3, 5, 8]; if (P.sung !== n && t[n]) { P.sung = n; game.tone(t[n], 0, .6, .16); if (ships[n % 4]) ships[n % 4].hop = .5; } if (u >= 1) { P.sung = -1; if (!P.upped) { P.upped = true; ISLE3D.spanUp(7); } } }, stop: function (P) { P.beam = null; yes.hidden = true; ph = ''; pend = null; hz = gloom = flash = 0; ships.forEach(function (s, n) { if (d.done) park(s, n); else s.to.set(16, 5, -14); }); },
+    endText: '霧散了，船都到家了', endTime: 3.8, end: function (P, u) { P.beam = null; var n = Math.floor(u * 3.8 / .45), t = [1, 3, 5, 6, 5, 3, 5, 8]; if (P.sung !== n && t[n]) { P.sung = n; game.tone(t[n], 0, .6, .16); if (ships[n % 4]) ships[n % 4].hop = .5; } if (u >= 1) { P.sung = -1; if (!P.upped) { P.upped = true; ISLE3D.spanUp(7); } } }, stop: function (P) { P.beam = null; yes.hidden = true; cure(); ph = ''; pend = null; hz = gloom = flash = 0; ships.forEach(function (s, n) { if (d.done) park(s, n); else s.to.set(16, 5, -14); }); },
     live: function (k, dt, t) {
-      var P = d.P; galaxy.rotation.z = t * .02; ships.forEach(function (s, n) { var e = Math.min(1, dt * 1.7); s.at.lerp(s.to, e); s.hop = Math.max(0, s.hop - dt); s.v = s.v === undefined ? 1 : s.v; s.v += ((s.fade === 0 ? 0 : 1) - s.v) * Math.min(1, dt * 4); s.g.scale.setScalar(Math.max(.01, s.v)); s.g.visible = s.at.x < 14 && s.v > .03; s.g.position.set(s.at.x, s.at.y + Math.sin(t * 1.3 + n * 2) * .12, s.at.z); s.g.rotation.set(Math.sin(t * 1.1 + n) * .05, s.ry, Math.sin(t * .9 + n) * .06); s.who.position.y = -.02 + (s.hop ? Math.abs(Math.sin(s.hop * 14)) * .22 : 0); });
+      var P = d.P; galaxy.rotation.z = t * .02; ships.forEach(function (s, n) { var e = Math.min(1, dt * 1.7); s.at.lerp(s.to, e); s.hop = Math.max(0, s.hop - dt); s.v = s.v === undefined ? 1 : s.v; s.v += ((s.fade === 0 ? 0 : 1) - s.v) * Math.min(1, dt * 4); s.g.scale.setScalar(Math.max(.01, s.v) * (s === sick ? s.fat || 1 : 1)); s.g.visible = s.at.x < 14 && s.v > .03; s.g.position.set(s.at.x, s.at.y + Math.sin(t * 1.3 + n * 2) * .12 - (s.dip || 0), s.at.z); s.g.rotation.set(Math.sin(t * 1.1 + n) * .05, s.ry, Math.sin(t * .9 + n) * .06 + (s.roll || 0)); if (s !== sick || !(s.t > 1.9)) s.who.position.y = -.02 + (s.hop ? Math.abs(Math.sin(s.hop * 14)) * .22 : 0); });
       var sh = ships[real] || ships[4], hv = veil.v = (veil.v || 0) + ((P.on ? hz : 0) - (veil.v || 0)) * Math.min(1, dt * (hz ? 3 : 1.6)); veil.beat = Math.max(0, (veil.beat || 0) - dt * 2.4); veil.visible = hv > .02; if (hz) veil.position.copy(sh.g.position);
       if (veil.visible) veil.p.forEach(function (m, n) { var o = hz ? 1 : 1 + (1 - hv) * 2.6; m.position.set(m.b[0] * o + Math.sin(t * .7 + n) * .12, m.b[1] * o + Math.cos(t * .6 + n * 2) * .08, m.b[2]); m.scale.setScalar(m.b[3] * (1 + .12 * veil.beat) * (.7 + .3 * o)); m.material.opacity = hv * .8; });
-      gloom = Math.max(0, gloom - dt * .4); flash = Math.max(0, flash - dt * .42); lamp.material.emissiveIntensity = 2.1 * (1 - .9 * Math.min(1, gloom * 1.6)) + flash * 2; lamp.g.material.opacity = .6 * (1 - Math.min(1, gloom * 1.6)) + flash * .35; if (flash > 0) { aim += dt * 9 * flash; }
+      if (sick) ill(dt, t); gloom = Math.max(0, gloom - dt * .4); flash = Math.max(0, flash - dt * .42); lamp.material.emissiveIntensity = 2.1 * (1 - .9 * Math.min(1, gloom * 1.6)) + flash * 2; lamp.g.material.opacity = .6 * (1 - Math.min(1, gloom * 1.6)) + flash * .35; if (flash > 0) { aim += dt * 9 * flash; }
       var b = P.on && (P.beam || hz && ph !== 'learn' && sh), w = flash > 0 ? aim : t * .35, tl = .06; if (b) { var dx = b.at.x - LH[0], dy = b.at.y + .6 - HI, dz = b.at.z - LH[1]; w = Math.atan2(dx, dz); tl = -Math.atan2(dy, Math.hypot(dx, dz)); } var r = Math.atan2(Math.sin(w - aim), Math.cos(w - aim)); aim += r * Math.min(1, dt * (b ? 5 : 2)); tilt += (tl - tilt) * Math.min(1, dt * 5); beam.rotation.set(tilt, aim, 0); beam.m.forEach(function (m) { m.material.opacity += ((gloom > .2 ? .02 : flash > 0 ? .6 : P.beam ? .55 : b ? .3 : d.done ? .3 : .16) - m.material.opacity) * Math.min(1, dt * 4); });
       pet.hd.rotation.y = Math.sin(t * .6) * .3; pet.hd.rotation.z = Math.sin(t * .9) * .06; dust.t = Math.max(0, (dust.t || 0) - dt); dust.f.forEach(function (h, n) { var v = dust.t > 0 ? .5 + .5 * Math.sin(t * 4 + n) : 0; h.fl.rotation.y = Math.sin(t * .5 + n) * .2 + v; h.rotation.z = Math.sin(t * 1.2 + n) * .05; h.q.material.opacity = .35 + .6 * v; h.q.scale.setScalar(1.2 + v); }); swarm.material.uniforms.k.value += ((d.done ? 1 : .55) - swarm.material.uniforms.k.value) * dt; lampsT.forEach(function (l, n) { l.rotation.z = Math.sin(t * 1.6 + n) * .09; });
     }

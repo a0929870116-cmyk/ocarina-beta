@@ -24,6 +24,9 @@
   ISLE3D.typed = function (e) { var k = e.key.length === 1 ? '1234567890-'.indexOf(e.key) : -1; return k + 1; };   /* 電腦鍵盤：1～7，再往右 8 9 0 - 是高音 1～4；沒有就是 0 */
   /* 關卡的音域：一次還是五個音，每過一次就換高一點的五個（1～5 → 3～7 → 5～高2 → 7～高4），全部玩過就隨機。回傳要往上加幾個音 */
   ISLE3D.span = function (k) { var n = ISLE3D.store.getItem('ocarina3d-up' + k) | 0; return 2 * (n < 4 ? n : Math.random() * 4 | 0); };
+  /* 第 4 島以後的難度：登島時選的（簡單 0、中間 1、困難 2），同一座島每過一次自動再加一級 */
+  ISLE3D.level = function (n) { return Math.min(2, game.S.lv + (ISLE3D.store.getItem('ocarina3d-c' + n) | 0)); };
+  ISLE3D.levelUp = function (n) { ISLE3D.store.setItem('ocarina3d-c' + n, Math.min(2, (ISLE3D.store.getItem('ocarina3d-c' + n) | 0) + 1)); };
   ISLE3D.spanUp = function (k) { ISLE3D.store.setItem('ocarina3d-up' + k, Math.min(4, (ISLE3D.store.getItem('ocarina3d-up' + k) | 0) + 1)); };
   ISLE3D.ear = function () { return mode === EAR; };
   ISLE3D.mic = function () { return !!stream; };

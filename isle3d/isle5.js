@@ -61,20 +61,22 @@
 
   /* ---------- 接龍 ---------- */
   var UP = 0, KEY5 = function () { return [1, 2, 3, 4, 5].map(function (n) { return n + UP; }); };   /* UP：這一局往上移幾個音；螢火蟲還是五隻，只是換音 */
-  var seq = [], at = 0, ph = '', miss = 0, last = -1, len0 = 2, showT = 0;
-  function sing(P) { ph = 'cue'; at = 0; paint(P); P.say(P.n ? '多一個音，聽聽看' : '聽螢火蟲唱'); var g = P.lv === 2 ? .52 : .66; seq.forEach(function (n, q) { P.later(function () { bugs[n - 1 - UP].lit = 1; game.tone(n, 0, g * .9, .24); showT = q + 1; paint(P); }, .35 + q * g); }); P.later(function () { ph = 'go'; P.say(ISLE3D.mic() ? '換你，照順序吹' : '換你，照順序接回去'); next(P); }, .35 + seq.length * g + .15); }
-  function next(P) { P.note = ph === 'go' ? seq[at] : 0; P.hint(P.lv === 0 && ph === 'go' || miss > 1 ? seq[at] : 0); paint(P); }
-  function paint(P) { P.slots(seq.map(function (n, q) { var ok = ph !== 'cue' && q < at, see = ok || P.lv === 0 || ph === 'cue' && P.lv < 2 && q < showT || miss > 1 && q === at; return '<b class="' + (ok ? 'ok' : ph === 'go' && q === at ? 'now' : '') + '">' + (see ? ISLE3D.key(n) : '?') + '</b>'; }).join('')); }
+  var seq = [], at = 0, ph = '', miss = 0, last = -1, len0 = 3, showT = 0;
+  function sing(P) { ph = 'cue'; at = 0; paint(P); P.say(P.n ? '多一個音，聽聽看' : '聽螢火蟲唱'); var g = P.lv === 2 ? .52 : .66; seq.forEach(function (n, q) { P.later(function () { if (P.lv === 0 || P.lv === 1 && !P.n) bugs[n - 1 - UP].lit = 1; game.tone(n, 0, g * .9, .24); showT = q + 1; paint(P); }, .35 + q * g); }); P.later(function () { ph = 'go'; P.say(ISLE3D.mic() ? '換你，照順序吹' : '換你，照順序接回去'); next(P); P.limit([3.5, 2.8, 2][P.lv] + seq.length * [1.3, 1, .8][P.lv], function () { late(P); }); }, .35 + seq.length * g + .15); }
+  function late(P) { ph = 'wait'; P.hint(0); P.note = 0; miss = 0; if (P.back()) { seq = P.tune.slice(0, len0 + P.n); P.say('時間到，退一步再來'); } else P.say('時間到，再聽一次'); at = 0; paint(P); P.later(function () { sing(P); }, 1.2); }
+  function next(P) { P.note = ph === 'go' ? seq[at] : 0; P.hint(miss > 1 ? seq[at] : 0); paint(P); }
+  function paint(P) { P.slots(seq.map(function (n, q) { var ok = ph !== 'cue' && q < at, see = ok || P.lv === 0 && (!q || ISLE3D.mic()) || miss > 1 && q === at;   /* 第一個音先給，其他用聽的；錯兩次才翻下一個 */
+     return '<b class="' + (ok ? 'ok' : ph === 'go' && q === at ? 'now' : '') + '">' + (see ? ISLE3D.key(n) : '?') + '</b>'; }).join('')); }
   var d = {
     n: 5, name: '山谷河流', x: -2, z: -117, R: 10.5, star: [-3.6, -.9], spot: [-.2, 2.6], lane: [[.4, 7], [-.3, 1], [-.8, -2.3], [-.8, -5.4], [.2, -7]], view: { look: [0, -2.4], tall: [0, 4.6, 9.3, .35], wide: [.2, 3.3, 7.4, .5] }, mood: { sky: '#c6cdee', fog: '#8792c4', sun: 1.35, tint: '#ffd9b0', hemi: .34 },
     title: '螢火蟲接龍', pic: 'spot-isle5.jpg', help: ['螢火蟲唱一句，你照順序接回去。', '接對了，句子會變長一點。'], icon: 'M12 3a4 4 0 014 4v6a4 4 0 01-8 0V7a4 4 0 014-4zM8 9L4 6M16 9l4-3M8 13h8', keys: [1, 2, 3, 4, 5], total: 4,
     build: build,
-    start: function (P) { var q; do q = Math.random() * TUNES.length | 0; while (q === last); last = q; UP = ISLE3D.span(5); P.keys(KEY5()); P.tune = TUNES[q].map(function (n) { return n + UP; }); len0 = P.lv === 2 ? 3 : 2; seq = P.tune.slice(0, len0); at = 0; miss = 0; showT = 0; ph = 'cue'; paint(P); P.say('聽螢火蟲唱'); P.upped = false; bugs.forEach(function (b) { b.lit = 0; b.off = 0; }); },
+    start: function (P) { var q; do q = Math.random() * TUNES.length | 0; while (q === last); last = q; UP = ISLE3D.span(5); P.keys(KEY5()); P.tune = TUNES[q].map(function (n) { return n + UP; }); len0 = 3; seq = P.tune.slice(0, len0); at = 0; miss = 0; showT = 0; ph = 'cue'; paint(P); P.say('聽螢火蟲唱'); P.upped = false; bugs.forEach(function (b) { b.lit = 0; b.off = 0; }); },
     cue: function (P) { sing(P); },
     press: function (P, v) {
       var b = bugs[v - 1 - UP]; if (!b) return; b.lit = .8; if (ph !== 'go') return;
-      if (v !== seq[at]) { miss++; b.shake = .5; P.say(miss > 1 ? '跟著亮框的音走' : '差一點，再聽一次'); if (miss === 1) P.later(function () { if (ph === 'go') sing(P); }, .8); else next(P); return; }
-      at++; miss = 0; if (at < seq.length) return next(P); ph = 'wait'; P.hint(0); paint(P); P.note = 0; P.say('山谷也跟著唱'); var s = seq.slice(); s.forEach(function (n, q) { P.later(function () { game.tone(n, 0, .5, .09); bugs[n - 1 - UP].lit = .7; }, .7 + q * .36); }); game.burst(P.at(0, 2, -2.4), 24);
+      if (v !== seq[at]) { if (!miss) P.unlimit(); miss++; b.shake = .5; P.say(miss > 1 ? '跟著亮框的音走' : '差一點，再聽一次'); if (miss === 1) P.later(function () { if (ph === 'go') sing(P); }, .8); else next(P); return; }
+      at++; miss = 0; if (at < seq.length) return next(P); ph = 'wait'; P.unlimit(); P.hint(0); paint(P); P.note = 0; P.say('山谷也跟著唱'); var s = seq.slice(); s.forEach(function (n, q) { P.later(function () { game.tone(n, 0, .5, .09); bugs[n - 1 - UP].lit = .7; }, .7 + q * .36); }); game.burst(P.at(0, 2, -2.4), 24);
       P.later(function () { if (!P.step()) return; seq = P.tune.slice(0, len0 + P.n); showT = 0; sing(P); }, 1.1 + s.length * .36);
     },
     endText: '整座山谷一起唱', endTime: 4.2,

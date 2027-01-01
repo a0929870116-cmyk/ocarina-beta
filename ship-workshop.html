@@ -142,7 +142,7 @@ h2{font-size:16px;margin:12px 0 6px;color:var(--gold)}
 </style>
 <script src="save-core.js?v=3"></script>
 <script src="sfx.js"></script>
-<script src="wk-core.js?v=5"></script>
+<script src="wk-core.js?v=6"></script>
 <script>if(window.Sfx){Sfx.auto('[data-tab]','nav');Sfx.auto('.btn','tap');}</script>
 </head>
 <body>
@@ -444,7 +444,7 @@ ${DEV?`<details data-d="tools" ${openD.tools?'open':''}><summary>測試工具（
 <button class="btn alt" style="margin-top:8px" data-act="all3">每種 +3</button>
 <div class="tg">進度與金幣</div>
 <button class="btn alt" data-act="jar10">星星罐 +10</button>
-<div class="tn">罐滿 40 顆，回地圖頁會開島</div>
+<div class="tn">罐滿（第 1 島 15 顆、之後 24 顆），回地圖頁會開島</div>
 <div style="margin-top:8px;display:flex;gap:8px"><select id="jumpsel" style="flex:1">${[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>`<option value="${n}">跳到第 ${n} 島前</option>`).join('')}</select><button class="btn alt" style="flex:1" data-act="jumpN">跳過去</button></div>
 <button class="btn alt" style="margin-top:8px" data-act="coin100">金幣 +100</button>
 <div class="tg" style="color:#e07b6a">⚠ 重設（會清資料）</div>
@@ -580,12 +580,12 @@ document.addEventListener('click',e=>{
   else if(act==='jumpN'||act==='coin100'){
     try{OLMSave.patch(OLMSave.K.TEST,function(T){
       if(act==='coin100'){T.coins=(T.coins|0)+100;setMsg('金幣 +100（現在 '+T.coins+'）。');}
-      else{const n=+document.getElementById('jumpsel').value;T.open=n-1;T.jar=30;S.isle=n;setMsg('已開 '+(n-1)+' 座島、星星罐 30。按一次「星星罐 +10」就會在地圖頁開第 '+n+' 島。');}
+      else{const n=+document.getElementById('jumpsel').value;T.open=n-1;T.jar=OLM_WK.isleNeed(n-1)-10;S.isle=n;setMsg('已開 '+(n-1)+' 座島、星星罐 '+T.jar+'。按一次「星星罐 +10」就會在地圖頁開第 '+n+' 島。');}
     });}catch(e){setMsg('寫入失敗');}
   }
   else if(act==='jar10'||act==='resetOpen'){
     try{OLMSave.patch(OLMSave.K.TEST,function(T){
-      if(act==='jar10'){T.jar=Math.min(79,(T.jar==null?0:(T.jar|0))+10);setMsg('星星罐 +10（現在 '+T.jar+'）。罐滿 40 顆，回地圖頁會開島。');}
+      if(act==='jar10'){T.jar=Math.min(79,(T.jar==null?0:(T.jar|0))+10);setMsg('星星罐 +10（現在 '+T.jar+'）。罐滿 '+OLM_WK.isleNeed(T.open|0)+' 顆，回地圖頁會開島。');}
       else{T.jar=0;T.open=0;T.coins=0;T.own=[];T.worn={};S.isle=1;setMsg('開島進度已重設。');}
     });}catch(e){setMsg('寫入失敗');}
   }

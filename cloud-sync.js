@@ -49,7 +49,7 @@ function backup(owner,ts,b,data){set(BACKUP,JSON.stringify({t:Date.now(),owner:o
 function backupLocal(){if(hasLocal())backup(get(OWNER),localTs(),base(),snapshot());}
 function readBackup(){try{return JSON.parse(get(BACKUP)||'null')||{};}catch(e){return {};}}
 
-/* 這份存檔走到哪裡：開島、修島、星星罐換算成星星糖總數 */
+/* 這份存檔走到哪裡：開島、修島、星星罐換算成分數。開島門檻 1/1 降為 15／24 顆，這裡仍用 40：只用來比先後，一座島要比一罐糖重，舊存檔（0 島 39 顆）才不會蓋掉新開的島 */
 function score(d){
   try{var o=JSON.parse((d||{}).olm_test_v1||'{}')||{};return (o.open|0)*40+(o.fix|0)*30+(o.jar|0);}catch(e){return 0;}
 }

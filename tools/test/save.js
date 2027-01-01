@@ -8,7 +8,7 @@ return {
   await L.setSave(A,{succ:1});await L.flush(A);await T(800);assert.equal(await coins(A),200,'A 要換成新的');await L.inGame(A);
   const C=await ph();await L.login(C,'乙'+R);assert.equal(await coins(C),200);},
 '兩台都玩過，留走得比較遠的':async()=>{const A=await ph();await L.register(A,'庚'+R);await L.setSave(A,{jar:3});await L.flush(A);const B=await ph();await L.login(B,'庚'+R);await L.setSave(B,{jar:5});await L.flush(B);
-  await L.setSave(A,{jar:20});await L.flush(A);const C=await ph();await L.login(C,'庚'+R);assert.equal((await L.getSave(C)).jar,20);const bk=await J(A,()=>JSON.parse(localStorage.olm_backup_sync));assert.equal(JSON.parse(bk.data.olm_test_v1).jar,5);},
+  await L.setSave(A,{jar:12});await L.flush(A);const C=await ph();await L.login(C,'庚'+R);assert.equal((await L.getSave(C)).jar,12);const bk=await J(A,()=>JSON.parse(localStorage.olm_backup_sync));assert.equal(JSON.parse(bk.data.olm_test_v1).jar,5);},
 '切回畫面時換成別台的新進度':async()=>{const A=await ph();await L.register(A,'辛'+R);await L.setSave(A,{coins:1});await L.flush(A);const B=await ph();await L.login(B,'辛'+R);await L.setSave(B,{coins:77});await L.flush(B);
   await J(A,()=>{const n=Date.now;Date.now=()=>n()+120000;document.dispatchEvent(new Event('visibilitychange'));});await T(2500);assert.equal(await coins(A),77);},
 '正在練習時不換頁，離開後才處理':async()=>{const A=await ph();await L.register(A,'壬'+R);await L.setSave(A,{coins:1});await L.flush(A);const B=await ph();await L.login(B,'壬'+R);await L.setSave(B,{coins:88});await L.flush(B);

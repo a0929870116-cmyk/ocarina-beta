@@ -323,7 +323,7 @@ a.btn{text-decoration:none}
 </style>
 <script src="save-core.js?v=3"></script>
 <script src="sfx.js"></script>
-<script src="wk-core.js?v=5"></script>
+<script src="wk-core.js?v=6"></script>
 <script>if(window.Sfx){
 Sfx.auto('.nav button','nav');
 Sfx.auto('.btn,button.back,.bk-back,#q-lock,#q-dex,#q-story,.kp-close,#elf-i','tap');
@@ -433,9 +433,9 @@ Sfx.probe=function(){
     <section class="page card" aria-labelledby="jar-h">
       <div class="sec-head" style="margin:0"><h2 id="jar-h">星星罐</h2><span class="rule"></span><svg class="tri" aria-hidden="true"><use href="#i-tri"/></svg></div>
       <div class="jarwrap">
-        <svg class="jarsvg" id="jarsvg" viewBox="0 0 160 196" role="img" aria-label="玻璃罐裡有 9 顆星星糖，共需 40 顆"></svg>
+        <svg class="jarsvg" id="jarsvg" viewBox="0 0 160 196" role="img" aria-label="玻璃罐裡有 9 顆星星糖，共需 24 顆"></svg>
         <div class="jarinfo">
-          <p class="big"><span id="jar-n">9</span><small> / 40</small></p>
+          <p class="big"><span id="jar-n">9</span><small> / 24</small></p>
           <p class="hint" id="jar-hint">再 6 顆星星糖，就能開啟第 4 座島，島民會送上謝禮金幣。</p>
         </div>
       </div>
@@ -452,9 +452,9 @@ Sfx.probe=function(){
       </div>
       <ul class="wk-tasks" id="wk-tasks" aria-label="本週任務清單"></ul>
       <button class="btn alt" id="free-go" type="button">自己選歌吹</button>
-      <div class="meter"><div class="row"><span>星星罐</span><span class="num" id="wk-jar-t">9 / 40</span></div><div class="track"><i id="wk-jar-bar" style="width:60%"></i></div></div>
+      <div class="meter"><div class="row"><span>星星罐</span><span class="num" id="wk-jar-t">9 / 24</span></div><div class="track"><i id="wk-jar-bar" style="width:60%"></i></div></div>
       <p class="hint wk-tip">點一個任務，進入該任務的樂譜頁面練習。</p>
-      <p class="hint wk-tip">照樂譜吹完一遍就算 1 次，每個任務吹完 3 次就完成，拿到星星糖；音準與節拍全對還有加碼，每週最多 20 顆。星星罐集滿 40 顆就能開一座島。</p>
+      <p class="hint wk-tip">照樂譜吹完一遍就算 1 次，每個任務吹完 3 次就完成，拿到星星糖；音準與節拍全對還有加碼，每週最多 20 顆。星星罐集滿 <span id="jar-need">24 顆就能開一座島</span>。</p>
       <p class="hint" id="wk-day"></p>
     </section>
 
@@ -464,7 +464,7 @@ Sfx.probe=function(){
         <p class="kicker">累計成功次數</p>
         <p class="big2 num" id="succ">12</p>
       </div>
-      <div class="meter"><div class="row"><span>星星罐</span><span class="num" id="pr-jar-t">9 / 40</span></div><div class="track"><i id="pr-jar-bar" style="width:60%"></i></div></div>
+      <div class="meter"><div class="row"><span>星星罐</span><span class="num" id="pr-jar-t">9 / 24</span></div><div class="track"><i id="pr-jar-bar" style="width:60%"></i></div></div>
       <div class="alertbox" id="inapp" hidden>偵測到你可能在 LINE、臉書或 IG 的內建瀏覽器，常會擋麥克風。請點右上角「⋯」，選「用預設瀏覽器開啟」（iPhone 是「用 Safari 開啟」）再試。</div>
       <div id="blow" hidden style="display:flex;flex-direction:column;gap:10px">
         <div class="live">
@@ -657,18 +657,19 @@ function wrSave(p){OLMSave.patch(SVK,p);}
 /* 第二冊《歌之書》（12/16）：看完禁書（open=12）後 book=2；星星罐改 30 顆＝修好一座島（fix＝已修好座數）。?b2=N：只看第二冊畫面（已修好 N 座），不結算、不存檔 */
 const B2Q=(()=>{const v=new URLSearchParams(location.search).get('b2');if(v==null)return -1;const n=Math.floor(Number(v));return n>=0&&n<=12?n:0;})();
 const B2=B2Q>=0||(()=>{const s=rdSave();return s.book===2&&(s.open|0)>=12;})();
-const NEED1=40, NEED2=30;
-const COIN0=0, OPEN_COIN=30, MAXOPEN=12, NEED=B2?NEED2:NEED1;   /* 金幣初始 0（新存檔從頭開始）；開島謝禮每島 30；可開第 1～12 島（12/11 起，測試站）；星星罐 40 顆 */
+const NEED1=o=>OLM_WK.isleNeed(o), NEED2=30;   /* 第一冊門檻在 wk-core.js 的 isleNeed（第 1 座 15、之後 24） */
+const COIN0=0, OPEN_COIN=30, MAXOPEN=12;   /* 金幣初始 0（新存檔從頭開始）；開島謝禮每島 30；可開第 1～12 島（12/11 起，測試站） */
 const DEV=/[?&]dev=1(&|$)/.test(location.search);   /* ?dev=1：測試捷徑（只看畫面，不存檔）；沒給 open 時當作 12 島全開 */
 const OPEN_Q=(()=>{const v=Math.floor(Number(new URLSearchParams(location.search).get('open')));return v>=1&&v<=12?v:(DEV?12:0);})();   /* ?open=N：只改畫面（測圖鑑），不結算、不存檔 */
-let JAR=0; const PEND=[];   /* PEND：這次載入時剛開的島（載入完成後依序播開島畫面） */
+let JAR=0, HELD=0; const PEND=[];   /* PEND：這次載入時剛開的島（載入完成後依序播開島畫面） */
 const OPEN=(()=>{
   const sv=rdSave();let o=(sv.open>=0&&sv.open<=MAXOPEN)?(sv.open|0):0;
   let j=sv.jar==null?0:Math.max(0,sv.jar|0);
   if(!OPEN_Q&&B2Q<0){
     let c=sv.coins==null?COIN0:(sv.coins|0);
-    while(j>=NEED1&&o<MAXOPEN){j-=NEED1;o++;PEND.push(o);c+=OPEN_COIN;}
-    if(o>=MAXOPEN&&!B2)j=Math.min(j,NEED1);
+    while(o<MAXOPEN&&j>=NEED1(o)&&(!PEND.length||OLMSave.player())){j-=NEED1(o);o++;PEND.push(o);c+=OPEN_COIN;}   /* 學生版一次只開一座；剩下的留在罐子裡，下次回到地圖再開 */
+    if(PEND.length&&o<MAXOPEN&&j>=NEED1(o))HELD=j;   /* 剩下的又夠開下一座：這次先不開 */
+    if(o>=MAXOPEN&&!B2)j=Math.min(j,40);
     if(PEND.length){
       wrSave({jar:j,open:o,coins:c});
       try{OLMSave.patch(OLMSave.K.SHIP,function(sh){sh.isle=o<MAXOPEN?o+1:MAXOPEN;});}catch(e){}   /* 目前練習的島＝下一座要開的島（水晶碎片掉落依此） */
@@ -677,6 +678,7 @@ const OPEN=(()=>{
   JAR=j;
   return OPEN_Q||(B2Q>=0?12:o);
 })();
+const NEED=B2?NEED2:NEED1(OPEN);   /* 星星罐這一罐要幾顆 */
 /* 第二冊結算：罐滿 30 顆修好一座島（可連修），謝禮金幣 30；FPEND＝這次載入剛修好的島（book2.js 播完成畫面） */
 const FPEND=[];
 const FIX=(()=>{
@@ -798,7 +800,7 @@ function questSheet(img,k,name,txt){
 function openSheet(I){
   const k='第 '+I.n+' 島';
   if(I.n<=OPEN)sheet(IMG['s04'],k,I.name,'星星找回了旋律，島嶼重獲生機！循著微光足跡與鑰匙碎片，一同探索這座島嶼的奇幻生態。','翻閱日記',()=>openIsle(I.n));
-  else if(I.n===NEXT)questSheet(IMG['s07'],k,I.name,'再 '+(NEED-JAR)+' 顆星星糖就能開啟這座島。');
+  else if(I.n===NEXT)questSheet(IMG['s07'],k,I.name,JAR>=NEED?'星星罐滿了！下次回到地圖，就會開啟這座島。':'再 '+(NEED-JAR)+' 顆星星糖就能開啟這座島。');
   else if(I.n<=MAXOPEN)questSheet(IMG['s12'],k,I.name,'要先開啟前面的島。');
   else sheet(IMG['boss_sit'],k,I.name,'還沒上架，小影子在偷看。');
 }
@@ -808,7 +810,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
 let tt;
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800);}
 
-/* 玻璃罐＋星星糖：20 格由下往上、由左往右集滿；每格＝NEED/20 顆（40 顆＝每 2 顆亮一格） */
+/* 玻璃罐＋星星糖：20 格由下往上、由左往右集滿；每格＝NEED/20 顆 */
 function starPts(cx,cy,R,r){let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?r:R;p.push((cx+k*Math.cos(a)).toFixed(1)+','+(cy+k*Math.sin(a)).toFixed(1));}return p.join(' ');}
 function drawJar(n){
   const COL=['#F28B82','#F7C948','#7CC6E8','#8FD19E','#C9A0E8','#F4A261'];
@@ -1010,7 +1012,7 @@ const MN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const mname=m=>MN[((m%12)+12)%12]+(Math.floor(m/12)-1);
 let SUCC=0;
 try{const sv=OLMSave.read(SVK);if(Object.keys(sv).length){SUCC=sv.succ|0;if(sv.jar!=null)JAR=Math.max(0,Math.min(NEED,sv.jar|0));}}catch(e){}
-function saveP(){wrSave({succ:SUCC,jar:JAR});}
+function saveP(){wrSave({succ:SUCC});}
 /* 任務清單、權重、週界、存檔都在共用的 wk-core.js（與 weekly-practice.html、song-practice.html 一致） */
 function wkState(){const P=OLM_WK.reload();return {tasks:P.tasks,part:P.part||{},given:P.given,week:P.week,elem:P.elem,bag:P.bag};}
 function renderWeekly(){
@@ -1048,8 +1050,9 @@ function renderProgress(){
   $('succ').textContent=SUCC;
   $('pr-jar-t').textContent=JAR+' / '+NEED;
   $('pr-jar-bar').style.width=(JAR/NEED*100)+'%';
-  $('jar-n').textContent=JAR;
-  $('jar-hint').textContent=B2?(!NEXT?'十二座島都修好了！星星糖先存在罐子裡。':'再 '+(NEED-JAR)+' 顆星星糖，就能修好第 '+NEXT+' 座島的水晶設備。'):!NEXT?'十二座島都開啟了！星星糖先存在罐子裡。':'再 '+(NEED-JAR)+' 顆星星糖，就能開啟第 '+NEXT+' 座島，島民會送上謝禮金幣。';
+  $('jar-n').textContent=JAR;$('jar-n').nextElementSibling.textContent=' / '+NEED;$('jarsvg').setAttribute('aria-label','玻璃罐裡有 '+JAR+' 顆星星糖，共需 '+NEED+' 顆');
+  $('jar-need').textContent=NEED+' 顆就能'+(B2?'修好':'開')+'一座島';
+  $('jar-hint').textContent=B2?(!NEXT?'十二座島都修好了！星星糖先存在罐子裡。':'再 '+(NEED-JAR)+' 顆星星糖，就能修好第 '+NEXT+' 座島的水晶設備。'):!NEXT?'十二座島都開啟了！星星糖先存在罐子裡。':JAR>=NEED?'星星罐滿了！下次回到地圖，就會開啟第 '+NEXT+' 座島。':'再 '+(NEED-JAR)+' 顆星星糖，就能開啟第 '+NEXT+' 座島，島民會送上謝禮金幣。';
   drawJar(JAR);
 }
 renderProgress();
@@ -1160,7 +1163,8 @@ function stopBlow(){
   $('blow').hidden=true;$('start-t').textContent='開始吹奏';
 }
 function onSuccess(label){
-  SUCC++;JAR=Math.min(NEED,JAR+1);saveP();renderProgress();
+  SUCC++;{const v=rdSave().jar|0;wrSave({jar:Math.max(v,Math.min(NEED,v+1))});}JAR=Math.min(NEED,JAR+1);saveP();   /* 罐子裡多的不能被畫面上的數字蓋掉 */
+  renderProgress();
   B.tries.push({ok:true});drawTries();
   B.needRelease=true;B.holdNote=null;
   setMsg('成功！＋2 顆星星糖（'+label+'）。停一下氣，再吹下一次');
@@ -1226,7 +1230,7 @@ function blowLoop(){
 $('start-blow').addEventListener('click',()=>{if(B.on)stopBlow();else startBlow();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBlow();});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});   /* 從別頁（練習頁）返回：重載一次，讓開島結算與金幣同步 */
-$('reset-p').addEventListener('click',()=>{SUCC=0;JAR=0;B.tries=[];saveP();wrSave({open:0,coins:COIN0,own:OWN0.slice(),worn:{}});location.reload();});
+$('reset-p').addEventListener('click',()=>{SUCC=0;JAR=0;B.tries=[];saveP();wrSave({jar:0,open:0,coins:COIN0,own:OWN0.slice(),worn:{}});location.reload();});
 
 /* ===== 小遊戲：直接嵌入收音版遊樂場（同一個網站，麥克風權限可往下傳） ===== */
 function closeGame(){
@@ -1256,7 +1260,7 @@ const ELF={t:0,last:0,i:-1,shown:false,TIPS:[
   '準是本領，用心是靈魂。'
 ]};
 (function(){const a=document.querySelector('.avatar img'),i=$('elf-i').querySelector('img');if(a)i.src=a.src;})();
-function elfProgress(){if(B2)return !NEXT?'十二座島都修好了！大家都在等大合唱。':'星星罐有 '+JAR+' 顆了，再 '+(NEED-JAR)+' 顆就能修好第 '+NEXT+' 島！';return !NEXT?'所有的島都亮起來了！下一座島，還在雲後面偷看呢。':'星星罐有 '+JAR+' 顆了，再 '+(NEED-JAR)+' 顆就能開啟第 '+NEXT+' 島！';}
+function elfProgress(){if(B2)return !NEXT?'十二座島都修好了！大家都在等大合唱。':'星星罐有 '+JAR+' 顆了，再 '+(NEED-JAR)+' 顆就能修好第 '+NEXT+' 島！';return !NEXT?'所有的島都亮起來了！下一座島，還在雲後面偷看呢。':JAR>=NEED?'星星罐滿了！下次回到地圖，就會開啟第 '+NEXT+' 島！':'星星罐有 '+JAR+' 顆了，再 '+(NEED-JAR)+' 顆就能開啟第 '+NEXT+' 島！';}
 function elfLine(first){
   if(first)return '嗨！我是陶笛精靈，今天也一起練習吧！'+elfProgress();
   ELF.i=(ELF.i+1+Math.floor(Math.random()*3))%(ELF.TIPS.length+1);   /* 帶一點隨機，避免固定順序 */
@@ -1671,7 +1675,8 @@ window.addEventListener('storage',e=>{
   if(e.key!==null&&e.key!==OLMSave.key(SVK))return;
   renderCoins();
   const v=rdSave();
-  if(!OPEN_Q&&B2Q<0&&(((v.jar|0)>=NEED&&(B2?FIX<12:OPEN<MAXOPEN))||(v.open!=null&&(v.open|0)!==OPEN)||(B2&&v.fix!=null&&(v.fix|0)!==FIX))){if(playing())JAR_WAIT=true;else location.reload();}
+  const more=(v.jar|0)>HELD;HELD=Math.min(HELD,v.jar|0);   /* 一次只開一座：剛開完、罐子還是滿的，要再拿到星星糖才開下一座 */
+  if(!OPEN_Q&&B2Q<0&&(((v.jar|0)>=NEED&&more&&(B2?FIX<12:OPEN<MAXOPEN))||(v.open!=null&&(v.open|0)!==OPEN)||(B2&&v.fix!=null&&(v.fix|0)!==FIX))){if(playing())JAR_WAIT=true;else location.reload();}
   else{syncJar();drawShop(shopG);}
 });
 show(location.hash.slice(1)||(CLASS_MODE&&new URLSearchParams(location.search).get('g')!=='1'?'class':PLAYER&&sessionStorage.getItem('olm_home')!=='2'?'practice':''));   /* 訪客體驗課堂（g=1）預設開在地圖 */

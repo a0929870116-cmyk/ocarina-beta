@@ -90,7 +90,17 @@ return {
   await p.evaluate(()=>train.home());await p.click('[data-m=free]');await p.click('#who [data-k="2"]');await p.click('#spd [data-s="2"]');
   const ride=async()=>{await p.click('#drive');await p.waitForFunction(()=>/到站了/.test(document.getElementById('q').textContent),null,{timeout:40000});return p.textContent('#q');};
   assert.match(await ride(),/坐滿才有星星糖/);assert.equal(await jar(p),4);await p.click('#who [data-k="2"]');assert.match(await ride(),/唱完兩次/);assert.equal(await jar(p),6);assert.equal((await games())['train-free'],1);assert.deepEqual(p.errs,[]);},
-'遊樂場星星糖：罐子滿了，關掉遊戲才開島':async()=>{const p=await open('/game-test.html?n=x#practice',{olm_test_v1:{jar:39,open:3,coins:0}});await p.waitForTimeout(500);await p.evaluate(()=>{window.__k=1;document.getElementById('game-open').click();});
+'遊樂場星星糖：罐子滿了，關掉遊戲才開島':async()=>{const p=await open('/game-test.html?n=x#practice',{olm_test_v1:{jar:23,open:3,coins:0}});await p.waitForTimeout(500);await p.evaluate(()=>{window.__k=1;document.getElementById('game-open').click();});
   await p.waitForFunction(()=>document.getElementById('game-frame').contentWindow.OLMPlay);await p.evaluate(()=>document.getElementById('game-frame').contentWindow.OLMPlay.give('fall'));await L.T(800);
   assert.equal(await p.evaluate(()=>window.__k),1,'玩的時候不能重載');await p.evaluate(()=>closeGame());await p.waitForFunction(()=>!window.__k&&window.OLMSave&&(OLMSave.read('olm_test_v1').open|0)===4,null,{timeout:15000});assert.equal(await jar(p),1);assert.deepEqual(p.errs,[]);},
+'星星糖：開島門檻第 1 座 15、之後 24，一次只開一座，剩下的留著':async()=>{
+  const st=p=>p.evaluate(()=>{const s=OLMSave.read('olm_test_v1');return [s.open|0,s.jar|0,NEED,JAR,s.coins|0];}),go=async(s,w)=>{const p=await open('/game-test.html?n=x#map',{olm_test_v1:s});await p.waitForTimeout(400);assert.deepEqual(await st(p),w,JSON.stringify(s));return p;};
+  let p=await go({jar:14},[0,14,15,14,0]);assert.match(await p.textContent('#jar-hint'),/再 1 顆.*第 1 座/);assert.match(await p.textContent('.jarinfo .big'),/14 \/ 15/);if(process.env.SHOT)await p.locator('#jar-h').locator('xpath=ancestor::section').screenshot({path:process.env.SHOT+'/jar.png'});
+  await go({jar:15},[1,0,24,0,30]);await go({jar:23,open:1},[1,23,24,23,0]);await go({jar:30,open:5},[6,6,24,6,30]);await go({jar:20,open:12},[12,20,24,20,0]);await go({jar:24,open:11},[12,0,24,0,30]);
+  await go({jar:29,open:12,book:2,fix:2},[12,29,30,29,0]);await go({jar:31,open:12,book:2,fix:2},[12,1,30,1,30]);
+  p=await go({jar:39},[1,24,24,24,30]);assert.match(await p.textContent('#jar-hint'),/星星罐滿了/);if(process.env.SHOT){await p.click('.open-ov .sk');await p.screenshot({path:process.env.SHOT+'/held.png',fullPage:true});}
+  const fire=o=>p.evaluate(o=>{window.__k=1;OLMSave.patch('olm_test_v1',o);window.dispatchEvent(new StorageEvent('storage',{key:'olm_test_v1'}));},o);
+  await fire({coins:99});await L.T(500);assert.equal(await p.evaluate(()=>window.__k),1,'沒拿到新的糖不能連著開');
+  await fire({jar:26});await p.waitForFunction(()=>!window.__k&&window.NEED===undefined&&document.getElementById('jar-n')&&(OLMSave.read('olm_test_v1').open|0)===2,null,{timeout:15000});assert.equal(await jar(p),2);
+  p=await go({jar:60,open:2},[3,36,24,24,30]);await p.reload();await L.T(400);assert.deepEqual((await st(p)).slice(0,2),[4,12]);assert.deepEqual(p.errs,[]);},
 };};

@@ -118,7 +118,7 @@
   var tagT = {};
   function tagSprite() { var s = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthTest: false, fog: false })); s.scale.setScalar(.85); s.visible = false; return s; }
   function tagTex(n) {
-    if (!tagT[n]) tagT[n] = W.tex(W.canvas(128, 128, function (g) { g.fillStyle = '#F4ECD8'; g.strokeStyle = '#B8925A'; g.lineWidth = 5; g.beginPath(); g.arc(64, 64, 56, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#3B2F24'; if (n) ISLE3D.paint(g, n, 64, 64, 64); else { g.font = '600 78px "Noto Serif TC",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 64, 68); } }));
+    if (!tagT[n]) tagT[n] = W.tex(W.canvas(128, 128, function (g) { g.fillStyle = '#F4ECD8'; g.strokeStyle = '#B8925A'; g.lineWidth = 5; g.beginPath(); g.arc(64, 64, 56, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#3B2F24'; if (n) ISLE3D.paint(g, n, 64, 64, 64); else { g.font = '600 78px Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 64, 68); } }));
     return tagT[n];
   }
   var build = W.build; W.build = function () { out = build.apply(this, arguments); ISLE3D.stages[N] = { make: function () { if (!built) { built = true; scenery(); } }, n: 4, z: IS.z, get done() { return done; }, title: '吹飽雲羊', P: { open: open }, pic: 'spot-sheep.jpg', spot: SPOT, candy: 'isle4-sheep', lane: [[-.3, 1], [-.5, -3], [-.8, -7]] }; return out; };

@@ -18,7 +18,7 @@
   ISLE3D.nm = ISLE3D.key = function (n) { return (n > 7 ? '<span class="hi8">' + (n - 7) + '</span>' : n) + '<small>' + (DO[n] || '') + '</small>'; };
   ISLE3D.say = function (n) { return num(n) + ' ' + DO[n]; };
   ISLE3D.paint = function (c, n, x, y, px, line) {   /* px：數字大小；line：要不要描邊 */
-    var f = '"Noto Serif TC",serif', one = function (s, size, dy) { c.font = '600 ' + size + 'px ' + f; if (line) c.strokeText(s, x, y + dy); c.fillText(s, x, y + dy); };
+    var f = 'Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif', one = function (s, size, dy) { c.font = '600 ' + size + 'px ' + f; if (line) c.strokeText(s, x, y + dy); c.fillText(s, x, y + dy); };
     c.textAlign = 'center'; c.textBaseline = 'middle'; one(n > 7 ? n - 7 : n, px, -px * .2); if (n > 7) { c.beginPath(); c.arc(x, y - px * .72, px * .085, 0, 7); if (line) c.stroke(); c.fill(); } one(DO[n], px * .5, px * .5);
   };
   ISLE3D.typed = function (e) { var k = e.key.length === 1 ? '1234567890-'.indexOf(e.key) : -1; return k + 1; };   /* 電腦鍵盤：1～7，再往右 8 9 0 - 是高音 1～4；沒有就是 0 */

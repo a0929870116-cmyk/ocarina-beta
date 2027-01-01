@@ -173,6 +173,11 @@ for name, t in (('world.js', world), ('kit.js', kit)):
 tag = lambda t: hashlib.sha1(t.encode()).hexdigest()[:8]
 link, spots, hide, song, grow, species, pal, isle4, isles, isle5, isle6, isle7, isle8, isle9, isle10, hatch, seek = ((dst / n).read_text('utf-8') for n in ('link.js', 'spots.js', 'hide.js', 'song.js', 'grow.js', 'species.js', 'pal.js', 'isle4.js', 'isles.js', 'isle5.js', 'isle6.js', 'isle7.js', 'isle8.js', 'isle9.js', 'isle10.js', 'hatch.js', 'seek.js'))
 html = (src / 'index.html').read_text('utf-8')
+# 1/1 使用者：字體不要像標楷體 → 整個 3D 島改成圓體（粉圓 Huninn），載不到就用手機內建黑體
+FONT = 'Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif'
+html = sub(html, '"Noto Serif TC","Songti TC",serif', FONT)
+html = sub(html, 'family=Noto+Serif+TC:wght@500&display=swap', 'family=Huninn&display=swap')
+game = game.replace('"Noto Serif TC",serif', FONT)
 if 'localStorage' in html:
     sys.exit('停止：index.html 直接用了 localStorage。')
 html = sub(html, '<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>',

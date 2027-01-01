@@ -29,6 +29,7 @@
     return { all: all, n: all.filter(function (a) { return a[0]; }).map(function (a) { return a[0]; }), tip: tip };
   }
   function grade() { var u = /[?&]bk=([1-3])/.exec(location.search); if (u) return +u[1]; try { var b = window.OLMSave && OLMSave.read('olm_book_v1'), m = b && (/S\s*([1-6])/i.exec(b.name || '') || /^s([1-6])[ud]?$/i.exec(b.id || '')); return m && +m[1] <= 3 ? +m[1] : 0; } catch (e) { return 0; } }   /* 先做 1～3 冊，網址加 bk=1～3 可以試；其他冊、沒指定的用一般題目 */
+  ISLE3D.grade = grade;
   var DOCK = [[4.6, 2.5, -9.4], [7.6, 1.8, -6.4], [9.2, 2.6, -2.6], [2, 4.2, -11.4]], ASK = [1.15, 2.05, -2.9];
 
   var owl = function (parent, s) { return SPECIES.owl(parent, s, i); };

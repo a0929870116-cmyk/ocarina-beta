@@ -78,6 +78,13 @@ const LIST=D.map((d,i)=>{
   ['xp1','long',3,'換氣：兩小節一口氣',72,q("5 6 7 1'|7:3 0|6 7 1' 2'|1':3 0|2' 1' b7 6|5:3 0|5 #4 5 6|5:3 0"),'一句吹完再換氣，中間不停',{first:1,les:'phrase',ph:[[1,2],[3,4],[5,6],[7,8]],breath:[[2,1],[4,1],[6,1]],rhy:{bar:2,from:0,to:0,dur:3,say:'0 的那一拍，用嘴巴快快吸飽。'}}],
   ['xp2','long',3,'換氣：沒有休息的地方',72,q("5 6 7 1'|7:4|6 7 1' 2'|1':4|2' 1' b7 6|5:4|5 #4 5 6|5:4"),'句尾的音早一點放掉，空出時間吸氣',{les:'phrase',ph:[[1,2],[3,4],[5,6],[7,8]],breath:[[2,1],[4,1],[6,1]],rhy:{bar:2,from:0,to:0,dur:4,say:'吹到第 4 拍，就提早放掉去吸氣。'}}]
 ].forEach(x=>{S[x[0]]=Object.assign({id:x[0],title:x[3],ts:[4,4],tempo:x[4],bars:x[5],drill:x[1],stage:x[2],pat:'',why:x[6],presets:[['全部',1,x[5].length]]},x[7]);LIST.push(S[x[0]]);});
+/* 中階再四課（1/1）：三種吹法、輕重排進運氣，三連音、小調排進視譜（在下面 READ），一樣不多項目。
+   art＝吹法 [第幾小節,從第幾個音,到第幾個音,'s' 短／'t' 吐得長]，弧線照用 slur；dyn＝輕重 [第幾小節,第幾個音,'<' 越來越大聲／'>' 越來越小聲]；acc＝要重一點的音 [第幾小節,第幾個音] */
+[['xa1','tongue',3,'三種吹法：連、長、短',72,q("5 6 7 1'|7 6 5:2|5 6 7 1'|7 6 5:2|5 6 7 1'|7 6 5:2"),'同一句吹三次：先連著，再一個一個吹滿，最後吹短',{les:'three',slur:[[1,1,4],[2,1,3]],art:[[3,1,4,'t'],[4,1,2,'t'],[5,1,4,'s'],[6,1,2,'s']],rhy:{bar:5,from:0,to:0,dur:1,say:'短的音只吹半個 V，剩下留空白。'}}],
+  ['xa2','tongue',3,'三種吹法：兩個連、兩個短',72,q("5 6 7 7|1' 7 6 6|5 6 7 1'|5:4"),'前兩個連著吹，後兩個吹短',{les:'three',slur:[[1,1,2],[2,1,2],[3,1,2]],art:[[1,3,4,'s'],[2,3,4,'s'],[3,3,4,'s']],rhy:{bar:1,from:0,to:1,dur:1,say:'先連兩個，再短短兩下。'}}],
+  ['xd1','long',3,'輕重：慢慢變大、慢慢變小',72,q("5:4|5:4|1':4|1':4"),'陶笛吹大聲，音會變高，所以只要大一點點',{les:'dyn',dyn:[[1,1,'<'],[2,1,'>'],[3,1,'<'],[4,1,'>']],rhy:{bar:1,from:0,to:0,dur:4,say:'氣一拍比一拍多一點點。'}}],
+  ['xd2','long',3,'輕重：第一拍重一點',72,q("5 5 5 5|6 6 6 6|7 7 7 7|1':4"),'每小節第一個音重一點，後面三個輕輕的',{les:'dyn',acc:[[1,1],[2,1],[3,1]],rhy:{bar:1,from:0,to:0,dur:1,say:'重、輕、輕、輕。'}}]
+].forEach(x=>{S[x[0]]=Object.assign({id:x[0],title:x[3],ts:[4,4],tempo:x[4],bars:x[5],drill:x[1],stage:x[2],pat:'',why:x[6],presets:[['全部',1,x[5].length]]},x[7]);LIST.push(S[x[0]]);});
 /* 熟悉的歌換個調：練升降音不枯燥 */
 S.xmaryd={id:'xmaryd',title:'瑪莉有隻小綿羊（♯4 版）',ts:[4,4],tempo:90,drill:'song',stage:3,learn:'熟悉的歌，把 ♯4 用進去',presets:[['第一句',1,4],['全曲',1,8]].map(p=>['（'+p[0]+'）',p[1],p[2]]),
   bars:q('#4 3 2 3|#4 #4 #4:2|3 3 3:2|#4 6 6:2|#4 3 2 3|#4 #4 #4 #4|3 3 #4 3|2:4')};
@@ -153,6 +160,15 @@ const READ=[
 [['xr3c',3,'附點：一拍半接半拍','數字旁邊的點，多吹半拍，後面那個音等一下才吹。',"1':1.5 7:0.5 1':2|2':1.5 1':0.5 2':2|1':1.5 2':0.5 3' 2'|1':4"],
   ['xr4c',4,'切分：短、長、短','長的音從後半拍開始，吹滿一拍再換。','5:0.5 6 5:0.5 #4:2|6:0.5 b7 6:0.5 5:2|5:0.5 6 b7:0.5 6 5|5:4']].forEach(x=>{
   S[x[0]]={id:x[0],title:'打拍子：'+x[2],ts:[4,4],tempo:60,bars:q(x[4]),drill:'read',stage:0,les:'rhythm',first:1,presets:[['全部',1,4]]};READ.push({id:x[0],site:x[1],t:x[2],d:x[3]});});
+/* 三連音、小調（1/1）：看簡譜吹。T(5 6 7)＝一拍平均三個音；trip＝三連音 [第幾小節,從第幾個音]，畫面在上面寫 3。head＝頁面標題 */
+const t3=s=>q(s.replace(/T\(([^)]*)\)/g,(m,a)=>a.split(' ').map(x=>x+':'+1/3).join(' ')));
+[['xr4d','三連音','同一個音，一拍三下','一拍平均分成三下，三下一樣長。',"5 T(5 5 5) 5 T(5 5 5)|6 T(6 6 6) 6 T(6 6 6)|T(5 5 5) T(6 6 6) T(7 7 7) 1'|5:4",'trip','三個音，吹在一個 V 裡。',1,1/3],
+  ['xr4e','三連音','換音，一拍三下','三個音換手指，也要一樣長。',"T(5 6 7) 1' T(1' 7 6) 5|T(6 7 1') 2' T(2' 1' 7) 6|T(5 6 7) T(6 7 1') T(7 1' 2') 1'|5:4",'trip','不要前兩個快、最後一個長。',1,1/3],
+  ['xr4f','小調','從 6 開始的五個音','一樣的數字，從 6 開始、停在 6，聽起來就比較憂傷。',"6 7 1' 2'|3' 2' 1' 7|6 1' 3' 1'|6:4",'minor','最後停在 6，就是小調的感覺。',4,4],
+  ['xr4g','小調','從 2 走到高音 2','用上 ♭7，從 2 開始也能吹出小調。',"2 3 4 5|6 b7 1' 2'|2' 1' b7 6|5 4 3:2|2:4",'minor','先找 ♭7，手指準備好。',2,1]].forEach(x=>{
+  const B=t3(x[4]),trip=[];B.forEach((b,i)=>{let k=0;b.split(' ').forEach((t,j)=>{if(t.endsWith(':'+1/3)){if(k++%3===0)trip.push([i+1,j+1]);}else k=0;});});
+  S[x[0]]=Object.assign({id:x[0],title:x[1]+'：'+x[2],ts:[4,4],tempo:60,bars:B,drill:'read',stage:0,les:x[5],presets:[['全部',1,B.length]],rhy:{bar:x[7],from:0,to:0,dur:x[8],say:x[6]}},trip.length?{trip}:{});
+  READ.push({id:x[0],site:4,t:x[2],d:x[3],head:x[1]});});
 READ.forEach(x=>{S[x.id].why=x.d;});
 /* 這一站的視譜題：拍子、五線譜輪流 */
 const readList=st=>{const a=READ.filter(x=>x.site===site(st)),r=a.filter(x=>x.id[1]==='r').sort((x,y)=>(S[y.id].first|0)-(S[x.id].first|0)),w=a.filter(x=>x.id[1]==='w'),o=[];for(let i=0;i<Math.max(r.length,w.length);i++)[r[i],w[i]].forEach(x=>{if(x)o.push(x.id);});return o;};
@@ -178,8 +194,10 @@ const PHASES=[
     {key:'phrase',name:'換氣與樂句',plain:'一句吹完再換氣',can:'知道在哪裡吸氣，不會吹到一半沒氣',by:'note',items:()=>['xp1','xp2']},
     {key:'rhythm',name:'附點與切分',plain:'長短不一樣的節奏',can:'一拍半、後半拍都數得出來',by:'note',items:()=>['xr3c','xr4b','xr4a','xr4c']},
     {key:'read2',name:'高音和升降音的五線譜',plain:'譜上比較高的音，還有 ♯、♭',can:'看譜的範圍更大',by:'note',items:()=>READ.filter(x=>x.site>2&&x.id[1]==='w').map(x=>x.id)},
-    {key:'trip',name:'三連音',plain:'一拍平均吹三下，三吐的前一步',soon:1},{key:'three',name:'三種吹法',plain:'同一句，連著吹、吐得長、吐得短',soon:1},
-    {key:'dyn',name:'輕重與音準',plain:'吹大聲、小聲時，音不跑掉',soon:1},{key:'minor',name:'小調音階',plain:'聽起來比較憂傷的音階（要 12 孔）',soon:1}]},
+    {key:'trip',name:'三連音',plain:'一拍平均吹三下',can:'三個音一樣長，不會前快後慢',by:'note',items:()=>['xr4d','xr4e']},
+    {key:'three',name:'三種吹法',plain:'同一句，連著吹、吹滿、吹短',can:'同一首歌，能吹出不同的感覺',by:'note',items:()=>['xa1','xa2']},
+    {key:'dyn',name:'輕重與音準',plain:'大聲、小聲的時候，音不跑掉',can:'歌聽起來有起伏',by:'note',items:()=>['xd1','xd2']},
+    {key:'minor',name:'小調音階',plain:'聽起來比較憂傷的音階',can:'遇到憂傷的老歌，手指不陌生',by:'note',items:()=>['xr4f','xr4g']}]},
   {key:'adv',name:'進階',goal:'讓歌有表情，吹出自己的味道',sites:[],lessons:[
     {key:'vib',name:'腹振音',plain:'用肚子推氣，長音像波浪一樣起伏',can:'長音聽起來有感情',by:'coach',coach:'vib'},
     {key:'dbl',name:'雙吐',plain:'T K T K 輪流，舌頭更快',can:'很快的同音也吹得清楚',by:'coach',coach:'dbl'},
@@ -358,11 +376,40 @@ function phraseSay(sg,x){
   sg.ph.forEach(([p,q])=>{const E=x.EV.filter(e=>e.bar>=p&&e.bar<=q);if(!E.length)return;const l=E[E.length-1],s=T0(x,(p-b0)*4),z=T0(x,l.beat+l.dur*.5),F=x.frames.filter(f=>f.m!=null&&f.t>=s-.2&&f.t<=z).map(f=>f.t);
     if(F.length<(z-s)*12)return;let gap=0;for(let i=1;i<F.length;i++)gap=Math.max(gap,F[i]-F[i-1]);gap>=.25?bad++:ok++;});
   if(ok+bad<2)return '';return bad?'有 '+bad+' 句中間停了一下，撐到句尾再換氣。':'每一句中間都沒有停，一口氣吹完了！';}
+const mdn=a=>a.length?a.slice().sort((p,q)=>p-q)[a.length>>1]:null;
+/* 第 b 小節第 k 個音（從 1 數）對應的判分音 */
+function evAt(sg,x,b,k){const a=sg.bars[b-1].split(' ').slice(0,k-1).reduce((z,t)=>z+g.OLM_SONGS.parseTok(t).dur,0),bt=(b-x.EV[0].bar)*4+a;return x.EV.find(e=>Math.abs(e.beat-bt)<.01);}
+/* 三連音：看三個音換過去的時間平不平均。同一個音連吹的看不出來，不算（前一個音相同也不算） */
+function tripSay(sg,x){
+  let ev=0,fast=0,n=0;
+  sg.trip.forEach(([b,k])=>{const E=[0,1,2].map(i=>evAt(sg,x,b,k+i));if(E.some(e=>!e)||E[0].prevSame||E[0].midi===E[1].midi||E[1].midi===E[2].midi)return;
+    const s=T0(x,E[0].beat),t=[];let from=s-.3*x.beat;for(const e of E){const f=x.frames.find(f=>f.t>=from&&f.t<s+1.2*x.beat&&f.m!=null&&Math.abs(f.m-e.midi)<=.6);if(!f)return;t.push(f.t);from=f.t;}
+    const a=(t[1]-t[0])/x.beat,c=(t[2]-t[0])/x.beat;n++;if(c<.57)fast++;else if(Math.abs(a-1/3)<=.1&&Math.abs(c-2/3)<=.1)ev++;});
+  if(n<3)return '';return fast*2>=n?'前兩個音太快了，三個要一樣長。':ev*3>=n*2?'三個音很平均！':'';}
+/* 吹短：音量還在的時間，占一個音的幾成 */
+function artSay(sg,x){
+  const A=x.amps||[],part=(b,k)=>{const e=evAt(sg,x,b,k);if(!e)return null;const c=T0(x,e.beat),w=e.dur*x.beat,o=x.frames.find(f=>f.t>c-.3*x.beat&&f.t<c+.5*w&&f.m!=null&&Math.abs(f.m-e.midi)<=.6);if(!o)return null;
+      const s=o.t,F=A.filter(f=>f.t>=s&&f.t<s+w*.95).map(f=>f.rms);if(F.length<8)return null;const pk=mdn(F.slice().sort((p,q)=>q-p).slice(0,Math.ceil(F.length/3)));return F.filter(v=>v>pk*.35).length/F.length;};
+  const get=c=>sg.art.filter(a=>a[3]===c).flatMap(([b,p,q])=>{const o=[];for(let k=p;k<=q;k++)o.push(part(b,k));return o;}).filter(v=>v!==null),sh=get('s'),lg=get('t');
+  if(sh.length<4)return '';const ok=sh.filter(v=>v<.72).length,no=sh.filter(v=>v>.85).length;
+  if(no*3>=sh.length*2)return '短的音還可以更短，吹完留一點空白。';
+  if(ok*3<sh.length*2)return '';return lg.length>3&&lg.filter(v=>v<.72).length*2>=lg.length?'短的音很清楚，長的那一句要吹滿。':'短的音聽得出來很短！';}
+/* 輕重：陶笛吹大聲音會變高、吹小聲會變低，所以主要看音有沒有跑掉；大小聲只有很明顯才說（手機收音會把差距縮小） */
+function dynSay(sg,x){
+  const at=(c,w,p,q)=>[x.frames.filter(f=>f.m!=null&&f.t>=c+w*p&&f.t<c+w*q).map(f=>f.m),(x.amps||[]).filter(f=>f.t>=c+w*p&&f.t<c+w*q).map(f=>f.rms)].map(mdn);
+  if(sg.dyn){let n=0,up=0,dn=0,ok=0;
+    sg.dyn.forEach(([b,k,c])=>{const e=evAt(sg,x,b,k);if(!e)return;const s=T0(x,e.beat),w=e.dur*x.beat,p=at(s,w,.12,.32),q=at(s,w,.65,.85);if([p[0],q[0]].some(v=>v===null||Math.abs(v-e.midi)>1))return;n++;
+      const z=(q[0]-p[0])*100,r=c==='<'?q[1]/p[1]:p[1]/q[1];if(c==='<'&&z>30)up++;else if(c==='>'&&z<-30)dn++;else if(r>=1.3)ok++;});
+    if(n<3)return '';if(up+dn>=2)return dn>up?'變小聲的時候，音變低了，氣留多一點。':'變大聲的時候，音變高了，大一點點就好。';return ok>=3?'聽得出大小聲，音也沒有跑掉！':'';}
+  let n=0,hi=0,ok=0;
+  sg.acc.forEach(([b,k])=>{const L=[0,1,2,3].map(i=>{const e=evAt(sg,x,b,k+i);return e?at(T0(x,e.beat),e.dur*x.beat,.2,.7).concat(e.midi):null;});if(L.some(v=>!v||v[0]===null||Math.abs(v[0]-v[2])>1))return;n++;
+    const m=mdn(L.slice(1).map(v=>v[0])),r=mdn(L.slice(1).map(v=>v[1]));if((L[0][0]-m)*100>35)hi++;else if(L[0][1]/r>=1.25)ok++;});
+  if(n<2)return '';return hi*2>=n?'第一拍的音變高了，重一點點就好。':ok*3>=n*2?'第一拍聽得出比較重，音也沒有跑掉！':'';}
 /* 吹完給一句回饋，只說量得到的（12/26 使用者：自學者卡在不知道吹多長、不知道怎麼控制氣）。沒把握就回傳空字串，畫面用原本那句。
    x＝{song 題目代號,frames:[{t,m}],amps:[{t,rms}],S 開始時間,beat 一拍幾秒,outLat,EV}，和 judge() 用的一樣。
    長音：比較前段和後段的音高，看尾巴有沒有掉下去或飄上去。視譜的拍子題：看一拍半以上的音有沒有吹滿 */
 function feel(kind,x){
-  const sg=S[x.song]||{};if(sg.slur)return slurSay(sg,x);if(sg.ph)return phraseSay(sg,x);
+  const sg=S[x.song]||{};if(sg.art)return artSay(sg,x);if(sg.dyn||sg.acc)return dynSay(sg,x);if(sg.trip)return tripSay(sg,x);if(sg.slur)return slurSay(sg,x);if(sg.ph)return phraseSay(sg,x);
   if(kind!=='long'&&kind!=='read')return '';
   const mid=a=>a.length?a.slice().sort((p,q)=>p-q)[a.length>>1]:null,L=[];
   x.EV.forEach((e,i)=>{if(e.dur<(kind==='long'?3:1.5))return;

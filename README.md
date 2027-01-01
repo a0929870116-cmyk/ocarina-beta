@@ -83,6 +83,7 @@
 - 學習羅盤（`today.html?map=1`）：四站內容在 `drills.js` 的 `ROAD`，`st` 對應程式的階段，0＝準備中（目前沒有）。過關後的下一站用 `after(st)` 照地圖順序找。站號和 `st` 分開，存檔用 `st`，不要改號。
 - 吹完先講一件最該改的事：`song-practice.html` 的 `advice()`／`coach()`，只在玩家入口出現；「只練這裡」的 2 小節不算今天的次數。
 - 中階三課：連音 `xu1`、`xu2`（`slur`＝弧線 [小節,從第幾個音,到第幾個音]）、換氣 `xp1`、`xp2`（`breath`＝換氣記號 [小節,第幾個音後面]）、附點與切分 `xr3c`、`xr4a～c`。`feel()` 要多傳 `song`、`amps`。
+- 中階再四課（1/1）：三種吹法 `xa1`、`xa2`（`art`＝[小節,從第幾個音,到第幾個音,'s' 短／'t' 吹滿]，弧線用 `slur`）、輕重 `xd1`（`dyn`＝[小節,第幾個音,'<' 變大／'>' 變小]）、`xd2`（`acc`＝要重一點的音 [小節,第幾個音]）、三連音 `xr4d`、`xr4e`（`trip`＝[小節,從第幾個音]，三個音各 1/3 拍）、小調 `xr4f`、`xr4g`。視譜題的 `READ.head`＝頁面標題（沒有就照舊寫「打拍子」）。
 - 每一題的一句說明：`OLM_SONGS.SONGS[id].why`（歌用 `learn`），每日三項直接讀 `daily()[i].why`；不要拿 `STAGES[].goal` 當題目說明。
 - 自動測試：`tools/test/today.js`（`node tools/test/run.js 每日練習`）。
 

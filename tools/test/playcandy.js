@@ -20,11 +20,11 @@ return {
   assert(!/星星糖/.test(await end(true)));assert.match(await end(false),/星星糖 \+2，放進星星罐/);for(const n of [2,3])assert.match(await end(false),/\+2/);assert.match(await end(false),/換別款/);assert.equal(await jar(p),6);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/end.png'});
   await p.evaluate(()=>__og.goHub());assert.match(await p.getAttribute('#pcandy span','aria-label'),/拿到 6 顆/);if(process.env.SHOT){await p.waitForTimeout(700);await p.screenshot({path:process.env.SHOT+'/hub.png'});}assert.deepEqual(p.errs,[]);
   if(await p.evaluate(()=>!!OLMSave.player))assert.equal(await p.evaluate(()=>{sessionStorage.setItem('olm_player','1');return OLMPlay.give('fly');}),null);},
-'遊樂場選單：每款都打得開、收起來的課堂照樣能開、回來停在原位':async()=>{const p=await open('/ocarina-playground.html');
-  const ids=await p.$$eval('#cards .pg,#more button',L=>L.map(e=>[e.dataset.id,e.getAttribute('href')||'']));assert.equal(ids.length,22);assert.equal(new Set(ids.map(x=>x[0])).size,22);
+'遊樂場選單：每款都打得開、課堂都能直接開、回來停在原位':async()=>{const p=await open('/ocarina-playground.html');
+  const ids=await p.$$eval('#cards .pg',L=>L.map(e=>[e.dataset.id,e.getAttribute('href')||'']));assert.equal(ids.length,22);assert.equal(new Set(ids.map(x=>x[0])).size,22);
   const all=await p.evaluate(()=>__og.GAMES.map(g=>g.id)),menu=ids.filter(x=>!x[1]).map(x=>x[0]);assert.deepEqual([...menu].sort(),[...all].sort(),'遊戲都要在選單裡');
   for(const u of ids.filter(x=>x[1]))assert.equal((await p.request.get(site.url+'/'+u[1])).status(),200,u[1]);
-  await p.click('#moreBox summary');for(const id of menu){await p.click(`[data-id="${id}"]`);assert(await p.isVisible('#go'),id);await p.click('#back');assert(await p.isVisible('#hub'));}
+  for(const id of menu){await p.click(`[data-id="${id}"]`);assert(await p.isVisible('#go'),id);await p.click('#back');assert(await p.isVisible('#hub'));}
   assert(await p.evaluate(()=>document.querySelector('#hub').scrollTop)>200);
   for(const id of all){await p.goto(site.url+'/ocarina-playground.html?class=1&game='+id);assert(await p.isVisible('#go'),'課堂 '+id);}
   for(const t of ['goat','bat','ice']){await p.goto(site.url+'/ocarina-playground.html');await p.click(`[data-id="${t}"]`,{noWaitAfter:true});await p.waitForURL('**/try/'+t+'/**',{waitUntil:'domcontentloaded'});await p.click('a[href*="ocarina-playground"]',{noWaitAfter:true});await p.waitForURL('**/ocarina-playground.html',{waitUntil:'domcontentloaded'});assert(await p.evaluate(()=>!!window.OLMPlay));}

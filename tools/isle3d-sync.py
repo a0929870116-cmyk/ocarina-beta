@@ -160,6 +160,8 @@ game = sub(game, 'function fix(p) {', '''function fix(p) {
     }
     function push(p) {''')
 game = sub(game, 'pos.x += vel.x * dt; pos.z += vel.z * dt; fix(pos); }', 'const x0 = pos.x, z0 = pos.z; pos.x += vel.x * dt; pos.z += vel.z * dt; fix(pos); if (dt > .001) { const ax = (pos.x - x0) / dt, az = (pos.z - z0) / dt; if (Math.hypot(ax, az) < Math.hypot(vel.x, vel.z) * .98) { vel.x = ax; vel.z = az; } } }')
+# 撿到的龍蛋改背在背後（1/1）：鏡頭都在主角背後，抱在胸前會完全看不到，像是不見了
+game = sub(game, "egg.scale.setScalar(.62); egg.position.set(boy.position.x + Math.sin(face) * .5, boy.position.y + .68, boy.position.z + Math.cos(face) * .5); boy.userData.arms.forEach(a => a.rotation.x = -1.15);", "egg.scale.setScalar(.78); egg.position.set(boy.position.x - Math.sin(face) * .5, boy.position.y + .42, boy.position.z - Math.cos(face) * .5);")
 # 花草模型留下名字，grow.js 才分得出草和花
 world = sub(world, "im.castShadow = !name.startsWith('Grass');", "im.name = name; im.isFlower = m === 'Flowers'; im.castShadow = !/^(Grass|Flower|Clover|Pebble)/.test(name);")
 for name, t in (('world.js', world), ('kit.js', kit)):

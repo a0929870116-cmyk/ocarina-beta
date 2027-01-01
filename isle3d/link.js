@@ -16,7 +16,8 @@
   var store = {
     getItem: function (k) {
       if (k === 'ocarina3d-story' || solo && k === 'ocarina3d-tour') return '1';   /* 開場「去三座島找碎片」和 2D 的序章重複，從地圖登島時不播 */
-      var v = all()[k]; return v === undefined ? null : v;
+      var v = all()[k]; if (v === undefined && pv && isle > 2 && k === 'ocarina3d-dragon2') return '{"sec":8.1,"candy":0,"got":{},"col":0,"seen":3}';   /* 試玩直接到第 3 島以後：當作龍已經孵出來，跟在旁邊 */
+      return v === undefined ? null : v;
     },
     setItem: function (k, v) {
       v = String(v); if (all()[k] === v) return;   /* 沒變就不寫，免得一直觸發上雲 */

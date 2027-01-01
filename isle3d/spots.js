@@ -47,7 +47,7 @@
   };
 
   var css = document.createElement('style');
-  css.textContent = '#note.tap{pointer-events:auto;cursor:pointer;min-height:44px;display:flex;align-items:center}#note.tap[hidden]{display:none}#spot{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#8d86cb}#spot iframe{flex:1;min-height:0;width:100%;border:0;display:block}'
+  css.textContent = '#note{background:none;border:0;outline:0;box-shadow:none;padding:0 8px;font-size:19px;font-weight:700;color:#fffaf0;text-shadow:0 0 3px #2b2350,0 1px 4px #2b2350,0 0 12px #2b2350cc}#note small{display:none}#note.tap{pointer-events:auto;cursor:pointer;min-height:44px;display:flex;align-items:center}#note.tap[hidden]{display:none}#spot{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#8d86cb}#spot iframe{flex:1;min-height:0;width:100%;border:0;display:block}'
     + '#spot .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:var(--paper);border-bottom:1px solid var(--gold);font-size:17px}#spot .btn{height:44px;min-width:0;padding:0 14px;font-size:16px}';
   document.head.appendChild(css);
   ISLE3D.isBusy = function () { return busy; };   /* 開著小關卡時，3D 島停止計算和繪圖，手機才不會同時跑兩個 3D */

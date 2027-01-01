@@ -1,0 +1,17 @@
+/* 共用樣式：圓角凱爾特紙卡（米白＋金）。
+   用法：引用這個檔，在 <html> 或 <body> 加 class="celt"，裡面的 .plate（框）、.btn／.btn.main（按鈕）、.chip（選項）就會換成這套；
+   不想整頁套，就單獨用 .celt-plate、.celt-btn、.celt-chip。
+   框＝四角編結＋圓角，整張畫在一個 SVG 裡（border-image 九宮格），任何大小角都不會變形。 */
+:root{--ce-paper:#FBF4E2;--ce-paper2:#F1E3C2;--ce-ink:#4A3826;--ce-soft:#75624A;--ce-gold:#C39A55;--ce-gold2:#F3CE7E;--ce-gold3:#DDA94A;
+ --ce-frame:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='160' height='160'%3E%3Cdefs%3E%3Cpath id='k' d='M82 11H56C40 11 36 22 28 30S11 38 11 24 24 11 30 19 40 34 30 40 11 42 11 56V82'/%3E%3Cg id='c'%3E%3Cuse xlink:href='%23k' stroke='%23C39A55' stroke-width='4.600'/%3E%3Cuse xlink:href='%23k' stroke='%23FBF4E2' stroke-width='1.500'/%3E%3C/g%3E%3C/defs%3E%3Crect x='1.500' y='1.500' width='157' height='157' rx='34' fill='%23FBF4E2' stroke='%23C39A55' stroke-width='2'/%3E%3Cg fill='none' stroke-linejoin='round'%3E%3Cuse xlink:href='%23c'/%3E%3Cuse xlink:href='%23c' transform='matrix(-1 0 0 1 160 0)'/%3E%3Cuse xlink:href='%23c' transform='matrix(1 0 0 -1 0 160)'/%3E%3Cuse xlink:href='%23c' transform='matrix(-1 0 0 -1 160 160)'/%3E%3C/g%3E%3C/svg%3E")}
+.celt .plate,.celt-plate{background:none;border:solid transparent;border-width:26px;border-image:var(--ce-frame) 62 fill/62px;outline:0;border-radius:36px;box-shadow:none;filter:drop-shadow(0 10px 18px rgba(24,22,70,.32));color:var(--ce-ink)}
+.celt .btn,.celt-btn,.celt .chip,.celt-chip{border:0;border-radius:999px;color:var(--ce-ink);font-weight:700;background:linear-gradient(#FFFBEF,var(--ce-paper2));
+ box-shadow:inset 0 0 0 1.5px var(--ce-gold),inset 0 3px 0 rgba(255,255,255,.9),0 4px 0 #C9AC74,0 8px 14px rgba(40,30,70,.2);transition:transform .28s cubic-bezier(.3,2.2,.5,1),box-shadow .12s}
+.celt .btn,.celt-btn{min-height:52px;padding:0 24px;font-size:17px}
+.celt .chip,.celt-chip{min-height:44px;padding:0 14px;font-size:14px}
+.celt .btn.ghost{border:0;color:var(--ce-ink);background:linear-gradient(#FFFBEF,var(--ce-paper2))}
+.celt .btn.main,.celt-btn.main{background:linear-gradient(var(--ce-gold2),var(--ce-gold3));box-shadow:inset 0 0 0 1.5px #A8792C,inset 0 3px 0 rgba(255,255,255,.55),0 5px 0 #A8792C,0 10px 16px rgba(40,30,70,.25)}
+.celt .chip.on,.celt-chip.on{color:var(--ce-ink);background:linear-gradient(#FBE3AC,var(--ce-gold2));box-shadow:inset 0 0 0 2.5px #A8792C,0 2px 0 #A8792C;transform:translateY(2px)}
+.celt .btn:active,.celt-btn:active,.celt .chip:active,.celt-chip:active{transform:translateY(4px) scale(.95,.92);box-shadow:inset 0 0 0 1.5px #A8792C,0 1px 0 #A8792C;transition-duration:.06s}
+.celt :focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.celt .btn,.celt-btn,.celt .chip,.celt-chip{transition:none}}

@@ -4,10 +4,10 @@
 (function () {
   'use strict';
   var T = window.THREE, K = window.Kit, $ = function (i) { return document.getElementById(i); }, PI = Math.PI, q = new URLSearchParams(location.search);
-  var BEAT = .72, U = 1.75, X0 = -3.5, WIN = 3, FLY = .36, SC = [523.25, 587.33, 659.25, 783.99, 880], CL = ['#A63D2A', '#2f5f9e'];
+  var BEAT = .8, U = 1.75, X0 = -3.5, WIN = 3, FLY = .36, SC = [523.25, 587.33, 659.25, 783.99, 880], CL = ['#A63D2A', '#2f5f9e'];
   var LV = [null,
-    { name: '第一關', tol: .36, see: 1, P: [[1, 1, 2], [2, 1, 1], [1, 2, 1], [1, 1, 1, 1], [3, 1], [1, 3]], sd: .2, re: .5 },
-    { name: '第二關', tol: .24, see: 0, P: [[1.5, .5, 2], [1, 1.5, .5, 1], [.5, .5, 1, 2], [1.5, .5, 1, 1], [2, 1.5, .5], [1, .5, .5, 2]], sd: .13, re: .4 }];
+    { name: '第一關', beat: .8, tol: .36, see: 1, P: [[1, 1, 2], [2, 1, 1], [1, 2, 1], [1, 1, 1, 1], [3, 1], [1, 3]], sd: .2, re: .55 },
+    { name: '第二關', beat: .74, tol: .24, see: 0, P: [[1.5, .5, 2], [1, 1.5, .5, 1], [.5, .5, 1, 2], [1.5, .5, 1, 1], [2, 1.5, .5], [1, .5, .5, 2]], sd: .14, re: .4 }];
 
   /* ---------- 場景 ---------- */
   var R = K.render($('c')), S = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 160), rd = K.seed(31), mat = K.mat, mesh = K.mesh; S.fog = new T.Fog('#4c4f9e', 30, 95);
@@ -16,8 +16,8 @@
   var rock = mat('#6d6c8c', { flatShading: true }), rock2 = mat('#565a86', { flatShading: true }), snow = mat('#dfe4fa', { flatShading: true, roughness: .95 }), gold = mat('#ffd970', { emissive: '#d59a28', emissiveIntensity: .6 });
   function rough(g, a) { var p = g.attributes.position, m = {}; for (var k = 0; k < p.count; k++) { var id = [p.getX(k).toFixed(2), p.getY(k).toFixed(2), p.getZ(k).toFixed(2)].join(); var o = m[id] || (m[id] = [(rd() - .5) * a, (rd() - .5) * a * .5, (rd() - .5) * a]); p.setXYZ(k, p.getX(k) + o[0], p.getY(k) + o[1], p.getZ(k) + o[2]); } g.computeVertexNormals(); return g; }
   [[-13, -30, 15, 19], [2, -38, 19, 27], [15, -31, 14, 18], [-25, -42, 20, 24], [28, -44, 20, 25]].forEach(function (m) { var g = new T.Group(); g.position.set(m[0], -9, m[1]); S.add(g); var a = mesh(rough(new T.ConeGeometry(m[2] * .62, m[3], 9, 4), 1.6), rock2, g, 0, m[3] / 2, 0); a.castShadow = false; var h = m[3] * .42, t = mesh(rough(new T.ConeGeometry(m[2] * .62 * .46, h, 9, 2), .7), snow, g, 0, m[3] - h / 2 + .4, 0); t.castShadow = false; });
-  var moon = new T.Sprite(new T.SpriteMaterial({ map: K.tex(K.canvas(256, 256, function (c) { var g = c.createRadialGradient(128, 128, 30, 128, 128, 128); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(.3, 'rgba(255,236,190,.95)'); g.addColorStop(.34, 'rgba(255,225,160,.35)'); g.addColorStop(1, 'rgba(255,210,140,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); })), fog: false, toneMapped: false, depthWrite: false, transparent: true })); moon.position.set(-5, 17, -34); moon.scale.setScalar(9); S.add(moon);
-  var pt = K.tex(K.canvas(128, 128, function (c) { [[64, 70, 44], [40, 78, 30], [90, 78, 30], [56, 52, 30], [80, 56, 26]].forEach(function (b) { var g = c.createRadialGradient(b[0], b[1], 2, b[0], b[1], b[2]); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(235,235,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); }); }));
+  var moon = new T.Sprite(new T.SpriteMaterial({ map: K.soft(128, 128, function (u, v) { var d = Math.hypot(u - .5, v - .5) * 2; return [1, .93, .76, d < .3 ? 1 : d < .34 ? 1 - (d - .3) * 16 : Math.max(0, .36 * (1 - (d - .34) / .64))]; }), fog: false, toneMapped: false, depthWrite: false, transparent: true })); moon.position.set(-5, 17, -34); moon.scale.setScalar(9); S.add(moon);
+  var pt = K.soft(64, 64, function (u, v) { var a = 1; [[.5, .45, .34], [.31, .4, .24], [.7, .4, .24], [.44, .6, .24], [.62, .57, .2]].forEach(function (b) { var d = Math.hypot(u - b[0], v - b[1]) / b[2]; if (d < 1) a *= 1 - .75 * (1 - d) * (1 - d * .4); }); return [1, 1, 1, 1 - a]; });
   function puff(x, y, z, s, o) { var m = new T.Sprite(new T.SpriteMaterial({ map: pt, transparent: true, opacity: o, depthWrite: false, color: '#e9e6ff', fog: false })); m.position.set(x, y, z); m.scale.set(s * 1.5, s, 1); S.add(m); return m; }
   for (var i0 = 0; i0 < 16; i0++) puff(-11 + i0 * 1.5, -3.6 - rd() * 1.4, -7 + rd() * 9, 3.6 + rd() * 2.4, .6);
 
@@ -35,33 +35,41 @@
   var gl = K.glow(.5), lgeo = rough(new T.CylinderGeometry(.44, .2, 1.15, 9, 2), .08), cgeo = rough(new T.CylinderGeometry(.47, .44, .16, 11), .04), bgeo = rough(new T.CylinderGeometry(.8, .35, 1.7, 10, 2), .12), bcap = rough(new T.CylinderGeometry(.83, .8, .18, 12), .05);
   var MN = {}; function note(v, k) { var id = v + '|' + k; return MN[id] || (MN[id] = new T.MeshBasicMaterial({ toneMapped: false, transparent: true, map: K.tex(K.canvas(256, 256, function (c) { K.face(c, v, 256, CL[k]); })) })); }
   var fl = new T.Shape(); fl.moveTo(0, 0); fl.lineTo(.62, -.2); fl.lineTo(0, -.42); var fgeo = new T.ShapeGeometry(fl);
+  /* 長度尺：一格一拍，短線是半拍。按住時顏色條跟著變長 */
+  var rl = K.tex(K.canvas(1024, 96, function (c) { c.fillStyle = '#F4ECD8'; c.fillRect(0, 0, 1024, 96); c.strokeStyle = '#B8925A'; c.lineWidth = 8; c.strokeRect(4, 4, 1016, 88); c.fillStyle = '#3B2F24'; for (var n = 0; n <= 8; n++) { var b = n % 2 === 0, x = Math.max(8, Math.min(1016, n * 128)); c.fillRect(x - (b ? 5 : 3), b ? 0 : 54, b ? 10 : 6, 96); } })), SL = Math.atan(.28 / U), RW = 4 * U / Math.cos(SL);
+  function ruler(L) { var g = new T.Group(); g.position.set(X0, L.y - 1.32, L.z + 1.02); g.rotation.z = SL; S.add(g); var m = new T.Mesh(new T.PlaneGeometry(RW, .46), new T.MeshBasicMaterial({ map: rl, toneMapped: false, fog: false })); m.position.x = RW / 2; g.add(m); L.bars = []; for (var n = 0; n < 6; n++) { var f = new T.Mesh(new T.PlaneGeometry(1, .24), new T.MeshBasicMaterial({ toneMapped: false, fog: false })); f.position.set(0, .06, .01); f.visible = false; g.add(f); L.bars.push(f); } }
+  function bar(L, n, a, d, c) { var f = L.bars[n], u = RW / 4; if (!f) return; d = Math.min(d, 4 - a); f.visible = d > .02; f.scale.x = Math.max(.01, d * u - .05); f.position.x = (a + d / 2) * u; f.material.color.set(c); }
+  function wipe(L) { L.bars.forEach(function (f) { f.visible = false; }); }
+  var SH = [['#A63D2A', '#d4795f'], ['#2f5f9e', '#6f9fd8']];
+
   function lane(k) {
     var y = k ? 0 : 4.1, z = k ? 0 : -1.5, L = { k: k, y: y, z: z, g: new T.Group(), goat: goat(CL[k]), led: [], cloud: [], flags: 0, i: 0, mode: 'idle', t: 0, x: X0, cy: y, fails: 0 }; S.add(L.g); S.add(L.goat); [0, 4].forEach(function (b) { var h = new T.Group(); h.position.set(X0 + b * U + (b ? .25 : -.25), y + b * .28, z); S.add(h); mesh(bgeo, rock, h, 0, -.95, 0); mesh(bcap, snow, h, 0, -.08, 0); lotus(h, b ? .5 : -.5, 0, -.3, .7); if (b) { mesh(new T.CylinderGeometry(.03, .035, 1.5, 7), mat('#7a5236'), h, .25, .75, -.1); L.flag = mesh(fgeo, mat(CL[k], { side: T.DoubleSide }), h, .27, 1.5, -.1); } });
-    for (var n = 0; n < 13; n++) L.cloud.push(puff(X0 + .85 + n * .44, y + .1 + n * .07, z + .55, 1.25, .9)); return L;
+    for (var n = 0; n < 13; n++) L.cloud.push(puff(X0 + .85 + n * .44, y + .1 + n * .07, z + .55, 1.25, .9)); ruler(L); return L;
   } var A = [lane(0), lane(1)];
   function top(L, b) { return L.y + b * .28; }
-  function pave(L, P, see) { L.led.forEach(function (o) { L.g.remove(o.g); }); L.led = []; var b = 0; P.forEach(function (v, n) { b += v; var last = n === P.length - 1, g = new T.Group(); g.position.set(X0 + b * U, top(L, b), L.z); L.g.add(g); if (!last) { mesh(lgeo, rock, g, 0, -.68, 0); mesh(cgeo, snow, g, 0, -.07, 0); } var m = new T.Mesh(new T.CircleGeometry(.37, 32), note(v, L.k)); m.position.set(0, last ? -.62 : -.5, last ? .86 : .5); g.add(m); m.visible = false; L.led.push({ g: g, b: b, v: v, m: m, up: see ? 1 : 0, s: see ? 1 : 0, last: last }); if (!see && !last) g.visible = false; }); L.fog = !see; L.i = 0; L.b = 0; L.mode = 'idle'; L.x = X0; L.cy = L.y; L.fails = 0; L.hint = 0; }
+  function pave(L, P, see) { L.led.forEach(function (o) { L.g.remove(o.g); }); L.led = []; var b = 0; P.forEach(function (v, n) { b += v; var last = n === P.length - 1, g = new T.Group(); g.position.set(X0 + b * U, top(L, b), L.z); L.g.add(g); if (!last) { mesh(lgeo, rock, g, 0, -.68, 0); mesh(cgeo, snow, g, 0, -.07, 0); } var m = new T.Mesh(new T.CircleGeometry(.37, 32), note(v, L.k)); m.position.set(0, last ? -.62 : -.5, last ? .86 : .5); g.add(m); m.visible = false; L.led.push({ g: g, b: b, v: v, m: m, up: see ? 1 : 0, s: see ? 1 : 0, last: last }); if (!see && !last) g.visible = false; }); L.fog = !see; L.i = 0; L.b = 0; L.mode = 'idle'; L.x = X0; L.cy = L.y; L.fails = 0; L.hint = 0; wipe(L); }
 
   /* ---------- 進行 ---------- */
   var st = 'menu', lv = 1, team = true, P = [], tune = [], rn = 0, clock = 0, next = 0, tick = 0, timers = [], last = -1, over = 0, tries = 0;
   function at(s, f) { timers.push([s, f]); }
   function hud() { var h = function (k) { var t = ''; for (var n = 0; n < WIN; n++) t += '<i class="' + (n < A[k].flags ? 'on' : '') + '"></i>'; return t; }; $('info').hidden = false; $('info').innerHTML = '<span class="t0">' + (team ? '紅隊' : '對手') + ' ' + h(0) + '</span><span class="t1">' + h(1) + ' ' + (team ? '藍隊' : '你') + '</span>'; }
-  function start(n, t) { K.audio(); lv = n; team = t; rn = 0; A.forEach(function (L) { L.flags = 0; rel(L, true); }); st = 'play'; $('mask').hidden = true; document.body.classList.toggle('solo', !t); $('p0').hidden = !t; $('p1').hidden = false; $('n1').textContent = t ? '藍隊' : '你'; hud(); fit(); round(); }
+  function start(n, t) { K.audio(); lv = n; team = t; rn = 0; A.forEach(function (L) { L.flags = 0; rel(L, true); }); st = 'play'; $('mask').hidden = true; document.body.classList.toggle('solo', !t); $('p0').hidden = !t; $('p1').hidden = $('beat').hidden = false; $('n1').textContent = t ? '藍隊' : '你'; hud(); fit(); round(); }
   function round() { timers = []; var L = LV[lv].P, k; do k = Math.random() * L.length | 0; while (k === last); last = k; P = L[k]; tune = P.map(function () { return SC[Math.random() * 5 | 0]; }); tries = 0; A.forEach(function (l) { rel(l, true); pave(l, P, rn < LV[lv].see); }); rn++; listen(); }
-  function listen() {   /* 先唱一句，再預備兩拍，出發 */
-    st = 'listen'; K.say('聽'); var b = 0, d = .9; P.forEach(function (v, n) { at(d + b * BEAT, function () { K.sing(tune[n], 0, v * BEAT - .05, .2); pulse = 1; }); b += v; }); for (var k = 0; k < 4; k++) at(d + k * BEAT, function () { K.drum(0, false, .12); });
-    at(d + 4 * BEAT + .1, function () { K.say('預備'); K.drum(0, true, .22); }); at(d + 5 * BEAT + .1, function () { K.drum(0, true, .22); }); at(d + 6 * BEAT + .1, function () { K.say('跳！'); K.drum(0, true, .3); st = 'race'; clock = 0; tick = 0; A[0].wait = LV[lv].re * 1.3 + Math.random() * .2; });
-  }
+  /* 節拍器從唱句子開始一直不停：第 1 小節聽、第 2 小節預備（1 2 3 4）、第 3 小節開始跳 */
+  var mt = -1, bn = -1, metro = false;
+  function listen() { st = 'listen'; A.forEach(wipe); K.say('聽'); BEAT = LV[lv].beat; mt = -.9; bn = -1; metro = true; lamps(-1); var b = 0; P.forEach(function (v, n) { at(.9 + b * BEAT, function () { K.sing(tune[n], 0, v * BEAT - .05, .2); pulse = 1; }); b += v; }); }
+  function lamps(n) { var L = $('beat').children; for (var k = 0; k < 4; k++) L[k].className = k === n ? 'on' : ''; }
+  function beat(n) { var b = n % 4; lamps(b); K.hit('square', b ? 1150 : 1650, b ? 1000 : 1500, 0, .045, st === 'listen' && n < 4 ? .05 : .075); K.drum(0, b === 0, st === 'race' ? .1 : .07); if (n >= 4 && n < 8 && st === 'listen') { if (n === 4) A.forEach(wipe); $('say').classList.add('big'); K.say(String(b + 1)); K.drum(0, true, .2); } if (n === 8 && st === 'listen') { $('say').classList.remove('big'); K.say('跳！'); st = 'race'; clock = 0; A[0].wait = .25 + Math.random() * .25; } }
   function press(k) { K.audio(); var L = A[k]; L.down = true; if (st === 'race' && L.mode === 'idle') hold(L); }
   function hold(L) { L.mode = 'hold'; L.t = 0; if (L.stop) L.stop(); L.stop = K.sing(tune[L.i] / (L.k ? 1 : 2), 0, 0, .13); }
-  function rel(L, off) { L.down = false; if (L.mode !== 'hold') return; if (L.stop) { L.stop(); L.stop = null; } if (off) { L.mode = 'idle'; return; } jump(L, L.t / BEAT); }
+  function rel(L, off) { L.down = false; if (L.mode !== 'hold') return; if (L.stop) { L.stop(); L.stop = null; } if (off) { L.mode = 'idle'; if (L.bars[L.i]) L.bars[L.i].visible = false; return; } jump(L, L.t / BEAT); }
   function jump(L, d) { var o = L.led[L.i]; d = Math.max(.15, d); var e = d - o.v, ok = Math.abs(e) <= LV[lv].tol; L.mode = 'jump'; L.t = 0; L.ok = ok; L.e = e; L.fx = L.x; L.fy = L.cy; L.d = Math.min(ok ? o.v : d, 4.6 - L.b); K.hit('sine', 300, 720, 0, .16, .1); }
   function land(L) {
-    if (L.ok) { var o = L.led[L.i]; L.b = o.b; L.x = X0 + o.b * U; L.cy = top(L, o.b); L.i++; L.fails = 0; L.hint = 0; o.up = 1; o.g.visible = true; o.m.visible = true; L.mode = 'idle'; K.hit('triangle', 520, 260, 0, .1, .2); spark(L.x, L.cy, L.z, CL[L.k]); if (o.last) return arrive(L); if (L.down && st === 'race') hold(L); }
+    if (L.ok) { var o = L.led[L.i]; bar(L, L.i, L.b, o.v, SH[L.k][L.i % 2]); L.b = o.b; L.x = X0 + o.b * U; L.cy = top(L, o.b); L.i++; L.fails = 0; L.hint = 0; o.up = 1; o.g.visible = true; o.m.visible = true; L.mode = 'idle'; K.hit('triangle', 520, 260, 0, .1, .2); spark(L.x, L.cy, L.z, CL[L.k]); if (o.last) return arrive(L); if (L.down && st === 'race') hold(L); }
     else { L.mode = 'fall'; L.t = 0; L.fails++; L.miss = L.x; K.hit('sine', 520, 120, 0, .45, .14); tip(L, L.e < 0 ? '太短' : '太長'); }
   }
-  function back(L) { L.x = X0 + L.b * U; L.cy = top(L, L.b); L.mode = 'idle'; if (L.fails >= 2) { var o = L.led[L.i]; L.hint = 1; K.sing(tune[L.i] / (L.k ? 1 : 2), .1, o.v * BEAT - .05, .12); } if (L.down && (team || L.k)) hold(L); }
-  function arrive(L) { if (st !== 'race') return; L.flags++; hud(); st = 'rest'; L.mode = 'joy'; L.t = 0; A.forEach(function (o) { rel(o, true); }); [0, 2, 3, 4].forEach(function (n, k) { K.hit('sine', SC[n], SC[n], k * .11, .5, .14); }); for (var k = 0; k < 3; k++) spark(L.x, L.cy + .6, L.z, k % 2 ? '#ffe08a' : CL[L.k]); K.say((team ? (L.k ? '藍隊' : '紅隊') : L.k ? '你' : '對手') + '拿到旗子'); A.forEach(function (o) { o.led.forEach(function (e) { e.up = 1; e.g.visible = true; e.m.visible = true; }); }); at(2.6, L.flags >= WIN ? function () { end(L); } : round); }
+  function back(L) { L.bars[L.i].visible = false; L.x = X0 + L.b * U; L.cy = top(L, L.b); L.mode = 'idle'; if (L.fails >= 2) { var o = L.led[L.i]; L.hint = 1; K.sing(tune[L.i] / (L.k ? 1 : 2), .1, o.v * BEAT - .05, .12); } if (L.down && (team || L.k)) hold(L); }
+  function arrive(L) { if (st !== 'race') return; L.flags++; hud(); st = 'rest'; metro = false; lamps(-1); L.mode = 'joy'; L.t = 0; A.forEach(function (o) { rel(o, true); }); [0, 2, 3, 4].forEach(function (n, k) { K.hit('sine', SC[n], SC[n], k * .11, .5, .14); }); for (var k = 0; k < 3; k++) spark(L.x, L.cy + .6, L.z, k % 2 ? '#ffe08a' : CL[L.k]); K.say((team ? (L.k ? '藍隊' : '紅隊') : L.k ? '你' : '對手') + '拿到旗子'); A.forEach(function (o) { o.led.forEach(function (e) { e.up = 1; e.g.visible = true; e.m.visible = true; }); }); at(2.6, L.flags >= WIN ? function () { end(L); } : round); }
   function end(L) { st = 'end'; card(L.k || team ? 'win' : 'lose', L); }
 
   /* ---------- 小特效 ---------- */
@@ -72,10 +80,11 @@
 
   function step(dt) {
     timers.slice().forEach(function (e) { e[0] -= dt; if (e[0] <= 0) { var n = timers.indexOf(e); if (n >= 0) { timers.splice(n, 1); e[1](); } } });
-    if (st === 'race') { clock += dt; tick -= dt; if (tick <= 0) { tick += BEAT; K.drum(0, false, .09); }
+    if (metro && st !== 'menu') { mt += dt; var nb = Math.floor(mt / BEAT + 1e-6); if (nb > bn && nb >= 0) { bn = nb; beat(nb); } if (st === 'listen' && mt > 0 && mt < 4 * BEAT && (rn <= LV[lv].see)) { var e0 = 0; P.forEach(function (v, n) { var d = Math.min(v, mt / BEAT - e0); if (d > 0) A.forEach(function (L) { bar(L, n, e0, d, n % 2 ? '#e8b650' : '#c98a1e'); }); e0 += v; }); } }
+    if (st === 'race') { clock += dt;
       if (!team) { var C = A[0]; if (C.mode === 'idle') { C.wait -= dt; if (C.wait <= 0) { hold(C); var r = Math.random() + Math.random() + Math.random() - 1.5; C.goal = (C.led[C.i].v + r * 2 * LV[lv].sd) * BEAT; } } else if (C.mode === 'hold' && C.t >= C.goal) { rel(C); C.wait = LV[lv].re + Math.random() * .25; } }
       if (clock > 22 && !A.some(function (L) { return L.mode === 'hold' || L.mode === 'jump'; })) { A.forEach(function (L) { rel(L, true); }); listen(); } }
-    A.forEach(function (L) { L.t += dt; if (L.mode === 'hold' && L.t > 4.3 * BEAT) rel(L); else if (L.mode === 'jump') { var u = Math.min(1, L.t / FLY), e = top(L, L.b + L.d) - (L.ok ? 0 : .1); L.x = L.fx + L.d * U * u; L.cy = L.fy + (e - L.fy) * u + Math.sin(u * PI) * (.7 + L.d * .25); if (u >= 1) land(L); } else if (L.mode === 'fall') { L.cy -= (1.2 + L.t * 9) * dt; if (L.t > .62) back(L); } });
+    A.forEach(function (L) { L.t += dt; if (L.mode === 'hold') bar(L, L.i, L.b, L.t / BEAT, SH[L.k][L.i % 2]); if (L.mode === 'hold' && L.t > 4.3 * BEAT) rel(L); else if (L.mode === 'jump') { var u = Math.min(1, L.t / FLY), e = top(L, L.b + L.d) - (L.ok ? 0 : .1); L.x = L.fx + L.d * U * u; L.cy = L.fy + (e - L.fy) * u + Math.sin(u * PI) * (.7 + L.d * .25); if (u >= 1) land(L); } else if (L.mode === 'fall') { L.cy -= (1.2 + L.t * 9) * dt; if (L.t > .62) back(L); } });
   }
 
   /* ---------- 操作 ---------- */
@@ -92,15 +101,15 @@
       c.fillStyle = '#2f5f9e'; c.strokeStyle = '#F4ECD8'; c.lineWidth = 4; var w = n ? 200 : 76; c.fillRect(40, 190, w, 22); c.strokeRect(40, 190, w, 22); c.restore(); }); return D;
   }
   function card(k, L) {
-    var e = $('card'); $('mask').hidden = false; $('p0').hidden = $('p1').hidden = true;
+    var e = $('card'); $('mask').hidden = false; $('p0').hidden = $('p1').hidden = $('beat').hidden = true;
     if (k === 'menu') { e.innerHTML = '<h1>山羊跳節奏</h1><p>先聽一句節奏，照著長短跳過去。<br>按越久，跳越遠。</p><div class="row"><button class="btn main" data-l="1" data-t="1">兩隊比賽</button><button class="btn" data-l="1">一個人玩</button></div><div class="row" style="margin-top:10px"><button class="btn" data-l="2" data-t="1">第二關・兩隊</button><button class="btn" data-l="2">第二關・一個人</button></div><p class="note">電腦鍵盤：紅隊按 A，藍隊按 L<br>第 11 島玩法試作，不會存檔</p>'; e.querySelector('p').after(pic()); }
     else e.innerHTML = '<h1>' + (team ? (L.k ? '藍隊' : '紅隊') + '登上山頂' : k === 'win' ? '你先登上山頂' : '對手先到山頂') + '</h1><p>旗子 ' + A[0].flags + '：' + A[1].flags + '</p><div class="row"><button class="btn main" data-l="' + lv + '"' + (team ? ' data-t="1"' : '') + '>再比一次</button><button class="btn" ' + (lv === 1 && k === 'win' ? 'data-l="2"' + (team ? ' data-t="1"' : '') + '>第二關' : 'data-m="1">回選單') + '</button></div>';
   }
   $('card').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; b.blur(); b.dataset.m ? menu() : start(+b.dataset.l, !!b.dataset.t); });
-  function menu() { st = 'menu'; timers = []; A.forEach(function (L) { rel(L, true); }); $('info').hidden = true; card('menu'); } $('menu').onclick = function () { this.blur(); menu(); }; K.sound($('snd'));
+  function menu() { st = 'menu'; timers = []; metro = false; $('beat').hidden = true; $('say').classList.remove('big'); A.forEach(function (L) { rel(L, true); }); $('info').hidden = true; card('menu'); } $('menu').onclick = function () { this.blur(); menu(); }; K.sound($('snd'));
 
   var base = new T.Vector3(), look = new T.Vector3();
-  function fit() { K.size(R, cam); var w = innerWidth, h = innerHeight, tall = w < h, pad = tall ? Math.min(210, h * .25) + 26 : 8, pts = [[-4.9, -.9, 0], [4.9, -.9, 0], [-4.9, 7.6, -1.5], [4.7, 7.2, -1.5]], v = new T.Vector3(), d, k, ok, y; for (d = 11; d < 60; d += .5) { var best = false; for (y = -4; y < 7; y += .5) { look.set(0, y, -.7); cam.position.set(0, y + d * .16, d); cam.lookAt(look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); ok = true; for (k = 0; k < 4; k++) { v.set(pts[k][0], pts[k][1], pts[k][2]).project(cam); if (Math.abs(v.x) > 1 || v.y < -1 + 2 * pad / h || v.y > 1 - 2 * (tall ? 66 : 8) / h) ok = false; } if (ok) { best = true; break; } } if (best) break; } base.copy(cam.position); S.fog.near = base.z + 5; S.fog.far = base.z + 70; }
+  function fit() { K.size(R, cam); var w = innerWidth, h = innerHeight, tall = w < h, pad = tall ? Math.min(210, h * .25) + 74 : 8, pts = [[-4.9, -1.7, .9], [4.9, -1, .9], [-4.9, 7.6, -1.5], [4.7, 7.2, -1.5]], v = new T.Vector3(), d, k, ok, y; for (d = 11; d < 60; d += .5) { var best = false; for (y = -4; y < 7; y += .5) { look.set(0, y, -.7); cam.position.set(0, y + d * .16, d); cam.lookAt(look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); ok = true; for (k = 0; k < 4; k++) { v.set(pts[k][0], pts[k][1], pts[k][2]).project(cam); if (Math.abs(v.x) > 1 || v.y < -1 + 2 * pad / h || v.y > 1 - 2 * (tall ? 66 : 8) / h) ok = false; } if (ok) { best = true; break; } } if (best) break; } base.copy(cam.position); S.fog.near = base.z + 5; S.fog.far = base.z + 70; }
   addEventListener('resize', fit);
 
   var lt = 0, time = 0;
@@ -115,6 +124,6 @@
     cam.position.set(base.x + Math.sin(time * .3) * .25, base.y, base.z); cam.lookAt(look); R.render(S, cam);
   }
   function loop(t) { var dt = Math.min(.05, (t - lt) / 1000 || 0); lt = t; step(dt); draw(dt); requestAnimationFrame(loop); }
-  window.__goat = { step: step, start: start, press: press, rel: function (k) { rel(A[k]); }, BEAT: BEAT, get: function () { return { st: st, P: P, A: A.map(function (L) { return { i: L.i, m: L.mode, t: L.t, f: L.flags, fails: L.fails }; }) }; } };
+  window.__goat = { step: step, start: start, press: press, rel: function (k) { rel(A[k]); }, get BEAT() { return BEAT; }, get: function () { return { st: st, bn: bn, P: P, A: A.map(function (L) { return { i: L.i, m: L.mode, t: L.t, f: L.flags, fails: L.fails }; }) }; } };
   pave(A[0], [1, 1, 2], true); pave(A[1], [1, 1, 2], true); fit(); menu(); if (q.get('lv')) start(+q.get('lv') === 2 ? 2 : 1, !!q.get('team')); requestAnimationFrame(loop);
 })();

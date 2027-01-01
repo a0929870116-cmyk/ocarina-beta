@@ -16,18 +16,22 @@ html,body{background:#1d2560}
 .pad.on{transform:translateY(6px);box-shadow:0 2px 0 #0004;filter:brightness(1.18)}
 #info i{width:13px;height:18px;border:1.5px solid currentColor;clip-path:polygon(0 0,100% 30%,0 60%,0 100%);background:none;opacity:.35;background:currentColor}
 #info i.on{opacity:1}
-#say{top:38%}#card .btn{padding:0 8px}
-@media(orientation:landscape){.pad{width:150px;height:130px}.solo #p1{width:190px}#say{top:45%}}
+#say{top:38%}#say.big{font-size:110px;color:#ffe08a}
+#beat{position:fixed;left:50%;bottom:calc(min(25vh,210px) + 28px);transform:translateX(-50%);display:flex;gap:9px;padding:6px 14px;pointer-events:none}
+#beat i{width:32px;height:32px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;line-height:1}
+#beat i.on{background:#e0a52c;border-color:var(--ink);transform:scale(1.2)}#beat i:first-child.on{background:var(--red);color:#fff}#card .btn{padding:0 8px}
+@media(orientation:landscape){.pad{width:150px;height:130px}.solo #p1{width:190px}#say{top:45%}#beat{bottom:auto;top:12px;left:54%}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="top"><button id="menu" class="plate ic" aria-label="選單"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><div id="info" class="plate" hidden></div><button id="snd" class="plate ic" aria-label="聲音"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="wave" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button></div>
 <button id="p0" class="pad" hidden>紅隊<small>按住・放開</small></button><button id="p1" class="pad" hidden><span id="n1">藍隊</span><small>按住・放開</small></button>
+<div id="beat" class="plate" aria-label="節拍器" hidden><i>1</i><i>2</i><i>3</i><i>4</i></div>
 <div id="say"></div>
 <div id="mask"><div id="card" class="plate"></div></div>
 <script src="../../isle3d/three.min.js"></script>
-<script src="../kit.js?v=1"></script>
-<script src="goat.js?v=1"></script>
+<script src="../kit.js?v=2"></script>
+<script src="goat.js?v=2"></script>
 </body>
 </html>

@@ -29,7 +29,9 @@
   K.mesh = function (g, m, p, x, y, z) { var o = new T.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
   K.render = function (cv) { var R = new T.WebGLRenderer({ canvas: cv, antialias: true }); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; return R; };
   K.size = function (R, cam) { var w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, Math.sqrt(1.9e6 / (w * h)), 2)); R.setSize(w, h, false); cam.aspect = w / h; };
-  K.glow = function (a) { return K.tex(canvas(128, 128, function (c) { var g = c.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,222,150,' + a + ')'); g.addColorStop(.4, 'rgba(255,185,95,' + a * .3 + ')'); g.addColorStop(1, 'rgba(255,170,80,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); })); };
+  /* 半透明的漸層不用 canvas：iPhone 會在 canvas 加雜點，淡的地方會變成彩色點點。f(u,v) 回傳 [r,g,b,a]，0～1 */
+  K.soft = function (w, h, f) { var d = new Uint8Array(w * h * 4), k = 0; for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) f((x + .5) / w, (y + .5) / h).forEach(function (v) { d[k++] = Math.max(0, Math.min(255, v * 255)); }); var t = new T.DataTexture(d, w, h, T.RGBAFormat); t.encoding = T.sRGBEncoding; t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return t; };
+  K.glow = function (a) { return K.soft(64, 64, function (u, v) { var r = Math.min(1, Math.hypot(u - .5, v - .5) * 2), e = Math.pow(1 - r, 2.4) * a; return [1, .84 - .12 * r, .56 - .2 * r, e]; }); };
   K.say = function (t) { var e = document.getElementById('say'); e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); };
   K.sound = function (b) { b.onclick = function () { b.blur(); K.audio(); b.querySelector('#wave').setAttribute('d', K.mute() ? 'M17 9.5l5 5M22 9.5l-5 5' : 'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11'); }; };
 })();

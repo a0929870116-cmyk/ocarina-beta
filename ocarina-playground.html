@@ -671,7 +671,7 @@ const Oca={K:'olm_set_play_oca',
 /* 12 孔的圖用共用的 fingering.js；用到才載入 */
 let f12=0;const f12img={};
 function fing12(m){
-  if(!f12){f12=1;const load=(u,cb)=>{const e=document.createElement('script');e.src=u;e.onload=cb;document.head.append(e);};load('ocarina-kit.js?v=46',()=>load('fingering.js?v=9',()=>{f12=2;}));}
+  if(!f12){f12=1;const load=(u,cb)=>{const e=document.createElement('script');e.src=u;e.onload=cb;document.head.append(e);};load('ocarina-kit.js?v=47',()=>load('fingering.js?v=9',()=>{f12=2;}));}
   if(f12<2)return null;
   if(!f12img[m]){const v=OLM_FING.svg(12,m);if(!v)return null;const i=f12img[m]=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(v.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="492" height="429" '));}
   return f12img[m].complete?f12img[m]:null;

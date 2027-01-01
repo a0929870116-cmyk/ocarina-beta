@@ -49,6 +49,7 @@ css.textContent+='html.pl body.p2.has-bar{background:#F0E3C2;padding-bottom:var(
   +'html.pl .p2 .pl-bar{background:none;border:0;padding:0 24px calc(14px + env(safe-area-inset-bottom,0px))!important;pointer-events:none}.p2 .pl-bar::before{content:"";position:absolute;inset:-14px 0 0;background:linear-gradient(#F0E3C200,#F0E3C2 14px);z-index:-1}.p2 .pl-bar>div{pointer-events:auto}'
   +'#p2line,.pl-bar #verdict{font:var(--t4)!important;font-weight:500!important;color:var(--ink-2)!important;text-align:center;margin:0 0 8px!important}.p2done #p2line,.p2.on #p2line,#p2line:empty,.pl-bar #verdict:empty{display:none}.p2go{grid-template-columns:1fr!important;gap:0!important}'
   +'html.pl .p2 .p2go #goBtn,html.pl .p2 .pl-bar #dayNext{min-height:64px;border-radius:12px;border:2.5px solid var(--ink);background:#E8BC58;color:var(--ink);font:var(--t2)!important;width:100%}'
+  +'.p2read #p2test{display:none}.p2read .pl-bar #p2n{font:var(--t4);font-weight:700;text-align:center;display:block;margin:0 0 6px}.p2read .pl-bar #p2n:empty,.p2read #p2line:has(+#p2n:not(:empty)){display:none}.p2done .p2lk #p2t{display:none}.p2read .p2lk button{white-space:nowrap}.p2read .p2lk #p2t{background:linear-gradient(#CDB684,#CDB684) 0 50%/1.5px 22px no-repeat}'
   +'.p2lk{display:flex;margin-top:6px}.p2lk[hidden]{display:none}.p2lk button{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;font:var(--t3);color:var(--ink);cursor:pointer}.p2lk button[hidden]{display:none}#p2cfg,#p2no,.p2done:has(.pl-bar #dayNext:not([hidden])) #p2all2{background:linear-gradient(#CDB684,#CDB684) 0 50%/1.5px 22px no-repeat!important}.p2lk svg{width:22px;height:22px}'
   +'.p2done #p2l,.p2done #p2no,body:not(.p2done) #p2all2,body:not(.p2done) #p2re,.p2done:has(.pl-bar #dayNext:not([hidden])) #goBtn,.p2done:has(.pl-bar #dayNext:not([hidden])) #p2cfg,.p2done:not(:has(.pl-bar #dayNext:not([hidden]))) #p2re{display:none!important}'
   +'html.pl .p2 #stopBtn{min-height:54px;border-radius:12px;border:2px solid var(--ink-2);background:none;box-shadow:none;font:var(--t3)!important;color:var(--ink)}'
@@ -377,7 +378,7 @@ function sightAfter(){
 /* 基本訓練輪到視譜：吹一次就好；不想看譜，可以換成別的基本訓練 */
 function readUi(){
   lite('p2read');$('pageTitle').textContent=RHY?READ.head||'打拍子':'看五線譜';if($('p2no')||!$('p2t'))return;
-  const b=document.createElement('button');b.type='button';b.id='p2no';b.textContent='今天練別的';b.onclick=()=>{if(a.run)return;stopTest();D2.skipRead();a.notifyParent(false);location.href='game-test.html#practice';};document.querySelector('.p2lk').append(b);
+  const b=document.createElement('button');b.type='button';b.id='p2no';b.textContent='今天練別的';b.onclick=()=>{if(a.run)return;stopTest();D2.skipRead();a.notifyParent(false);location.href='game-test.html#practice';};const lk=document.querySelector('.p2lk');lk.append($('p2t'),b);$('p2t').className='';$('p2line').after($('p2n'));   /* 視譜頁的試音放在最下面一排，才不會被底部蓋住一半；聽到什麼寫在按鈕上方那一行 */
 }
 /* 這一組會用到的音。譜的第一小節是故意打散的，所以標題寫用到哪些音，不寫成固定順序（12/26 使用者） */
 const TN=t=>[...new Set(t.match(/[♯♭]?\d\u0307*/g).map(x=>(/\u0307/.test(x)?'高音 ':'')+x.replace(/\u0307/g,'')))].join('、');

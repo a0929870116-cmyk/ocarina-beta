@@ -20,9 +20,11 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;white
 .ic{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .rnd{width:46px;height:46px;min-height:46px!important;padding:0!important;display:grid;place-items:center;flex:none;text-decoration:none}.rnd .ic{width:24px;height:24px}
 
-#game{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom));gap:8px}
+#game{position:fixed;inset:0;display:grid;grid-template-rows:auto auto 1fr auto;justify-items:center;padding:max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom));gap:8px}
 #hud{display:flex;align-items:center;gap:12px;width:100%;color:#FFF6DC;font:400 21px/1.2 var(--show);text-shadow:0 1px 4px #1b1f6a}
 #step{margin-left:auto;font:700 18px var(--body);color:#FFE3A0}
+#bar{width:min(620px,100%);overflow:hidden;height:18px;padding:4px;border-radius:99px;background:#FFFBEF;box-shadow:inset 0 0 0 1.5px #C39A55,0 4px 0 #C9AC74,0 8px 12px #1b1f4a33;transition:opacity .3s}#bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(#F9DB92,#E0A032)}#bar.off{opacity:0}#bar.end{animation:blink .5s infinite alternate}@keyframes blink{to{box-shadow:inset 0 0 0 3px #D8603F,0 4px 0 #C9AC74,0 0 16px #ffb9a0}}
+
 #mid{width:100%;min-height:0;display:grid;place-items:center;container-type:size}
 #board{position:relative;display:grid;gap:clamp(8px,1.9cqmin,16px);--c:2;--r:3;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);width:min(100cqw,100cqh*.85);height:min(100cqh,100cqw*1.62)}
 #board.w{width:min(100cqw,100cqh*1.85);height:min(100cqh,100cqw*.7)}
@@ -47,6 +49,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;white
 .card.gone{visibility:hidden}.card:disabled{cursor:default}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}#fx>*{position:absolute;left:0;top:0}
 .pop{display:grid;justify-items:center;line-height:1.1;color:#FFF8E0;text-shadow:0 4px 0 #A8792C,0 0 22px #ffb52e,0 0 5px #4A3826}.pop b{font:700 clamp(84px,18vmin,160px)/1 var(--body);position:relative}.pop span{font-weight:700;font-size:clamp(24px,5vmin,46px)}
+.pop.count{width:clamp(150px,36vmin,300px);aspect-ratio:1;align-content:center;border-radius:50%;background:#FFFBEF;color:#8A4B1F;text-shadow:none;box-shadow:inset 0 0 0 3px #C39A55,0 8px 0 #C9AC74,0 16px 28px #1b1f4a66}.pop.count b{font-size:clamp(100px,25vmin,210px)}
 .pal{width:clamp(130px,28vmin,240px);filter:drop-shadow(0 8px 10px #1b1f4a66)}
 
 /* 開始、結束、說明 */
@@ -65,13 +68,14 @@ h1{font:400 31px/1.3 var(--show);margin:0}.plate p{margin:4px 0 14px;font-size:1
 .demo.two .mini:nth-child(1){animation:l 1.9s ease-in-out infinite}.demo.two .mini:nth-child(2){animation:r 1.9s ease-in-out infinite}
 @keyframes l{0%,25%{transform:none;opacity:1}60%{transform:translateX(34px);opacity:1}75%,100%{transform:translateX(34px) scale(1.25);opacity:0}}@keyframes r{0%,25%{transform:none;opacity:1}60%{transform:translateX(-34px);opacity:1}75%,100%{transform:translateX(-34px) scale(1.25);opacity:0}}
 #help p{margin:2px 0 12px;font-size:19px;font-weight:700;color:var(--ink)}
-@media(max-height:480px){#game{padding:6px 12px;gap:4px}#talk{position:fixed;left:10px;bottom:6px;flex-direction:column-reverse;align-items:flex-start;width:130px;gap:6px}#talk img{width:60px}#say{font-size:15px;padding:6px 12px;margin:0;border-radius:16px;white-space:normal;text-align:left}#say::before{display:none}#mid{width:calc(100% - 142px);justify-self:end}.cover{padding:8px 16px;align-content:start}.cover .plate{width:min(440px,100%);padding:0}h1{font-size:25px}.plate p{margin:0 0 8px}.pair{margin-bottom:8px}.pair .chip{min-height:42px}.plate>.btn.main{min-height:46px}#won svg{width:56px;height:56px}#candy{margin:2px 0 8px}.row{grid-template-columns:1fr 1fr}#help .plate{display:grid;grid-template-columns:1fr 1fr}#help .demo{grid-row:1}#help p{grid-row:2}#help .btn{grid-column:1/3}.face{border-radius:16px}}
+@media(max-height:480px){#bar{position:absolute;top:24px;left:200px;width:calc(100% - 280px)}#game{grid-template-rows:auto 1fr}#game{padding:6px 12px;gap:4px}#talk{position:fixed;left:10px;bottom:6px;flex-direction:column-reverse;align-items:flex-start;width:130px;gap:6px}#talk img{width:60px}#say{font-size:15px;padding:6px 12px;margin:0;border-radius:16px;white-space:normal;text-align:left}#say::before{display:none}#mid{width:calc(100% - 142px);justify-self:end}.cover{padding:8px 16px;align-content:start}.cover .plate{width:min(440px,100%);padding:0}h1{font-size:25px}.plate p{margin:0 0 8px}.pair{margin-bottom:8px}.pair .chip{min-height:42px}.plate>.btn.main{min-height:46px}#won svg{width:56px;height:56px}#candy{margin:2px 0 8px}.row{grid-template-columns:1fr 1fr}#help .plate{display:grid;grid-template-columns:1fr 1fr}#help .demo{grid-row:1}#help p{grid-row:2}#help .btn{grid-column:1/3}.face{border-radius:16px}}
 @media(prefers-reduced-motion:reduce){.card .in{transition:none}.demo .mini,#talk img,#won svg{animation:none!important}}
 </style>
 </head>
 <body class="celt">
 <main id="game" hidden>
   <div id="hud"><button id="homeB" class="btn rnd" aria-label="回選單"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span>指法對對碰</span><span id="step" role="img"></span></div>
+  <div id="bar" role="img" aria-label="看牌時間"><i></i></div>
   <div id="mid"><div id="board"></div></div>
   <div id="talk"><img src="../assets/play/match/fluff.webp" alt=""><div id="say" aria-live="polite"></div></div>
 </main>
@@ -97,6 +101,6 @@ h1{font:400 31px/1.3 var(--show);margin:0}.plate p{margin:4px 0 14px;font-size:1
 <script src="../ocarina-kit.js?v=34"></script>
 <script src="../fingering.js?v=8"></script>
 <script src="../staff/sound.js?v=9e2f29"></script>
-<script src="game.js?v=7"></script>
+<script src="game.js?v=8"></script>
 </body>
 </html>

@@ -896,6 +896,7 @@ function renderHub(){
       linkCard('音符小火車','低年級 · 認識拍子','坐幾個位子，就唱幾拍。請乘客上車，再聽火車唱歌。','不用吹，先看懂簡譜的長音和短音。','train/index.html','#e6bb6b');
       linkCard('走進五線譜','低年級 · 認識五線譜','越往上走，聲音越高。帶精靈走上山坡，聽聲音變化。','不用吹，先學會魔法口訣：線、間、線、間。','staff/index.html','#9dbb62');
     }
+    if(gr[0]==='視譜與指法')linkCard('指法對對碰','四種難度 · 認識指法','看指法圖，找同一個音的數字。配成一對就消失，點亮後面的小島。','不用吹，先把指法和簡譜記在一起。','match/index.html','#7fb3c4');
     list.forEach(g=>{used[g.id]=1;card(g);});
   });
   const rest=GAMES.filter(g=>!used[g.id]);

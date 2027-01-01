@@ -18,6 +18,6 @@ return {
   assert.deepEqual(await p.evaluate(()=>[...new Set([...document.querySelectorAll('#board .card')].map(x=>x.getAttribute('aria-label')))].sort()),['指法牌，蓋著','數字牌，蓋著'].sort());
   await pair(p,false);await idle(p);assert.equal(await p.evaluate(()=>olmMatch.cards.every(c=>c.down)),true);await play(p);assert.deepEqual(p.errs,[]);},
 '指法對對碰：三種陶笛每個音都有圖，文字不出框':async()=>{for(const h of [6,12,99])for(const vp of [{width:360,height:640},{width:844,height:390}]){const p=await open('/match/index.html?embed=1&lv=4&hole='+h,vp);
-  assert(await p.evaluate(()=>[72,74,76,77,79,81,83,84,86,88,89].every(m=>OLM_FING.svg(+new URLSearchParams(location.search).get('hole'),m))));assert.equal(await p.evaluate(()=>document.querySelectorAll('#board .face.f svg').length),4);
+  assert(await p.evaluate(()=>[72,74,76,77,79,81,83,84,86,88,89].every(m=>OLM_FING.svg(+new URLSearchParams(location.search).get('hole'),m))));assert.equal(await p.evaluate(()=>document.querySelectorAll('#board .face.f svg').length),4);assert.equal(await p.evaluate(()=>document.querySelectorAll('#board text').length),0);
   await p.waitForTimeout(1500);assert(await p.evaluate(()=>[...document.querySelectorAll('#board .card')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=document.getElementById('say').getBoundingClientRect().top&&r.width>60&&r.height>50;})),h+' '+vp.width);assert.deepEqual(p.errs,[]);await p.context().close();}},
 };};

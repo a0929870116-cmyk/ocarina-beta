@@ -23,7 +23,9 @@
   const PAL = ['ph', 'p2', 'p4'].map(x => '../train/img/' + x + '.webp'), pic = (n, k) => '../assets/scene/i' + n + k + '.webp';
   let hole = 6, lv = 2, mode = 'open', run = 0, round = 0, isles = [], cards = [], sel = null, busy = false, combo = 0, miss = 0, lucky = 0, used = {};
 
-  const face = (k, m) => k === 'f' ? OLM_FING.svg(hole, m) : num(m);
+  /* 牌上的指法圖只留圖、不留字（1/1 使用者）；字拿掉後把框裁緊，圖才會大 */
+  const CROP = { 6: '3 2 104 106', 12: '14 8 168 90', 99: '0 2 170 152' };
+  const face = (k, m) => k === 'f' ? OLM_FING.svg(hole, m).replace(/<text[^>]*>[^<]*<\/text>/g, '').replace(/viewBox="[^"]*"/, 'viewBox="' + CROP[hole] + '"') : num(m);
   const say = t => { $('say').textContent = t; };
   const GRID = { 6: [2, 3], 8: [2, 4] };
   const wide = () => { const r = $('mid').getBoundingClientRect(), w = r.width > r.height * 1.1, g = GRID[cards.length], b = $('board'); b.classList.toggle('w', w); b.style.setProperty('--c', g[w ? 1 : 0]); b.style.setProperty('--r', g[w ? 0 : 1]); };

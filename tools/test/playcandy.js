@@ -21,14 +21,15 @@ return {
   await p.evaluate(()=>__og.goHub());assert.match(await p.getAttribute('#pcandy span','aria-label'),/拿到 6 顆/);if(process.env.SHOT){await p.waitForTimeout(700);await p.screenshot({path:process.env.SHOT+'/hub.png'});}assert.deepEqual(p.errs,[]);
   if(await p.evaluate(()=>!!OLMSave.player))assert.equal(await p.evaluate(()=>{sessionStorage.setItem('olm_player','1');return OLMPlay.give('fly');}),null);},
 '遊樂場選單：每款都打得開、課堂都能直接開、回來停在原位':async()=>{const p=await open('/ocarina-playground.html');
-  const ids=await p.$$eval('#cards .pg',L=>L.map(e=>[e.dataset.id,e.getAttribute('href')||'']));assert.equal(ids.length,22);assert.equal(new Set(ids.map(x=>x[0])).size,22);
+  const tab=i=>p.click(`#cats button:nth-child(${i+1})`),ids=[];
+  for(let i=0;i<6;i++){await tab(i);ids.push(...await p.$$eval('#cards .pg',(L,i)=>L.map(e=>[e.dataset.id,e.getAttribute('href')||'',i]),i));}
+  assert.equal(ids.length,22);assert.equal(new Set(ids.map(x=>x[0])).size,22);
   const all=await p.evaluate(()=>__og.GAMES.map(g=>g.id)),menu=ids.filter(x=>!x[1]).map(x=>x[0]);assert.deepEqual([...menu].sort(),[...all].sort(),'遊戲都要在選單裡');
   for(const u of ids.filter(x=>x[1]))assert.equal((await p.request.get(site.url+'/'+u[1])).status(),200,u[1]);
-  for(const id of menu){await p.click(`[data-id="${id}"]`);assert(await p.isVisible('#go'),id);await p.click('#back');assert(await p.isVisible('#hub'));}
-  assert(await p.evaluate(()=>document.querySelector('#hub').scrollTop)>200);
+  for(const x of ids.filter(x=>!x[1])){await tab(x[2]);await p.click(`[data-id="${x[0]}"]`);assert(await p.isVisible('#go'),x[0]);await p.click('#back');assert(await p.isVisible(`[data-id="${x[0]}"]`),'回到同一類');}
   for(const id of all){await p.goto(site.url+'/ocarina-playground.html?class=1&game='+id);assert(await p.isVisible('#go'),'課堂 '+id);}
-  for(const t of ['goat','bat','ice']){await p.goto(site.url+'/ocarina-playground.html');await p.click(`[data-id="${t}"]`,{noWaitAfter:true});await p.waitForURL('**/try/'+t+'/**',{waitUntil:'domcontentloaded'});await p.click('a[href*="ocarina-playground"]',{noWaitAfter:true});await p.waitForURL('**/ocarina-playground.html',{waitUntil:'domcontentloaded'});assert(await p.evaluate(()=>!!window.OLMPlay));}
-  await p.click('[data-id="isle6"]',{noWaitAfter:true});await p.waitForURL('**/isle3d/index.html?isle=6&go=1',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent.includes('回遊樂場')),null,{timeout:30000});await p.evaluate(()=>{[...document.querySelectorAll('button')].find(b=>b.textContent.includes('回遊樂場')).click();});await p.waitForURL('**/ocarina-playground.html',{waitUntil:'domcontentloaded'});
+  for(const t of ['goat','bat','ice']){await p.goto(site.url+'/ocarina-playground.html');await tab(ids.find(x=>x[0]===t)[2]);await p.click(`[data-id="${t}"]`,{noWaitAfter:true});await p.waitForURL('**/try/'+t+'/**',{waitUntil:'domcontentloaded'});await p.click('a[href*="ocarina-playground"]',{noWaitAfter:true});await p.waitForURL('**/ocarina-playground.html',{waitUntil:'domcontentloaded'});assert(await p.evaluate(()=>!!window.OLMPlay));}
+  await tab(1);await p.click('[data-id="isle6"]',{noWaitAfter:true});await p.waitForURL('**/isle3d/index.html?isle=6&go=1',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent.includes('回遊樂場')),null,{timeout:30000});await p.evaluate(()=>{[...document.querySelectorAll('button')].find(b=>b.textContent.includes('回遊樂場')).click();});await p.waitForURL('**/ocarina-playground.html',{waitUntil:'domcontentloaded'});assert(await p.isVisible('[data-id="isle6"]'),'回來停在同一類');
   assert.deepEqual(p.errs,[]);},
 '遊樂場星星糖：小火車四節都有人才給':async()=>{const p=await open('/train/index.html',{'olm_set_ocarina-train-make':1});await p.waitForFunction(()=>window.train&&!document.querySelector('[data-m=make]').disabled);await p.evaluate(()=>{train.halt();setInterval(()=>train.update(.05),50);});if(await p.isVisible('#ok'))await p.click('#ok');
   await p.click('[data-m=make]');await p.click('#spd [data-s="2"]');

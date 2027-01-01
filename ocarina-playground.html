@@ -883,6 +883,7 @@ const PICS=(()=>{
   return {
     rhythm:pic('<ellipse cx="120" cy="120" rx="58" ry="17" fill="#8a5a34" stroke="'+I+'" stroke-width="2.5"/><path d="M62 86V120A58 17 0 0 0 178 120V86" fill="#a86f42" stroke="'+I+'" stroke-width="2.5"/><path d="M62 92L82 132L102 103L120 137L138 103L158 132L178 92" fill="none" stroke="'+G+'" stroke-width="3"/><ellipse cx="120" cy="86" rx="58" ry="17" fill="'+P+'" stroke="'+I+'" stroke-width="2.5"/>'+hand(116,82)+q(52,50,G)+q(88,50,G)+q(188,50,G)+'<path d="M166 66L178 60M172 78L188 76" stroke="'+G+'" stroke-width="3"/>'),
     echo:pic(bird(58,62,'#f2c65a',1)+bird(184,112,'#7fc4d8',-1)+q(112,48,R,.8)+q(140,40,'#7fc4d8',.8)+q(168,50,G,.8)+'<path d="M128 96q-8 8 0 18M116 90q-13 15 0 32" fill="none" stroke="'+P+'" stroke-width="3"/>'),
+    dictate:pic('<path d="M22 72h14l18-15v50L36 92H22Z" fill="'+P+'" stroke="'+I+'" stroke-width="2.5"/><path d="M64 68q9 14 0 28M75 58q16 24 0 48" fill="none" stroke="'+G+'" stroke-width="4"/>'+card(96,54,40,56,'3')+card(142,54,40,56,'5')+'<rect x="188" y="54" width="40" height="56" rx="6" fill="none" stroke="'+G+'" stroke-width="2.5" stroke-dasharray="6 6"/>'+hand(200,118)),
     fixsong:pic(card(16,40,208,72)+['3','3','4','6','4'].map((t,k)=>'<text x="'+(40+k*40)+'" y="87" text-anchor="middle" font-size="32" font-weight="700" font-family="sans-serif" fill="'+(k===3?R:I)+'">'+t+'</text>').join('')+'<circle cx="160" cy="76" r="25" fill="none" stroke="'+R+'" stroke-width="4"/><path d="M178 94L198 118" stroke="'+R+'" stroke-width="8"/>'),
     rhythmlab:pic('<rect x="18" y="26" width="204" height="52" rx="6" fill="none" stroke="'+G+'" stroke-width="2.5" stroke-dasharray="6 6"/>'+card(22,30,46,44)+q(44,62,I,.75)+card(72,30,46,44)+q(94,62,I,.75)+'<g transform="rotate(-8 160 100)">'+card(122,76,86,50)+q(150,112,I,.8)+q(176,112,I,.8)+'<path d="M156 84.500H182" stroke="'+I+'" stroke-width="5"/></g>'+hand(188,128)),
     match:pic('<g transform="rotate(-6 76 82)">'+card(36,30,76,102)+'<circle cx="74" cy="74" r="27" fill="none" stroke="'+I+'" stroke-width="3"/>'+[[64,64,1],[84,64,0],[64,84,1],[84,84,1],[56,116,1],[92,116,1]].map(h=>'<circle cx="'+h[0]+'" cy="'+h[1]+'" r="6" fill="'+(h[2]?I:'none')+'" stroke="'+I+'" stroke-width="2.5"/>').join('')+'</g><g transform="rotate(6 166 82)">'+card(130,30,76,102)+'<text x="168" y="98" text-anchor="middle" font-size="50" font-weight="700" font-family="sans-serif" fill="'+I+'">2</text></g><path d="M121 20l3.500 8 8.500 1-6 6 1.500 8.500-7.500-4-7.500 4 1.500-8.500-6-6 8.500-1z" fill="'+G+'"/>'),
@@ -899,12 +900,12 @@ function renderHub(){
      收進「更多練習」的遊戲照樣在 GAMES 裡：課堂任務卡、?class=1&game=代號 都能直接開。 */
   const ROWS=[
     ['打節奏',[['goat','聽長短，按住再放開，跳過山崖','山羊跳節奏','try/goat/index.html?v=3',1],['train','坐幾格，唱幾拍','音符小火車','train/index.html'],['rhythm','聽完跟著拍回來']]],
-    ['聽一聽',[['bat','放出回聲，照順序找音符','蝙蝠的回聲花園','try/bat/index.html?v=4',1],['echo','小鳥唱，你學牠'],['fixsong','找出寫錯的音']]],
+    ['聽一聽',[['bat','放出回聲，照順序找音符','蝙蝠的回聲花園','try/bat/index.html?v=4',1],['dictate','聽旋律，填數字'],['fixsong','找出寫錯的音']]],
     ['動動腦',[['ice','推音符，湊出企鵝要的拍數','冰湖推音符','try/ice/index.html?v=3',1],['match','指法配數字','指法對對碰','match/index.html'],['rhythmlab','用卡片拼節奏']]],
     ['看樂譜',[['monster','答對題目，幫怪獸找回歌聲'],['staff-walk','越往上，聲音越高','走進五線譜','staff/index.html'],['ninja','看譜按音，切開它']]],
     ['吹陶笛',[['follow','開收音，把每個音吹準吹穩'],['dragon','吹長音，養大小龍'],['fly','音越高，飛越高']]]
   ];
-  const MORE=[['fall','音符落到線上就按'],['dictate','聽旋律，填數字'],['staff','看五線譜，按對音'],['ear','聽一個音，猜是哪個'],['finger','看指法，猜是哪個音'],['sprint','30 秒看音名快按']];
+  const MORE=[['fall','音符落到線上就按'],['echo','小鳥唱，你學牠'],['staff','看五線譜，按對音'],['ear','聽一個音，猜是哪個'],['finger','看指法，猜是哪個音'],['sprint','30 秒看音名快按']];
   const find=id=>GAMES.find(g=>g.id===id),play=id=>{Snd.init();Snd.resume();openGame(find(id),false);};
   const star=id=>save.stars[id]?'<span class="stars" aria-label="最佳 '+save.stars[id]+' 顆星">'+stars(save.stars[id])+'</span>':'';
   ROWS.forEach(r=>{

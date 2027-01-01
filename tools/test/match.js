@@ -1,4 +1,4 @@
-/* 指法對對碰（match/）：兩種玩法都能玩到底、三種陶笛都有圖、答錯不消除、星星糖 */
+/* 指法對對碰（match/）：兩種難度都能玩到底、三種陶笛都有圖、答錯不消除、星星糖 */
 const assert=require('assert');
 exports.tests=(b,site)=>{
 const open=async(u,vp,seed)=>{const c=await b.newContext({viewport:vp||{width:390,height:844},timezoneId:'Asia/Taipei'}),p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
@@ -7,17 +7,17 @@ const idle=p=>p.waitForFunction(()=>!olmMatch.busy||!document.getElementById('en
 const pair=(p,same)=>p.evaluate(same=>{const L=olmMatch.cards.filter(c=>!c.gone),f=L.find(c=>c.k==='f'),n=L.find(c=>c.k==='n'&&(c.m===f.m)===same);if(!n)return 0;f.el.click();n.el.click();return 1;},same);
 const play=async p=>{for(let i=0;i<60;i++){await idle(p);if(await p.isVisible('#end'))return;await pair(p,true);}throw Error('沒有玩到底');};
 return {
-'指法對對碰：攤開找的牌會自己蓋起來，蓋住還是能配；配錯會換位置':async()=>{const p=await open('/match/index.html?lv=4');await p.click('.menu [data-m=open]');
-  await p.waitForFunction(()=>olmMatch.cards.filter(c=>c.down).length>=2,null,{timeout:15000});const seq=()=>p.evaluate(()=>[...document.querySelectorAll('#board .card')].map(e=>e.dataset.k+e.dataset.m).join());
-  const s0=await seq();await pair(p,false);await p.waitForTimeout(300);await idle(p);assert.notEqual(await seq(),s0);assert.equal(await p.evaluate(()=>document.querySelectorAll('#board .card').length),8);
-  await p.evaluate(()=>{const c=olmMatch.cards.find(c=>c.down);olmMatch.cards.find(x=>x.k!==c.k&&x.m===c.m).el.click();c.el.click();});await idle(p);assert.equal(await p.evaluate(()=>olmMatch.cards.filter(c=>c.gone).length),2);assert.deepEqual(p.errs,[]);},
-'指法對對碰：攤開找，答錯不消除，玩完給星星糖':async()=>{const p=await open('/match/index.html');await p.click('.menu [data-m=open]');
+'指法對對碰：簡單的牌會自己蓋起來，蓋住還是能配':async()=>{const p=await open('/match/index.html');await p.click('#go');
+  await p.waitForFunction(()=>olmMatch.cards.some(c=>c.down),null,{timeout:20000});await p.evaluate(()=>{const c=olmMatch.cards.find(c=>c.down);olmMatch.cards.find(x=>x.k!==c.k&&x.m===c.m).el.click();c.el.click();});await idle(p);assert.equal(await p.evaluate(()=>olmMatch.cards.filter(c=>c.gone).length),2);assert.deepEqual(p.errs,[]);},
+'指法對對碰：困難 8 張，配錯會換位置':async()=>{const p=await open('/match/index.html?lv=2');await p.click('#go');await p.waitForTimeout(300);await idle(p);const seq=()=>p.evaluate(()=>[...document.querySelectorAll('#board .card')].map(e=>e.dataset.k+e.dataset.m).join());
+  const s0=await seq();await pair(p,false);await p.waitForTimeout(300);await idle(p);assert.notEqual(await seq(),s0);assert.equal(await p.evaluate(()=>document.querySelectorAll('#board .card').length),8);assert.deepEqual(p.errs,[]);},
+'指法對對碰：簡單，答錯不消除，玩完給星星糖':async()=>{const p=await open('/match/index.html');await p.click('#go');
   assert.equal(await p.evaluate(()=>olmMatch.cards.length),6);await pair(p,false);await idle(p);assert.equal(await p.evaluate(()=>olmMatch.cards.filter(c=>c.gone).length),0);
   if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/m1.png'});await play(p);assert.match(await p.textContent('#candy'),/星星糖 \+2/);assert.equal(await p.evaluate(()=>document.querySelectorAll('#won svg').length),2);assert.equal(await p.evaluate(()=>OLMSave.read('olm_test_v1').jar|0),2);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/mend.png'});assert.deepEqual(p.errs,[]);},
-'指法對對碰：翻牌記，蓋著的牌不報答案':async()=>{const p=await open('/match/index.html',{width:1280,height:720});await p.selectOption('#lv','3');await p.click('.menu [data-m=flip]');await p.waitForTimeout(300);await idle(p);
+'指法對對碰：困難，蓋著的牌不報答案':async()=>{const p=await open('/match/index.html',{width:1280,height:720});await p.click('#lv [data-v="2"]');await p.click('#go');await p.waitForTimeout(300);await idle(p);
   assert.deepEqual(await p.evaluate(()=>[...new Set([...document.querySelectorAll('#board .card')].map(x=>x.getAttribute('aria-label')))].sort()),['指法牌，蓋著','數字牌，蓋著'].sort());
   await pair(p,false);await idle(p);assert.equal(await p.evaluate(()=>olmMatch.cards.every(c=>c.down)),true);await play(p);assert.deepEqual(p.errs,[]);},
-'指法對對碰：三種陶笛每個音都有圖，文字不出框':async()=>{for(const h of [6,12,99])for(const vp of [{width:360,height:640},{width:844,height:390}]){const p=await open('/match/index.html?embed=1&lv=4&hole='+h,vp);
+'指法對對碰：三種陶笛每個音都有圖，文字不出框':async()=>{for(const h of [6,12,99])for(const vp of [{width:360,height:640},{width:844,height:390}]){const p=await open('/match/index.html?embed=1&lv=2&hole='+h,vp);
   assert(await p.evaluate(()=>[72,74,76,77,79,81,83,84,86,88,89].every(m=>OLM_FING.svg(+new URLSearchParams(location.search).get('hole'),m))));assert.equal(await p.evaluate(()=>document.querySelectorAll('#board .face.f svg').length),4);assert.equal(await p.evaluate(()=>document.querySelectorAll('#board text').length),0);
-  await p.waitForTimeout(1500);assert(await p.evaluate(()=>[...document.querySelectorAll('#board .card')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=document.getElementById('say').getBoundingClientRect().top&&r.width>60&&r.height>50;})),h+' '+vp.width);assert.deepEqual(p.errs,[]);await p.context().close();}},
+  await p.waitForTimeout(1500);assert(await p.evaluate(()=>[...document.querySelectorAll('#board .card')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&r.width>60&&r.height>50;})),h+' '+vp.width);assert(await p.evaluate(()=>{const s=document.getElementById('say').getBoundingClientRect();return [...document.querySelectorAll('#board .card')].every(e=>{const r=e.getBoundingClientRect();return r.left>=s.right||r.bottom<=s.top+2;});}),'說話框被牌擋住 '+vp.width);assert.deepEqual(p.errs,[]);await p.context().close();}},
 };};

@@ -6,87 +6,86 @@
 <title>指法對對碰</title>
 <meta name="description" content="陶笛指法配對小遊戲：看指法圖，找同一個音的簡譜數字，配成一對就消除。">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chocolate+Classical+Sans&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/ui/celt.css">
 <style>
-:root{color-scheme:light;--paper:#F4ECD8;--ink:#3B2F24;--soft:#6f614f;--gold:#B8925A;--sun:#eebb5c;--sky:#1c2350}
+/* 美術（1/1）：背景和小動物是 3D 島拍的圖，框和按鈕用共用的 assets/ui/celt.css */
+:root{color-scheme:light;--ink:#4A3826;--sun:#F3CE7E;--purple:#5B4DB0;--teal:#2F8C86;--body:'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif;--show:'Chocolate Classical Sans',var(--body)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--sky) url(../assets/scene/sky.webp) center/cover;color:var(--ink);font:500 17px/1.6 "Noto Serif TC","Songti TC",serif;letter-spacing:.05em;user-select:none;-webkit-user-select:none}
-button,select{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;touch-action:manipulation}
-button{white-space:nowrap;padding:0}
-:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font:500 17px/1.5 var(--body);user-select:none;-webkit-user-select:none}
+body{background:#3a3fa0 url(../assets/play/match/tall.webp) center bottom/cover}
+@media(min-aspect-ratio:1/1){body{background-image:url(../assets/play/match/wide.webp)}}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;white-space:nowrap;padding:0}
 [hidden]{display:none!important}
-.ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.plate{background:var(--paper);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px;border-radius:3px;box-shadow:0 10px 30px #0b0f2b66}
-.btn{height:54px;min-width:104px;padding:0 20px;background:var(--paper);border:1.5px solid var(--ink);border-radius:3px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
-.btn.main{background:var(--ink);color:var(--paper)}.btn:active{transform:translateY(2px)}
+.ic{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rnd{width:46px;height:46px;min-height:46px!important;padding:0!important;display:grid;place-items:center;flex:none;text-decoration:none}.rnd .ic{width:24px;height:24px}
 
-#game{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));gap:10px}
-#hud{display:flex;align-items:center;gap:10px;width:100%}
-#hud button{width:46px;height:46px;display:grid;place-items:center}#hud .ic{width:25px;height:25px}
-#steps{display:flex;gap:14px;margin:0 auto;padding:16px 22px}#steps i{width:14px;height:14px;transform:rotate(45deg);border:1.5px solid var(--ink);background:#fffaf0;transition:background .3s}#steps .now{box-shadow:0 0 0 3px var(--sun)}#steps .on{background:var(--sun)}
-.card:disabled{cursor:default}
+#game{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom));gap:8px}
+#hud{display:flex;align-items:center;gap:12px;width:100%;color:#FFF6DC;font:400 21px/1.2 var(--show);text-shadow:0 1px 4px #1b1f6a}
+#step{margin-left:auto;font:700 18px var(--body);color:#FFE3A0}
 #mid{width:100%;min-height:0;display:grid;place-items:center;container-type:size}
-#board{position:relative;display:grid;gap:clamp(7px,1.6cqmin,14px);--c:3;--r:4;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);width:min(100cqw,100cqh*.85);height:min(100cqh,100cqw*1.75)}
-#board.w{width:min(100cqw,100cqh*1.75);height:min(100cqh,100cqw*.7)}
-#say{min-height:50px;padding:8px 24px;display:grid;place-items:center;font-size:clamp(19px,2.6vmin,30px);line-height:1.4;text-align:center}
+#board{position:relative;display:grid;gap:clamp(8px,1.9cqmin,16px);--c:2;--r:3;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);width:min(100cqw,100cqh*.85);height:min(100cqh,100cqw*1.62)}
+#board.w{width:min(100cqw,100cqh*1.85);height:min(100cqh,100cqw*.7)}
+/* 毛球在下面說話 */
+#talk{display:flex;align-items:flex-end;gap:14px;max-width:100%}#talk img{width:clamp(66px,12vmin,112px);flex:none;filter:drop-shadow(0 6px 6px #1a2a2066)}#talk.hop img{animation:hop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes hop{40%{transform:translateY(-20px) scale(1.06,.96)}70%{transform:scale(1.08,.9)}}
+#say{position:relative;min-height:44px;margin-bottom:10px;padding:8px 20px;border-radius:24px;background:#FFFBEF;font-weight:700;font-size:clamp(17px,2.5vmin,26px);line-height:1.4;display:grid;place-items:center;text-align:center;box-shadow:0 5px 12px #1b1f4a44}
+#say::before{content:"";position:absolute;left:-9px;bottom:14px;border:solid transparent;border-width:7px 12px 7px 0;border-right-color:#FFFBEF}
 
-/* 牌 */
-.card{position:relative;background:none;border:0;perspective:700px;z-index:1;min-height:0}
-.card .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .34s}
-.face{position:absolute;inset:0;display:grid;place-items:center;border-radius:10px;border:2px solid var(--ink);background:#fbf5e4;box-shadow:inset 0 0 0 4px #fbf5e4,inset 0 0 0 5.5px var(--gold),0 5px 12px #0b0f2b80;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;container-type:size}
-.card.n .face.f{background:#dcebee;box-shadow:inset 0 0 0 4px #dcebee,inset 0 0 0 5.5px #6e9aa6,0 5px 12px #0b0f2b80}
-.face svg.fg,.face.f>svg{width:88cqw;height:86cqh;display:block}
-.num{font-size:min(66cqh,70cqw);line-height:1;letter-spacing:0;position:relative}
-.hi::before{content:"";position:absolute;left:50%;top:-.03em;width:.15em;height:.15em;margin-left:-.075em;border-radius:50%;background:currentColor}
-.face.b{transform:rotateY(180deg);background:#2c3a7a;color:#e9cf96;box-shadow:inset 0 0 0 4px #2c3a7a,inset 0 0 0 5.5px #c9a468,0 5px 12px #0b0f2b80}.n .face.b{background:#2f6a68;box-shadow:inset 0 0 0 4px #2f6a68,inset 0 0 0 5.5px #c9a468,0 5px 12px #0b0f2b80}
-.face.b svg{width:64cqmin;height:64cqmin}
+/* 牌：厚厚圓圓的小積木 */
+.card{position:relative;background:none;border:0;perspective:800px;z-index:1;min-height:0}
+.card .in{position:absolute;inset:0 0 7px;transform-style:preserve-3d;transition:transform .34s}
+.face{--a:#FFFCF2;--b:#F6EACD;--e:#CBAE76;position:absolute;inset:0;display:grid;place-items:center;border-radius:22px;background:linear-gradient(var(--a),var(--b));box-shadow:inset 0 0 0 2px var(--e),inset 0 5px 0 #ffffffcc,0 7px 0 var(--e),0 13px 18px #1b1f4a55;backface-visibility:hidden;-webkit-backface-visibility:hidden;container-type:size}
+.n .face.f{--a:#F0FAF6;--b:#CDE9DF;--e:#6FAE9F}
+.face.f>svg{width:86cqw;height:82cqh;display:block}
+.num{font:700 min(62cqh,66cqw)/1 var(--body);letter-spacing:0;position:relative}
+.hi::before{content:"";position:absolute;left:50%;top:-.02em;width:.16em;height:.16em;margin-left:-.08em;border-radius:50%;background:currentColor}
+.face.b{transform:rotateY(180deg);--a:#8677DA;--b:#5B4DB0;--e:#40348A;box-shadow:inset 0 0 0 2px var(--e),inset 0 5px 0 #ffffff44,0 7px 0 var(--e),0 13px 18px #1b1f4a55}.n .face.b{--a:#4FB3A8;--b:#2F8C86;--e:#1F6460}
+.face.b img{height:72cqmin;filter:drop-shadow(0 4px 5px #0004)}.face.b svg{width:54cqmin;height:54cqmin;fill:#FFF3CF;filter:drop-shadow(0 4px 0 #0003)}
 .down .in{transform:rotateY(180deg)}
-.card.sel .in{transform:translateY(-5px) scale(1.05)}.card.sel .f{border-color:#c07a12;box-shadow:inset 0 0 0 4px #fff2cb,0 0 0 4px var(--sun),0 8px 20px #f2b84a99;background:#fff2cb}
-.card.off .face{filter:brightness(.55)}.card.tip .in{animation:tip .7s ease-in-out infinite alternate}@keyframes tip{to{transform:translateY(-7px) rotate(2.5deg)}}.card.tip .f{box-shadow:0 0 0 4px var(--sun),0 0 26px var(--sun)}
-.card.gone{visibility:hidden}
+.card.sel{z-index:2}.card.sel .in{transform:translateY(-6px) scale(1.05)}.card.sel .f{--a:#FFF6D8;--b:#FBDD95;--e:#C98B1E}
+.card.off .face{filter:brightness(.72)}
+.card.gone{visibility:hidden}.card:disabled{cursor:default}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}#fx>*{position:absolute;left:0;top:0}
-.pop{display:grid;justify-items:center;line-height:1.1;color:#fff6dc;-webkit-text-stroke:0;text-shadow:0 0 18px #ffb52e,0 2px 0 #7a4a10,0 0 4px #3B2F24}.pop b{font-weight:500;font-size:clamp(76px,17vmin,150px);position:relative;line-height:1;letter-spacing:0}.pop span{font-size:clamp(24px,5vmin,46px)}
-.pal{width:clamp(110px,24vmin,210px)}
+.pop{display:grid;justify-items:center;line-height:1.1;color:#FFF8E0;text-shadow:0 4px 0 #A8792C,0 0 22px #ffb52e,0 0 5px #4A3826}.pop b{font:700 clamp(84px,18vmin,160px)/1 var(--body);position:relative}.pop span{font-weight:700;font-size:clamp(24px,5vmin,46px)}
+.pal{width:clamp(130px,28vmin,240px);filter:drop-shadow(0 8px 10px #1b1f4a66)}
 
 /* 開始、結束、說明 */
-.cover{position:fixed;inset:0;display:grid;place-items:center;align-content:center;padding:16px;overflow:auto;z-index:6}
-.cover .plate{width:min(400px,100%);padding:26px 26px 28px;text-align:center}#help{background:#0b0f2b88;z-index:7}#end{background:#0b0f2b66}
-#back{position:fixed;left:16px;top:max(14px,env(safe-area-inset-top));width:auto!important;padding:9px 18px 9px 12px!important;display:flex;align-items:center;gap:6px;color:inherit;text-decoration:none}#back .ic{width:22px;height:22px}
-h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub{margin:4px 0 0;color:var(--soft)}
-.rule{display:flex;align-items:center;gap:8px;width:170px;margin:12px auto 18px}.rule::before,.rule::after{content:"";width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex:none}.rule i{flex:1;height:1px;background:var(--gold)}
-.opt{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:10px;margin-bottom:12px;text-align:left}.opt select{height:48px;width:100%;padding:0 12px;background:#fffaf0;border:1.5px solid var(--gold);border-radius:3px}
-.menu{display:grid;gap:10px;margin-top:18px}.menu .btn{width:100%;height:60px;justify-content:space-between;padding:0 18px;font-size:20px}.menu small{font-size:15px;color:var(--soft)}.menu .main small{color:#e3d6bd}
-.row{display:flex;gap:12px;justify-content:center;margin-top:20px}.row .btn{flex:1;padding:0 8px;min-width:0}
-#won{display:flex;gap:10px;justify-content:center;margin-top:16px}#won svg{width:84px;height:84px;filter:drop-shadow(0 4px 8px #c98f3366);animation:pop .55s cubic-bezier(.3,1.7,.5,1) both}#won svg:nth-child(2){animation-delay:.18s}@keyframes pop{from{transform:scale(0) rotate(-60deg)}}
-#candy{margin-top:10px;font-size:19px}
-.demo{display:flex;align-items:center;justify-content:center;gap:12px;height:112px}.demo .mini{position:relative;width:84px;height:100px}.demo .plus{font-size:26px;color:var(--soft)}
+.cover{position:fixed;inset:0;display:grid;place-items:center;align-content:center;padding:70px 16px 16px;overflow:auto;z-index:6;background:#23266e55}
+.cover .plate{position:relative;width:min(370px,100%);padding:4px 6px 6px;text-align:center}
+#help{z-index:7;background:#23266e99}
+#top{position:fixed;left:14px;top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px;color:#FFF6DC;font:400 21px/1.2 var(--show);text-shadow:0 1px 4px #1b1f6a}
+h1{font:400 31px/1.3 var(--show);margin:0}.plate p{margin:4px 0 14px;font-size:16px;color:#75624A}
+#q{position:absolute;right:0;top:0}
+.pair{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-bottom:12px}.pair .chip{min-height:48px;font-size:17px;padding:0 6px}
+.plate>.btn.main{width:100%;margin-top:4px;font-size:19px;min-height:56px}
+#won{display:flex;gap:10px;justify-content:center;margin:10px 0 2px}#won svg{width:84px;height:84px;filter:drop-shadow(0 5px 0 #c98f3355);animation:pop .55s cubic-bezier(.3,1.7,.5,1) both}#won svg:nth-child(2){animation-delay:.18s}@keyframes pop{from{transform:scale(0) rotate(-60deg)}}
+#candy{margin:6px 0 16px;font-weight:700}
+.row{display:grid;gap:12px}.row .btn{display:grid;place-items:center;text-decoration:none}
+.demo{display:flex;align-items:center;justify-content:center;gap:14px;height:112px}.demo .mini{width:86px;height:98px}
 .demo.two .mini:nth-child(1){animation:l 1.9s ease-in-out infinite}.demo.two .mini:nth-child(2){animation:r 1.9s ease-in-out infinite}
 @keyframes l{0%,25%{transform:none;opacity:1}60%{transform:translateX(34px);opacity:1}75%,100%{transform:translateX(34px) scale(1.25);opacity:0}}@keyframes r{0%,25%{transform:none;opacity:1}60%{transform:translateX(-34px);opacity:1}75%,100%{transform:translateX(-34px) scale(1.25);opacity:0}}
-#help p{margin:6px 0 16px;font-size:19px}
-@media(max-height:480px){#game{padding:6px 12px;gap:5px}#hud button{width:38px;height:38px}#steps{padding:10px 18px}#steps i{width:11px;height:11px}#say{min-height:34px;padding:3px 20px;font-size:16px}.cover{place-items:start center;align-content:start}.cover .plate{padding:14px 24px;width:min(460px,100%)}.rule{margin:6px auto 10px}h1{font-size:26px}.menu{grid-template-columns:1fr 1fr;margin-top:10px}.menu .btn{height:48px;font-size:17px;padding:0 12px}.opt{margin-bottom:8px}.opt select{height:42px}#won svg{width:56px;height:56px}#help .plate{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#help .demo{grid-row:1}#help p{grid-row:2;margin:4px 0 8px;font-size:17px}#help .btn{grid-column:1/3;justify-self:center}.row{margin-top:10px}}
-@media(prefers-reduced-motion:reduce){.card .in{transition:none}.demo .mini,.card.tip .in{animation:none!important}#won svg{animation:none}}
+#help p{margin:2px 0 12px;font-size:19px;font-weight:700;color:var(--ink)}
+@media(max-height:480px){#game{padding:6px 12px;gap:4px}#talk{position:fixed;left:10px;bottom:6px;flex-direction:column-reverse;align-items:flex-start;width:130px;gap:6px}#talk img{width:60px}#say{font-size:15px;padding:6px 12px;margin:0;border-radius:16px;white-space:normal;text-align:left}#say::before{display:none}#mid{width:calc(100% - 142px);justify-self:end}.cover{padding:8px 16px;align-content:start}.cover .plate{width:min(440px,100%);padding:0}h1{font-size:25px}.plate p{margin:0 0 8px}.pair{margin-bottom:8px}.pair .chip{min-height:42px}.plate>.btn.main{min-height:46px}#won svg{width:56px;height:56px}#candy{margin:2px 0 8px}.row{grid-template-columns:1fr 1fr}#help .plate{display:grid;grid-template-columns:1fr 1fr}#help .demo{grid-row:1}#help p{grid-row:2}#help .btn{grid-column:1/3}.face{border-radius:16px}}
+@media(prefers-reduced-motion:reduce){.card .in{transition:none}.demo .mini,#talk img,#won svg{animation:none!important}}
 </style>
 </head>
-<body>
+<body class="celt">
 <main id="game" hidden>
-  <div id="hud">
-    <button id="homeB" class="plate" aria-label="回選單"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div id="steps" class="plate" role="img"></div>
-    <button id="guide" class="plate" aria-label="怎麼玩"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.6a2.8 2.8 0 115 1.7c-.9.9-2.3 1.2-2.3 2.8M12 17v.1"/></svg></button>
-  </div>
+  <div id="hud"><button id="homeB" class="btn rnd" aria-label="回選單"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span>指法對對碰</span><span id="step" role="img"></span></div>
   <div id="mid"><div id="board"></div></div>
-  <div id="say" class="plate" aria-live="polite"></div>
+  <div id="talk"><img src="../assets/play/match/fluff.webp" alt=""><div id="say" aria-live="polite"></div></div>
 </main>
 <div id="fx" aria-hidden="true"></div>
-<div id="start" class="cover"><a id="back" class="plate" href="../ocarina-playground.html"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>遊樂場</a><div class="plate">
-  <h1>指法對對碰</h1><p class="sub">配成一對，牌就消失</p><div class="rule"><i></i></div>
-  <label class="opt"><span>陶笛</span><select id="hole"><option value="6">6 孔</option><option value="12">12 孔</option><option value="99">三管</option></select></label>
-  <label class="opt"><span>難度</span><select id="lv"><option value="1">簡單・1 到 5</option><option value="2">普通・到高音 1</option><option value="3">困難・到高音 4</option><option value="4">挑戰・8 張牌</option></select></label>
-  <div class="menu"><button class="btn main" data-m="open">攤開找<small>牌會自己蓋起來</small></button><button class="btn" data-m="flip">翻牌記<small>看一眼就蓋住</small></button></div>
+<div id="start" class="cover"><div id="top"><a class="btn rnd" href="../ocarina-playground.html" aria-label="回遊樂場"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>遊樂場</div><div class="plate">
+  <button id="q" class="btn rnd" aria-label="怎麼玩">？</button>
+  <h1>指法對對碰</h1><p>看指法，找同一個音。</p>
+  <div class="pair" role="group" aria-label="我的陶笛" id="hole"><button class="chip" data-v="6">6 孔</button><button class="chip" data-v="12">12 孔</button><button class="chip" data-v="99">複管</button></div>
+  <div class="pair" role="group" aria-label="難度" id="lv"><button class="chip" data-v="1">簡單</button><button class="chip" data-v="2">困難</button></div>
+  <button id="go" class="btn main">開始遊戲</button>
 </div></div>
 <div id="end" class="cover" hidden><div class="plate">
   <h1>全部配完了</h1><div id="won"></div><div id="candy"></div>
-  <div class="row"><button id="endH" class="btn">換玩法</button><button id="endA" class="btn main">再玩一次</button></div>
+  <div class="row"><button id="endA" class="btn main">再玩一次</button><a class="btn" href="../ocarina-playground.html">回遊樂場</a></div>
 </div></div>
 <div id="help" class="cover" role="dialog" aria-label="怎麼玩" hidden><div class="plate">
   <div class="demo" id="d1"></div><p>看指法，找同一個音</p>
@@ -98,6 +97,6 @@ h1{font:inherit;font-size:33px;line-height:1.3;letter-spacing:.1em;margin:0}.sub
 <script src="../ocarina-kit.js?v=34"></script>
 <script src="../fingering.js?v=8"></script>
 <script src="../staff/sound.js?v=9e2f29"></script>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

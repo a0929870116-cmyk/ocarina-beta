@@ -20,7 +20,7 @@ return {
   await f.waitForSelector('#resCard:not([hidden])',{timeout:30000});const s=await f.evaluate(()=>({v:document.querySelector('#verdict').textContent,jar:OLMSave.read('olm_test_v1').jar,locks:window.__locks}));
   assert.match(s.v,/吹完一遍|全部都對/);assert.equal(s.jar,1);assert.equal(s.locks,0);assert.deepEqual(p.errs,[]);},
 ...Object.fromEntries([['歌曲','song-practice.html?song=gstar&from=1&to=2&free=1'],['基本指法','weekly-practice.html?task=basic-1-1']].map(([n,u])=>['整體評語：偏低說氣、漏氣說手指、吹準就稱讚，判定不變（'+n+'）',async()=>{const p=await ph();await L.register(p,'準'+n+R);
-  for(const [k,want,how] of [['low',/整體偏低/,/氣多送/],['leak',/大部分都吹準|整體很準/,/手指按緊/],['ok',/很準/,/./]]){
+  for(const [k,want,how] of [['low',/整體偏低/,/氣多送/],['leak',/大部分都準|整體很準/,/手指按緊/],['ok',/很準/,/^/]]){
     const f=await open(p,u);await f.evaluate(()=>{const s=document.querySelector('#psMode');s.value='solo';s.dispatchEvent(new Event('change'));});await T(300);await go(f);await f.waitForSelector('#stopBtn:not([hidden])');
     await f.evaluate(k=>{const r=__run,off=__fc.currentTime-r.ctx.currentTime,E=r.R?r.R.events:__wk.NOTES;E.forEach((e,i)=>{const t=r.S+e.beat*r.beat+off,c=k==='low'?-55:k==='leak'?(i===2?(e.midi===76?55:85):-20):0;__o.frequency.setValueAtTime(440*Math.pow(2,(e.midi+c/100-69)/12),t);__g.gain.setValueAtTime(.4,t);__g.gain.setValueAtTime(0,t+e.dur*r.beat-.06);});},k);
     await f.waitForSelector('#resCard:not([hidden])',{timeout:60000});const x=await f.evaluate(()=>({show:!document.querySelector('#fixBox').hidden,h:document.querySelector('#fixHead').textContent,w:document.querySelector('#fixHow').textContent,p:document.querySelector('#sPitch').textContent,go:!!document.querySelector('#fixGo')&&!document.querySelector('#fixGo').hidden}));

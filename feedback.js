@@ -57,13 +57,13 @@ function between(r,b){
 function overall(rows,beat,offset){
   var N=rows.length,P=rows.filter(function(r){return !r.miss;}),b=bias(rows),ok=rows.filter(function(r){return r.pitch==='ok';}).length/N;
   var off=function(s){return P.filter(function(r){return r.pitch!=='ok'&&r.cents*s>0&&Math.abs(r.cents)<100;}).length;};
-  if(off(-1)>=P.length*.5)return {kind:'low',head:'整體偏低一點',how:'氣多送一點，會更準'};
-  if(off(1)>=P.length*.5)return {kind:'high',head:'整體偏高一點',how:'氣放輕一點，會更準'};
-  if(ok>=.9&&beat<.8)return {kind:'beat',head:'音都很準！',how:offset<=-.12?'別急，等拍子到了再吹':offset>=.12?'早一點點吹，跟上拍子':'跟著拍子，慢慢來'};
-  if(ok===1)return {kind:'ok',head:'整體很準！',how:'照這樣，再吹一次'};
+  if(off(-1)>=P.length*.5)return {kind:'low',head:'整體偏低',how:'氣多送一點'};
+  if(off(1)>=P.length*.5)return {kind:'high',head:'整體偏高',how:'氣放輕一點'};
+  if(ok>=.9&&beat<.8)return {kind:'beat',head:'音都很準！',how:offset<=-.12?'等拍子到了再吹':offset>=.12?'早一點吹':'跟著拍子吹'};
+  if(ok===1)return {kind:'ok',head:'整體很準！',how:''};
   var c={leak:0,low:0};P.forEach(function(r){var k=between(r,b);if(k==='leak')c.leak++;else if(k==='flat'||r.pitch==='low')c.low++;});
-  var how=c.leak&&c.leak>=c.low?'手指按緊一點，會更準':c.low?'氣多送一點，會更準':'手指慢慢換，會更準';
-  return {kind:c.leak&&c.leak>=c.low?'finger':c.low?'breath':'slow',head:ok>=.9?'整體很準！':ok>=.6?'大部分都吹準了！':'整首吹完了，很棒！',how:how};
+  var how=c.leak&&c.leak>=c.low?'手指按緊一點':c.low?'氣多送一點':'手指慢慢換';
+  return {kind:c.leak&&c.leak>=c.low?'finger':c.low?'breath':'slow',head:ok>=.9?'整體很準！':ok>=.6?'大部分都準了！':'吹完了，很棒！',how:how};
 }
 
 window.OLM_FB={analyzeLong:analyzeLong,longNoteFeedback:longNoteFeedback,overall:overall,between:between,bias:bias};

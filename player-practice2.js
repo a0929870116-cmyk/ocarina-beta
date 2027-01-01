@@ -44,7 +44,7 @@ css.textContent+='html.pl body.p2.has-bar{background:#F0E3C2;padding-bottom:var(
   /* 吹完 */
   +'#p2say{display:none}.p2done #p2say{display:flex}#p2say.p2res{min-height:60px;margin:8px 0 6px;padding:0 8px;font:var(--t2)!important;color:var(--ink)}#p2say img{height:56px}#p2say:not(.p2res)>*{display:none}.p2done:not(.p2fix) #p2fw{display:none}'
   +'body:not(.on):not(.p2done) #p2fw svg.w:not(.x) text{display:none}body:not(.on):not(.p2done) #p2fw svg.w:not(.x){height:88px!important;margin:-12px auto 0}body:not(.on):not(.p2done) #p2vh:not([hidden])~#p2row svg:not(.x){height:84px!important}#p2vh:not([hidden])~#p2row{margin-top:4px}.p2.on #p2now .cu svg:not(.w):not(.x) text{font-size:9px}'
-  +'.p2done #p2fw{flex:none}body.p2done:not(.on) #p2now svg{height:clamp(96px,calc(100vh - 560px),136px)!important;max-width:42vw!important}.p2done #p2now figcaption{display:none!important}.p2done #p2row{align-items:center;gap:18px}html.pl .p2 #fixBox{flex:1;min-width:0;border:0;background:none;padding:0;margin:0}.p2done:not(.p2fix) #fixBox{text-align:center}#fixHead small{display:block;font:var(--t4);color:var(--ink-2)}html.ty #fixHead{font:var(--t2)!important;color:var(--ink)}#fixHow{margin-top:4px!important}.p2 #fixGo{width:auto;min-height:44px;padding:4px 16px;font:var(--t3)!important;border:2px solid var(--ink-2)}'
+  +'.p2done #p2fw{flex:none}body.p2done:not(.on) #p2now svg{height:clamp(96px,calc(100vh - 560px),136px)!important;max-width:42vw!important}.p2done #p2now figcaption{display:none!important}.p2done #p2row{align-items:center;gap:18px}html.pl .p2 #fixBox{flex:1;min-width:0;border:0;background:none;padding:0;margin:0}.p2done:not(.p2fix) #fixBox{text-align:center}#fixHead small{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}html.ty #fixHead{font:var(--t2)!important;color:var(--ink)}#fixHow{margin-top:4px!important}.p2 #fixGo{width:auto;min-height:44px;padding:4px 16px;font:var(--t3)!important;border:2px solid var(--ink-2)}'
   /* 最下面：一顆主按鈕，下面一排小動作 */
   +'html.pl .p2 .pl-bar{background:none;border:0;padding:0 24px calc(14px + env(safe-area-inset-bottom,0px))!important;pointer-events:none}.p2 .pl-bar::before{content:"";position:absolute;inset:-14px 0 0;background:linear-gradient(#F0E3C200,#F0E3C2 14px);z-index:-1}.p2 .pl-bar>div{pointer-events:auto}'
   +'#p2line,.pl-bar #verdict{font:var(--t4)!important;font-weight:500!important;color:var(--ink-2)!important;text-align:center;margin:0 0 8px!important}.p2done #p2line,.p2.on #p2line,#p2line:empty,.pl-bar #verdict:empty{display:none}.p2go{grid-template-columns:1fr!important;gap:0!important}'
@@ -195,15 +195,15 @@ function judgeSay(res,s,whole){
   const N=res.length,ok=res.filter(r=>a.colorOf(r)==='var(--green)').length,bad=res.filter(r=>!r.miss&&a.colorOf(r)!=='var(--green)').length,k='b_'+a.cfg.song,old=OLMSave.read(KEY)[k];
   if(!whole)OLMSave.patch(KEY,o=>{o[k]=ok;});
   if(f)return f;
-  if(ok===N)return '每個音都對，我聽得好開心！';
-  if(!whole&&old!=null&&ok>old)return '比上次多對 '+(ok-old)+' 個音！';
+  if(ok===N)return '每個音都對！';
+  if(!whole&&old!=null&&ok>old)return '比上次進步了！';
   if(!bad)return '聽得到的音都對了！';
-  if(bad<=Math.max(1,N*.12))return '只差 '+bad+' 個音，快成了！';
+  if(bad<=Math.max(1,N*.12))return '快成了！';
   /* 先說整體，不報數量；要改的那一個音在譜的下面說（2027/1/1） */
   const H=res.filter(r=>!r.miss),off=p=>H.filter(r=>r.pitch===p).length>=H.length*.5;
-  if(off('low'))return '吹完了！整體偏低一點';
-  if(off('high'))return '吹完了！整體偏高一點';
-  return ok>=N*.5?'大部分都吹對了！':'吹完就是進步，慢慢來。';
+  if(off('low'))return '整體偏低';
+  if(off('high'))return '整體偏高';
+  return ok>=N*.5?'大部分都對了！':'慢慢來，再一次';
 }
 /* 倒數：不寫數字（像音符），用圓點一顆一顆減少，最後一拍寫「吸氣」 */
 function count(n,all,listen){const c=$('count');c.textContent=listen?'':n===1?'吸氣':'準備';const d=document.createElement('span');d.className='p2dot';d.setAttribute('aria-hidden','true');for(let i=0;i<all;i++){const x=document.createElement('i');if(i<n)x.className='on';d.append(x);}$('live').replaceChildren(d);}
@@ -265,7 +265,7 @@ function mount(inn){
   inn.insertBefore(box,$('stopBtn'));const lk=document.createElement('div'),I=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>',B=(id,t,ic,f)=>{const b=document.createElement('button');b.type='button';b.id=id;b.innerHTML=(ic?I(ic):'')+'<span></span>';b.lastChild.textContent=t;b.onclick=f;return b;};lk.className='p2lk';
   l.className='';l.innerHTML=I('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>')+'聽示範';
   const cfg=on=>{if(a.run)return;stopTest();unpop();document.body.classList.toggle('cfg',on);if(on)$('p2top').querySelector('button').focus({preventScroll:true});else $('p2cfg').focus({preventScroll:true});};
-  lk.append(l,B('p2re','再吹一次','',()=>$('goBtn').click()),B('p2all2','每個音的結果','',()=>{const m=$('p2more');m.open=!m.open;if(m.open)m.scrollIntoView({behavior:'smooth',block:'start'});else scrollTo({top:0,behavior:'smooth'});}));
+  lk.append(l,B('p2re','再吹一次','',()=>$('goBtn').click()),B('p2all2','看每個音','',()=>{const m=$('p2more');m.open=!m.open;if(m.open)m.scrollIntoView({behavior:'smooth',block:'start'});else scrollTo({top:0,behavior:'smooth'});}));
   if(!LITE)lk.append(B('p2cfg','設定','<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/>',()=>cfg(true)));
   const ln=document.createElement('p');ln.id='p2line';box.append($('goBtn'),lk);box.before(ln);if(!TEST&&!SIGHT){ln.after($('verdict'));box.before($('dayNext'));}else lk.hidden=true;
   const tp=document.createElement('div'),bg=document.createElement('button');tp.id='p2top';tp.innerHTML='<b style="font:inherit">設定</b><button type="button">好了</button>';tp.lastChild.onclick=()=>cfg(false);bg.id='p2bg';bg.type='button';bg.setAttribute('aria-label','關閉設定');bg.onclick=()=>cfg(false);document.body.append(bg);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('cfg'))cfg(false);});
@@ -420,7 +420,7 @@ function segs(box,list,pick){
   list.forEach((x,i)=>s.add(new Option(x[0],i,x[1],x[1])));s.onchange=()=>{if(!a.run&&s.value!=='')pick(+s.value);};box.append(r);
 }
 /* 結果頁：先只說一件要改的事，其他數字收起來 */
-(function(){const c=$('resCard'),d=document.createElement('details');d.id='p2more';d.innerHTML='<summary>看每個音的結果</summary>';d.append(c.querySelector('.sum'),$('offTxt'),$('errList'));c.append(d);const l=$('legend').children;l[0].lastChild.textContent='對了';l[1].lastChild.textContent='這裡要改';l[2].firstChild.style.background='var(--ink-2)';l[2].lastChild.textContent='沒聽清楚';})();
+(function(){const c=$('resCard'),d=document.createElement('details');d.id='p2more';d.innerHTML='<summary>看每個音</summary>';d.append(c.querySelector('.sum'),$('offTxt'),$('errList'));c.append(d);const l=$('legend').children;l[0].lastChild.textContent='對了';l[1].lastChild.textContent='這裡要改';l[2].firstChild.style.background='var(--ink-2)';l[2].lastChild.textContent='沒聽清楚';})();
 addEventListener('pagehide',stopTest);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTest();});
 return {zoom,count,staffOn,keep(r){heard=r;},finger,low,segs,show,after,check,lat,mode:()=>ovr||a.OLM_SET.mode,slow:()=>pace==='slow'&&!ovr,start,begin,end,at,paint,row,mount,help,vOn,drawV,lit,play,lesson,top(){quiet();if(TEST)testUi();else if(SIGHT)sightUi();else if(READ)readUi();clean();setLine();say();fit();v.scrollTop=0;unpop();nowI=-1;if(a.R)now(a.R.notes[0]);if(a.R&&slip)slipUi();}};
 };

@@ -67,11 +67,13 @@ small{color:var(--ink-2)}
 <tr><td>☑</td><td>第一冊：12 座島、禁書結尾、生物研究室、提煉工坊</td></tr>
 <tr><td>☑</td><td>第二冊《歌之書》：修島、島之歌、魔法挑戰、船艙、島慢慢長大</td></tr>
 <tr><td>☑</td><td>每週任務：吹完 3 次就完成、自動伴奏、2 小節前奏</td></tr>
-<tr><td>☑</td><td>自己選歌吹、音符小火車、3D 島第 1～2 座、走進五線譜、第二冊「修好時變 3D」</td></tr>
+<tr><td>☑</td><td>自己選歌吹（照冊別）、音符小火車、3D 島第 1～2 座、走進五線譜、第二冊「修好時變 3D」</td></tr>
 <tr><td>☑</td><td>教材樂譜改成登入後才讀得到</td></tr>
 <tr><td>☑</td><td>後台：派任務、上傳曲目、全班卡點、每週 Email 回報</td></tr>
-<tr><td>☐</td><td>第二冊與 3D 島：用手機實測</td></tr>
-<tr><td>☑</td><td>3D 島每關都能用陶笛吹（先選「用吹的」或「用按的」），簡譜為主、唱名為輔</td></tr>
+<tr><td>☑</td><td>遊樂場六類新版、學生版新的吹奏畫面、公開版上線</td></tr>
+<tr><td>☐</td><td>3D 第 3～12 島：試玩後再決定要不要上正式站</td></tr>
+<tr><td>☐</td><td>第二冊、3D 島、遊樂場新版：用手機實測</td></tr>
+<tr><td>☑</td><td>3D 第 1～2 島每關都能用陶笛吹（先選「用吹的」或「用按的」），簡譜為主、唱名為輔</td></tr>
 <tr><td>☐</td><td>3D 島與小火車：找 3～5 位低中年級學生試玩</td></tr>
 </table>
 </div>
@@ -84,55 +86,40 @@ if(/Line\/|FBAN|FBAV|Instagram|Messenger|Threads/i.test(navigator.userAgent)) do
 
 /* ---------- 模組清單 ---------- */
 var MODS=[
- {g:'最新（12/22～1/1）',items:[
-  {u:'game-test.html?open=12&v=i33#map',p:'isle12-3d',t:'3D 第 12 島「神秘城堡」',d:'蝙蝠的回聲花園：大門唱一句，在黑黑的玫瑰迷宮放回聲，聽音符一個一個唱，照順序找齊，把門打開。只用手，不收音。只看不存。',s:'beta'},
+ {g:'最新・已上線（1/1）',items:[
+  {u:'ocarina-playground.html',p:'play2',t:'陶笛遊樂場・重新分六類',d:'打節奏、算拍子、聽一聽、認指法、看樂譜、吹陶笛，點圖示只看那一類。玩完拿星星糖，一天最多 12 顆；老師選好課本，題目就跟著那一冊。拍子小餐館只在測試站。',mic:1,s:'live'},
+  {u:'try/goat/index.html?v=3',p:'goat',t:'山羊跳節奏',d:'先聽一句節奏，按住再放開，按越久跳越遠。兩隊比賽或一個人玩。不用吹。',s:'live'},
+  {u:'try/ice/index.html?v=3',p:'ice',t:'冰湖推音符',d:'往後拉再放手，音符相撞會變長，湊出企鵝要的拍數。不用吹。',s:'live'},
+  {u:'try/bat/index.html?v=4',p:'bat',t:'蝙蝠的回聲花園',d:'放出回聲，照大門唱的順序找音符，燈熄前帶回門口。不用吹。',s:'live'},
+  {u:'match/index.html?v=9',p:'match',t:'指法對對碰',d:'指法圖配簡譜數字，同一個音就消除，三盤清完拿星星糖。正式站還是舊美術，這裡是新畫面。',s:'live'},
+  {u:'ocarina-playground.html?v=echo2',p:'echo1',t:'回音森林・新美術',d:'小鳥唱，你學牠。背景、小鳥、燈籠換成 3D 島的場景。在遊樂場「聽一聽」裡。',mic:1,s:'live'},
+  {u:'song-practice.html?song=gstar&free=1&v=32',p:'stage',t:'學生版新的吹奏畫面',d:'樂譜為主，光點顯示現在的音準：偏高往上、偏低往下，停在綠色裡就是準。吹準了，島跟著變亮。',mic:1,s:'live'},
+  {u:'pick-song.html?try=1&book=',p:'pick',t:'自己選歌吹・照冊別選',d:'選一冊、挑一首、開始吹奏；老師指定課本的學生，只看自己那一冊。教材要登入才讀得到。只看不存。',mic:1,s:'live'},
+  {u:'https://ocarina-map.github.io/',p:'public',t:'公開版・一般陶笛玩家',d:'不用登入，選好陶笛就能練。1/1 加入陶笛遊樂場 8 款，在「到處走走」。目前試用中，Google 搜尋不到。',mic:1,s:'pub'}
+ ]},
+ {g:'3D 島・測試版試玩（第 4～12 島）',items:[
+  {u:'isle3d/index.html?isle=4&open=12&back=%3Fopen%3D12&pv=1&v=i33',p:'isle4',t:'第 4 島「棉花雲島」',d:'星星躲在會唱歌的黃雲裡：問小雲羊拿線索，跟著箭頭找；再吹長音把雲羊吹飽，走上去點亮星星。',mic:1,s:'beta'},
+  {u:'isle3d/index.html?isle=5&open=12&back=%3Fopen%3D12&pv=1&v=i33',p:'isle5',t:'第 5 島「山谷河流」',d:'螢火蟲接龍：牠唱一句，照順序接回去，每次多一個音。',mic:1,s:'beta'},
+  {u:'isle3d/index.html?isle=6&open=12&back=%3Fopen%3D12&pv=1&v=i33',p:'isle6',t:'第 6 島「燈籠森林」',d:'拍子小餐館：把音符疊到剛好的拍數，點客人送出。不用吹。',s:'beta'},
+  {u:'isle3d/index.html?isle=7&open=12&back=%3Fopen%3D12&pv=1&v=i33',p:'isle7',t:'第 7 島「星系燈塔」',d:'毒旋律：別的歌都跟著按，聽到那一句要忍住，跟錯會翻船。',mic:1,s:'beta'},
+  {u:'isle3d/index.html?isle=8&open=12&back=%3Fopen%3D12&pv=1&v=i33',p:'isle8',t:'第 8 島「海灘」',d:'寄居蟹小隊：跟著拍子打鼓下口令，前進、躲浪、跳過漂流木。不用吹。',s:'beta'},
+  {u:'isle3d/index.html?isle=9&open=12&back=%3Fopen%3D12&pv=1&v=i33',p:'isle9',t:'第 9 島「音符花園」',d:'誰唱歪了：找出走音的小蜜蜂，再幫牠調準。不用吹。',s:'beta'},
+  {u:'isle3d/index.html?isle=10&open=12&back=%3Fopen%3D12&pv=1&v=i33',p:'isle10',t:'第 10 島「極光冰原」',d:'冰湖推音符的島上版，越難想的時間越短。不用吹。',s:'beta'},
+  {u:'isle3d/index.html?isle=11&open=12&back=%3Fopen%3D12&pv=1&v=i33',p:'isle11',t:'第 11 島「山頂星峰」',d:'山羊跳節奏的島上版，兩隊比賽或一個人玩。不用吹。',s:'beta'},
+  {u:'isle3d/index.html?isle=12&open=12&back=%3Fopen%3D12&pv=1&v=i33',p:'isle12-3d',t:'第 12 島「神秘城堡」',d:'蝙蝠的回聲花園：在黑黑的玫瑰迷宮放回聲，照順序找齊音符，把門打開。不用吹。',s:'beta'},
+  {u:'game-test.html?open=3&v=i33#map',p:'isle',t:'第 1～3 島一路走',d:'過一關，星星橋就亮，最後騎龍追碎片。正式站已開放第 1、2 島，第 3 島只在測試站。',mic:1,s:'beta'},
+  {u:'isle3d/index.html?isle=2&open=9&back=%3Fopen%3D9&pv=1&egg=1&v=i33',p:'isle3d-hatch',t:'第 2 島「龍蛋窩」',d:'大龍留下一顆蛋，隔天孵出小龍，五隻湊齊就能合唱。試玩可以「快轉到明天」。',s:'beta'}
+ ]},
+ {g:'其他測試中',items:[
   {u:'game-test.html?v=need15#map',p:'candy',t:'開島變快：第 1 座 15 顆，之後 24 顆',d:'原本每座都要 40 顆。已經開的島和罐子裡的星星糖都留著，一次開一座。往下滑到星星罐就看得到。',s:'beta'},
-  {u:'index.html?player=1',p:'playpl',t:'公開版的陶笛遊樂場',d:'星空地圖往下滑，「到處走走」點進去。8 款分成吹陶笛、不用吹兩類，示範音會跟著你的陶笛調性。',s:'beta'},
-  {u:'game-test.html?open=11&v=i33#map',p:'isle11',t:'3D 第 11 島「山頂星峰」',d:'山羊跳節奏：先聽一句，按住再放開，按越久跳越遠，長短對了才踩得到岩石。可以兩隊比賽，也能一個人玩。只用手，不收音。只看不存。',s:'beta'},
-  {u:'game-test.html?open=11&v=i33#map',p:'isle10',t:'3D 第 10 島「極光冰原」',d:'冰湖推音符：往後拉再放手，把音符推上冰湖，相撞會變長，剛好的長度送給企鵝。越難，想的時間越短。只用手，不收音。只看不存。',s:'beta'},
-  {u:'ocarina-playground.html?v=easy1',p:'echo1',t:'回音森林新美術（樣品）',d:'背景、小鳥、燈籠都是 3D 島拍下來的，框改成圓角加凱爾特編結。開始畫面只剩陶笛和難度。',s:'beta'},
-  {u:'ocarina-playground.html?v=easy2',p:'play2',t:'遊樂場重新分類',d:'18 款分成六類：打節奏、算拍子、聽一聽、認指法、看樂譜、吹陶笛，點圖示只看那一類。開始畫面只選簡單或困難。每張卡寫著要不要吹，課堂沒有麥克風也好挑。',s:'beta'},
-  {u:'isle3d/index.html?isle=2&open=9&back=%3Fopen%3D9&pv=1&egg=1&v=i33',p:'isle3d-hatch',t:'3D 第 2 島「龍蛋窩」',d:'大龍留下一顆蛋，隔天回來就孵出小龍；當天回家練習一次會提早孵。五隻小龍各唱一個音，湊齊就能合唱。試玩可以「快轉到明天」。只看不存。',s:'beta'},
-  {u:'try/bat/index.html?v=4',p:'bat',t:'試作「蝙蝠的回聲花園」',d:'第 12 島玩法試作：花園很暗，放出回聲才看得到、聽得到音符。照大門唱的順序找齊，燈熄前帶回門口。不收音，不存檔。',s:'beta'},
-  {u:'try/goat/index.html?v=3',p:'goat',t:'試作「山羊跳節奏」',d:'第 11 島玩法試作：先聽一句節奏，按住蓄力、放開起跳，長短對了才踩得到岩石。兩隊同時比，也能一個人玩。不收音，不存檔。',s:'beta'},
-  {u:'try/ice/index.html?v=3',p:'ice',t:'試作「冰湖推音符」',d:'第 10 島玩法試作：往後拉再放手，把音符推在一起變長，再推到小企鵝面前。兩關，也能兩隊輪流推。用按的，不收音，不存檔。',s:'beta'},
-  {u:'game-test.html?open=9&v=i33#map',p:'isle9',t:'3D 第 9 島「音符花園」',d:'誰唱歪了：花先唱一句，小蜜蜂輪流唱，找出唱歪的那隻，再幫牠把音調準。蜜蜂有號碼牌，全班可以舉手投票，不收音。只看不存。',s:'beta'},
-  {u:'game-test.html?open=9&v=i33#map',p:'isle6',t:'3D 第 6 島「拍子小餐館」',d:'好幾位客人同時點餐：把音符疊到剛好的拍數，點客人送出。等太久會走，連續送對有驚喜。S1～S3 的學生，音符跟著冊別變。只看不存。',s:'beta'},
-  {u:'game-test.html?open=9&v=i33#map',p:'isle8',t:'3D 第 8 島「海灘」',d:'寄居蟹小隊：跟著拍子打鼓下口令，看前面有什麼，決定前進、躲浪或跳過漂流木。一顆鼓就能玩，不收音。只看不存。',s:'beta'},
-  {u:'game-test.html?open=9&v=i33#map',p:'isle5',t:'3D 島加難：限時回答',d:'第 1～6 島的題目加上倒數，時間到就重聽或換題。第 4～7 島不再直接顯示答案，過關後下次自動變難。只看不存。',mic:1,s:'beta'},
-  {u:'match/index.html?v=9',p:'match',t:'指法對對碰（翻牌消除）',d:'指法圖配簡譜數字，同一個音就消除，三盤清完拿星星糖。簡單 6 張、困難 8 張。時間條走完倒數 3、2、1，牌就蓋起來。畫面換成 3D 島的場景。',s:'beta'},
-  {u:'game-test.html?open=9&v=i33#map',p:'isle7',t:'3D 第 7 島「星系燈塔」',d:'毒旋律：先記住一句，別的歌都跟著按，聽到那句要忍住，跟錯船會中毒翻船。S1～S3 的學生，節奏跟著冊別變難。可以用按的或吹的。只看不存。',mic:1,s:'beta'},
-  {u:'game-test.html?open=9&v=i33#map',p:'isle4',t:'3D 島以星星為主',d:'第 4～9 島走到星星旁才開始遊戲，過關後星星亮、橋通。點動物有反應，還會給遊戲提示。只看不存。',mic:1,s:'beta'},
-  {u:'game-test.html?open=9&v=i33#map',p:'isle3d-dex',t:'3D 島更順、動植物照圖鑑',d:'第 1～7 島的動物和植物照生態圖鑑重做；減輕手機負擔，過橋不再停頓。只看不存。',mic:1,s:'beta'},
-  {u:'game-test.html?open=9&v=i33#map',p:'isle5',t:'3D 第 5 島「山谷河流」',d:'螢火蟲接龍：螢火蟲唱一句，照順序接回去，每次多一個音，山谷會跟著回音。可以用按的或吹的。只看不存。',mic:1,s:'beta'},
-  {u:'song-practice.html?song=gstar&free=1&v=32',p:'stage',t:'吹奏新畫面・看得到現在的音準（學生版）',d:'光點偏高往上、偏低往下，停在綠色裡就是準。吹準的音變綠，島多一顆星。吹完先看島亮了多少，再說一個要改的音。',mic:1,s:'live'},
-  {u:'index.html#install',p:'app',t:'裝成 App（電腦、平板、手機）',d:'首頁按「裝成 App」，照三張圖做，桌面就有圖示。有新版本會自己換，不用重裝。',mic:1,s:'beta'},
-  {u:'ocarina-playground.html?v=book1',p:'bookquiz',t:'遊樂場題目跟課本綁定',d:'後台替每班選一冊，登入後回音森林、節奏遊戲就從那一冊出題。訪客看到的是原本的題目。',s:'beta'},
-  {u:'pick-song.html?try=1&book=b&v=5',p:'tune',t:'吹完只說整體（學生版）',d:'先說做到了什麼，再說一件可以試的事。每個音的對錯收在「看每個音」。過關標準不變。',mic:1,s:'beta'},
-  {u:'pick-song.html?try=1&book=&v=5',p:'tune',t:'吹完只說整體（學生版）',d:'先說做到了什麼，再說一件可以試的事。每個音的對錯收在「看每個音」。過關標準不變。',mic:1,s:'beta'},
-  {u:'ocarina-playground.html?v=4',p:'candy',t:'遊樂場也能集星星糖',d:'玩完一次 +2 顆，每款一天 3 次，一天最多 12 顆。小火車編完一首歌也算。課堂玩進全班的星星罐，在家玩進自己的。',s:'live'},
-  {u:'game-test.html?open=4&v=i33#map',p:'isle4',t:'3D 第 4 島「棉花雲島」',d:'星星躲在會唱歌的黃雲裡：問三隻小雲羊拿線索，鏡頭和箭頭會帶你看方向，找出來再點亮。五隻雲羊在打呼，聽是哪個音，吹長音把牠吹飽。音越高飄得越高，排成階梯走上去點亮星星。可以用吹的或按的。只看不存。',mic:1,s:'beta'},
-  {u:'game-test.html?open=3&v=i15#map',p:'isle',t:'3D 島・從第 1 島一路走到第 3 島',d:'每過一關，星星橋就會亮，三座島連著走，最後騎龍追碎片。騎龍也能用吹的；每個關卡都有星星糖。只看不存。',mic:1,s:'beta'},
-  {u:'train/index.html?v=3',p:'train',t:'音符小火車・先認識乘客（新版）',d:'新增「認識乘客」：看誰要坐幾個位子，再玩猜猜看。自由坐和編歌多了附點和休止符。遊樂場「節奏與旋律」也能進去。',s:'live'},
-  {u:'pick-song.html?try=1&v=2',p:'tune',t:'吹完只說整體（學生版）',d:'先說做到了什麼，再說一件可以試的事。每個音的對錯收在「看每個音」。過關標準不變。',mic:1,s:'beta'},
-  {u:'index.html?player=1&v=40',p:'pages',t:'公開版新版面（四個分頁＋吹奏頁）',d:'每頁一個焦點、一顆主按鈕。譜一直在最上面，吹到的那行會放大。',mic:1,s:'beta'},
-  {u:'index.html?player=1',p:'player',t:'玩家入口・一般陶笛玩家試玩',d:'不用登入：15 首老歌分五類，每首有簡單和普通兩種譜，吹完拿星星糖、開島。沒有每週任務，進度和學生分開存。還沒對外公開。',mic:1,s:'beta'},
-  {u:'index.html?player=1&v=25',p:'home2',t:'開放版：星空地圖、每日任務、學習羅盤',d:'打開先看到星空地圖。學習羅盤分階段，看得到練到哪、還差什麼。',mic:1,s:'beta'},
-  {u:'song-practice.html?song=pwind&free=1',p:'prac2',t:'開放版練習頁（慢練、V 拍子）',d:'先從開放版首頁進去。一次看兩行，慢練等你吹對；一個 V 一拍，精靈說一句重點。',mic:1,s:'beta'},
-  {u:'index.html?player=1',p:'home2',t:'開放版首頁（每天三項、編織星）',d:'沿用原本介面。基本訓練、歌曲吹奏、樂理小知識，練完一項亮一顆星。',mic:1,s:'beta'},
-  {u:'open/index.html',p:'open',t:'開放版新介面（樣稿）',d:'獨立重新設計，一個畫面只做一件事。可以點著走一遍，還不會收音。',s:'beta'},
-  {u:'index.html?player=1&home=1',p:'home',t:'開放版新首頁・學習地圖・看譜小教室',d:'打開就能吹；四站學習地圖看得到方向；吹歌前先看每個音要吹多長。飛行船和 3D 島也在。',mic:1,s:'beta'},
-  {u:'index.html?player=1&home=1#today',p:'today',t:'每日練習・自學者每天照著練',d:'玩家入口裡按「每日練習」：選 6 孔或 12 孔、什麼調，照長音、吐音、音階、歌曲練，吹完先說哪裡要改。',mic:1,s:'beta'},
-  {u:'game-test.html?open=2&v=i12#map',p:'isle',t:'登島逛逛・2D 地圖走進 3D 島',d:'點有「3D」小標的星光草原，按「登島逛逛」。找星星、喚醒石陣，可以用按的，也可以用陶笛吹；還有精靈捉迷藏和小火車。只看不存。',mic:1,s:'live'},
-  {u:'game-test.html?b2=4&v=8#map',p:'fix',t:'第二冊・第 1 島修好時變 3D',d:'點星光草原，按「登島逛逛」→「出發」→「修好它」：水晶飛回去、整座島亮起來，接著長草、開花、亮燈。只看不存。',s:'live'},
-  {u:'staff/index.html',p:'staff',t:'走進五線譜・低年級認識五線譜',d:'由下往上爬樓梯，認識五條線和四個間，最後自己放音符寫一首歌。不用吹。',s:'live'},
-  {u:'pick-song.html?try=1',p:'pick',t:'自己選歌吹・寒假直接練習',d:'沒有任務的週也能練：選一首、按開始吹奏。這個連結只看不存；正式入口在「練習」頁。',mic:1,s:'live',ok:1},
-  {u:'index.html?intro=1',p:'intro',t:'開場影片・第一次自動播',d:'每支手機第一次打開會先播，可跳過；之後按首頁「故事序章」重看。這個連結每次都會播。',s:'live'},
-  {u:'game-test.html?tour=1',p:'tour',t:'新手導覽（精靈帶路）',d:'帶新同學走一遍：地圖→練習→點任務→開始吹奏→星星罐。重新整理可再看一次。',mic:1,s:'live'}
+  {u:'pick-song.html?try=1&v=5',p:'tune',t:'吹完只說整體（學生版）',d:'先說做到了什麼，再說一件可以試的事；每個音的對錯收在「看每個音」。過關標準不變。',mic:1,s:'beta'},
+  {u:'index.html#install',p:'app',t:'裝成 App（電腦、平板、手機）',d:'首頁按「裝成 App」，照圖做，桌面就有圖示；有新版會自己換。',s:'beta'},
+  {u:'index.html?player=1',p:'pages',t:'公開版・下一版預覽',d:'公開版更新前先放這裡，比線上多了中階四課：三連音、三種吹法、輕重、小調。',mic:1,s:'beta'}
  ]},
  {g:'第二冊《歌之書》',items:[
   {u:'game-test.html?b2=12',p:'book2',t:'第二冊《歌之書》',d:'修理島民設備、拼零件、水晶設備圖鑑、島之歌和魔法挑戰。只看不存。',mic:1,s:'live'},
   {u:'game-test.html?b2=5&v=3',p:'grow',t:'修好的島慢慢長大',d:'長草、開花、亮燈，12 座島各 3 張圖；點地圖下方「島怎麼長大的？」可重看。只看不存。',s:'live'},
+   {u:'game-test.html?b2=4&v=8#map',p:'fix',t:'第二冊・第 1 島修好時變 3D',d:'點星光草原，按「登島逛逛」→「出發」→「修好它」：水晶飛回去、整座島亮起來，接著長草、開花、亮燈。只看不存。',s:'live'},
   {u:'cabin.html?b2=12',p:'cabin',t:'飛行船船艙',d:'駕駛艙、臥艙、研究室、紀念長廊。只看不存。',s:'live'}
  ]},
  {g:'練習',items:[
@@ -142,10 +129,13 @@ var MODS=[
   {u:'pitch-test.html',p:'pitch',t:'音準測試頁',d:'判音標準來源，可調容許誤差。',mic:1,s:'live',ok:1}
  ]},
  {g:'玩與課堂',items:[
-  {u:'ocarina-playground.html',p:'play',t:'陶笛遊樂場・星空試煉',d:'吹奏小遊戲會掉水晶碎片；另有樂理怪獸、修好走音的歌、節奏工坊等樂理挑戰。',mic:1,s:'live'},
+  {u:'train/index.html?v=3',p:'train',t:'音符小火車・先認識乘客（新版）',d:'新增「認識乘客」：看誰要坐幾個位子，再玩猜猜看。自由坐和編歌多了附點和休止符。遊樂場「節奏與旋律」也能進去。',s:'live'},
+  {u:'staff/index.html',p:'staff',t:'走進五線譜・低年級認識五線譜',d:'由下往上爬樓梯，認識五條線和四個間，最後自己放音符寫一首歌。不用吹。',s:'live'},
   {u:'game-test.html?class=1&n=測試班',p:'class',t:'課堂模式・任務卡與休息卡',d:'老師抽任務卡，全班完成後按「通過」，不收音；另有休息卡和「老師幫幫我」。',s:'live'}
  ]},
  {g:'收集與故事',items:[
+  {u:'index.html?intro=1',p:'intro',t:'開場影片・第一次自動播',d:'每支手機第一次打開會先播，可跳過；之後按首頁「故事序章」重看。這個連結每次都會播。',s:'live'},
+  {u:'game-test.html?tour=1',p:'tour',t:'新手導覽（精靈帶路）',d:'帶新同學走一遍：地圖→練習→點任務→開始吹奏→星星罐。重新整理可再看一次。',mic:1,s:'live'},
   {u:'game-test.html?dev=1',p:'isle12',t:'12 座島＋禁書結尾',d:'12 島全開，左下測試列可重播開島與禁書。只看不存。',s:'live'},
   {u:'game-test.html?open=12',p:'dex',t:'12 島生態圖鑑',d:'圖鑑開到 12 島，點圖進書頁。只看不存。',s:'live'},
   {u:'bio-lab.html',p:'lab',t:'生物研究室',d:'用水晶碎片調藥水，讓動植物長大；第二冊修好島後可「送牠回家」。',s:'live'},
@@ -156,7 +146,7 @@ var MODS=[
   {u:'admin.html',p:'admin',t:'管理後台・全班卡點',d:'上課先複習什麼、最常錯的音、需要關心的學生；也能指派任務、上傳曲目。需管理者登入。',s:'live'}
  ]}
 ];
-var LBL={live:['正式站已上線','ok'],beta:['只在測試站','proto']};
+var LBL={pub:['公開版已上線','ok'],live:['正式站已上線','ok'],beta:['只在測試站','proto']};
 var root=document.getElementById('mods');
 MODS.forEach(function(grp){
   var h=document.createElement('div');h.className='sub';h.style.margin='14px 0 6px';h.style.fontWeight='700';h.textContent=grp.g;root.appendChild(h);
@@ -176,7 +166,9 @@ MODS.forEach(function(grp){
     m.ok?tag('已手機實測','ok'):tag('待手機實測','wait');
     bx.appendChild(tg);root.appendChild(a);
     /* 檢查頁面是否在線 */
-    fetch(m.u.split('?')[0],{method:'HEAD',cache:'no-store'}).then(function(r){
+    var far=/^http/.test(m.u);   /* 別的網站只看得到連不連得上 */
+    fetch(m.u.split('?')[0],{method:'HEAD',cache:'no-store',mode:far?'no-cors':'cors'}).then(function(r){
+      if(far)r={ok:true};
       dot.className='dot '+(r.ok?'on':'off');dot.title=r.ok?'在線':'讀不到（'+r.status+'）';
     }).catch(function(){dot.className='dot off';dot.title='讀不到';});
   });

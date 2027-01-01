@@ -6,11 +6,11 @@
    · get()：{id,name,songs:[歌曲代號]}｜null（順便把樂譜登錄進 OLM_SONGS.SONGS）
    · onsets(N)：節奏鼓手，每小節 N 拍 → [易,中,難]，每級是一串起點陣列（.src＝出自哪首）
    · cards()：節奏工坊，能用節奏卡拼出來的 4 拍小節 → [['q','e2',…]]（.src）
-   · melodies(len,easy)：旋律聽寫 → [{m:[音鍵 0～7], d:[拍數], src}] */
+   · melodies(len,pool,min)：回音森林（pool＝可用的音鍵，不給就八個音都可以；min＝至少要有幾句） → [{m:[音鍵 0～7], d:[拍數], src}] */
 (function(g){
 'use strict';
 var KEY='olm_book_v1',S=g.OLM_SONGS,DB=g.OLM_SONGDB;
-var PAD={72:0,74:1,76:2,77:3,79:4,81:5,83:6,84:7},EASY=[0,1,2,4];
+var PAD={72:0,74:1,76:2,77:3,79:4,81:5,83:6,84:7};
 function get(){
   try{
     var sid=sessionStorage.getItem('olm_live_sid'),c=g.OLMSave.read(KEY);
@@ -65,19 +65,19 @@ function cards(){
   });});
   return u.out.length>=6?u.out:null;
 }
-function melodies(len,easy){
+function melodies(len,pool,min){
   var all=[],seen={};
   each(function(r,sg){var E=r.events;
     for(var i=0;i+len<=E.length;i++){
       var w=E.slice(i,i+len),m=w.map(function(e){return PAD[e.midi];});
-      if(m.some(function(k){return k===undefined||(easy&&EASY.indexOf(k)<0);})||m.every(function(k){return k===m[0];}))continue;
+      if(m.some(function(k){return k===undefined||(pool&&pool.indexOf(k)<0);})||m.every(function(k){return k===m[0];}))continue;
       if(w.some(function(e,j){return j&&Math.abs(w[j-1].beat+w[j-1].dur-e.beat)>1e-9;}))continue;   /* 中間有休止：不是同一句 */
       var d=w.map(function(e){return Math.max(.5,Math.min(2,e.dur));}),k=m.join();
       if(seen[k]){if(w[0].beatInBar||seen[k].head)continue;all.splice(all.indexOf(seen[k]),1);}
       all.push(seen[k]={m:m,d:d,src:src(sg,w[0].bar),head:!w[0].beatInBar});
     }});
   var head=all.filter(function(x){return x.head;});   /* 從小節開頭開始的比較像「課本的歌」，夠多就只用這些 */
-  return head.length>=10?head:all.length>=6?all:null;
+  return head.length>=10?head:all.length>=(min||6)?all:null;
 }
 g.OLMBook={KEY:KEY,get:get,onsets:onsets,cards:cards,melodies:melodies};
 })(window);

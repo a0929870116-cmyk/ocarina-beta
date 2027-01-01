@@ -16,21 +16,27 @@ return {
   assert.deepEqual(await give(p,['fall','fly','ear','echo']),[2,2,1,'day']);await p.evaluate(()=>meters());assert.equal(await p.textContent('#mCandyT'),'24／24');
   await p.evaluate(()=>giveDrop({candy:4,candyBonus:0,cry:0,cryBonus:0,title:'x',kind:'card'}));assert.equal(await jar(p),5);assert.deepEqual(p.errs,[]);},
 '遊樂場星星糖：結算畫面給三次，示範不給，公開版不給':async()=>{const p=await open('/ocarina-playground.html');if(await p.isVisible('#gguest'))await p.click('#gguest');
-  const end=demo=>p.evaluate(demo=>{const O=__og,g=O.GAMES.find(x=>x.id==='ear');O.openGame(g,demo);document.querySelector(demo?'#seeDemo':'#go')?.click();O.getCur().state='run';O.api.finish({stars:1,wrong:9,stats:[]});return document.querySelector('#ov').textContent;},demo);
+  const end=demo=>p.evaluate(demo=>{const O=__og,g=O.GAMES.find(x=>x.id==='echo');O.openGame(g,demo);document.querySelector(demo?'#seeDemo':'#go')?.click();O.getCur().state='run';O.api.finish({stars:1,wrong:9,stats:[]});return document.querySelector('#ov').textContent;},demo);
   assert(!/星星糖/.test(await end(true)));assert.match(await end(false),/星星糖 \+2，放進星星罐/);for(const n of [2,3])assert.match(await end(false),/\+2/);assert.match(await end(false),/換別款/);assert.equal(await jar(p),6);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/end.png'});
   await p.evaluate(()=>__og.goHub());assert.match(await p.getAttribute('#pcandy span','aria-label'),/拿到 6 顆/);if(process.env.SHOT){await p.waitForTimeout(700);await p.screenshot({path:process.env.SHOT+'/hub.png'});}assert.deepEqual(p.errs,[]);
   if(await p.evaluate(()=>!!OLMSave.player))assert.equal(await p.evaluate(()=>{sessionStorage.setItem('olm_player','1');return OLMPlay.give('fly');}),null);},
 '遊樂場選單：每款都打得開、課堂都能直接開、回來停在原位':async()=>{const p=await open('/ocarina-playground.html');
   const tab=i=>p.click(`#cats button:nth-child(${i+1})`),ids=[];
   for(let i=0;i<6;i++){await tab(i);ids.push(...await p.$$eval('#cards .pg',(L,i)=>L.map(e=>[e.dataset.id,e.getAttribute('href')||'',i]),i));}
-  assert.equal(ids.length,22);assert.equal(new Set(ids.map(x=>x[0])).size,22);
+  assert.equal(ids.length,20);assert.equal(new Set(ids.map(x=>x[0])).size,20);
   const all=await p.evaluate(()=>__og.GAMES.map(g=>g.id)),menu=ids.filter(x=>!x[1]).map(x=>x[0]);assert.deepEqual([...menu].sort(),[...all].sort(),'遊戲都要在選單裡');
   for(const u of ids.filter(x=>x[1]))assert.equal((await p.request.get(site.url+'/'+u[1])).status(),200,u[1]);
   for(const x of ids.filter(x=>!x[1])){await tab(x[2]);await p.click(`[data-id="${x[0]}"]`);assert(await p.isVisible('#go'),x[0]);await p.click('#back');assert(await p.isVisible(`[data-id="${x[0]}"]`),'回到同一類');}
+  for(const id of ['ear','dictate']){await p.goto(site.url+'/ocarina-playground.html?class=1&game='+id);assert.equal(await p.textContent('#gtitle'),'回音森林');}
+  const arc=eval(require('fs').readFileSync(require('path').join(__dirname,'../../class-mode.html'),'utf8').match(/const ARC_GAMES=(\[\[.*?\]\]);/)[1]);for(const g of arc)assert(all.includes(g[0]),'抽得到但沒有：'+g[0]);
   for(const id of all){await p.goto(site.url+'/ocarina-playground.html?class=1&game='+id);assert(await p.isVisible('#go'),'課堂 '+id);}
   for(const t of ['goat','bat','ice']){await p.goto(site.url+'/ocarina-playground.html');await tab(ids.find(x=>x[0]===t)[2]);await p.click(`[data-id="${t}"]`,{noWaitAfter:true});await p.waitForURL('**/try/'+t+'/**',{waitUntil:'domcontentloaded'});await p.click('a[href*="ocarina-playground"]',{noWaitAfter:true});await p.waitForURL('**/ocarina-playground.html',{waitUntil:'domcontentloaded'});assert(await p.evaluate(()=>!!window.OLMPlay));}
   await tab(1);await p.click('[data-id="isle6"]',{noWaitAfter:true});await p.waitForURL('**/isle3d/index.html?isle=6&go=1',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent.includes('回遊樂場')),null,{timeout:30000});await p.evaluate(()=>{[...document.querySelectorAll('button')].find(b=>b.textContent.includes('回遊樂場')).click();});await p.waitForURL('**/ocarina-playground.html',{waitUntil:'domcontentloaded'});assert(await p.isVisible('[data-id="isle6"]'),'回來停在同一類');
   assert.deepEqual(p.errs,[]);},
+'遊樂場：課堂停在已刪的遊戲時換成回音森林，舊練習代碼讀得對':async()=>{const p=await open('/class-mode.html');const d=await day(p);
+  await p.evaluate(d=>{const k=CARDS.findIndex(c=>c.arc);OLMSave.write('olm_class_v1',{size:20,day:d,n:5,used:0,phase:'card',card:k,arcGame:'ear',ts:Date.now(),intro:1});},d);await p.reload();
+  assert.equal(await p.evaluate(()=>C.arcGame),'echo');assert.match(await p.textContent('#deck'),/回音森林/);
+  await p.goto(site.url+'/ocarina-playground.html');const s=await (await p.request.get(site.url+'/ocarina-playground.html')).text();assert.match(s,/CODE_IDS=\['fall','fly','ninja','dragon','echo','finger','rhythm','ear','sprint','follow','monster','fixsong','dictate','staff','rhythmlab'\]/);assert.deepEqual(p.errs,[]);},
 '遊樂場星星糖：小火車四節都有人才給':async()=>{const p=await open('/train/index.html',{'olm_set_ocarina-train-make':1});await p.waitForFunction(()=>window.train&&!document.querySelector('[data-m=make]').disabled);await p.evaluate(()=>{train.halt();setInterval(()=>train.update(.05),50);});if(await p.isVisible('#ok'))await p.click('#ok');
   await p.click('[data-m=make]');await p.click('#spd [data-s="2"]');
   const sing=async()=>{await p.click('#drive');await p.waitForFunction(()=>/到站了/.test(document.getElementById('q').textContent),null,{timeout:60000});return p.textContent('#q');};

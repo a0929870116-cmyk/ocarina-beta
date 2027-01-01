@@ -976,7 +976,7 @@ function renderHub(){
     ['打節奏','<ellipse cx="16" cy="12" rx="11" ry="4.5"/><path d="M5 12v9c0 2.500 5 4.500 11 4.500s11-2 11-4.500v-9M9 16l4 9M23 16l-4 9M20 3l-4 7"/>',[['goat','聽長短，按住再放開',0,'山羊跳節奏','try/goat/index.html?v=3',1],['train','坐幾格，唱幾拍',0,'音符小火車','train/index.html'],['rhythm','聽完跟著拍回來',0],['fall','音符落到線上就按',0]]],
     ['算拍子','<rect x="3" y="9" width="26" height="14" rx="2"/><path d="M9.500 9v14M16 9v14M22.500 9v14"/><path class="f" d="M3 9h13v14H3z" opacity=".45" stroke="none"/>',[['ice','推音符，湊出企鵝要的拍數',0,'冰湖推音符','try/ice/index.html?v=3',1],['isle6','疊出客人要的拍數',0,'拍子小餐館','isle3d/index.html?isle=6&go=1',1,'isle3d/cover6.jpg'],['rhythmlab','用卡片拼節奏',0]]],
     ['聽一聽','<path d="M10 13a7 7 0 0 1 14 0c0 5-5 6-5 10a4 4 0 0 1-7 2.500M14 13a3 3 0 0 1 6 0c0 2-2.500 2.500-2.500 5M5 9c-1.500 3-1.500 6 0 9"/>',[['bat','放出回聲，照順序找音符',0,'蝙蝠的回聲花園','try/bat/index.html?v=4',1],['echo','小鳥唱，你學牠',1],['fixsong','找出寫錯的音',0]]],
-    ['認指法','<circle cx="16" cy="13" r="10"/><circle class="f" cx="12.500" cy="10" r="1.800"/><circle cx="19.500" cy="10" r="1.800"/><circle class="f" cx="12.500" cy="16.500" r="1.800"/><circle class="f" cx="19.500" cy="16.500" r="1.800"/><circle class="f" cx="10" cy="27.500" r="1.800"/><circle class="f" cx="22" cy="27.500" r="1.800"/>',[['match','指法配數字，點亮小島',0,'指法對對碰','match/index.html'],['finger','看指法，猜音',0]]],
+    ['認指法','<circle cx="16" cy="13" r="10"/><circle class="f" cx="12.500" cy="10" r="1.800"/><circle cx="19.500" cy="10" r="1.800"/><circle class="f" cx="12.500" cy="16.500" r="1.800"/><circle class="f" cx="19.500" cy="16.500" r="1.800"/><circle class="f" cx="10" cy="27.500" r="1.800"/><circle class="f" cx="22" cy="27.500" r="1.800"/>',[['match','指法配數字，找成一對',0,'指法對對碰','match/index.html'],['finger','看指法，猜音',0]]],
     ['看樂譜','<path d="M3 8h26M3 13h26M3 18h26M3 23h26"/><ellipse class="f" cx="12" cy="20.500" rx="3.200" ry="2.300"/><path d="M15 20V7"/><ellipse class="f" cx="22" cy="15.500" rx="3.200" ry="2.300"/><path d="M25 15V4"/>',[['monster','答對題目，幫牠找回歌聲',0],['staff-walk','越往上，聲音越高',0,'走進五線譜','staff/index.html'],['ninja','認出音符，切開它',1]]],
     ['吹陶笛',OCA,[['follow','開收音，把每個音吹準吹穩',2],['dragon','吹長音，養大小龍',2],['fly','音越高，飛越高',2]]]
   ];
@@ -2710,7 +2710,7 @@ function advStars(w){return w===0?3:w<=2?2:1;}
 /* ================= 進階 2：修好走音的歌（用本週任務曲；看譜聽示範，找出寫錯的音並修好） ================= */
 GAMES.push({id:'fixsong',name:'修好走音的歌',tag:'讀譜 · 聽音',color:'#e0794f',hideFing:true,noPad:true,
  pitch:'精靈會吹一段正確的歌，但譜上有一個音被走音怪改掉了。邊聽邊看譜，點出寫錯的那個音，再選對的音把它修好。',
- why:'練的是：一邊聽一邊看譜（讀譜和聽音連在一起）。'+(OLMSave.player()?'沒帶陶笛也能玩。':'已登入時會用老師這週指派的歌，沒帶陶笛也能熟悉本週的曲子。'),
+ why:'練的是：一邊聽一邊看譜（讀譜和聽音連在一起）。'+(OLMSave.player&&OLMSave.player()?'沒帶陶笛也能玩。':'已登入時會用老師這週指派的歌，沒帶陶笛也能熟悉本週的曲子。'),
  make(api){
   const g={options:[{label:'速度',choices:[['慢一點'],['原速']],val:0}],state:'intro'};
   const Q=6,S=window.OLM_SONGS;

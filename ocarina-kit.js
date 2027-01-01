@@ -184,7 +184,7 @@ function nav(cur){
 let ADV=false;try{ADV=sessionStorage.getItem('olm_adv')==='1';}catch(e){}
 function noAdv(){if(!ADV&&g.OLMSave.read('olm_day_v1').ph)g.OLMSave.patch('olm_day_v1',o=>{o.ph='';});}
 /* 每一頁共用的字級（player-type.css）；改了要提高 ?v= */
-if(g.OLMSave.player()){document.documentElement.classList.add('ty');const l=document.createElement('link');l.rel='stylesheet';l.href='player-type.css?v=9';document.head.append(l);
+if(g.OLMSave.player&&g.OLMSave.player()){document.documentElement.classList.add('ty');const l=document.createElement('link');l.rel='stylesheet';l.href='player-type.css?v=9';document.head.append(l);
   /* 高音的點用組合字元寫（1\u0307），換字型時點會跑到旁邊去壓到後面的 ♭，所以畫面上的一律換成 .hi8 */
   const dot=n=>{if(n.nodeType===3){const p=n.parentElement;if(!p||!n.data.includes('\u0307')||p.closest('svg,option,script,style,title'))return;const f=document.createDocumentFragment();n.data.split(/(\d\u0307)/).forEach(t=>{if(/^\d\u0307$/.test(t)){const e=document.createElement('span');e.className='hi8';e.textContent=t[0];f.append(e);}else if(t)f.append(t);});n.replaceWith(f);}
     else if(n.nodeType===1){const w=document.createTreeWalker(n,4),a=[];let x;while(x=w.nextNode())if(x.data.includes('\u0307'))a.push(x);a.forEach(dot);}};

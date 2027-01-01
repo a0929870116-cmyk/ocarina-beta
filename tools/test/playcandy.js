@@ -33,6 +33,23 @@ return {
   for(const t of ['goat','bat','ice']){await p.goto(site.url+'/ocarina-playground.html');await tab(ids.find(x=>x[0]===t)[2]);await p.click(`[data-id="${t}"]`,{noWaitAfter:true});await p.waitForURL('**/try/'+t+'/**',{waitUntil:'domcontentloaded'});await p.click('a[href*="ocarina-playground"]',{noWaitAfter:true});await p.waitForURL('**/ocarina-playground.html',{waitUntil:'domcontentloaded'});assert(await p.evaluate(()=>!!window.OLMPlay));}
   await tab(1);await p.click('[data-id="isle6"]',{noWaitAfter:true});await p.waitForURL('**/isle3d/index.html?isle=6&go=1',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent.includes('回遊樂場')),null,{timeout:30000});await p.evaluate(()=>{[...document.querySelectorAll('button')].find(b=>b.textContent.includes('回遊樂場')).click();});await p.waitForURL('**/ocarina-playground.html',{waitUntil:'domcontentloaded'});assert(await p.isVisible('[data-id="isle6"]'),'回來停在同一類');
   assert.deepEqual(p.errs,[]);},
+'遊樂場挑戰難度：預設一般；瀑布會加快、回音森林限時、指法拼圖時間到換下一題':async()=>{
+  const go=async(id,hard,demo)=>{const p=await open('/ocarina-playground.html');
+    await p.evaluate(([id,hard,demo])=>{const O=__og;O.openGame(O.GAMES.find(g=>g.id===id),false);const op=O.getCur().options.at(-1);if(op.label!=='難度'||op.val!==0)throw Error(id+' 預設不是一般');
+      if(hard)[...document.querySelectorAll('.chip')].at(-1).click();document.querySelector(demo?'#seeDemo':'#go').click();},[id,hard,demo]);
+    await p.waitForFunction(()=>__og.getCur().state==='run');   /* 等 3、2、1 數完 */
+    if(process.env.SHOT){await L.T(id==='fall'?4500:3500);await p.screenshot({path:process.env.SHOT+'/h-'+id+(hard?1:0)+'.png'});}return p;};
+  /* 瀑布：示範照拍子彈，挑戰也要能全中，而且比較早結束 */
+  const run=p=>p.evaluate(()=>{const c=__og.getCur();let t=0;while(c.state!=='end'&&t<300){c.update(.02);t+=.02;}return {t,miss:[...document.querySelectorAll('.res div')].find(x=>/漏掉/.test(x.textContent)).textContent};});
+  const [f0,f1]=await Promise.all([go('fall',0,1),go('fall',1,1)]),a=await run(f0),b1=await run(f1);assert.ok(b1.t<a.t*.9,a.t+' '+b1.t);assert.match(b1.miss,/^0/);
+  /* 回音森林：都不吹，挑戰會時間到；一般會一直等 */
+  const wait=p=>p.evaluate(()=>{const c=__og.getCur();for(let t=0;t<25;t+=.05)c.update(.05);return document.querySelector('#gatebtn')?.textContent||'';});
+  const [e0,e1]=await Promise.all([go('echo',0),go('echo',1)]);assert.equal(await wait(e0),'');assert.match(await wait(e1),/再聽一次/);
+  const [g0,g1]=await Promise.all([go('finger',0),go('finger',1)]);assert.equal(await wait(g0),'');assert.match(await wait(g1),/下一題/);
+  /* 蓋孔的挑戰：全部放到時間到也能走到成績 */
+  const g2=await open('/ocarina-playground.html');const r=await g2.evaluate(()=>{const O=__og;O.openGame(O.GAMES.find(g=>g.id==='finger'),false);const c=O.getCur();c.options[0].val=1;c.options[1].val=1;document.querySelector('#go').click();
+    for(let i=0;i<12000&&c.state!=='end';i++){c.update(.05);document.querySelector('#gatebtn')?.click();}return document.querySelector('.res')?.textContent||'';});assert.match(r,/0\/10/);
+  for(const p of [f0,f1,e0,e1,g0,g1,g2])assert.deepEqual(p.errs,[]);},
 '音符忍者：用按的能切開，也能改玩點位置':async()=>{const p=await open('/ocarina-playground.html?class=1&game=ninja');
   const start=async()=>{await p.click('#go');await p.waitForFunction(()=>__og.getCur().state==='run',null,{timeout:8000});};
   await start();const pad=await p.$$('#pad .key');for(let n=0;n<40&&parseInt(await p.textContent('#score'))<2;n++){const q=await pad[n%5].boundingBox();await p.mouse.move(q.x+q.width/2,q.y+q.height/2);await p.mouse.down();await p.waitForTimeout(40);await p.mouse.up();await p.waitForTimeout(160);}assert(parseInt(await p.textContent('#score'))>=2,'用按的切不開');

@@ -1,5 +1,5 @@
 /* 吹奏語法回饋（純函式，不影響「全對」判定、不存檔）
-   ① 音不準怎麼改 tuneHint（見下方）② 長音穩定度（音量與音高起伏）。門檻為暫定值，☐ 待真陶笛＋手機實測調整。
+   ① 音不準怎麼改 overall（見下方）② 長音穩定度（音量與音高起伏）。門檻為暫定值，☐ 待真陶笛＋手機實測調整。
    frames：[{t 秒, m 浮點 MIDI, v 該畫格 RMS}]；notes：[{midi,beat,dur}]（dur 單位＝拍） */
 (function(){
 'use strict';
@@ -52,21 +52,19 @@ function between(r,b){
   if(r.cents<-70&&c<=-40&&c>=-(nextWhite(r.midi,-1)-35))return 'flat';
   return '';
 }
-/* 最多一個提示：①半數以上一起偏 → 說氣 ②某個音偏高 → 說手指 ③某個音偏低 → 說氣。回傳 {kind,i,head,how}，沒有就 null */
-function tuneHint(rows){
-  var P=rows.filter(function(r){return !r.miss;}),b=bias(rows);if(P.length<4)return null;
-  var off=function(s){return P.filter(function(r){return r.pitch!=='ok'&&r.cents*s>0&&Math.abs(r.cents)<100;});};
-  if(off(-1).length>=P.length*.5)return {kind:'allLow',i:-1,head:'整首大多偏低',how:'氣多送一點，再吹一次'};
-  if(off(1).length>=P.length*.5)return {kind:'allHigh',i:-1,head:'整首大多偏高',how:'氣放輕一點，再吹一次'};
-  var pick=function(a){var c={};a.forEach(function(r){(c[r.midi]=c[r.midi]||[]).push(r);});   /* 同一種狀況，挑最常出現的那個音 */
-    return Object.keys(c).map(function(k){return c[k];}).sort(function(x,y){return y.length-x.length||rows.indexOf(x[0])-rows.indexOf(y[0]);})[0][0];};
-  var say=function(kind,r,t,how){return {kind:kind,i:rows.indexOf(r),head:'第 '+r.bar+' 小節第 '+(rows.filter(function(x){return x.bar===r.bar;}).indexOf(r)+1)+' 個音'+t,how:how};};
-  var L=P.filter(function(r){return between(r,b)==='leak';});
-  if(L.length)return say('finger',pick(L),'偏高','手指可能沒按緊，看看指孔');
-  var W=P.filter(function(r){return r.pitch==='low'||between(r,b)==='flat';});
-  if(W.length)return say('low',pick(W),'偏低','氣多送一點，也看看手指');
-  return null;
+/* 整體評語（2027/1/1 使用者：用整體判斷，畫面簡潔、不容易有挫折感）：先說做到了什麼，再說一件下次可以試的事，不點名哪一個音。
+   beat：節拍正確的比例 0～1；offset：整體偏晚（正）或偏早（負）幾拍。回傳 {kind,head,how} */
+function overall(rows,beat,offset){
+  var N=rows.length,P=rows.filter(function(r){return !r.miss;}),b=bias(rows),ok=rows.filter(function(r){return r.pitch==='ok';}).length/N;
+  var off=function(s){return P.filter(function(r){return r.pitch!=='ok'&&r.cents*s>0&&Math.abs(r.cents)<100;}).length;};
+  if(off(-1)>=P.length*.5)return {kind:'low',head:'整體偏低一點',how:'氣多送一點，會更準'};
+  if(off(1)>=P.length*.5)return {kind:'high',head:'整體偏高一點',how:'氣放輕一點，會更準'};
+  if(ok>=.9&&beat<.8)return {kind:'beat',head:'音都很準！',how:offset<=-.12?'別急，等拍子到了再吹':offset>=.12?'早一點點吹，跟上拍子':'跟著拍子，慢慢來'};
+  if(ok===1)return {kind:'ok',head:'整體很準！',how:'照這樣，再吹一次'};
+  var c={leak:0,low:0};P.forEach(function(r){var k=between(r,b);if(k==='leak')c.leak++;else if(k==='flat'||r.pitch==='low')c.low++;});
+  var how=c.leak&&c.leak>=c.low?'手指按緊一點，會更準':c.low?'氣多送一點，會更準':'手指慢慢換，會更準';
+  return {kind:c.leak&&c.leak>=c.low?'finger':c.low?'breath':'slow',head:ok>=.9?'整體很準！':ok>=.6?'大部分都吹準了！':'整首吹完了，很棒！',how:how};
 }
 
-window.OLM_FB={analyzeLong:analyzeLong,longNoteFeedback:longNoteFeedback,tuneHint:tuneHint,between:between,bias:bias};
+window.OLM_FB={analyzeLong:analyzeLong,longNoteFeedback:longNoteFeedback,overall:overall,between:between,bias:bias};
 })();

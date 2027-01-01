@@ -1,7 +1,7 @@
 /* 學生版吹奏舞台（12/27，play-stage.js，全域 OLM_STG）：weekly-practice.html、song-practice.html 共用。
    吹之前：一張譜＋一顆按鈕，設定收進「設定」。吹奏中：以樂譜為主，放得下幾行就放幾行（2～4），島縮小放下面，吹準的音變成星星飛過去。
    譜下面一條是現在的音準：光點偏高往上、偏低往下，停在綠色裡就是準（綠色範圍＝判分的容許值）。
-   吹完：先看到島亮了多少，再只說一件要改的事；其他收在「看每個音」。
+   吹完：先看到島亮了多少，再說一句整體評語；樂譜和每個音的對錯都收在「看每個音」。
    只管畫面：判分、次數、星星糖都在原本的頁面和 wk-core.js。開放版（玩家）不使用。
    島的圖 assets/scene：i{島號}b.webp 原色、i{島號}a.webp 還沒亮的月光藍、sky.webp 夜空；由使用者的 12 島星空地圖裁出。
    顏色由下往上回來的高度＝星星罐的比例，和獎勵規則無關。 */
@@ -10,7 +10,7 @@
 const d=document,$=id=>d.getElementById(id),$$=s=>d.querySelector(s),CALM=g.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 const RH=106;   /* 樂譜一行的高度，和兩頁的 ROW_H 相同 */
 const T={wait:n=>n===3?'吹完 3 次，這關就過了':'再吹 '+n+' 次，這關就過了',done:'這關過了！想吹還可以再吹',free:'選一段，吹吹看',freeStar:'吹完一首，就有星星糖',
-  once:n=>'吹完第 '+n+' 次！',full:'全部都對！',one:'吹完一遍！',miss:'再試一次',good:'音準和拍子都對了',
+  once:n=>'吹完第 '+n+' 次！',full:'全部都對！',one:'吹完一遍！',miss:'再試一次',
   jar:'星星罐滿了！',go:'開始吹',again:n=>'吹第 '+n+' 次',more:'再吹一次',next:'下一個任務',map:'回地圖',lit:'去點亮島',fix:'去修好島',listen:'聽示範',set:'設定',all:'看每個音',less:'收起來',swap:'換一首',close:'好了',hi:'偏高',mid:'準',lo:'偏低',tip:'光點停在綠色裡，<br>就是吹準了'};
 let o=null,cur=null,hits=0,hit=[],before=null,row0=-1,vbFull='',rows=1,see=2,paintFn=null;
 
@@ -27,7 +27,7 @@ html{background:#F0E3C2}
 .stg #back{align-self:flex-start;min-width:44px;min-height:44px;margin:0 0 0 -4px;padding:0 6px;font-size:16px;position:absolute;left:14px}
 .stg h1{font:400 25px/1.3 Iansui,'Noto Sans TC',sans-serif;margin:0 0 0 74px;min-height:44px;display:flex;align-items:center;padding-right:8px}
 .stg-say{display:flex;align-items:center;gap:10px;margin:4px 10px 10px;min-height:44px;font-size:17px;font-weight:700;line-height:1.35}
-.stg-say img,.stg #fixBox img,.stg-tip img{height:44px;width:auto;flex:none}.stg-say span:first-of-type{flex:1}
+.stg-say img,.stg #fixBox img{height:44px;width:auto;flex:none}.stg-say span:first-of-type{flex:1}
 .stg-st{display:flex;gap:2px;flex:none}.stg-st svg{width:26px;height:26px;display:block}
 .stg #scoreCard{background:#FBF3DC;border:3px solid var(--ink);box-shadow:0 3px 0 #3A2A1A33;padding:14px 7px 8px;margin:0 0 12px;position:relative}
 .stg #scoreCard::before{content:"";position:absolute;inset:4px;border:1.5px solid var(--gold);border-radius:5px;pointer-events:none;background:radial-gradient(circle at 5px 5px,var(--gold) 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 5px) 5px,var(--gold) 0 3px,transparent 4px),radial-gradient(circle at 5px calc(100% - 5px),var(--gold) 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 5px) calc(100% - 5px),var(--gold) 0 3px,transparent 4px)}
@@ -72,18 +72,19 @@ html{background:#F0E3C2}
 .stg-pit.cd>.zn,.stg-pit.cd>span,.stg-pit.cd>canvas{display:none}.stg-pit.cd p{display:block}
 .stg-play .stg-pit .stg-cd{position:static;transform:none;min-width:0;padding:0 18px 0 0;border:0;border-right:1.5px solid var(--gold);border-radius:0;background:none}
 /* 吹完 */
-.stg-res .stg-scene{display:block;height:clamp(170px,33vh,270px);margin-bottom:10px;order:1}
+.stg-res .stg-scene{display:block;height:clamp(190px,46vh,400px);margin-bottom:10px;order:1}
 .stg-res .stg-hd{order:2}.stg-res #scoreCard{order:3}.stg-res #resCard{order:4}.stg-res #ctlCard{order:5}
 .stg-res #back,.stg-res h1,.stg-res .stg-say,.stg-res .segs,.stg-res .stg-elf{display:none!important}
 .stg-res .stg-jar{display:flex}
 .stg-hd{display:none;align-items:center;justify-content:space-between;margin:0 10px 8px;font:400 26px/1.3 Iansui,'Noto Sans TC',sans-serif}.stg-hd .stg-st svg{width:32px;height:32px}
 .stg-res .stg-hd{display:flex}
-.stg-res #scoreCard{margin-bottom:10px}.stg-miss #scoreCard{display:none}
+.stg-res #scoreCard{margin-bottom:10px}.stg-res:not(.stg-all) #scoreCard{display:none}
 .stg #resCard{background:none;border:0;box-shadow:none;padding:0 10px;margin:0 0 6px}
 .stg #verdict{font-size:15px;font-weight:500;text-align:left;color:var(--ink-2)!important;margin:0 0 6px}.stg #verdict.mute{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
+.stg.stg-res #fixBox{column-gap:16px;margin-top:14px}.stg.stg-res #fixBox img{height:78px}.stg.stg-res #fixHead{font-size:22px}.stg.stg-res #fixHow{font-size:19px}
 .stg-miss #verdict{font-size:17px;font-weight:700;color:var(--ink)!important}
-.stg #fixBox,.stg-tip{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;border:0;background:none;padding:0;margin:0;text-align:left}
-.stg #fixBox img{grid-row:1/3}.stg #fixHead,.stg-tip b{font-size:17px;font-weight:700;line-height:1.35;align-self:end}.stg #fixHow{font-size:17px;line-height:1.35;align-self:start;margin:0!important}
+.stg #fixBox{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;border:0;background:none;padding:0;margin:0;text-align:left}
+.stg #fixBox img{grid-row:1/3}.stg #fixHead{font-size:17px;font-weight:700;line-height:1.35;align-self:end}.stg #fixHow{font-size:17px;line-height:1.35;align-self:start;margin:0!important}
 #allCard{display:none;order:9;background:#FBF3DC;border:2px solid var(--ink-2);border-radius:10px;padding:14px 12px;margin:6px 0 14px}
 .stg-all #allCard{display:block}.stg-all #ctlCard{position:static}
 #allCard .stat{display:block;margin-top:10px}#allCard .stat span{display:block}
@@ -129,7 +130,6 @@ function mount(opt){
   const hd=mk('stg-hd','<span></span><span class="stg-st"></span>');hd.id='stgHd';scene.after(hd);
   /* 吹完：一句話在按鈕上面，其他收起來 */
   const res=$('resCard');hd.after(res);$('fixBox').insertAdjacentHTML('afterbegin',ELF);
-  const tip=mk('stg-tip',ELF+'<b></b>');tip.id='stgTip';tip.hidden=true;res.append(tip);
   const all=mk('','','section');all.id='allCard';ctl.after(all);all.append(res.querySelector('.sum'),$('offTxt'));if($('fbTxt'))all.append($('fbTxt'));all.append($('errList'),$$('#taskCard .stat'));
   /* 設定收進視窗 */
   const sh=mk('stg-sheet','<div role="dialog" aria-label="設定"><h2>'+T.set+'</h2></div>');sh.id='stgSheet';d.body.append(sh);
@@ -219,24 +219,21 @@ function fly(n){
 }
 function end(){pitOn(false);lamp(false);big(cur,0);cur=null;d.body.classList.remove('stg-play');if(!d.body.classList.contains('stg-res'))idle();else if(paintFn)paintFn();}
 
-/* r：{counted,perfect,note（要改的那個音，可無）,paint(all)} */
+/* r：{counted,perfect,paint()＝把每個音標上對錯} */
 function result(r){
   const I=isle(),n=o.count(),add=I.jar-before.jar,b=d.body.classList;b.add('stg-res');b.toggle('stg-miss',!r.counted);
   $('stgHd').children[0].textContent=!r.counted?T.miss:r.perfect?T.full:o.free?T.one:n<=3?T.once(o.runs()):T.one;$('stgHd').children[1].innerHTML=stars(n);
   $$('.stg-jar').innerHTML=STAR('#E8BC58','#3A2A1A')+(add>0?'<span>＋'+add+'</span>':'')+(I.end?'':'<small>'+Math.min(I.jar,I.need)+'／'+I.need+'</small>');
   const v=$('verdict'),full=I.jar>=I.need&&!I.end;v.classList.toggle('mute',r.counted&&!/今天|明天|水晶/.test(v.textContent));
-  const tip=$('stgTip'),h=!$('fixBox').hidden,li=$('errList').querySelector('li[data-i]');tip.hidden=h||!r.counted;
-  tip.lastChild.textContent=li?li.querySelector('b').textContent.replace(/（.*/,'')+'，'+li.querySelector('.tag').textContent:T.good;
-  let all=false;paintFn=()=>r.paint(all);
-  const one=()=>{row0=-2;crop(rows>1?(r.note?rowOf(r.note):0):-1,1);};
+  let all=false;paintFn=()=>r.paint();
   $$('.stg-sfs').innerHTML='';showIsle(before,before.p);setTimeout(()=>showIsle(I,I.p),CALM?0:350);
   setTimeout(()=>{   /* 收音區收起來、設定解鎖之後才換按鈕文字 */
-    if(!b.contains('stg-res'))return;one();
+    if(!b.contains('stg-res'))return;row0=-2;crop(-1);
     const left=!o.free&&OLM_WK.TASKS.find(t=>!OLM_WK.taskDone(OLM_WK.P,t)),done=!o.free&&n>=3,nx=$('stgNext'),map=()=>o.go('game-test.html#map');
     nx.hidden=!(full||done);if(!nx.hidden){nx.textContent=full?(I.b2?T.fix:T.lit):left?T.next:T.map;nx.onclick=full||!left?map:()=>o.go(OLM_WK.taskUrl(left));}
     if(full){$('stgHd').children[0].textContent=T.jar;}
     $('goBtn').classList.toggle('sub',!nx.hidden);goText(!r.counted||o.free||done?T.more:T.again(n+1));
-    const tog=()=>{all=!all;b.toggle('stg-all',all);paintFn();if(all){row0=-2;crop(-1);}else one();$$('.stg-act').lastChild.textContent=all?T.less:T.all;if(all)$('scoreCard').scrollIntoView({behavior:CALM?'auto':'smooth'});};
+    const tog=()=>{all=!all;b.toggle('stg-all',all);$$('.stg-act').lastChild.textContent=all?T.less:T.all;if(all)$('scoreCard').scrollIntoView({behavior:CALM?'auto':'smooth'});else $$('.wrap').scrollTop=0;};
     acts(o.free?[T.swap,()=>$('back').click()]:[T.map,map],[T.all,tog]);$$('.wrap').scrollTop=0;
   },0);
 }

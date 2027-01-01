@@ -63,10 +63,10 @@ ul.errs li b{font-weight:800}
 <script src="save-core.js?v=3"></script>
 <script src="sfx.js"></script>
 <script src="wk-core.js?v=5"></script>
-<script src="feedback.js?v=2"></script>
+<script src="feedback.js?v=3"></script>
 <script src="acc.js?v=4"></script>   <!-- 自動配和弦、合成伴奏 -->
 <script src="practice-set.js?v=13"></script>   <!-- 模式、速度、樂器、音量 -->
-<script src="play-stage.js?v=6"></script>   <!-- 吹奏中、吹完的畫面 -->
+<script src="play-stage.js?v=7"></script>   <!-- 吹奏中、吹完的畫面 -->
 <script>if(window.Sfx){Sfx.auto('.back','nav');Sfx.auto('.btn:not(#goBtn):not(#stopBtn)','tap');}</script>
 </head>
 <body>
@@ -555,10 +555,10 @@ function showResult(res,r){
   const fb=$('fbTxt');let fbt='';
   try{if(s.counted&&r&&window.OLM_FB)fbt=OLM_FB.longNoteFeedback(r.frames,NOTES,r.S,r.beat,r.outLat);}catch(e){}
   fb.hidden=!fbt;fb.textContent=fbt?'🎵 吹奏小回饋：'+fbt:'';
-  /* 音不準怎麼改：一次只說一件事，有這句就先收起拍子和長音的小字 */
-  const rows=res.map(x=>({midi:x.n.midi,bar:x.n.bar+1,cents:x.cents,miss:x.miss,pitch:x.pitch})),b=OLM_FB.bias(rows),h=s.counted?OLM_FB.tuneHint(rows):null;
+  /* 整體評語：只說整首怎麼樣；哪個音要改收在「看每個音」 */
+  const rows=res.map(x=>({midi:x.n.midi,cents:x.cents,miss:x.miss,pitch:x.pitch})),b=OLM_FB.bias(rows),h=s.counted?OLM_FB.overall(rows,s.beatOk/N,s.offset):null;
   res.forEach((x,i)=>{x.near=OLM_FB.between(rows[i],b);});
-  $('fixBox').hidden=!h;if(h){$('fixHead').textContent=h.head;$('fixHow').textContent=h.how;off.textContent='';fb.hidden=true;if(h.i>=0)NOTES[h.i].hl.setAttribute('opacity',.55);}
+  $('fixBox').hidden=!h;if(h){$('fixHead').textContent=h.head;$('fixHow').textContent=h.how;}
   const ul=$('errList');ul.innerHTML='';
   if(!s.bad.length){const li=document.createElement('li');li.textContent='沒有要改的地方，繼續保持！';ul.appendChild(li);}
   s.bad.forEach(r=>{
@@ -570,8 +570,7 @@ function showResult(res,r){
     li.addEventListener('click',()=>selectNote(n.i));
     ul.appendChild(li);
   });
-  const fix=h&&h.i>=0?NOTES[h.i]:h||!s.bad.length?null:s.bad[0].n;   /* 吹完先只標一個要改的音，按「看每個音」才全部標出來 */
-  OLM_STG.result({counted:s.counted,perfect:s.perfect,note:fix,paint:all=>NOTES.forEach((n,i)=>{const c=colorOf(res[i]);paintNote(n,all?c:n===fix?'var(--amber)':c==='var(--green)'?c:'var(--ink)',all?badgeOf(res[i]):'');n.hl.setAttribute('opacity',!all&&n===fix?.55:0);})});
+  OLM_STG.result({counted:s.counted,perfect:s.perfect,paint:()=>NOTES.forEach((n,i)=>{paintNote(n,colorOf(res[i]),badgeOf(res[i]));n.hl.setAttribute('opacity',0);})});
 }
 function selectNote(i){
   if(!lastRes||run)return;

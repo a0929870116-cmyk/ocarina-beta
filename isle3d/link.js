@@ -8,16 +8,19 @@
   var q = new URLSearchParams(location.search), pv = q.get('pv') === '1', back = q.get('back') || '', KEY = 'olm_elf_v1', PV = 'olm_isle3d_pv';
   var isle = Math.max(1, Math.min(MAX, parseInt(q.get('isle'), 10) || 1));
 
+  var solo = isle > 3 && !!q.get('go'), over = {};   /* 從遊樂場直接玩這一關（go=1）：一進來就開始，進度只放在記憶體，不動學生的開島和關卡紀錄；星星糖和島上同一個代號，一起算次數 */
+
   function all() {
-    try { return (pv ? JSON.parse(sessionStorage.getItem(PV) || '{}') : OLMSave.read(KEY).i3d) || {}; } catch (e) { return {}; }
+    try { var o = (pv ? JSON.parse(sessionStorage.getItem(PV) || '{}') : OLMSave.read(KEY).i3d) || {}; return solo ? Object.assign({}, o, over) : o; } catch (e) { return {}; }
   }
   var store = {
     getItem: function (k) {
-      if (k === 'ocarina3d-story') return '1';   /* 開場「去三座島找碎片」和 2D 的序章重複，從地圖登島時不播 */
+      if (k === 'ocarina3d-story' || solo && k === 'ocarina3d-tour') return '1';   /* 開場「去三座島找碎片」和 2D 的序章重複，從地圖登島時不播 */
       var v = all()[k]; return v === undefined ? null : v;
     },
     setItem: function (k, v) {
       v = String(v); if (all()[k] === v) return;   /* 沒變就不寫，免得一直觸發上雲 */
+      if (solo) { over[k] = v; return; }
       if (pv) { var o = all(); o[k] = v; sessionStorage.setItem(PV, JSON.stringify(o)); }
       else OLMSave.patch(KEY, function (o) { o.i3d = Object.assign({}, o.i3d); o.i3d[k] = v; });
     }
@@ -35,7 +38,7 @@
   /* 影子不用每格重畫：平常隔一格，手機吃力時隔兩格 */
   /* 隔格重畫時影子會慢一格，落在主角自己身上就一閃一閃像在抖，所以主角身上不接影子（地上的影子照舊） */
   function shade(r) { var b = window.game && game.boy; if (b && !b.userData.calm) { b.userData.calm = 1; b.traverse(function (m) { if (m.isMesh) m.receiveShadow = false; }); } r.shadowMap.autoUpdate = false; if (fr++ < 4 || fr % (lv ? 3 : 2) === 0) r.shadowMap.needsUpdate = true; }
-  window.ISLE3D = { pace: pace, shade: shade, stages: [], reach: function (d) { return d; }, aim: function (d) { return Math.min(d, 2); }, more: function (d) { return d < 3; }, max: MAX, built: MAX,   /* 12/31 起：過關橋就通，不用等 2D 地圖開下一島（2D 開島仍只看星星罐） */
+  window.ISLE3D = { solo: solo, pace: pace, shade: shade, stages: [], reach: function (d) { return d; }, aim: function (d) { return Math.min(d, 2); }, more: function (d) { return d < 3; }, max: MAX, built: MAX,   /* 12/31 起：過關橋就通，不用等 2D 地圖開下一島（2D 開島仍只看星星罐） */
     isle: isle, store: store, bridgeTip: function () { return '第 ' + (MAX + 1) + ' 島的橋還在蓋'; } };
 
   /* 星星糖（12/31）：過關時 game.js、hide.js 呼叫，規則在 ../play-candy.js（每關一天 3 次、每次 +2、一天 12 顆，和遊樂場共用）。
@@ -52,7 +55,7 @@
   /* 養龍：吹滿三次好穩的長音算一關 */
   var steady = 0; window.ISLE3D.steady = function () { if (++steady % 3 === 0) window.ISLE3D.candy('isle2-dragon'); };
 
-  function home() { location.href = '../game-test.html' + (back.charAt(0) === '?' ? back.split('#')[0] : '') + '#map'; }
+  function home() { if (solo) { location.href = '../ocarina-playground.html'; return; } location.href = '../game-test.html' + (back.charAt(0) === '?' ? back.split('#')[0] : '') + '#map'; }
   try { if (parent !== window) parent.postMessage({ type: 'practice', on: true }, location.origin); } catch (e) { }   /* 3D 島有自己的音樂，外層背景音樂先停；回地圖時由地圖頁恢復 */
 
   /* 畫面：封面換成這座島＋兩句解說；左上角放「回地圖」 */
@@ -66,14 +69,14 @@
   document.head.appendChild(css);
   function btn(cls) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls;
-    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>回地圖</span>'; b.onclick = home; return b;
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>' + (solo ? '回遊樂場' : '回地圖') + '</span>'; b.onclick = home; return b;
   }
   var $ = function (s) { return document.querySelector(s); }, st = $('#start'), h = st.querySelectorAll('.head span'), go = $('#go');
   document.title = '登島逛逛｜' + NAMES[isle - 1];
-  h[0].textContent = '第 ' + isle + ' 島'; h[1].textContent = '登島逛逛';
+  h[0].textContent = '第 ' + isle + ' 島'; h[1].textContent = solo ? '遊樂場' : '登島逛逛';
   st.querySelector('h1').textContent = NAMES[isle - 1];
   var im = st.querySelector('.map'); im.src = 'cover' + isle + '.jpg'; im.alt = '走在 3D 的' + NAMES[isle - 1] + '上';
-  var how = document.createElement('p'); how.className = 'how'; how.innerHTML = '按「關卡」，精靈帶你走過去。<br>左上角可以回地圖。'; im.after(how);
+  var how = document.createElement('p'); how.className = 'how'; how.innerHTML = solo ? '按「出發」，馬上開始玩。' : '按「關卡」，精靈帶你走過去。<br>左上角可以回地圖。'; im.after(how);
   var duo = document.createElement('div'); duo.className = 'duo'; go.before(duo); duo.append(btn(''), go);
   $('#hud').prepend(btn('home3'));
   $('#fail .plate').append(btn('main'));

@@ -30,12 +30,16 @@ game = sub(game, "tip('星星橋亮了', 4000)", "tip(S.done < ISLE3D.max ? '星
 game = sub(game, "if (S.done < 3) T_.push(['cs',", "if (S.done < ISLE3D.max) T_.push(['cs',")
 
 # 島上的小關卡入口（見 spots.js）
-game = sub(game, 'function talk(l, key) {', 'function talk(l, key) { if (l.spot) return ISLE3D.open(l.spot);')
-game = sub(game, "tag ? (tag.pet ? '說話'", "tag ? (tag.act ? tag.act : tag.pet ? '說話'")
+game = sub(game, 'function talk(l, key) {', 'function talk(l, key) { if (l.spot) return ISLE3D.open(l.spot); if (!TALK[l.id]) return;')
+game = sub(game, "tag ? (tag.pet ? '說話'", "tag ? (tag.act !== undefined ? tag.act : tag.pet ? '說話'")
+game = sub(game, "$('note').innerHTML = `<small>圖 ${tag.f}</small>${tag.n}`; tone(", "$('note').innerHTML = `${tag.f ? `<small>圖 ${tag.f}</small>` : ''}${tag.n}`; $('note').classList.toggle('tap', tag.act === ''); tone(")
+game = sub(game, "d < (l.r || 2.1) && d < bd) { bd = d; best = l; }", "d < (l.r || 2.1) && d - (l.spot ? 3 : 0) < bd) { bd = d - (l.spot ? 3 : 0); best = l; }")
+game = sub(game, "const l = world.labels.find(q => q.pet && q.i === Math.max(0, here));", "const l = ISLE3D.seek.ask(here) || world.labels.find(q => q.pet && q.i === Math.max(0, here));")
+game = sub(game, "window.game = { ", "ISLE3D.pal.label = () => tag; window.game = { ")
 game = sub(game, 'if (stop) return; requestAnimationFrame(frame);', 'if (stop) return; requestAnimationFrame(frame); if (ISLE3D.isBusy()) { last = ts; return; }')
 
 # 選關卡後帶路：羅盤指向選的地方、精靈走在前面（見 spots.js）
-game = sub(game, "if (S.done < ISLE3D.max) T_.push(['cs',", "const go_ = ISLE3D.goal(); if (go_ || ISLE3D.more(S.done)) T_.push(['cs', go_ ? go_ :")
+game = sub(game, "if (S.done < ISLE3D.max) T_.push(['cs',", "const go_ = ISLE3D.goal(); if (go_ || ISLE3D.more(S.done) && !ISLE3D.seek.hid(ISLE3D.aim(S.done))) T_.push(['cs', go_ ? go_ :")
 game = sub(game, "const rg = S.talk && S.talk.ring, tx = rg ? S.elfAt[0] :", "const rg = S.talk && S.talk.ring, ld = !rg && ISLE3D.lead(dt), tx = rg ? S.elfAt[0] : ld ? ld.x :")
 game = sub(game, 'tz = rg ? S.elfAt[1] :', 'tz = rg ? S.elfAt[1] : ld ? ld.z :')
 game = sub(game, 'window.game = { ride,', 'window.game = { bell, tone, burst, tip, elf, jump: () => hop = 1, audio: () => ({ ac, bus }), ride,')
@@ -163,7 +167,7 @@ for name, t in (('world.js', world), ('kit.js', kit)):
         sys.exit(f'停止：{name} 直接用了 localStorage。')
 
 tag = lambda t: hashlib.sha1(t.encode()).hexdigest()[:8]
-link, spots, hide, song, grow, species, pal, isle4, isles, isle5, isle6, isle7, isle8, isle9, hatch = ((dst / n).read_text('utf-8') for n in ('link.js', 'spots.js', 'hide.js', 'song.js', 'grow.js', 'species.js', 'pal.js', 'isle4.js', 'isles.js', 'isle5.js', 'isle6.js', 'isle7.js', 'isle8.js', 'isle9.js', 'hatch.js'))
+link, spots, hide, song, grow, species, pal, isle4, isles, isle5, isle6, isle7, isle8, isle9, hatch, seek = ((dst / n).read_text('utf-8') for n in ('link.js', 'spots.js', 'hide.js', 'song.js', 'grow.js', 'species.js', 'pal.js', 'isle4.js', 'isles.js', 'isle5.js', 'isle6.js', 'isle7.js', 'isle8.js', 'isle9.js', 'hatch.js', 'seek.js'))
 html = (src / 'index.html').read_text('utf-8')
 if 'localStorage' in html:
     sys.exit('停止：index.html 直接用了 localStorage。')
@@ -172,7 +176,7 @@ html = sub(html, '<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/
 for name, t in (('kit.js', kit), ('world.js', world), ('game.js', game)):
     html = sub(html, f'<script src="{name}"></script>', f'<script src="{name}?v={tag(t)}"></script>')
 
-html = sub(html, '<script src="game.js?', f'<script src="spots.js?v={tag(spots)}"></script>\n<script src="hide.js?v={tag(hide)}"></script>\n<script src="song.js?v={tag(song)}"></script>\n<script src="grow.js?v={tag(grow)}"></script>\n<script src="species.js?v={tag(species)}"></script>\n<script src="pal.js?v={tag(pal)}"></script>\n<script src="isle4.js?v={tag(isle4)}"></script>\n<script src="isles.js?v={tag(isles)}"></script>\n<script src="isle5.js?v={tag(isle5)}"></script>\n<script src="isle6.js?v={tag(isle6)}"></script>\n<script src="isle7.js?v={tag(isle7)}"></script>\n<script src="isle8.js?v={tag(isle8)}"></script>\n<script src="isle9.js?v={tag(isle9)}"></script>\n<script src="hatch.js?v={tag(hatch)}"></script>\n<script src="game.js?')
+html = sub(html, '<script src="game.js?', f'<script src="spots.js?v={tag(spots)}"></script>\n<script src="hide.js?v={tag(hide)}"></script>\n<script src="song.js?v={tag(song)}"></script>\n<script src="grow.js?v={tag(grow)}"></script>\n<script src="species.js?v={tag(species)}"></script>\n<script src="pal.js?v={tag(pal)}"></script>\n<script src="isle4.js?v={tag(isle4)}"></script>\n<script src="isles.js?v={tag(isles)}"></script>\n<script src="isle5.js?v={tag(isle5)}"></script>\n<script src="isle6.js?v={tag(isle6)}"></script>\n<script src="isle7.js?v={tag(isle7)}"></script>\n<script src="isle8.js?v={tag(isle8)}"></script>\n<script src="isle9.js?v={tag(isle9)}"></script>\n<script src="hatch.js?v={tag(hatch)}"></script>\n<script src="seek.js?v={tag(seek)}"></script>\n<script src="game.js?')
 
 # 第 4 島的說明卡 help6（isle4.js 建）沿用同一套樣式
 if '#help5,#tour' not in html: sys.exit('停止：說明卡的樣式改了，第 4 島說明卡要重新對接。')

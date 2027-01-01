@@ -77,7 +77,7 @@
        hill.push({ x: p[0], y: p[1], z: p[2], s: p[3], ry: k * 1.7 }); if (p[1] < 1) wall(p[0], p[2], p[3] * .85); });
     cloud(g, hill, '#fff1ea', '#b39adf', 16);
     /* 樹：和前三島同一套模型，換成棉花糖的顏色 */
-    [['CommonTree_1', -6.2, 1.5, .62, '#ffb1cf'], ['CommonTree_2', -5.6, -4.1, .7, '#cdb6ff'], ['CommonTree_1', 6.6, .9, .62, '#d3bcff'], ['CommonTree_5', 5.9, -4.6, .62, '#ffc2b4'], ['CommonTree_5', 4.7, 7, .46, '#ffb1cf'], ['CommonTree_2', -4.9, 7.3, .46, '#bfe8d2']].forEach(function (t) { kit(t[0], [at(t[1], t[2], t[3], undefined, -.12)], t[4], true); wall(t[1], t[2], .5); });
+    [['CommonTree_1', -6.2, 1.5, .62, '#ffb1cf'], ['CommonTree_2', -5.6, -4.1, .7, '#cdb6ff'], ['CommonTree_1', 6.6, .9, .62, '#d3bcff'], ['CommonTree_5', 5.9, -4.6, .62, '#ffc2b4'], ['CommonTree_5', 6.4, 6.9, .46, '#ffb1cf'], ['CommonTree_2', -4.9, 7.3, .46, '#bfe8d2']].forEach(function (t) { kit(t[0], [at(t[1], t[2], t[3], undefined, -.12)], t[4], true); wall(t[1], t[2], .5); });
     house(g, -6.5, 4, .98, .95, '#e2798f', '#a84f6e'); house(g, 6.4, 3.8, 1.02, -.95, '#6f9ddb', '#48689f'); kid = house(g, -5.5, -1.4, .86, .75, '#a486da', '#6d549f');
     /* 燈桿和一串小燈 */
     game.hiders.push.apply(game.hiders, [[-4.5, 6.1], [3.5, 5.3]].map(function (p) { var o = new T.Group(); o.position.set(p[0], 0, p[1]); g.add(o); W.trunk(o, i, 3.5, .09, .07); wall(p[0], p[1], .14); return { o: o, r: .55 }; }));
@@ -108,6 +108,10 @@
       treats: [{ at: [-2.9, 3.4], see: [-3.4, 4.6, .25], say: '還有一隻小小羊', run: function () { baby.t = 6.5; [5, 6, 8].forEach(function (n, k) { game.bell(n, .5 + k * .14, .1); }); } },
         { at: [4.6, .3], see: [6.1, -2.2, -.75], say: '雲下了一道小彩虹', run: function () { rainbow.t = 6.5; [1, 2, 3, 5, 6, 8].forEach(function (n, k) { game.bell(n, k * .12, .1); }); game.burst(new T.Vector3(IS.x + 6.3, 1.5, IS.z - 2.3), 50); } },
         { at: [-4.9, 1.1], see: [-4.75, -.7, .75], say: '有人在家，敲敲門', run: function () { kid.t = 6.5; [5, 5, 3].forEach(function (n, k) { game.tone(n, k * .22, .12, .14); }); } }] });
+    /* 找星星：五朵會唱歌的雲，星星躲在其中一朵。線索：會唱歌的雲 → 旁邊有紫花（兩朵）→ 音比較高的那朵 */
+    var more = [[-2.3, 3.1], [-3.7, .3]].map(function (p) { var o = lamb(g, .78); o.nap.visible = false; o.g.position.set(p[0], 0, p[1]); var l = { i: i, x: p[0], z: p[1], h: 1.5, r: 2.4, n: '小雲羊', f: 8, pet: o.g, id: 'sheep' }; out.labels.push(l); return ISLE3D.pal.add({ i: i, label: l, g: o.g, size: .78, home: p, wall: wall(p[0], p[1], .42), mid: .45, pose: function (a) { var z = a === 'doze'; o.nap.visible = z; o.open.visible = !z; } }); });
+    var pur = []; var nests = [[2.9, -3, 8, 1], [4.6, -.6, 3, 1], [-3.9, -3.3, 6], [5.2, 1.9, 5], [3.9, 7.4, 1]].map(function (p, k) { var o = new T.Group(); o.position.set(p[0], W.bump(p[0], p[1]), p[1]); g.add(o); cloud(o, [[0, .35, 0, .62], [.55, .22, .1, .42], [-.55, .24, .05, .44], [.1, .72, -.05, .44], [.1, .18, .42, .36]].map(function (b) { return { x: b[0], y: b[1], z: b[2], s: b[3], ry: k }; }), '#fff6f4', '#a9a0e6', 11); if (p[3]) for (var j = 0; j < 9; j++) { var a = j * .7 + k; pur.push(at(p[0] + Math.cos(a) * 1.25, p[1] + Math.sin(a) * 1.15, rnd(.5, .64))); } return { x: p[0], z: p[1], r: .85, v: p[2], o: o }; }); kit('Flower_3_Group', pur, '#9a4dff');
+    ISLE3D.seek.add({ i: i, spots: nests, pets: [more[0], ISLE3D.pal.list.find(function (p) { return p.label === lab; }), more[1]], say: ['星星躲在會唱歌的雲裡', '那朵雲旁邊，開著紫花', '紫花雲裡，唱得高的那朵'], name: '會唱歌的雲', act: '看看雲裡', miss: '這朵沒有，再問問雲羊' });
     kid.t = 0; [0, 1, 2].forEach(function (k) { var q = new T.Group(); q.position.set((k - 1) * .5, .3, 1.35); q.scale.setScalar(.001); W.mesh(W.blob(.2, .06, .95, 14), W.mat(['#fff4ea', '#ffe3ee', '#e6f0ff'][k], N), q, 0, .2, 0); W.fur(new T.SphereGeometry(.19, 18, 12), ['#fff4ea', '#ffe3ee', '#e6f0ff'][k], N, q, .07, 4, 0, .2, 0); W.eyes(q, .07, .24, .225, .028); kid.add(q); (kid.kids = kid.kids || []).push(q); });   /* 住在屋裡的雲朵孩子 */
     ISLE3D.pal.targets.push.apply(ISLE3D.pal.targets, sheep.map(function (s) { return { g: s.g, mid: .5, tap: function () { game.wake(); s.pulse = 1; if (s.up) s.shake = .6; game.tone(s.k + 1 + HIGH, 0, .6, .16); } }; }));   /* 點睡著的羊：聽到牠自己的音 */
   }
@@ -117,7 +121,7 @@
     if (!tagT[n]) tagT[n] = W.tex(W.canvas(128, 128, function (g) { g.fillStyle = '#F4ECD8'; g.strokeStyle = '#B8925A'; g.lineWidth = 5; g.beginPath(); g.arc(64, 64, 56, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#3B2F24'; if (n) ISLE3D.paint(g, n, 64, 64, 64); else { g.font = '600 78px "Noto Serif TC",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 64, 68); } }));
     return tagT[n];
   }
-  var build = W.build; W.build = function () { out = build.apply(this, arguments); ISLE3D.stages[N] = { make: function () { if (!built) { built = true; scenery(); } }, n: 4, z: IS.z, get done() { return done; }, title: '吹飽雲羊', pic: 'spot-sheep.jpg', spot: SPOT, candy: 'isle4-sheep', lane: [[-.3, 1], [-.5, -3], [-.8, -7]] }; return out; };
+  var build = W.build; W.build = function () { out = build.apply(this, arguments); ISLE3D.stages[N] = { make: function () { if (!built) { built = true; scenery(); } }, n: 4, z: IS.z, get done() { return done; }, title: '吹飽雲羊', P: { open: open }, pic: 'spot-sheep.jpg', spot: SPOT, candy: 'isle4-sheep', lane: [[-.3, 1], [-.5, -3], [-.8, -7]] }; return out; };
 
   /* ---------- 面板 ---------- */
   var css = document.createElement('style');
@@ -183,7 +187,7 @@
   /* 五隻都飽了：踩著雲羊往上，一階一個音，最後點亮星星 */
   function finale() { scene = 'climb'; st = -.7; said = -1; box.hidden = true; game.caption('雲羊排成階梯了'); }
   function lightUp() {
-    var was = done; done = true; ISLE3D.spanUp(4); ISLE3D.levelUp(4); ISLE3D.store.setItem(KEY, 1); game.burst(starAt(), 70); [1, 3, 5, 8].forEach(function (n, k) { game.tone(n, k * .15, .5, .16); game.bell(n, k * .15, .08); }); game.caption(was ? '星星又唱了一次' : '棉花雲島亮了'); ISLE3D.candy('isle4-sheep'); game.jump();
+    var was = done; done = true; ISLE3D.spanUp(4); ISLE3D.levelUp(4); ISLE3D.store.setItem(KEY, 1); game.burst(starAt(), 70); [1, 3, 5, 8].forEach(function (n, k) { game.tone(n, k * .15, .5, .16); game.bell(n, k * .15, .08); }); game.caption(was ? '星星又唱了一次' : '棉花雲島亮了'); ISLE3D.candy('isle4-sheep'); game.jump(); if (!was) setTimeout(function () { game.tip('星星橋亮了', 4000); }, 3200);
   }
   function starAt() { return new T.Vector3(IS.x + IS.star[0], 2.5, IS.z + IS.star[1]); }
 
@@ -217,7 +221,7 @@
     tick0(dt, cam, look); clock += dt; var S = game.S, I = out.isles[N];
     var br = out.bridges[N - 1]; if (S.done > 2 && !br.open) br.open = true; if (S.done < 3 && br.open) { br.open = false; br.t = 0; }
     if (!I.g.visible) return; if (!built) { ISLE3D.stages[N].make(); I = out.isles[N]; } if (P.on) step(dt);   /* 走近才蓋 */
-    if (done) { I.starMat.color.set('#ffd566'); I.starMat.emissive.set('#a86a14'); I.starGlow.material.opacity = .62; I.beam.material.opacity = 0; } else I.beam.material.opacity = .06;
+    if (done) { I.starMat.color.set('#ffd566'); I.starMat.emissive.set('#a86a14'); I.starGlow.material.opacity = .62; I.beam.material.opacity = 0; } else ISLE3D.dim(I);
     sheep.forEach(function (s) {
       s.shake = Math.max(0, s.shake - dt * 1.4); s.pulse = Math.max(0, s.pulse - dt * 1.1); var br_ = Math.sin(clock * 1.7 + s.k * 1.3) * (s.up ? .02 : .045), f = 1 + s.fat * .32 + br_ + Math.sin(s.pulse * Math.PI) * .14, e = ease(s.up);
       s.body.scale.set(f, f * (1 - .05 * br_), f); s.g.position.set(s.x + Math.sin(s.shake * 26) * .07 * s.shake, s.y0 + e * UP(s.k) + (calm ? 0 : Math.sin(clock * 1.2 + s.k * .8) * .05 * e), s.z); s.body.position.y = .5 * f - (s.up ? 0 : .1); s.nap.visible = !s.up; s.open.visible = !!s.up; s.head.rotation.x = s.up ? 0 : .22;

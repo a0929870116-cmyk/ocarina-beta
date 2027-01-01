@@ -660,8 +660,8 @@ function drawCard(){
   else { const pool=CARDS.map((x,k)=>k).filter(k=>k!==C.last); ix=pool[Math.floor(Math.random()*pool.length)]; }
   showCard(ix);
 }
-/* 星空試煉＝10 款小遊戲隨機挑一款（不連續同一款），直接進遊戲畫面 */
-const ARC_GAMES=[['fall','旋律瀑布'],['fly','音高飛行'],['ninja','音符忍者'],['dragon','長音養龍'],['echo','回音森林'],['finger','指法拼圖'],['rhythm','節奏鼓手'],['ear','聽音偵探'],['sprint','指法衝刺'],['follow','跟著吹']];
+/* 星空試煉＝8 款小遊戲隨機挑一款（不連續同一款），直接進遊戲畫面；代號要和 ocarina-playground.html 的 GAMES 一致 */
+const ARC_GAMES=[['fly','音高飛行'],['ninja','音符忍者'],['dragon','長音養龍'],['rhythm','節奏鼓手'],['follow','跟著吹'],['dictate','旋律聽寫'],['fixsong','修好走音的歌'],['rhythmlab','節奏工坊']];
 function pickArc(){ const pool=ARC_GAMES.filter(function(g){return g[0]!==C.lastArc;}); const g=pool[Math.floor(Math.random()*pool.length)]; C.lastArc=g[0]; return g; }
 function showCard(ix){
   const c=CARDS[ix]; C.last=ix;
@@ -675,6 +675,7 @@ function showCard(ix){
 }
 function paintCard(anim){
   const c0=CARDS[C.card], c=cardView(c0); zone('deck');
+  if(c0.arc&&!ARC_GAMES.some(function(g){return g[0]===C.arcGame;})){ C.arcGame=pickArc()[0]; save(); }   /* 之前抽到、已經刪掉的遊戲：換一款 */
   const arcName=c0.arc?(ARC_GAMES.filter(function(g){return g[0]===C.arcGame;})[0]||[0,''])[1]:'';
   const gameD=c0.game?'不用吹！全班一起看題目搶答，答對就幫怪獸找回歌聲':'';
   let extra=(c.solo&&C.solo)?'<div class="solo">請 <b>'+C.solo+'</b> 號獨奏'+(C.helped?'（前半首）':'')+'</div>':'';

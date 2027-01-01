@@ -50,7 +50,7 @@
 
   var PAL = ISLE3D.pal = { on: false, near: null, list: L };
   /* 提示：有用，但不說答案 */
-  var HINT = [null, ['我跳高，音就高', '先聽完，再選答案'], ['回到 1，就像回到家', '先聽完整句，再選答案'], ['聽聽牠們打呼，有高有低', '按久一點，雲羊才會飽'], ['記住誰先亮，照順序接', '小聲跟著哼，比較好記'], ['四分音符是一拍', '二分音符要兩拍', '兩個八分音符，合起來一拍'], ['先記住那句，聽到要忍住', '別的歌都可以跟著按'], ['先看前面有什麼，再打鼓', '跟著拍子打，小隊才聽得懂'], ['先記住花唱的，再比一比', '聲音在抖，就是還沒準'], ['一樣的音符，會合起來', '四分音符兩個，變成兩拍', '音符別越過紅線喔'], ['按越久，跳得越遠', '跟著節拍器，在心裡數拍子', '二分音符，要按滿兩拍']];
+  var HINT = [null, ['我跳高，音就高', '先聽完，再選答案'], ['回到 1，就像回到家', '先聽完整句，再選答案'], ['聽聽牠們打呼，有高有低', '按久一點，雲羊才會飽'], ['記住誰先亮，照順序接', '小聲跟著哼，比較好記'], ['四分音符是一拍', '二分音符要兩拍', '兩個八分音符，合起來一拍'], ['先記住那句，聽到要忍住', '別的歌都可以跟著按'], ['先看前面有什麼，再打鼓', '跟著拍子打，小隊才聽得懂'], ['先記住花唱的，再比一比', '聲音在抖，就是還沒準'], ['一樣的音符，會合起來', '四分音符兩個，變成兩拍', '音符別越過紅線喔'], ['按越久，跳得越遠', '跟著節拍器，在心裡數拍子', '二分音符，要按滿兩拍'], ['離你越近的音，越先唱', '先記住大門唱的第一個音', '路過不會拿，要停一下']];
   PAL.add = function (p) { p.x = p.home[0]; p.z = p.home[1]; p.mid = p.mid || .55; p.a = null; p.fat = 0; p.fly = 0; p.notes = []; p.left = 3; p.tip = bag(HINT[p.i] || []); if (p.i) p.label.act = ''; if (p.i > 2) p.label.spot = null; p.label.h = p.mid * 2 * (p.size || 1) + (p.y || 0) + .4; p.treats = p.treats || []; p.nextTreat = bag(p.treats); p.any = bag(p.moves || ['sneeze', 'shy', 'balloon', 'chase', 'sing', 'roll', 'flip', 'spin', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]); p.g.rotation.order = 'YXZ'; p.yaw = p.g.rotation.y; L.push(p); return p; };
   PAL.tap = function (p) {
     if (p.lead || p.a && p.a.t < .5) return; game.wake(); p.met = true; var say = p.ask && p.ask(); if (say) { act(p, 'nod'); game.tone(5, 0, .14, .1); game.tip(say, 5200); return; } if (count(p)) return; var n = p.any();

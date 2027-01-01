@@ -3,8 +3,8 @@
    存檔：走 save-core.js，放在 olm_elf_v1.i3d（已會上雲，換人登入會一起清掉），鍵名沿用 3D 版原本的 ocarina3d-*。 */
 (function () {
   'use strict';
-  var MAX = 11;   /* 已接進 2D 的 3D 島數；再加島時改這裡，並在 ../isle3d-link.js 的 LINKED 加島號 */
-  var NAMES = ['星光草原', '月光湖', '彩虹雲島', '棉花雲島', '山谷河流', '燈籠森林', '星系燈塔', '海灘', '音符花園', '極光冰原', '山頂星峰'];
+  var MAX = 12;   /* 已接進 2D 的 3D 島數；再加島時改這裡，並在 ../isle3d-link.js 的 LINKED 加島號 */
+  var NAMES = ['星光草原', '月光湖', '彩虹雲島', '棉花雲島', '山谷河流', '燈籠森林', '星系燈塔', '海灘', '音符花園', '極光冰原', '山頂星峰', '神秘城堡'];
   var q = new URLSearchParams(location.search), pv = q.get('pv') === '1', back = q.get('back') || '', KEY = 'olm_elf_v1', PV = 'olm_isle3d_pv';
   var isle = Math.max(1, Math.min(MAX, parseInt(q.get('isle'), 10) || 1));
 
@@ -40,7 +40,7 @@
   /* 隔格重畫時影子會慢一格，落在主角自己身上就一閃一閃像在抖，所以主角身上不接影子（地上的影子照舊） */
   function shade(r) { var b = window.game && game.boy; if (b && !b.userData.calm) { b.userData.calm = 1; b.traverse(function (m) { if (m.isMesh) m.receiveShadow = false; }); } r.shadowMap.autoUpdate = false; if (fr++ < 4 || fr % (lv ? 3 : 2) === 0) r.shadowMap.needsUpdate = true; }
   window.ISLE3D = { solo: solo, pace: pace, shade: shade, stages: [], reach: function (d) { return d; }, aim: function (d) { return Math.min(d, 2); }, more: function (d) { return d < 3; }, max: MAX, built: MAX,   /* 12/31 起：過關橋就通，不用等 2D 地圖開下一島（2D 開島仍只看星星罐） */
-    isle: isle, store: store, bridgeTip: function () { return '第 ' + (MAX + 1) + ' 島的橋還在蓋'; } };
+    isle: isle, store: store, bridgeTip: function () { return MAX >= 12 ? '十二座島，全都走完了' : '第 ' + (MAX + 1) + ' 島的橋還在蓋'; } };
 
   /* 星星糖（12/31）：過關時 game.js、hide.js 呼叫，規則在 ../play-candy.js（每關一天 3 次、每次 +2、一天 12 顆，和遊樂場共用）。
      和音符果分開顯示：音符果在島上的果子面板，星星糖從上方跳出來並說明放進星星罐。預覽網址只給看，不存。 */

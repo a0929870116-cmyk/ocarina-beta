@@ -2,7 +2,7 @@
 """把 3D 版（石陣版）同步進測試站的 isle3d/。
 用法：python3 tools/isle3d-sync.py /mnt/project-files/3d/石陣版
 只讀來源、不改來源。每個替換都要剛好找到指定次數，找不到就停下來、什麼都不寫。
-link.js、spots.js、hide.js、song.js、grow.js、species.js、pal.js、isle4.js～isle11.js、isles.js、cover*.jpg、spot-*.jpg、three.min.js 是測試站自己的檔，不會被覆蓋。"""
+link.js、spots.js、hide.js、song.js、grow.js、species.js、pal.js、isle4.js～isle12.js、isles.js、cover*.jpg、spot-*.jpg、three.min.js 是測試站自己的檔，不會被覆蓋。"""
 import hashlib, pathlib, shutil, sys
 
 src = pathlib.Path(sys.argv[1])
@@ -130,7 +130,7 @@ game = sub(game, 'findIndex((s, i) => i <= S.done &&', 'findIndex((s, i) => i <=
 game = sub(game, "slow = raw > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 50 && quality > .55) { quality *= .8; slow = 0; size(); if (quality < .6) sun.castShadow = false; }",
     "ISLE3D.pace(raw, q => { quality = q; size(); });")
 game = sub(game, 'quietUi, caption, bell,', 'quietUi, caption, voice, boy, renderer, cam, scene, sun, hiders, bell,')
-game = sub(game, "moss: { first: ['彩虹苔，", "cotton: { first: ['雲絮花，像一朵朵小小的雲。', '精靈拿花瓣，做成午睡的枕頭。'] }, glowfern: { first: ['螢光蕨，新芽捲得像小蝸牛。', '聽到聲音，它就跟著跳舞。'] }, lampfruit: { first: ['燈籠果，掛在樹上的小燈。', '天越黑，它就越亮。'] }, stardust: { first: ['星塵花，花瓣上都是星星。', '貓頭鷹拿它的花露配鬆餅。'] }, seaglass: { first: ['海玻璃草，風一吹就叮咚響。', '葉尖的鹽糖，寄居蟹最愛。'] }, noteflower: { first: ['音符花，花心是圓圓的音符。', '星星一唱歌，就一朵朵打開。'] }, iceflower: { first: ['極光冰花，花瓣像透明的水晶。', '聽到溫暖的歌，它會發亮。'] }, snowlotus: { first: ['星峰雪蓮，金色瓣尖會發光。', '寒風再大，它也照樣開花。'] }, moss: { first: ['彩虹苔，")
+game = sub(game, "moss: { first: ['彩虹苔，", "cotton: { first: ['雲絮花，像一朵朵小小的雲。', '精靈拿花瓣，做成午睡的枕頭。'] }, glowfern: { first: ['螢光蕨，新芽捲得像小蝸牛。', '聽到聲音，它就跟著跳舞。'] }, lampfruit: { first: ['燈籠果，掛在樹上的小燈。', '天越黑，它就越亮。'] }, stardust: { first: ['星塵花，花瓣上都是星星。', '貓頭鷹拿它的花露配鬆餅。'] }, seaglass: { first: ['海玻璃草，風一吹就叮咚響。', '葉尖的鹽糖，寄居蟹最愛。'] }, noteflower: { first: ['音符花，花心是圓圓的音符。', '星星一唱歌，就一朵朵打開。'] }, iceflower: { first: ['極光冰花，花瓣像透明的水晶。', '聽到溫暖的歌，它會發亮。'] }, snowlotus: { first: ['星峰雪蓮，金色瓣尖會發光。', '寒風再大，它也照樣開花。'] }, shadowrose: { first: ['影子玫瑰，花瓣邊緣有微光。', '聞一聞，會想起溫暖的事。'] }, moss: { first: ['彩虹苔，")
 # 光暈不吃霧色，遠處才不會變成一片淡紫的圓
 world = sub(world, 'opacity: op, blending: T.AdditiveBlending, depthWrite: false }))', 'opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false }))')
 # 動物、植物的造型改用 species.js（照生態圖鑑）
@@ -171,7 +171,7 @@ for name, t in (('world.js', world), ('kit.js', kit)):
         sys.exit(f'停止：{name} 直接用了 localStorage。')
 
 tag = lambda t: hashlib.sha1(t.encode()).hexdigest()[:8]
-link, spots, hide, song, grow, species, pal, isle4, isles, isle5, isle6, isle7, isle8, isle9, isle10, isle11, hatch, seek = ((dst / n).read_text('utf-8') for n in ('link.js', 'spots.js', 'hide.js', 'song.js', 'grow.js', 'species.js', 'pal.js', 'isle4.js', 'isles.js', 'isle5.js', 'isle6.js', 'isle7.js', 'isle8.js', 'isle9.js', 'isle10.js', 'isle11.js', 'hatch.js', 'seek.js'))
+link, spots, hide, song, grow, species, pal, isle4, isles, isle5, isle6, isle7, isle8, isle9, isle10, isle11, isle12, hatch, seek = ((dst / n).read_text('utf-8') for n in ('link.js', 'spots.js', 'hide.js', 'song.js', 'grow.js', 'species.js', 'pal.js', 'isle4.js', 'isles.js', 'isle5.js', 'isle6.js', 'isle7.js', 'isle8.js', 'isle9.js', 'isle10.js', 'isle11.js', 'isle12.js', 'hatch.js', 'seek.js'))
 html = (src / 'index.html').read_text('utf-8')
 # 1/1 使用者：字體不要像標楷體 → 整個 3D 島改成圓體（粉圓 Huninn），載不到就用手機內建黑體
 FONT = 'Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif'
@@ -185,7 +185,7 @@ html = sub(html, '<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/
 for name, t in (('kit.js', kit), ('world.js', world), ('game.js', game)):
     html = sub(html, f'<script src="{name}"></script>', f'<script src="{name}?v={tag(t)}"></script>')
 
-html = sub(html, '<script src="game.js?', f'<script src="spots.js?v={tag(spots)}"></script>\n<script src="hide.js?v={tag(hide)}"></script>\n<script src="song.js?v={tag(song)}"></script>\n<script src="grow.js?v={tag(grow)}"></script>\n<script src="species.js?v={tag(species)}"></script>\n<script src="pal.js?v={tag(pal)}"></script>\n<script src="isle4.js?v={tag(isle4)}"></script>\n<script src="isles.js?v={tag(isles)}"></script>\n<script src="isle5.js?v={tag(isle5)}"></script>\n<script src="isle6.js?v={tag(isle6)}"></script>\n<script src="isle7.js?v={tag(isle7)}"></script>\n<script src="isle8.js?v={tag(isle8)}"></script>\n<script src="isle9.js?v={tag(isle9)}"></script>\n<script src="isle10.js?v={tag(isle10)}"></script>\n<script src="isle11.js?v={tag(isle11)}"></script>\n<script src="hatch.js?v={tag(hatch)}"></script>\n<script src="seek.js?v={tag(seek)}"></script>\n<script src="game.js?')
+html = sub(html, '<script src="game.js?', f'<script src="spots.js?v={tag(spots)}"></script>\n<script src="hide.js?v={tag(hide)}"></script>\n<script src="song.js?v={tag(song)}"></script>\n<script src="grow.js?v={tag(grow)}"></script>\n<script src="species.js?v={tag(species)}"></script>\n<script src="pal.js?v={tag(pal)}"></script>\n<script src="isle4.js?v={tag(isle4)}"></script>\n<script src="isles.js?v={tag(isles)}"></script>\n<script src="isle5.js?v={tag(isle5)}"></script>\n<script src="isle6.js?v={tag(isle6)}"></script>\n<script src="isle7.js?v={tag(isle7)}"></script>\n<script src="isle8.js?v={tag(isle8)}"></script>\n<script src="isle9.js?v={tag(isle9)}"></script>\n<script src="isle10.js?v={tag(isle10)}"></script>\n<script src="isle11.js?v={tag(isle11)}"></script>\n<script src="isle12.js?v={tag(isle12)}"></script>\n<script src="hatch.js?v={tag(hatch)}"></script>\n<script src="seek.js?v={tag(seek)}"></script>\n<script src="game.js?')
 
 # 第 4 島的說明卡 help6（isle4.js 建）沿用同一套樣式
 if '#help5,#tour' not in html: sys.exit('停止：說明卡的樣式改了，第 4 島說明卡要重新對接。')

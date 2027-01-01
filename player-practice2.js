@@ -199,7 +199,11 @@ function judgeSay(res,s,whole){
   if(!whole&&old!=null&&ok>old)return '比上次多對 '+(ok-old)+' 個音！';
   if(!bad)return '聽得到的音都對了！';
   if(bad<=Math.max(1,N*.12))return '只差 '+bad+' 個音，快成了！';
-  return ok>=N*.5?'對了 '+ok+' 個'+(bad?'，還有 '+bad+' 個要改':''):'吹完就是進步，慢慢來。';
+  /* 先說整體，不報數量；要改的那一個音在譜的下面說（2027/1/1） */
+  const H=res.filter(r=>!r.miss),off=p=>H.filter(r=>r.pitch===p).length>=H.length*.5;
+  if(off('low'))return '吹完了！整體偏低一點';
+  if(off('high'))return '吹完了！整體偏高一點';
+  return ok>=N*.5?'大部分都吹對了！':'吹完就是進步，慢慢來。';
 }
 /* 倒數：不寫數字（像音符），用圓點一顆一顆減少，最後一拍寫「吸氣」 */
 function count(n,all,listen){const c=$('count');c.textContent=listen?'':n===1?'吸氣':'準備';const d=document.createElement('span');d.className='p2dot';d.setAttribute('aria-hidden','true');for(let i=0;i<all;i++){const x=document.createElement('i');if(i<n)x.className='on';d.append(x);}$('live').replaceChildren(d);}
